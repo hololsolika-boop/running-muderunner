@@ -25,12 +25,12 @@ export function Muted(props: TextProps & { size?: number }) {
   return <T size={14} color={c.mute} {...props} />;
 }
 
-export function Button({ title, onPress, kind = 'plain', disabled, style }: {
-  title: string; onPress: () => void; kind?: 'go' | 'plain' | 'sup' | 'danger'; disabled?: boolean; style?: StyleProp<ViewStyle>;
+export function Button({ title, onPress, kind = 'plain', disabled, style, fg: fgOverride }: {
+  title: string; onPress: () => void; kind?: 'go' | 'plain' | 'sup' | 'danger'; disabled?: boolean; style?: StyleProp<ViewStyle>; fg?: string;
 }) {
   const c = usePalette();
   const bg = kind === 'go' ? c.acc : kind === 'sup' ? c.sup : c.card;
-  const fg = kind === 'plain' ? c.ink : c.onAcc;
+  const fg = fgOverride ?? (kind === 'plain' ? c.ink : c.onAcc);
   return (
     <Pressable
       accessibilityRole="button"

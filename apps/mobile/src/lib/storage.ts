@@ -1,4 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { markDeleted, markDirty } from './cloud/sync';
 import type { Profile, RunRecord, RunReport, SessionType, Voice } from '@mirun/pace-engine';
 
 /** GPS 한 점. 2단계(트랙 모양 인스타 스티커)에서 그대로 쓴다 */
@@ -43,6 +44,8 @@ export interface Settings {
   /** 벗어났을 때 다시 말하는 간격(초) */
   intervals: { mild: number; medium: number; severe: number };
   onboarded: boolean;
+  /** 로그인했을 때 러닝 기록(GPS 경로 포함)을 클라우드에 백업할지. 켤 때 따로 동의를 받는다 */
+  cloudBackup: boolean;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -52,6 +55,7 @@ export const DEFAULT_SETTINGS: Settings = {
   earcons: true,
   intervals: { mild: 9, medium: 7, severe: 5 },
   onboarded: false,
+  cloudBackup: false,
 };
 
 const K_SETTINGS = 'mirun:settings:v1';
@@ -82,7 +86,8 @@ export async function loadRun(id: string): Promise<SavedRun | null> {
   return raw ? (JSON.parse(raw) as SavedRun) : null;
 }
 
-export async function saveRun(run: SavedRun): Promise<void> {
+/** 기기에만 저장 (클라우드에서 받아온 기록을 넣을 때) */
+export async function saveRunLocal(run: SavedRun): Promise<void> {
   const index = (await loadRecords()).filter((r) => r.id !== run.record.id);
   index.push(run.record);
   index.sort((a, b) => a.startedAt - b.startedAt);
@@ -92,8 +97,25 @@ export async function saveRun(run: SavedRun): Promise<void> {
   ]);
 }
 
-export async function deleteRun(id: string): Promise<void> {
+export async function deleteRunLocal(id: string): Promise<void> {
   const index = (await loadRecords()).filter((r) => r.id !== id);
   await AsyncStorage.setItem(K_INDEX, JSON.stringify(index));
   await AsyncStorage.removeItem(kRun(id));
+}
+
+/** 저장 + 클라우드에 보낼 목록에 올림 (보내는 건 store.ts가 로그인·백업 설정을 보고 함) */
+export async function saveRun(run: SavedRun): Promise<void> {
+  await saveRunLocal(run);
+  await markDirty(run.record.id);
+}
+
+export async function deleteRun(id: string): Promise<void> {
+  await deleteRunLocal(id);
+  await markDeleted(id);
+}
+
+/** 이 기기의 기록과 설정을 전부 지움 (계정 삭제할 때 같이 고를 수 있음) */
+export async function wipeLocal(): Promise<void> {
+  const ids = (await loadRecords()).map((r) => r.id);
+  await AsyncStorage.multiRemove([K_SETTINGS, K_INDEX, ...ids.map(kRun)]);
 }

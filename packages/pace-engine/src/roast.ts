@@ -194,7 +194,10 @@ export const FINISH_L = [
 ];
 
 export function fill(tpl: string, v: Record<string, string | number>): string {
-  return tpl.replace(/\{(\w+)\}/g, (_, k: string) => String(v[k] ?? ''));
+  return tpl
+    .replace(/\{(\w+)\}/g, (_, k: string) => String(v[k] ?? ''))
+    // '{p}로'에 '5분'이 들어가면 '5분로'가 되니 받침에 맞춰 '5분으로'
+    .replace(/(\d+분)로/g, '$1으로');
 }
 
 export function timeOfDayLine(hour: number, rnd: () => number): string | null {

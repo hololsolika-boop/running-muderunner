@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, Switch, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { AccountSection } from '@/components/account-section';
 import { Button, Card, Muted, Segmented, T } from '@/components/ui';
 import { updateSettings, useApp } from '@/lib/store';
 import { usePalette } from '@/lib/theme';
@@ -116,6 +117,8 @@ export default function Me() {
           <Muted>주에 며칠</Muted>
           <Segmented<number> value={p.daysPerWeek} onChange={(daysPerWeek) => void updateSettings({ profile: { ...p, daysPerWeek } })} options={[2, 3, 4, 5, 6].map((n) => ({ value: n, label: `${n}일` }))} />
         </Section>
+
+        <AccountSection />
 
         <Muted size={12}>폰트: Pretendard, Barlow Condensed (SIL Open Font License 1.1). 효과음은 앱에서 직접 만든 소리예요.</Muted>
       </ScrollView>

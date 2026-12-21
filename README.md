@@ -3,8 +3,10 @@
 AI가 매번 다른 페이스를 짜 주고, 달리는 동안 목소리로 "야 너무 빠른데?" 하고 잡아 주는 러닝 앱.
 
 ```
+supabase               클라우드 백업 DB (테이블, 권한, 계정 삭제)
+docs                   약관·출시 체크리스트·녹음 대본
 apps/mobile            Expo(React Native) 앱: GPS 기록, 실제 지도, 음성 교정
-packages/pace-engine   AI 페이스 엔진 (순수 TypeScript, 테스트 80개)
+packages/pace-engine   AI 페이스 엔진 (순수 TypeScript, 테스트 86개)
 ```
 
 ## 1단계에 들어 있는 것
@@ -53,9 +55,25 @@ GOOGLE_MAPS_ANDROID_API_KEY=... npx eas-cli@latest build --profile development -
 
 EAS로 빌드하면 EAS 대시보드의 환경 변수에 같은 이름으로 넣으면 돼요.
 
+## 로그인 · 클라우드 백업 (출시 준비)
+
+- **로그인은 선택**: 애플(iOS) · 카카오 · 구글. 로그인 안 해도 모든 기능이 되고, 기록은 폰에만 저장돼요.
+- **클라우드 백업**: 로그인 후 따로 동의를 받고 켜요(GPS 경로가 들어 있어서). 기록을 저장·삭제할 때마다 보내고, 오프라인이면 쌓아 뒀다가 다음에 보내요. 다른 폰에서 로그인하면 내려받아요.
+- **계정 삭제**: 나 탭 > 계정에서 바로. 서버 기록까지 지워져요 (스토어 필수 요건).
+- 서버: Supabase. 테이블·권한·계정 삭제 함수는 [`supabase/migrations/0001_init.sql`](supabase/migrations/0001_init.sql). 키는 `apps/mobile/.env.example` 참고. 키가 없으면 계정 메뉴만 숨겨지고 앱은 그대로 돌아가요.
+
+## 출시 문서
+
+| 문서 | 내용 |
+|---|---|
+| [출시 체크리스트](docs/launch/store-checklist.md) | 개발자 계정, 로그인 설정, EAS 빌드, 스토어 등록 정보, 권한 심사 대비 |
+| [개인정보 처리방침 초안](docs/legal/privacy-policy.md) · [위치기반서비스 약관](docs/legal/location-terms.md) · [이용약관](docs/legal/terms.md) · [계정 삭제 안내](docs/legal/account-deletion.md) | `[대괄호]` 채우기 |
+| [녹음용 대본](docs/voice/SCRIPT.md) (+ CSV) | 코치 멘트 전체, `npm run voice-script -w packages/pace-engine`로 다시 생성 |
+| [음성 서비스 추천](docs/voice/RECOMMENDATION.md) | AI 음성·성우 가격과 라이선스 비교 |
+
 ## 다음 단계
 
 2. 공유 스티커: 저장된 트랙으로 투명 PNG(트랙 모양 + 시간 + 거리 + 오늘의 멘트)
 3. 목소리: 멘트 템플릿을 성우/상업용 음성으로 녹음해서 클립 재생
 4. 바이럴: 친구가 링크로 내 페이스 조종, 기어별 음악 템포
-5. 출시: 로그인·클라우드 저장, 개인정보 처리방침, 스토어 등록
+5. 출시: 개발자 계정 가입 → 키 넣기 → 스토어 등록 ([체크리스트](docs/launch/store-checklist.md))
