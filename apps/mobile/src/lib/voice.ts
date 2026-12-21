@@ -79,7 +79,8 @@ export class TtsSpeaker implements Speaker {
   private gen = 0;
   private voiceId?: string;
 
-  constructor(private opts: { earcons: boolean; voiceId?: string }) {}
+  /** onTalk: 말하기 시작(true)·끝(false). 기어별 비트를 줄였다 올리는 데 쓴다 */
+  constructor(private opts: { earcons: boolean; voiceId?: string; onTalk?: (talking: boolean) => void }) {}
 
   async init(): Promise<void> {
     await setAudioModeAsync({
@@ -112,6 +113,7 @@ export class TtsSpeaker implements Speaker {
   stop(): void {
     this.cancel();
     this.queue = [];
+    this.opts.onTalk?.(false);
     this.players.forEach((p) => p.remove());
     this.players.clear();
   }
@@ -126,9 +128,10 @@ export class TtsSpeaker implements Speaker {
 
   private next() {
     const item = this.queue.shift();
-    if (!item) { this.busy = false; return; }
+    if (!item) { this.busy = false; this.opts.onTalk?.(false); return; }
     if (Date.now() - item.at > 8000) { this.next(); return; }
     this.busy = true;
+    this.opts.onTalk?.(true);
     const gen = this.gen;
     const { cue } = item;
     const player = cue.tone ? this.players.get(cue.tone) : undefined;

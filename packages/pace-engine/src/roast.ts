@@ -289,3 +289,56 @@ export const KIND_START_PLAIN: Record<SegmentKind, string[]> = {
   jog: ['살았다. 천천히 조깅하면서 숨 골라.', '휴식. 걷든 뛰든 맘대로.'],
   cooldown: ['끝났다! {p}로 슬렁슬렁 쿨다운. 오늘 W 챙김.', '쿨다운 {p}. 지금부터 진짜 칠가이 해도 됨.'],
 };
+
+/* ───────────── 친구 조종 모드: 친구가 링크로 들어와 내 기어를 바꿈 ───────────── */
+// {n} = 친구 이름, {ni} = 이름+이/가, {nn} = 이름+은/는, {p} = 새 목표 페이스(음성용)
+// 놀리는 대상은 '버튼 누른 친구의 선택'과 '지금 뛰는 나의 처지'뿐. 친구를 비하하지는 않는다.
+
+export const FRIEND_ATTACK: Record<'sprint' | 'fast', string[]> = {
+  sprint: [
+    '{ni} 멧돼지 풀었다. 원망은 {n}한테. {p}로 튀어!',
+    '방금 {n} 버튼 누름. 뒤에 멧돼지 있음. {p}!',
+    '알림. {ni} 너를 버렸습니다. 멧돼지 피해서 {p}로 도망쳐.',
+    '{nn} 지금 소파에 누워서 너 뛰게 만드는 중. 이게 우정임. {p}!',
+    '{n} 피셜, 너 지금 너무 편해 보인대. 멧돼지 출발. {p}!',
+  ],
+  fast: [
+    '{ni} 경찰에 신고함. 사이렌 들림. {p}로 튀어.',
+    '{n} 피셜 너 지금 수배범. {p}로 도망가.',
+    '{ni} 경찰 불렀다. 억울하면 일단 뛰고 나중에 따져. {p}.',
+    '{nn} 너 잡히는 거 보고 싶대. 안 잡히려면 {p}.',
+  ],
+};
+
+export const FRIEND_MERCY: string[] = [
+  '{ni} 봐줬다. 1분 동안 편의점 슬리퍼 모드. {n}한테 커피 하나 사.',
+  '{n} 천사 인증. 1분 쉬어. 대신 나중에 {n} 부탁 하나 들어줘야 됨.',
+  '{ni} 자비를 베풀었음. 이런 친구 있으면 완전 럭키비키잖아. 1분 쉬어.',
+  '{ni} 휴전 선언함. 1분 동안 숨 골라. 이 은혜 잊지 마.',
+];
+
+export const FRIEND_ATTACK_CALM = '{ni} 페이스를 올렸어요. 잠깐 {p}로 달려요.';
+export const FRIEND_MERCY_CALM = '{ni} 쉬는 시간을 선물했어요. 1분 동안 천천히 달려요.';
+
+/** 친구 화면에 보여줄 거절 이유. {s} = 기다릴 초 */
+export const FRIEND_REFUSAL = {
+  not_chaos: '미친 페이스 룰렛에서만 조종할 수 있어요.',
+  warmup: '아직 워밍업 중이에요. 몸 다 풀면 눌러요.',
+  cooldown: '쿨다운 중이라 이제 못 건드려요. 수고했다고 해줘요.',
+  finished: '러닝이 끝났어요.',
+  hard_now: '이미 빡센 구간에서 죽어가는 중이에요. 끝나면 눌러요.',
+  recovering: '방금 빡센 구간 끝나서 숨 고르는 중이에요. {s}초 뒤에 다시.',
+  hr_high: '심박이 높아서 지금은 안 돼요. 친구 살려.',
+  hard_cap: '오늘 빡센 구간은 이미 충분해요. 봐주기는 돼요.',
+  limit: '이번 러닝에서 쓸 수 있는 횟수를 다 썼어요.',
+  too_soon: '너무 자주 눌렀어요. {s}초 뒤에 다시.',
+  paused: '지금 잠깐 쉬는 중이에요.',
+} as const;
+
+/** 이름 뒤 조사: 받침 있으면 a, 없으면 b. 한글로 안 끝나면 b (Mike가) */
+export function josa(word: string, a: string, b: string): string {
+  const c = word.charCodeAt(word.length - 1);
+  if (Number.isNaN(c)) return word;
+  if (c < 0xac00 || c > 0xd7a3) return `${word}${b}`;
+  return `${word}${(c - 0xac00) % 28 ? a : b}`;
+}

@@ -5,9 +5,10 @@ AI가 매번 다른 페이스를 짜 주고, 달리는 동안 목소리로 "야 
 ```
 supabase               클라우드 백업 DB (테이블, 권한, 계정 삭제)
 docs                   약관·출시 체크리스트·녹음 대본
-apps/mobile            Expo(React Native) 앱: GPS 기록, 실제 지도, 음성 교정
-packages/pace-engine   AI 페이스 엔진 (순수 TypeScript, 테스트 86개)
-packages/track-art     GPS 트랙 → 스티커 경로, 오늘의 웃긴 멘트 고르기 (순수 TypeScript, 테스트 20개)
+apps/mobile            Expo(React Native) 앱: GPS 기록, 실제 지도, 음성 교정, 기어별 비트
+apps/friend-relay      친구 조종 모드 중계 서버 + 친구용 웹 페이지 (Cloudflare Workers 무료 플랜)
+packages/pace-engine   AI 페이스 엔진 (순수 TypeScript)
+packages/track-art     GPS 트랙 → 스티커 경로, 오늘의 웃긴 멘트 고르기 (순수 TypeScript)
 ```
 
 ## 1단계에 들어 있는 것
@@ -41,6 +42,33 @@ FACEBOOK_APP_ID=... GOOGLE_MAPS_ANDROID_API_KEY=... npx eas-cli@latest build --p
 
 새 네이티브 모듈(react-native-svg, view-shot, share, media-library, image-picker, clipboard)이 들어가서 **개발용 빌드를 다시 만들어야** 해요.
 
+## 4단계(바이럴)에 들어 있는 것
+
+- **친구 조종 모드**: 미친 페이스 룰렛 중에 러닝 화면의 `🐗 친구한테 조종 맡기기`를 누르면 링크가 나가요. 친구는 앱 없이 링크를 열고 이름을 넣은 뒤 버튼 세 개 중 하나를 눌러요.
+  - 🐗 멧돼지 풀기: 지금 바로 20초 전력질주(초보 15초) + 1분 회복
+  - 🚓 경찰 부르기: 지금 바로 40초 빠르게 + 1분 회복
+  - 🩴 봐주기: 지금 바로 1분 쉬는 기어
+  - 코치가 친구 이름을 불러줘요. "민수가 멧돼지 풀었다. 원망은 민수한테. 3분 45초로 튀어!"
+  - **안전 규칙은 엔진이 정해요** (`packages/pace-engine/src/coach.ts`의 `FRIEND_RULES`): 워밍업 3분·쿨다운 중엔 안 먹힘, 이미 빠른 기어거나 직후 회복 중이거나 심박이 높으면 공격 무시, 빠른 기어가 전체의 40%를 넘으면 무시, 공격은 러닝당 3번·봐주기 2번, 누른 뒤 90초는 다시 못 누름. 서버는 판단 안 하고 전달만 하며, 친구 한 명당 8초에 한 번·방당 50명·이름 8글자로 남용만 막아요.
+- **기어별 비트**: 기어가 바뀌면 드럼 비트도 바뀌어요. 비트 한 번 = 발 한 번이고, BPM은 목표 페이스에서 계산해요(`beat.ts`: 시속 8km에서 155, 시속 1km당 +3.5, 148~192). 기어마다 루프가 달라서(슬리퍼 모드는 느슨한 림샷, 경찰 모드는 두 음 사이렌, 멧돼지 모드는 스네어 롤) 귀로도 기어를 알 수 있어요. 코치가 말할 땐 비트가 작아져요. 나 탭에서 끌 수 있어요.
+
+### 친구 조종 서버 배포 (처음 한 번)
+
+Cloudflare 무료 계정이 있어야 해요. 무료 플랜에서 SQLite Durable Object를 쓰므로 돈이 들지 않아요.
+
+```bash
+cd apps/friend-relay
+npx wrangler login     # 브라우저에서 Cloudflare 로그인
+npx wrangler deploy    # → https://mirun-friend.<계정이름>.workers.dev
+npm test               # 로컬 서버를 띄워 러너 1 + 친구 2 연결 시험
+```
+
+나온 주소를 앱 빌드 환경 변수로 넣어요. 없으면 앱에서 친구 조종 버튼이 안 보여요.
+
+```bash
+EXPO_PUBLIC_FRIEND_URL=https://mirun-friend.<계정이름>.workers.dev npx eas-cli@latest build --profile development --platform android
+```
+
 ## 라이선스 (상업 이용)
 
 | 무엇 | 출처 | 라이선스 |
@@ -48,6 +76,8 @@ FACEBOOK_APP_ID=... GOOGLE_MAPS_ANDROID_API_KEY=... npx eas-cli@latest build --p
 | Pretendard | orioncactus/pretendard | SIL OFL 1.1 (`apps/mobile/assets/fonts/Pretendard-OFL.txt`) |
 | Barlow Condensed | Google Fonts | SIL OFL 1.1 (`apps/mobile/assets/fonts/BarlowCondensed-OFL.txt`) |
 | 효과음, 아이콘 | `apps/mobile/scripts/make-assets.py`로 직접 합성 | 우리 것 |
+| 기어별 비트 루프 6개 | `apps/mobile/scripts/make-beats.py`로 직접 합성 (샘플·기존 곡 0개) | 우리 것 |
+| 친구용 웹 페이지 | 외부 폰트·스크립트·이미지 없음 (기기 기본 글꼴) | 우리 것 |
 | 이모지 | 기기 폰트로만 표시 (이미지로 넣지 않음, 스티커에도 안 넣음) | — |
 | 스티커 그림 | 경로·말풍선 모두 코드로 직접 그림 | 우리 것 |
 
@@ -96,5 +126,5 @@ EAS로 빌드하면 EAS 대시보드의 환경 변수에 같은 이름으로 넣
 ## 다음 단계
 
 3. 목소리: 멘트 템플릿을 성우/상업용 음성으로 녹음해서 클립 재생
-4. 바이럴: 친구가 링크로 내 페이스 조종, 기어별 음악 템포
+4. 바이럴: ~~친구 조종 모드, 기어별 비트~~ (들어감), 룰렛 카드팩 + 놀림 스티커
 5. 출시: 개발자 계정 가입 → 키 넣기 → 스토어 등록 ([체크리스트](docs/launch/store-checklist.md))

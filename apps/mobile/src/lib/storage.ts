@@ -48,6 +48,10 @@ export interface Settings {
   onboarded: boolean;
   /** 로그인했을 때 러닝 기록(GPS 경로 포함)을 클라우드에 백업할지. 켤 때 따로 동의를 받는다 */
   cloudBackup: boolean;
+  /** 기어별 비트: 기어마다 BPM이 다른 드럼 비트를 깐다 */
+  beats: boolean;
+  /** 친구 조종 모드에서 친구 화면에 보일 내 이름 */
+  nickname: string;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -58,6 +62,8 @@ export const DEFAULT_SETTINGS: Settings = {
   intervals: { mild: 9, medium: 7, severe: 5 },
   onboarded: false,
   cloudBackup: false,
+  beats: true,
+  nickname: '',
 };
 
 const K_SETTINGS = 'mirun:settings:v1';

@@ -193,7 +193,9 @@ export type CueType =
   | 'halfway'
   | 'countdown'
   | 'closing'
-  | 'finish';
+  | 'finish'
+  /** 친구 조종 모드: 친구가 기어를 바꿈 */
+  | 'friend';
 
 /** 음성 앞에 깔 효과음. 사람 코치의 손짓처럼 말보다 먼저 방향을 알려준다 */
 export type CueTone = 'speed_up' | 'slow_down' | 'good' | 'alert' | 'info';
@@ -244,4 +246,31 @@ export interface RunReport {
   /** 사용자가 고르지 않았을 때 엔진이 추정한 힘듦 */
   estimatedEffort: Effort;
   highlights: string[];
+}
+
+/** 친구 조종 모드에서 친구가 누를 수 있는 버튼. boar = 멧돼지 풀기(전력질주), police = 경찰 부르기(빠르게), mercy = 봐주기(1분 휴식) */
+export type FriendMove = 'boar' | 'police' | 'mercy';
+
+export type FriendRefusal =
+  | 'not_chaos' | 'warmup' | 'cooldown' | 'finished' | 'hard_now' | 'recovering'
+  | 'hr_high' | 'hard_cap' | 'limit' | 'too_soon' | 'paused';
+
+export interface FriendResult {
+  ok: boolean;
+  reason?: FriendRefusal;
+  /** 친구 화면에 보여줄 한 줄 (성공이면 코치가 러너에게 한 말) */
+  text: string;
+  /** 러너에게 말할 큐 (성공일 때만) */
+  cues: Cue[];
+}
+
+/** 친구 화면 버튼을 켜고 끄는 데 쓰는 지금 상태 */
+export interface FriendStatus {
+  /** 공격(boar, police)을 지금 누를 수 있는지. 못 누르면 이유 */
+  attack: FriendRefusal | null;
+  mercy: FriendRefusal | null;
+  attacksLeft: number;
+  mercyLeft: number;
+  /** too_soon, recovering이면 다시 누를 수 있기까지 남은 초 */
+  waitS: number;
 }

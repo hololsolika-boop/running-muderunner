@@ -1,9 +1,16 @@
 import * as Haptics from 'expo-haptics';
-import { createPaceEngine, type PaceEngine, type Cue, type Effort, type LiveCoach, type LiveState, type Plan, type RunRecord, type RunReport } from '@mirun/pace-engine';
+import {
+  beatFor, createPaceEngine, GEAR_INFO, roast,
+  type BeatChoice, type Cue, type Effort, type FriendMove, type LiveCoach, type LiveState, type PaceEngine, type Plan, type RunRecord, type RunReport,
+} from '@mirun/pace-engine';
+
+import { BeatPlayer } from './beats';
+import { FriendRoom, friendEnabled, type FriendRoomInfo, type RunnerState } from './friend';
 
 import { distanceM, onFixes, requestPermissions, startTracking, stopTracking, type Fix, type TrackingMode } from './location';
 import { saveRun, type SavedRun, type Settings, type SpokenLine, type TrackPoint } from './storage';
 import { TtsSpeaker, type Speaker } from './voice';
+
 
 /**
  * 러닝 한 번. 화면과 상관없이 살아 있어야 해서(화면 꺼짐·백그라운드) 모듈 싱글턴으로 둔다.
@@ -25,6 +32,14 @@ export interface RunSnapshot {
   gpsWeak: boolean;
   planDone: boolean;
   error?: string;
+  /** 기어별 비트 (꺼져 있으면 null) */
+  beat: BeatChoice | null;
+  /** 친구 조종 방 (안 열었으면 null) */
+  friend: FriendRoomInfo | null;
+  /** 친구 조종을 열 수 있는지 (미친 페이스 룰렛 + 서버 주소 설정됨) */
+  friendAvailable: boolean;
+  /** 마지막 친구 조종 (화면 표시용) */
+  lastFriend: { name: string; move: FriendMove; text: string } | null;
 }
 
 const MAX_ACCURACY_M = 35;
@@ -49,6 +64,9 @@ export class RunSession {
   private lastCue: Cue | null = null;
   private mode: TrackingMode | null = null;
   private planDone = false;
+  private beats: BeatPlayer | null = null;
+  private room: FriendRoom | null = null;
+  private lastFriend: RunSnapshot['lastFriend'] = null;
   private error?: string;
   private ticker: ReturnType<typeof setInterval> | null = null;
   private unsub: (() => void) | null = null;
@@ -81,7 +99,11 @@ export class RunSession {
       this.changed();
       return;
     }
-    const tts = new TtsSpeaker({ earcons: this.settings.earcons, voiceId: this.settings.voiceId });
+    if (this.settings.beats) {
+      this.beats = new BeatPlayer();
+      this.beats.init();
+    }
+    const tts = new TtsSpeaker({ earcons: this.settings.earcons, voiceId: this.settings.voiceId, onTalk: (on) => this.beats?.duck(on) });
     this.speaker = tts;
     await tts.init();
     this.unsub = onFixes((fixes) => this.onFixes(fixes));
@@ -97,6 +119,7 @@ export class RunSession {
     if (this.status !== 'running') return;
     this.activeMs += Date.now() - this.resumedAt;
     this.status = 'paused';
+    this.beats?.pause();
     this.lastFix = null;
     this.track.push([]);
     this.changed();
@@ -106,7 +129,33 @@ export class RunSession {
     if (this.status !== 'paused') return;
     this.resumedAt = Date.now();
     this.status = 'running';
+    this.beats?.resume();
     this.changed();
+  }
+
+  /** 친구 조종 방을 열고 친구한테 보낼 링크를 돌려준다 */
+  openFriendRoom(): string | null {
+    if (!this.friendAvailable()) return null;
+    if (!this.room) {
+      this.room = new FriendRoom((move, name) => this.onFriendPress(move, name), () => this.changed());
+      this.room.open();
+    }
+    return this.room.info.link;
+  }
+
+  private friendAvailable() {
+    return this.plan.mode === 'chaos' && friendEnabled();
+  }
+
+  private onFriendPress(move: FriendMove, name: string): { ok: boolean; text: string } {
+    if (this.status !== 'running') return { ok: false, text: roast.FRIEND_REFUSAL.paused };
+    const res = this.coach.friend(move, name);
+    if (res.ok) {
+      this.lastFriend = { name, move, text: res.text };
+      this.handle(res.cues);
+    }
+    this.changed();
+    return { ok: res.ok, text: res.text };
   }
 
   /** 러닝 끝. 저장하고 결과를 돌려준다 */
@@ -143,6 +192,10 @@ export class RunSession {
   }
 
   private teardown() {
+    this.room?.end();
+    this.room = null;
+    this.beats?.stop();
+    this.beats = null;
     if (this.ticker) clearInterval(this.ticker);
     this.ticker = null;
     this.unsub?.();
@@ -198,6 +251,7 @@ export class RunSession {
       if (c.speak) this.lines.push({ t: Math.round(c.t), text: c.text, type: c.type, mood: c.mood });
       if (c.type === 'finish') this.planDone = true;
       if (c.type === 'too_fast' || c.type === 'too_slow') void Haptics.impactAsync(c.type === 'too_fast' ? Haptics.ImpactFeedbackStyle.Heavy : Haptics.ImpactFeedbackStyle.Medium).catch(() => undefined);
+      else if (c.type === 'friend') void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning).catch(() => undefined);
       else if (c.type === 'segment_start' || c.type === 'finish') void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => undefined);
       this.speaker?.say(c);
     }
@@ -205,7 +259,42 @@ export class RunSession {
 
   private changed() {
     this.snap = this.makeSnapshot();
+    this.syncBeat();
+    this.syncFriend();
     this.listeners.forEach((fn) => fn());
+  }
+
+  private syncBeat() {
+    if (!this.beats || this.status !== 'running') return;
+    const live = this.snap.live;
+    this.beats.set(beatFor(live.segment, live.targetPace));
+    this.snap.beat = this.beats.choice;
+  }
+
+  private syncFriend() {
+    if (!this.room) return;
+    const live = this.snap.live;
+    const st = this.coach.friendStatus();
+    const why = (r: typeof st.attack) => (r ? roast.fill(roast.FRIEND_REFUSAL[r], { s: st.waitS }) : null);
+    const seg = live.segment;
+    const state: RunnerState = {
+      runner: this.settings.nickname.trim().slice(0, 12) || '러너',
+      status: this.status === 'ready' ? 'running' : this.status,
+      gear: seg.gear,
+      gearName: seg.gear ? GEAR_INFO[seg.gear].name : seg.label,
+      emoji: seg.gear ? GEAR_INFO[seg.gear].emoji : '',
+      targetPace: Math.round(live.targetPace),
+      currentPace: live.currentPace == null ? null : Math.round(live.currentPace),
+      distanceM: Math.round(this.dist),
+      elapsedS: Math.round(this.snap.elapsedS),
+      attack: why(st.attack),
+      mercy: why(st.mercy),
+      attacksLeft: st.attacksLeft,
+      mercyLeft: st.mercyLeft,
+      waitS: st.waitS,
+      bpm: this.beats?.choice?.bpm,
+    };
+    this.room.sendState(state);
   }
 
   private makeSnapshot(): RunSnapshot {
@@ -220,6 +309,10 @@ export class RunSession {
       gpsWeak: this.status === 'running' && Date.now() - this.lastFixAt > 6000,
       planDone: this.planDone,
       error: this.error,
+      beat: this.beats?.choice ?? null,
+      friend: this.room ? { ...this.room.info } : null,
+      friendAvailable: this.friendAvailable(),
+      lastFriend: this.lastFriend,
     };
   }
 }

@@ -2,7 +2,7 @@ import { formatDuration, formatPace, GEAR_INFO, type Effort, type RunReport } fr
 import { useKeepAwake } from 'expo-keep-awake';
 import { Redirect, router } from 'expo-router';
 import { useEffect, useState, useSyncExternalStore } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, Share, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { RouteMap } from '@/components/route-map';
@@ -96,7 +96,13 @@ function Live({ session }: { session: RunSession }) {
 
   const seg = s.live.segment;
   const cue = s.lastCue;
-  const warn = cue?.type === 'too_fast' || cue?.type === 'too_slow' || cue?.type === 'hr_high';
+  const warn = cue?.type === 'too_fast' || cue?.type === 'too_slow' || cue?.type === 'hr_high' || cue?.type === 'friend';
+
+  const inviteFriends = async () => {
+    const link = session.openFriendRoom();
+    if (!link) return;
+    await Share.share({ message: `나 지금 뛰는 중. 멧돼지 풀어줄래? 🐗 버튼 누르면 내가 전력질주함 ${link}`, url: link }).catch(() => undefined);
+  };
   const delta = s.live.currentPace != null ? s.live.currentPace - s.live.targetPace : null;
   const off = delta != null && Math.abs(delta) > seg.tolerance;
 
@@ -110,6 +116,19 @@ function Live({ session }: { session: RunSession }) {
           </T>
           <Muted>목표 {formatPace(s.live.targetPace)} ±{seg.tolerance}초</Muted>
         </View>
+        {(s.beat || s.friendAvailable) && (
+          <View style={styles.row}>
+            {s.beat && <Muted size={13}>🥁 {s.beat.bpm} BPM · 발을 비트에 맞춰요</Muted>}
+            <View style={{ flex: 1 }} />
+            {s.friendAvailable && (
+              <Pressable accessibilityRole="button" onPress={() => void inviteFriends()} style={[styles.chip, { borderColor: c.acc }]}>
+                <T w="bold" size={13} color={c.acc}>
+                  {s.friend ? `🐗 구경꾼 ${s.friend.count}명${s.friend.online ? '' : ' · 연결 중'} · 링크` : '🐗 친구한테 조종 맡기기'}
+                </T>
+              </Pressable>
+            )}
+          </View>
+        )}
         <View style={[styles.bar, { backgroundColor: c.card }]}>
           <View style={{ width: `${Math.round(s.live.segmentProgress * 100)}%`, backgroundColor: c.acc, borderRadius: 99 }} />
         </View>
@@ -173,5 +192,6 @@ const styles = StyleSheet.create({
   bar: { height: 10, borderRadius: 99, overflow: 'hidden', flexDirection: 'row' },
   row: { flexDirection: 'row', gap: 10, alignItems: 'center' },
   cue: { borderRadius: 18, paddingHorizontal: 16, paddingVertical: 14, minHeight: 58, justifyContent: 'center' },
+  chip: { borderWidth: 1.5, borderRadius: 99, paddingHorizontal: 10, paddingVertical: 5 },
   stop: { flex: 1, minHeight: 48, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
 });
