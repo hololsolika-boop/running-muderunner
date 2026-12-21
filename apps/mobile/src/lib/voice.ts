@@ -1,0 +1,156 @@
+import { createAudioPlayer, setAudioModeAsync, type AudioPlayer } from 'expo-audio';
+import * as Speech from 'expo-speech';
+import type { Cue, CueMood, CueTone } from '@mirun/pace-engine';
+
+/**
+ * 코치 목소리.
+ *
+ * 덜 기계처럼 들리게 하려고:
+ * 1) 말보다 먼저 짧은 효과음(earcon)으로 방향을 알려준다. 사람 코치가 손짓부터 하는 것처럼,
+ *    "올라가는 두 음 = 더 빨리", "내려가는 두 음 = 천천히"만 들어도 알아듣게.
+ * 2) 엔진이 붙여 준 감정(mood)에 따라 말 빠르기·높낮이를 바꾼다.
+ * 3) 기기에 있는 한국어 음성 중 고품질(Enhanced/Premium)을 자동으로 고른다.
+ * 4) 교정 말(interrupt)은 하던 말을 끊고 바로, 나머지는 차례로. 밀린 말은 오래되면 버린다.
+ *
+ * 3단계(성우 녹음)에서는 이 Speaker를 그대로 두고 TTS 대신 녹음 클립을 재생하는 구현으로 바꾸면 된다.
+ */
+export interface Speaker {
+  say(cue: Cue): void;
+  stop(): void;
+}
+
+const TONES: Record<CueTone, number> = {
+  speed_up: require('../../assets/sounds/speed_up.wav'),
+  slow_down: require('../../assets/sounds/slow_down.wav'),
+  good: require('../../assets/sounds/good.wav'),
+  alert: require('../../assets/sounds/alert.wav'),
+  info: require('../../assets/sounds/info.wav'),
+};
+/** 효과음이 끝나고 말이 시작되기까지(ms) */
+const TONE_LEAD_MS: Record<CueTone, number> = { speed_up: 300, slow_down: 320, good: 400, alert: 380, info: 150 };
+
+const PROSODY: Record<CueMood, { rate: number; pitch: number }> = {
+  hype: { rate: 1.1, pitch: 1.08 },
+  annoyed: { rate: 1.06, pitch: 0.94 },
+  urgent: { rate: 1.14, pitch: 1.02 },
+  chill: { rate: 0.94, pitch: 0.98 },
+  proud: { rate: 1.0, pitch: 1.06 },
+  neutral: { rate: 1.0, pitch: 1.0 },
+};
+
+/** TTS가 이상하게 읽는 것 정리: 이모지 빼기, 6'05" → 6분 5초, /km 빼기 */
+export function toSpeech(text: string): string {
+  return text
+    .replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu, '')
+    .replace(/(\d+)'(\d{2})"/g, (_, m: string, s: string) => (Number(s) ? `${Number(m)}분 ${Number(s)}초` : `${Number(m)}분`))
+    .replace(/\/km/g, '')
+    .replace(/~+/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+/** 한국어 음성 중 제일 자연스러운 것 (고품질 > 기본) */
+export async function pickKoreanVoice(): Promise<Speech.Voice | undefined> {
+  try {
+    const voices = (await Speech.getAvailableVoicesAsync()).filter((v) => v.language?.toLowerCase().startsWith('ko'));
+    const score = (v: Speech.Voice) =>
+      (v.quality === Speech.VoiceQuality.Enhanced ? 10 : 0) + (/premium/i.test(v.identifier) ? 5 : 0) + (/enhanced/i.test(v.identifier) ? 3 : 0) + (/compact/i.test(v.identifier) ? -3 : 0);
+    return voices.sort((a, b) => score(b) - score(a))[0];
+  } catch {
+    return undefined;
+  }
+}
+
+export async function listKoreanVoices(): Promise<Speech.Voice[]> {
+  try {
+    return (await Speech.getAvailableVoicesAsync()).filter((v) => v.language?.toLowerCase().startsWith('ko'));
+  } catch {
+    return [];
+  }
+}
+
+interface Pending { cue: Cue; at: number }
+
+export class TtsSpeaker implements Speaker {
+  private players = new Map<CueTone, AudioPlayer>();
+  private queue: Pending[] = [];
+  private busy = false;
+  private timer: ReturnType<typeof setTimeout> | null = null;
+  private gen = 0;
+  private voiceId?: string;
+
+  constructor(private opts: { earcons: boolean; voiceId?: string }) {}
+
+  async init(): Promise<void> {
+    await setAudioModeAsync({
+      playsInSilentMode: true,
+      // 음악은 끄지 않고 말할 때만 살짝 줄인다
+      interruptionMode: 'duckOthers',
+      shouldPlayInBackground: true,
+    }).catch(() => undefined);
+    if (this.opts.earcons) {
+      for (const [tone, src] of Object.entries(TONES) as [CueTone, number][]) {
+        try { this.players.set(tone, createAudioPlayer(src)); } catch { /* 효과음 없이 */ }
+      }
+    }
+    this.voiceId = this.opts.voiceId ?? (await pickKoreanVoice())?.identifier;
+  }
+
+  say(cue: Cue): void {
+    if (!cue.speak || !cue.text) return;
+    if (cue.interrupt) {
+      this.cancel();
+      this.queue = [{ cue, at: Date.now() }];
+    } else {
+      this.queue.push({ cue, at: Date.now() });
+      // 오래 밀린 말은 의미 없다 (마지막 2개만)
+      if (this.queue.length > 2) this.queue = this.queue.slice(-2);
+    }
+    if (!this.busy) this.next();
+  }
+
+  stop(): void {
+    this.cancel();
+    this.queue = [];
+    this.players.forEach((p) => p.remove());
+    this.players.clear();
+  }
+
+  private cancel() {
+    this.gen++;
+    if (this.timer) clearTimeout(this.timer);
+    this.timer = null;
+    this.busy = false;
+    void Speech.stop();
+  }
+
+  private next() {
+    const item = this.queue.shift();
+    if (!item) { this.busy = false; return; }
+    if (Date.now() - item.at > 8000) { this.next(); return; }
+    this.busy = true;
+    const gen = this.gen;
+    const { cue } = item;
+    const player = cue.tone ? this.players.get(cue.tone) : undefined;
+    let lead = 0;
+    if (player && cue.tone) {
+      void player.seekTo(0).catch(() => undefined);
+      player.play();
+      lead = TONE_LEAD_MS[cue.tone];
+    }
+    const p = PROSODY[cue.mood ?? 'neutral'];
+    const done = () => { if (gen === this.gen) this.next(); };
+    this.timer = setTimeout(() => {
+      if (gen !== this.gen) return;
+      Speech.speak(toSpeech(cue.text), {
+        language: 'ko-KR',
+        voice: this.voiceId,
+        rate: p.rate,
+        pitch: p.pitch,
+        onDone: done,
+        onStopped: done,
+        onError: done,
+      });
+    }, lead);
+  }
+}
