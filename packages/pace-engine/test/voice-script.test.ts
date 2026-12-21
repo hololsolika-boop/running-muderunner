@@ -17,7 +17,9 @@ describe('녹음용 대본', () => {
   const templates = new Set(lines.map((l) => l.template));
 
   it('roast.ts와 calm.ts의 멘트를 하나도 빠뜨리지 않는다', () => {
-    const all = [...strings(Object.values(R).filter((v) => typeof v !== 'function')), ...strings(CALM)];
+    // 친구 조종 멘트(FRIEND_*)는 친구 이름이 들어가 미리 녹음할 수 없고, 거절 이유는 친구 화면에 글로만 보여서 대본에서 뺀다
+    const voiced = Object.entries(R).filter(([k, v]) => typeof v !== 'function' && !k.startsWith('FRIEND_')).map(([, v]) => v);
+    const all = [...strings(voiced), ...strings(CALM)];
     const missing = all.filter((t) => !templates.has(t) && /[가-힣]/.test(t));
     expect(missing).toEqual([]);
   });

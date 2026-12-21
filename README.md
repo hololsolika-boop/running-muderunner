@@ -11,6 +11,8 @@ packages/pace-engine   AI 페이스 엔진 (순수 TypeScript)
 packages/track-art     GPS 트랙 → 스티커 경로, 오늘의 웃긴 멘트 고르기 (순수 TypeScript)
 ```
 
+> **폰에 깔아서 써 보기**: [docs/phone-test.md](docs/phone-test.md) (안드로이드는 GitHub 버튼 한 번, 컴퓨터 필요 없음)
+
 ## 1단계에 들어 있는 것
 
 - **GPS 러닝 기록**: 1초마다 위치를 받아 거리·페이스·1km 스플릿·고도 상승을 계산. 정확도 35m 넘는 점, 초속 11m 넘는 튐, 제자리 흔들림은 걸러요. 일시정지 구간은 경로를 끊어서 저장.

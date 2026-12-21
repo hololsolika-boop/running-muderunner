@@ -5,6 +5,7 @@ import { Alert, Pressable, ScrollView, StyleSheet, Switch, TextInput, View } fro
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AccountSection } from '@/components/account-section';
+import { FRIEND_URL } from '@/lib/friend';
 import { Button, Card, Muted, Segmented, T } from '@/components/ui';
 import { updateSettings, useApp } from '@/lib/store';
 import { usePalette } from '@/lib/theme';
@@ -98,7 +99,7 @@ export default function Me() {
           <Muted>비트 한 번에 발 한 번. 발걸음을 비트에 맞추면 목표 페이스에 저절로 가까워져요. 코치가 말할 땐 비트가 작아져요. 비트는 앱이 직접 만든 소리예요.</Muted>
         </Section>
 
-        <Section title="친구 조종 모드">
+        {!!FRIEND_URL && <Section title="친구 조종 모드">
           <Muted>미친 페이스 룰렛 중에 링크를 보내면, 친구가 앱 없이 버튼으로 내 기어를 바꿔요. 친구 화면에 보일 내 이름:</Muted>
           <TextInput
             value={settings.nickname}
@@ -109,7 +110,7 @@ export default function Me() {
             style={[styles.input, { color: c.ink, borderColor: c.line }]}
           />
           <Muted>친구가 눌러도 워밍업·빠른 구간·심박이 높을 땐 안 먹혀요. 공격은 러닝당 3번, 봐주기는 2번까지예요.</Muted>
-        </Section>
+        </Section>}
 
         {voices.length > 1 && (
           <Section title="목소리">

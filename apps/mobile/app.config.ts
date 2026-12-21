@@ -11,6 +11,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   extra: {
     ...config.extra,
     facebookAppId: process.env.FACEBOOK_APP_ID ?? '',
+    // 안드로이드에서 키 없이 빌드하면 지도 대신 경로 그림을 보여준다 (route-map.tsx)
+    hasGoogleMapsKey: !!process.env.GOOGLE_MAPS_ANDROID_API_KEY,
   },
   plugins: [
     ...(config.plugins ?? []),

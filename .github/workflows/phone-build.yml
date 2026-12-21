@@ -1,0 +1,65 @@
+# 폰에 깔 수 있는 앱 파일을 EAS(Expo 클라우드)에서 만든다. 컴퓨터 없이 GitHub 웹에서 버튼으로 실행.
+# 필요한 것: 저장소 Settings > Secrets and variables > Actions 에 EXPO_TOKEN (expo.dev 액세스 토큰)
+# 결과: 이 실행의 Summary에 안드로이드 설치 링크(APK)가 나온다. 폰에서 열어 설치.
+name: 폰 설치 파일 만들기
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: phone-build
+  cancel-in-progress: false
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: EXPO_TOKEN 확인
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          if [ -z "$EXPO_TOKEN" ]; then
+            echo "::error::저장소 Settings > Secrets and variables > Actions 에 EXPO_TOKEN 을 먼저 넣어 주세요."
+            exit 1
+          fi
+
+      - uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+
+      - run: npm ci
+
+      # expo.dev에 'mirun' 프로젝트를 만들거나(처음) 이미 있으면 연결한다.
+      # app.config.ts가 있으면 eas init이 ID를 못 적어서, 잠깐 치워 두고 app.json에 적게 한 뒤 되돌린다.
+      - name: EAS 프로젝트 연결
+        working-directory: apps/mobile
+        run: |
+          mv app.config.ts /tmp/app.config.ts
+          eas init --non-interactive --force
+          mv /tmp/app.config.ts app.config.ts
+          node -e "console.log('EAS 프로젝트 ID:', require('./app.json').expo.extra.eas.projectId)"
+
+      - name: 안드로이드 앱 만들기 (15~25분)
+        working-directory: apps/mobile
+        run: |
+          eas build --platform android --profile preview --non-interactive --json > /tmp/build.json
+          cat /tmp/build.json
+          URL=$(node -e "const b=require('/tmp/build.json')[0]; console.log(b.artifacts?.applicationArchiveUrl || b.artifacts?.buildUrl || '')")
+          PAGE=$(node -e "const b=require('/tmp/build.json')[0]; console.log('https://expo.dev/accounts/'+b.project.ownerAccount.name+'/projects/'+b.project.slug+'/builds/'+b.id)")
+          {
+            echo "## 📱 안드로이드 설치 파일 완성"
+            echo ""
+            echo "폰에서 아래 링크를 열면 APK가 내려받아져요. 열어서 설치하세요 (처음이면 '출처를 알 수 없는 앱 허용'을 켜야 해요)."
+            echo ""
+            echo "- APK: $URL"
+            echo "- expo.dev 빌드 페이지(설치 QR 있음): $PAGE"
+          } >> "$GITHUB_STEP_SUMMARY"
