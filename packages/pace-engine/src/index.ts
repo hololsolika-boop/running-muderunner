@@ -6,6 +6,7 @@ export * from './planner';
 export * from './coach';
 export * from './chaos';
 export * from './corrector';
+export * from './beat';
 export * as roast from './roast';
 export * from './engine';
 export { formatPace, formatDuration, spokenPace } from './util';

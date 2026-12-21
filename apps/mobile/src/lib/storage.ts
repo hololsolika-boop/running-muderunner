@@ -43,6 +43,10 @@ export interface Settings {
   /** 벗어났을 때 다시 말하는 간격(초) */
   intervals: { mild: number; medium: number; severe: number };
   onboarded: boolean;
+  /** 기어별 비트: 기어마다 BPM이 다른 드럼 비트를 깐다 */
+  beats: boolean;
+  /** 친구 조종 모드에서 친구 화면에 보일 내 이름 */
+  nickname: string;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -52,6 +56,8 @@ export const DEFAULT_SETTINGS: Settings = {
   earcons: true,
   intervals: { mild: 9, medium: 7, severe: 5 },
   onboarded: false,
+  beats: true,
+  nickname: '',
 };
 
 const K_SETTINGS = 'mirun:settings:v1';

@@ -1,7 +1,7 @@
 import type { Cue, Goal, Level, Voice } from '@mirun/pace-engine';
 import type * as Speech from 'expo-speech';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, Switch, View } from 'react-native';
+import { Alert, Pressable, ScrollView, StyleSheet, Switch, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button, Card, Muted, Segmented, T } from '@/components/ui';
@@ -89,6 +89,27 @@ export default function Me() {
           </View>
         </Section>
 
+        <Section title="기어별 비트">
+          <View style={styles.switchRow}>
+            <T style={{ flex: 1 }}>기어가 바뀌면 비트(BPM)도 바뀌기</T>
+            <Switch value={settings.beats} onValueChange={(v) => void updateSettings({ beats: v })} trackColor={{ true: c.acc }} />
+          </View>
+          <Muted>비트 한 번에 발 한 번. 발걸음을 비트에 맞추면 목표 페이스에 저절로 가까워져요. 코치가 말할 땐 비트가 작아져요. 비트는 앱이 직접 만든 소리예요.</Muted>
+        </Section>
+
+        <Section title="친구 조종 모드">
+          <Muted>미친 페이스 룰렛 중에 링크를 보내면, 친구가 앱 없이 버튼으로 내 기어를 바꿔요. 친구 화면에 보일 내 이름:</Muted>
+          <TextInput
+            value={settings.nickname}
+            onChangeText={(nickname) => void updateSettings({ nickname: nickname.slice(0, 12) })}
+            placeholder="예: 지훈"
+            placeholderTextColor={c.mute}
+            maxLength={12}
+            style={[styles.input, { color: c.ink, borderColor: c.line }]}
+          />
+          <Muted>친구가 눌러도 워밍업·빠른 구간·심박이 높을 땐 안 먹혀요. 공격은 러닝당 3번, 봐주기는 2번까지예요.</Muted>
+        </Section>
+
         {voices.length > 1 && (
           <Section title="목소리">
             <Muted>기기에 있는 한국어 목소리예요. ‘고품질’ 목소리를 기기 설정에서 내려받으면 훨씬 자연스러워요.</Muted>
@@ -117,7 +138,7 @@ export default function Me() {
           <Segmented<number> value={p.daysPerWeek} onChange={(daysPerWeek) => void updateSettings({ profile: { ...p, daysPerWeek } })} options={[2, 3, 4, 5, 6].map((n) => ({ value: n, label: `${n}일` }))} />
         </Section>
 
-        <Muted size={12}>폰트: Pretendard, Barlow Condensed (SIL Open Font License 1.1). 효과음은 앱에서 직접 만든 소리예요.</Muted>
+        <Muted size={12}>폰트: Pretendard, Barlow Condensed (SIL Open Font License 1.1). 효과음과 비트는 앱에서 직접 만든 소리예요.</Muted>
       </ScrollView>
     </SafeAreaView>
   );
@@ -135,5 +156,6 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 const styles = StyleSheet.create({
   wrap: { padding: 18, gap: 14, paddingBottom: 40 },
   switchRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  input: { borderWidth: 1.5, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12, fontSize: 16 },
   voice: { borderWidth: 1.5, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12 },
 });

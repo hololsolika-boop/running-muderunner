@@ -1,9 +1,9 @@
-import { GEAR_INFO, makeRng } from './chaos';
+import { GEAR_INFO, gearPaces, makeRng } from './chaos';
 import { PaceCorrector, type Correction, type CorrectorOptions } from './corrector';
 import { estimateMaxHr } from './fitness';
 import * as R from './roast';
 import type {
-  Cue, CueMood, CueTone, CueType, Effort, FeedbackMode, Voice, LiveState, Plan, PlanSegment, Profile, RunRecord, RunReport, Sample, SegmentReport, SegmentResult,
+  Cue, CueMood, CueTone, CueType, Effort, FeedbackMode, FriendMove, FriendRefusal, FriendResult, FriendStatus, Gear, Voice, LiveState, Plan, PlanSegment, Profile, RunRecord, RunReport, Sample, SegmentReport, SegmentResult,
 } from './types';
 import { clamp, formatPace, spokenPace } from './util';
 import { intensityOfPace } from './vdot';
@@ -43,6 +43,32 @@ interface SegStat {
 const MAX_SPEED = 11; // m/s. 이보다 빠르면 GPS 튐으로 보고 무시
 
 /**
+ * 친구 조종 모드 안전 규칙. 친구가 눌러도 엔진의 안전 규칙이 먼저다.
+ * - 워밍업(최소 3분)·쿨다운 중엔 못 건드림
+ * - 공격(멧돼지·경찰)은 러닝당 3번, 봐주기는 2번, 누른 뒤 90초는 다시 못 누름
+ * - 이미 빠른 기어거나, 빠른 기어 직후 회복 중이거나, 심박이 높으면 공격 무시
+ * - 빠른 기어 시간이 전체 계획의 40%를 넘게 만들면 공격 무시
+ * - 공격 뒤엔 반드시 1분 회복 기어가 붙는다
+ */
+export const FRIEND_RULES = {
+  attacks: 3,
+  mercies: 2,
+  gapS: 90,
+  minWarmupS: 180,
+  hardShareMax: 0.4,
+  /** 공격 구간 길이(초). 초보는 전력질주가 더 짧다 */
+  attackS: { sprint: 20, sprintBeginner: 15, fast: 40 },
+  recoveryS: 60,
+  mercyS: 60,
+} as const;
+
+/** 친구 이름 정리: 공백·특수기호 정리, 최대 8글자. 비면 '익명의 친구' */
+export function cleanFriendName(raw: string | undefined | null): string {
+  const s = Array.from(String(raw ?? '').replace(/[\u0000-\u001f{}<>\\]/g, '').replace(/\s+/g, ' ').trim()).slice(0, 8).join('').trim();
+  return s || '익명의 친구';
+}
+
+/**
  * 실시간 러닝 코치. 타이머를 갖지 않는 순수 상태 기계라서
  * 앱(GPS 콜백)에서 push(sample)만 불러 주면 된다.
  */
@@ -72,9 +98,15 @@ export class LiveCoach {
   private lastWarnDir: 'fast' | 'slow' | null = null;
   private usedLines = new Map<string[], Set<number>>();
   private corr: PaceCorrector;
+  private friendAttacks = 0;
+  private friendMercies = 0;
+  private lastFriendT = -Infinity;
+  /** 마지막 빠른 기어가 끝난 시각과 길이 (친구 공격 전 회복 확인용) */
+  private lastHardEnd: { t: number; dur: number; gear: Gear } | null = null;
 
   constructor(plan: Plan, opts: CoachOptions = {}) {
-    this.plan = plan;
+    // 친구 조종 모드가 구간을 끼워 넣으므로 구간 배열은 복사해서 쓴다
+    this.plan = { ...plan, segments: [...plan.segments] };
     const chaos = plan.mode === 'chaos';
     const feedback: FeedbackMode = opts.feedback ?? 'adaptive';
     // adaptive: 짧은 창(10~12초)으로 지금 페이스를 보고 바로바로 교정
@@ -152,6 +184,8 @@ export class LiveCoach {
 
     // 구간 전환
     while (this.seg < this.plan.segments.length && d >= this.bounds[this.seg]!) {
+      const ended = this.plan.segments[this.seg]!;
+      if (ended.gear && GEAR_INFO[ended.gear].hard) this.lastHardEnd = { t, dur: this.stats[this.seg]!.t, gear: ended.gear };
       this.seg++;
       this.segStartD = this.bounds[this.seg - 1]!;
       this.segStartT = this.interpTime(this.segStartD);
@@ -415,6 +449,126 @@ export class LiveCoach {
     return s[s.length - 1]?.t ?? 0;
   }
 
+  /** 친구 화면 버튼 상태 */
+  friendStatus(t = this.lastT()): FriendStatus {
+    const a = this.friendCheck('boar', t), m = this.friendCheck('mercy', t);
+    return {
+      attack: a.reason, mercy: m.reason,
+      attacksLeft: Math.max(0, FRIEND_RULES.attacks - this.friendAttacks),
+      mercyLeft: Math.max(0, FRIEND_RULES.mercies - this.friendMercies),
+      waitS: Math.max(a.waitS, 0),
+    };
+  }
+
+  /**
+   * 친구 조종 모드: 친구가 버튼을 누르면 지금 위치에서 바로 기어를 바꾼다.
+   * 공격이면 [지금 구간 자르기] → 빠른 기어 → 1분 회복 → 원래 구간 나머지 → 이후 플랜.
+   * 안전 규칙에 걸리면 아무것도 안 바꾸고 이유를 돌려준다.
+   */
+  friend(move: FriendMove, rawName: string, t = this.lastT()): FriendResult {
+    const chk = this.friendCheck(move, t);
+    if (chk.reason) return { ok: false, reason: chk.reason, text: R.fill(R.FRIEND_REFUSAL[chk.reason], { s: chk.waitS }), cues: [] };
+    const name = cleanFriendName(rawName);
+    const i = this.seg;
+    const segs = this.plan.segments;
+    const cur = segs[i]!;
+    const d = this.samples[this.samples.length - 1]?.d ?? 0;
+    const covered = clamp(d - this.segStartD, 0, cur.distanceM);
+    const remain = cur.distanceM - covered;
+    const curHard = !!cur.gear && GEAR_INFO[cur.gear].hard;
+    const pace = this.gearPaceTable();
+    const mk = (gear: Gear, sec: number, kind: PlanSegment['kind']): PlanSegment => {
+      const distanceM = Math.max(30, Math.round((sec / pace[gear]) * 1000 / 10) * 10);
+      return {
+        kind, gear, label: `${GEAR_INFO[gear].emoji} ${GEAR_INFO[gear].name}`, distanceM, pace: pace[gear],
+        tolerance: gear === 'crawl' ? 30 : gear === 'sprint' ? 12 : 8, durationS: Math.round((distanceM / 1000) * pace[gear]),
+      };
+    };
+    const ins: PlanSegment[] = [];
+    let gear: Gear;
+    if (move === 'mercy') {
+      gear = 'crawl';
+      const rest = mk('crawl', FRIEND_RULES.mercyS, 'steady');
+      if (cur.gear === 'crawl') rest.distanceM += Math.round(remain);
+      ins.push(rest);
+      if (!curHard && cur.gear !== 'crawl' && remain >= 50) ins.push({ ...cur, distanceM: Math.round(remain), durationS: Math.round((remain / 1000) * cur.pace) });
+      if (curHard) this.lastHardEnd = { t, dur: t - this.segStartT, gear: cur.gear! };
+      this.friendMercies++;
+    } else {
+      gear = move === 'boar' ? 'sprint' : 'fast';
+      const sec = gear === 'fast' ? FRIEND_RULES.attackS.fast : this.o.profile?.level === 'beginner' ? FRIEND_RULES.attackS.sprintBeginner : FRIEND_RULES.attackS.sprint;
+      ins.push(mk(gear, sec, 'work'), mk('crawl', FRIEND_RULES.recoveryS, 'steady'));
+      if (remain >= 50) ins.push({ ...cur, distanceM: Math.round(remain), durationS: Math.round((remain / 1000) * cur.pace) });
+      this.friendAttacks++;
+    }
+    const keepTarget = this.targets[i]!;
+    segs[i] = { ...cur, distanceM: covered, durationS: Math.round((covered / 1000) * cur.pace) };
+    segs.splice(i + 1, 0, ...ins);
+    this.targets.splice(i + 1, 0, ...ins.map((s) => (s.gear === cur.gear && s.label === cur.label ? keepTarget : s.pace)));
+    this.stats.splice(i + 1, 0, ...ins.map(() => ({ t: 0, d: 0, inRangeT: 0, hrSum: 0, hrT: 0, slowT: 0, adjusted: 0 })));
+    let acc = 0;
+    this.bounds = segs.map((s) => (acc += s.distanceM));
+    this.plan.totalDistanceM = acc;
+    this.plan.estDurationS = Math.round(segs.reduce((x, s) => x + (s.distanceM / 1000) * s.pace, 0));
+
+    // 바로 새 구간으로 넘어간다
+    this.seg = i + 1;
+    this.segStartD = d;
+    this.segStartT = t;
+    this.offSince = { dir: null, t };
+    this.warned = false;
+    this.corr.reset();
+    this.countdownDone = this.seg;
+    this.lastFriendT = t;
+
+    const target = this.targets[this.seg]!;
+    const v = { n: name, ni: R.josa(name, '이', '가'), nn: R.josa(name, '은', '는'), p: spokenPace(target) };
+    const lines = move === 'mercy' ? R.FRIEND_MERCY : R.FRIEND_ATTACK[gear as 'sprint' | 'fast'];
+    const text = this.roast ? this.say(lines, v) : R.fill(move === 'mercy' ? R.FRIEND_MERCY_CALM : R.FRIEND_ATTACK_CALM, v);
+    const cue = this.cue('friend', t, text, { move, friend: name, index: this.seg, ...gearData(segs[this.seg]!), target });
+    return { ok: true, text, cues: [cue] };
+  }
+
+  private friendCheck(move: FriendMove, t: number): { reason: FriendRefusal | null; waitS: number } {
+    const no = (reason: FriendRefusal, waitS = 0) => ({ reason, waitS: Math.max(0, Math.ceil(waitS)) });
+    if (this.done) return no('finished');
+    if (this.plan.mode !== 'chaos') return no('not_chaos');
+    const seg = this.plan.segments[this.seg]!;
+    if (seg.kind === 'warmup' || t < FRIEND_RULES.minWarmupS) return no('warmup');
+    if (seg.kind === 'cooldown') return no('cooldown');
+    const used = move === 'mercy' ? this.friendMercies >= FRIEND_RULES.mercies : this.friendAttacks >= FRIEND_RULES.attacks;
+    if (used) return no('limit');
+    const gap = this.lastFriendT + FRIEND_RULES.gapS - t;
+    if (gap > 0) return no('too_soon', gap);
+    if (move === 'mercy') return { reason: null, waitS: 0 };
+    if (this.hrHighSince !== null) return no('hr_high');
+    if (seg.gear && GEAR_INFO[seg.gear].hard) return no('hard_now');
+    if (this.lastHardEnd) {
+      const h = this.lastHardEnd;
+      const need = h.gear === 'sprint' ? Math.max(60, h.dur * 2) : Math.max(45, h.dur);
+      if (h.t + need > t) return no('recovering', h.t + need - t);
+    }
+    const dur = (s: PlanSegment) => s.durationS ?? (s.distanceM / 1000) * s.pace;
+    const total = this.plan.segments.reduce((x, s) => x + dur(s), 0);
+    const hard = this.plan.segments.reduce((x, s) => x + (s.gear && GEAR_INFO[s.gear].hard ? dur(s) : 0), 0);
+    const add = move === 'boar' ? FRIEND_RULES.attackS.sprint : FRIEND_RULES.attackS.fast;
+    if ((hard + add) / (total + add + FRIEND_RULES.recoveryS) > FRIEND_RULES.hardShareMax) return no('hard_cap');
+    return { reason: null, waitS: 0 };
+  }
+
+  /** 기어별 페이스: 이 플랜에 이미 있는 값을 우선 (오늘 날씨 반영), 없으면 체력 존에서 */
+  private gearPaceTable(): Record<Gear, number> {
+    const out = gearPaces(this.plan.fitness);
+    for (const s of this.plan.segments) {
+      if (s.gear && s.kind !== 'warmup' && s.kind !== 'cooldown') out[s.gear] = s.pace;
+    }
+    return out;
+  }
+
+  private lastT(): number {
+    return this.samples[this.samples.length - 1]?.t ?? 0;
+  }
+
   state(): LiveState {
     const last = this.samples[this.samples.length - 1] ?? { t: 0, d: 0 };
     const i = Math.min(this.seg, this.plan.segments.length - 1);
@@ -542,6 +696,7 @@ function cueStyle(type: CueType, data: Record<string, number | string>, voice: V
     case 'hr_high': return { tone: 'alert', mood: 'urgent', interrupt: true };
     case 'segment_start': case 'countdown': return { tone: 'info', mood: calm ? 'neutral' : 'hype', interrupt: true };
     case 'finish': return { tone: 'good', mood: calm ? 'neutral' : 'proud', interrupt: true };
+    case 'friend': return { tone: data.move === 'mercy' ? 'good' : 'alert', mood: calm ? 'neutral' : data.move === 'mercy' ? 'chill' : 'hype', interrupt: true };
     case 'adjusted': return { tone: 'info', mood: calm ? 'neutral' : 'chill', interrupt: false };
     default: return { mood: calm ? 'neutral' : 'chill', interrupt: false };
   }
