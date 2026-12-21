@@ -32,6 +32,7 @@ export default function RunDetail() {
       <View style={styles.pad}>
         <T w="heavy" size={26}>{run.mode === 'chaos' ? '미친 페이스 룰렛' : SESSION_LABEL[r.type]}</T>
         <Muted>{new Date(r.startedAt).toLocaleString('ko-KR')}</Muted>
+        <Button kind="go" title="인스타 스티커 만들기" onPress={() => router.push(`/sticker/${r.id}`)} />
         <View style={styles.row}>
           <Stat label="거리" value={(r.distanceM / 1000).toFixed(2)} unit="km" />
           <Stat label="시간" value={formatDuration(r.durationS)} />

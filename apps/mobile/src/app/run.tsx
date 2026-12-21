@@ -38,7 +38,7 @@ function Live({ session }: { session: RunSession }) {
     clearSession();
     await refreshRecords();
     router.back();
-    if (goTo) router.push(goTo as '/history/[id]');
+    if (goTo) router.push(goTo as '/history/[id]' | '/sticker/[id]');
   };
 
   const finish = async (effort?: Effort) => {
@@ -67,7 +67,8 @@ function Live({ session }: { session: RunSession }) {
               <Card style={{ gap: 6 }}>
                 {result.report.highlights.map((h, i) => <T key={i}>· {h}</T>)}
               </Card>
-              <Button kind="go" title="기록 보기" onPress={() => void close(`/history/${result.id}`)} />
+              <Button kind="go" title="인스타 스티커 만들기" onPress={() => void close(`/sticker/${result.id}`)} />
+              <Button title="기록 보기" onPress={() => void close(`/history/${result.id}`)} />
               <Button title="닫기" onPress={() => void close()} />
             </>
           )}

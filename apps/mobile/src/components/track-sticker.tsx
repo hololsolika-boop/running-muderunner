@@ -1,0 +1,151 @@
+import { formatDuration, formatPace, SESSION_LABEL } from '@mirun/pace-engine';
+import { routeArt, routeBox } from '@mirun/track-art';
+import { useMemo, type ComponentRef, type Ref } from 'react';
+import { StyleSheet, Text, View, type TextStyle } from 'react-native';
+import Svg, { Circle, G, Path } from 'react-native-svg';
+
+import type { SavedRun } from '@/lib/storage';
+import { font } from '@/lib/theme';
+
+/**
+ * 인스타 스토리용 투명 배경 스티커. 이 View를 그대로 PNG로 찍는다(react-native-view-shot).
+ * 배경색을 절대 넣지 않아야 투명하게 나온다. 미리보기 배경은 바깥 화면이 깐다.
+ *
+ * 경로는 실제 GPS 트랙을 북쪽이 위인 진짜 모양 그대로 그려서 러닝마다 모양이 다르다.
+ * 상자 높이도 코스 모양을 따라 바뀐다(동서로 긴 코스는 납작, 남북으로 긴 코스는 길쭉).
+ *
+ * 글꼴: Pretendard(한글), Barlow Condensed(숫자) 둘 다 OFL이라 상업 이용 가능.
+ * 이모지는 넣지 않는다(기기 이모지 폰트를 이미지로 구워 배포하지 않기 위해).
+ */
+export type StickerTheme = 'fire' | 'white' | 'ink';
+export type StickerLayout = 'full' | 'route';
+
+export const STICKER_WIDTH = 320;
+
+const THEMES: Record<StickerTheme, { route: string; text: string; sub: string; bubble: string; bubbleText: string; shadow: boolean }> = {
+  fire: { route: '#ff5a1f', text: '#ffffff', sub: 'rgba(255,255,255,0.86)', bubble: '#ff5a1f', bubbleText: '#ffffff', shadow: true },
+  white: { route: '#ffffff', text: '#ffffff', sub: 'rgba(255,255,255,0.86)', bubble: '#ffffff', bubbleText: '#121212', shadow: true },
+  ink: { route: '#121212', text: '#121212', sub: 'rgba(18,18,18,0.75)', bubble: '#121212', bubbleText: '#ffffff', shadow: false },
+};
+
+const SHADOW: TextStyle = { textShadowColor: 'rgba(0,0,0,0.45)', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 6 };
+
+export interface TrackStickerProps {
+  run: SavedRun;
+  theme: StickerTheme;
+  layout: StickerLayout;
+  /** null이면 멘트 말풍선을 뺀다 */
+  quote: string | null;
+  ref?: Ref<ComponentRef<typeof View>>;
+}
+
+export function TrackSticker({ run, theme, layout, quote, ref }: TrackStickerProps) {
+  const th = THEMES[theme];
+  const W = STICKER_WIDTH;
+  const r = run.record;
+  const km = r.distanceM / 1000;
+  const pace = km > 0 ? formatPace(r.durationS / km) : '-';
+  const time = formatDuration(r.durationS);
+  const title = run.mode === 'chaos' ? '미친 페이스 룰렛' : SESSION_LABEL[r.type];
+
+  const art = useMemo(() => {
+    const h = layout === 'route' ? routeBox(run.track, W, 220, 380) : routeBox(run.track, W, 150, 300);
+    return routeArt(run.track, { width: W, height: h, padding: 18 });
+  }, [run.track, layout, W]);
+
+  const txt = (style: TextStyle): TextStyle[] => [style, { color: th.text }, th.shadow ? SHADOW : {}];
+
+  return (
+    <View ref={ref} collapsable={false} style={[styles.root, { width: W }]}>
+      {art && (
+        <Svg width={art.width} height={art.height} viewBox={`0 0 ${art.width} ${art.height}`}>
+          {th.shadow && (
+            <G opacity={0.3}>
+              {art.paths.map((d, i) => <Path key={i} d={d} stroke="#000" strokeWidth={12} fill="none" strokeLinecap="round" strokeLinejoin="round" />)}
+            </G>
+          )}
+          {art.gaps.map((d, i) => (
+            <Path key={`g${i}`} d={d} stroke={th.route} strokeWidth={4} strokeDasharray="1 9" strokeLinecap="round" fill="none" />
+          ))}
+          {art.paths.map((d, i) => (
+            <Path key={i} d={d} stroke={th.route} strokeWidth={6.5} fill="none" strokeLinecap="round" strokeLinejoin="round" />
+          ))}
+          {!art.loop && <Circle cx={art.start.x} cy={art.start.y} r={6} fill={theme === 'ink' ? '#ffffff' : '#121212'} stroke={th.route} strokeWidth={3.5} />}
+          <Circle cx={art.end.x} cy={art.end.y} r={7.5} fill={th.route} stroke={theme === 'ink' ? '#ffffff' : '#121212'} strokeWidth={2.5} />
+        </Svg>
+      )}
+
+      {layout === 'full' ? (
+        <View style={styles.stats}>
+          <Text style={txt(styles.kicker)} numberOfLines={1}>{title.toUpperCase()}</Text>
+          <View style={styles.big}>
+            <Text style={txt(styles.bigNum)}>{km.toFixed(2)}</Text>
+            <Text style={txt(styles.bigUnit)}>km</Text>
+          </View>
+          <View style={styles.row}>
+            <Stat label="시간" value={time} style={txt} />
+            <Stat label="평균 페이스" value={pace} style={txt} />
+            {run.report.compliance > 0 && <Stat label="페이스 지킴" value={`${run.report.compliance}`} unit="점" style={txt} />}
+          </View>
+        </View>
+      ) : (
+        <Text style={[...txt(styles.oneLine), { marginTop: 6 }]} numberOfLines={1}>
+          {km.toFixed(2)}km  ·  {time}  ·  {pace}/km
+        </Text>
+      )}
+
+      {quote && (
+        <View style={styles.quoteWrap}>
+          <View style={[styles.tail, { backgroundColor: th.bubble }]} />
+          <View style={[styles.bubble, { backgroundColor: th.bubble }]}>
+            <Text style={[styles.quote, { color: th.bubbleText }]} numberOfLines={3} lineBreakStrategyIOS="hangul-word">{quote}</Text>
+          </View>
+        </View>
+      )}
+
+      <Text style={[...txt(styles.foot), { color: th.sub }]} numberOfLines={1}>
+        미친런닝  ·  {stamp(r.startedAt)}
+      </Text>
+    </View>
+  );
+}
+
+function Stat({ label, value, unit, style }: { label: string; value: string; unit?: string; style: (s: TextStyle) => TextStyle[] }) {
+  return (
+    <View style={{ flex: 1 }}>
+      <Text style={style(styles.label)} numberOfLines={1}>{label}</Text>
+      <Text style={style(styles.num)} numberOfLines={1}>
+        {value}
+        {/* 숫자 글꼴(Barlow)엔 한글이 없어서 단위는 Pretendard로 */}
+        {unit && <Text style={styles.unit}>{unit}</Text>}
+      </Text>
+    </View>
+  );
+}
+
+const DAYS = ['일', '월', '화', '수', '목', '금', '토'];
+function stamp(ms: number): string {
+  const d = new Date(ms);
+  const h = d.getHours();
+  const when = h < 5 ? '새벽' : h < 11 ? '아침' : h < 14 ? '점심' : h < 18 ? '오후' : h < 22 ? '저녁' : '밤';
+  return `${d.getMonth() + 1}월 ${d.getDate()}일 ${DAYS[d.getDay()]}요일 ${when}`;
+}
+
+const styles = StyleSheet.create({
+  root: { alignItems: 'stretch', paddingHorizontal: 4, paddingVertical: 6 },
+  stats: { paddingHorizontal: 14, marginTop: 2 },
+  kicker: { fontFamily: font.heavy, fontSize: 13, letterSpacing: 1.2 },
+  big: { flexDirection: 'row', alignItems: 'baseline', gap: 4 },
+  bigNum: { fontFamily: font.num, fontSize: 84, lineHeight: 88, letterSpacing: -1 },
+  bigUnit: { fontFamily: font.num, fontSize: 30, lineHeight: 34 },
+  row: { flexDirection: 'row', gap: 8, marginTop: 2 },
+  label: { fontFamily: font.semibold, fontSize: 12, lineHeight: 16 },
+  num: { fontFamily: font.num, fontSize: 32, lineHeight: 36 },
+  unit: { fontFamily: font.heavy, fontSize: 18 },
+  oneLine: { fontFamily: font.num, fontSize: 30, lineHeight: 34, textAlign: 'center' },
+  quoteWrap: { marginTop: 14, paddingHorizontal: 10 },
+  tail: { position: 'absolute', top: -6, left: 34, width: 16, height: 16, borderRadius: 3, transform: [{ rotate: '45deg' }] },
+  bubble: { borderRadius: 18, paddingHorizontal: 16, paddingVertical: 11 },
+  quote: { fontFamily: font.bold, fontSize: 17, lineHeight: 24 },
+  foot: { fontFamily: font.bold, fontSize: 12, lineHeight: 16, marginTop: 12, paddingHorizontal: 14, letterSpacing: 0.4 },
+});

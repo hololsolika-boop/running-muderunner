@@ -17,6 +17,8 @@ export interface SpokenLine {
   t: number;
   text: string;
   type: string;
+  /** 엔진의 감정 힌트. 스티커 멘트 고를 때 웃긴 말 가려내는 데 씀 */
+  mood?: string;
 }
 
 export interface SavedRun {

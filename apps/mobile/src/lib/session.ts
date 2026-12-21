@@ -195,7 +195,7 @@ export class RunSession {
   private handle(cues: Cue[]) {
     for (const c of cues) {
       this.lastCue = c;
-      if (c.speak) this.lines.push({ t: Math.round(c.t), text: c.text, type: c.type });
+      if (c.speak) this.lines.push({ t: Math.round(c.t), text: c.text, type: c.type, mood: c.mood });
       if (c.type === 'finish') this.planDone = true;
       if (c.type === 'too_fast' || c.type === 'too_slow') void Haptics.impactAsync(c.type === 'too_fast' ? Haptics.ImpactFeedbackStyle.Heavy : Haptics.ImpactFeedbackStyle.Medium).catch(() => undefined);
       else if (c.type === 'segment_start' || c.type === 'finish') void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => undefined);

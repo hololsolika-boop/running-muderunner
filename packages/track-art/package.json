@@ -1,0 +1,18 @@
+{
+  "name": "@mirun/track-art",
+  "version": "0.1.0",
+  "private": true,
+  "description": "러닝 GPS 트랙을 스티커용 SVG 경로로 바꾸고, 그날 제일 웃긴 코치 멘트를 고른다. 플랫폼 비의존 순수 TypeScript.",
+  "type": "module",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "license": "UNLICENSED",
+  "devDependencies": {
+    "typescript": "^5.6.3",
+    "vitest": "^2.1.8"
+  }
+}
