@@ -7,5 +7,7 @@ export * from './coach';
 export * from './chaos';
 export * from './corrector';
 export * as roast from './roast';
+export { CALM } from './calm';
+export * from './voice-script';
 export * from './engine';
 export { formatPace, formatDuration, spokenPace } from './util';
