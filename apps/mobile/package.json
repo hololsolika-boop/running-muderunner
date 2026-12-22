@@ -1,7 +1,7 @@
 {
   "name": "@mirun/mobile",
   "version": "1.0.0",
-  "main": "expo-router/entry",
+  "main": "index.ts",
   "dependencies": {
     "@expo/ui": "~58.2.0",
     "@mirun/pace-engine": "*",

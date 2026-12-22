@@ -44,17 +44,17 @@ jobs:
 
       - run: npm ci
 
-      - name: EAS Update에 올리기 (아이폰용)
+      - name: EAS Update에 올리기 (아이폰 Expo Go + 설치한 안드로이드 앱)
         working-directory: apps/mobile
         env:
           # EAS 서버가 40자 커밋 ID만 받아서 git 정보 없이 올린다
           EAS_NO_VCS: '1'
           EAS_PROJECT_ROOT: ${{ github.workspace }}
         run: |
-          eas update --branch main --platform ios --environment preview --non-interactive --json \
+          eas update --branch main --platform all --environment preview --non-interactive --json \
             --message "GitHub에서 올림 $(date -u +%F' '%H:%M)" > /tmp/update.json
           cat /tmp/update.json
-          GROUP=$(node -e "console.log(require('/tmp/update.json')[0].group)")
+          GROUP=$(node -e "const u=require('/tmp/update.json'); console.log((u.find(x=>x.platform==='ios')||u[0]).group)")
           PROJECT=$(node -e "console.log(require('./app.json').expo.extra.eas.projectId)")
           OWNER=$(node -e "console.log(require('./app.json').expo.owner)")
           {
