@@ -6,7 +6,7 @@ name: 아이폰 Expo Go로 올리기
 on:
   workflow_dispatch:
   push:
-    branches: [main, claude/project-thread-95vt68]   # main에 머지될 때마다 자동으로 올림
+    branches: [main]   # main에 머지될 때마다 자동으로 올림
 
 concurrency:
   group: iphone-expo-go
