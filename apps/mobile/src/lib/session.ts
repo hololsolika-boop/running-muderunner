@@ -1,0 +1,349 @@
+import * as Haptics from 'expo-haptics';
+import {
+  beatFor, createPaceEngine, GEAR_INFO, roast,
+  type BeatChoice, type Cue, type Effort, type FriendMove, type LiveCoach, type LiveState, type PaceEngine, type Plan, type RunRecord, type RunReport,
+} from '@mirun/pace-engine';
+
+import { BeatPlayer } from './beats';
+import { FriendRoom, friendEnabled, type FriendRoomInfo, type RunnerState } from './friend';
+
+import { distanceM, onFixes, requestPermissions, startTracking, stopTracking, type Fix, type TrackingMode } from './location';
+import { saveRun, type SavedRun, type Settings, type SpokenLine, type TrackPoint } from './storage';
+import { TtsSpeaker, type Speaker } from './voice';
+
+
+/**
+ * 러닝 한 번. 화면과 상관없이 살아 있어야 해서(화면 꺼짐·백그라운드) 모듈 싱글턴으로 둔다.
+ *
+ * GPS 점 → 거리 누적(튐·제자리 흔들림 거르기) → coach.push({t, d}) → 음성/진동.
+ * t는 일시정지를 뺀 경과 초. 백그라운드에서는 타이머가 안 돌기 때문에 GPS 점의 시각으로 t를 계산한다.
+ */
+export type RunStatus = 'ready' | 'running' | 'paused' | 'finished';
+
+export interface RunSnapshot {
+  status: RunStatus;
+  elapsedS: number;
+  distanceM: number;
+  live: LiveState;
+  track: TrackPoint[][];
+  lastCue: Cue | null;
+  trackingMode: TrackingMode | null;
+  /** GPS 신호가 약하거나 아직 못 잡음 */
+  gpsWeak: boolean;
+  planDone: boolean;
+  error?: string;
+  /** 기어별 비트 (꺼져 있으면 null) */
+  beat: BeatChoice | null;
+  /** 친구 조종 방 (안 열었으면 null) */
+  friend: FriendRoomInfo | null;
+  /** 친구 조종을 열 수 있는지 (미친 페이스 룰렛 + 서버 주소 설정됨) */
+  friendAvailable: boolean;
+  /** 마지막 친구 조종 (화면 표시용) */
+  lastFriend: { name: string; move: FriendMove; text: string } | null;
+}
+
+const MAX_ACCURACY_M = 35;
+const MAX_SPEED = 11; // m/s
+
+export class RunSession {
+  readonly plan: Plan;
+  readonly coach: LiveCoach;
+  readonly startedAt = Date.now();
+  readonly id = `${this.startedAt.toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+  private engine: PaceEngine;
+  private speaker: Speaker | null = null;
+  private status: RunStatus = 'ready';
+  private activeMs = 0;
+  private resumedAt = 0;
+  private dist = 0;
+  private lastFix: Fix | null = null;
+  private lastFixAt = 0;
+  private lastPushT = -1;
+  private track: TrackPoint[][] = [[]];
+  private lines: SpokenLine[] = [];
+  private lastCue: Cue | null = null;
+  private mode: TrackingMode | null = null;
+  private planDone = false;
+  private beats: BeatPlayer | null = null;
+  private room: FriendRoom | null = null;
+  private lastFriend: RunSnapshot['lastFriend'] = null;
+  private error?: string;
+  private ticker: ReturnType<typeof setInterval> | null = null;
+  private unsub: (() => void) | null = null;
+  private listeners = new Set<() => void>();
+  private snap: RunSnapshot;
+
+  constructor(plan: Plan, private settings: Settings, history: RunRecord[]) {
+    this.plan = plan;
+    this.engine = createPaceEngine(settings.profile, history);
+    this.coach = this.engine.coach(plan, {
+      voice: settings.voice === 'spicy' && !settings.adultConfirmed ? 'roast' : settings.voice,
+      corrector: { intervals: settings.intervals },
+      startHour: new Date().getHours(),
+    });
+    this.snap = this.makeSnapshot();
+  }
+
+  subscribe = (fn: () => void) => {
+    this.listeners.add(fn);
+    return () => { this.listeners.delete(fn); };
+  };
+
+  getSnapshot = () => this.snap;
+
+  async start(): Promise<void> {
+    if (this.status !== 'ready') return;
+    const perm = await requestPermissions();
+    if (!perm.ok) {
+      this.error = '위치 권한이 있어야 기록할 수 있어요. 설정에서 위치를 허용해 주세요.';
+      this.changed();
+      return;
+    }
+    if (this.settings.beats) {
+      this.beats = new BeatPlayer();
+      this.beats.init();
+    }
+    const tts = new TtsSpeaker({ earcons: this.settings.earcons, voiceId: this.settings.voiceId, onTalk: (on) => this.beats?.duck(on) });
+    this.speaker = tts;
+    await tts.init();
+    this.unsub = onFixes((fixes) => this.onFixes(fixes));
+    this.mode = await startTracking(perm.background);
+    this.status = 'running';
+    this.resumedAt = Date.now();
+    this.handle(this.coach.start());
+    this.ticker = setInterval(() => this.push(this.elapsedAt(Date.now())), 1000);
+    this.changed();
+  }
+
+  pause(): void {
+    if (this.status !== 'running') return;
+    this.activeMs += Date.now() - this.resumedAt;
+    this.status = 'paused';
+    this.beats?.pause();
+    this.lastFix = null;
+    this.track.push([]);
+    this.changed();
+  }
+
+  resume(): void {
+    if (this.status !== 'paused') return;
+    this.resumedAt = Date.now();
+    this.status = 'running';
+    this.beats?.resume();
+    this.changed();
+  }
+
+  /** 친구 조종 방을 열고 친구한테 보낼 링크를 돌려준다 */
+  openFriendRoom(): string | null {
+    if (!this.friendAvailable()) return null;
+    if (!this.room) {
+      this.room = new FriendRoom((move, name) => this.onFriendPress(move, name), () => this.changed());
+      this.room.open();
+    }
+    return this.room.info.link;
+  }
+
+  private friendAvailable() {
+    return this.plan.mode === 'chaos' && friendEnabled();
+  }
+
+  private onFriendPress(move: FriendMove, name: string): { ok: boolean; text: string } {
+    if (this.status !== 'running') return { ok: false, text: roast.FRIEND_REFUSAL.paused };
+    const res = this.coach.friend(move, name);
+    if (res.ok) {
+      this.lastFriend = { name, move, text: res.text };
+      this.handle(res.cues);
+    }
+    this.changed();
+    return { ok: res.ok, text: res.text };
+  }
+
+  /** 러닝 끝. 저장하고 결과를 돌려준다 */
+  async finish(effort?: Effort): Promise<{ saved: SavedRun; report: RunReport } | null> {
+    if (this.status === 'running') this.pause();
+    this.status = 'finished';
+    this.teardown();
+    this.changed();
+    if (this.dist < 50) return null; // 50m도 안 뛰었으면 저장 안 함
+    const { record, report } = this.engine.complete(this.coach, {
+      id: this.id,
+      startedAt: this.startedAt,
+      effort,
+      elevationGainM: Math.round(elevationGain(this.track)),
+    });
+    const saved: SavedRun = {
+      record,
+      report,
+      track: this.track.filter((s) => s.length > 0),
+      planType: this.plan.type,
+      mode: this.plan.mode,
+      voice: this.settings.voice,
+      lines: this.lines,
+    };
+    await saveRun(saved);
+    return { saved, report };
+  }
+
+  /** 저장 안 하고 버리기 */
+  discard(): void {
+    this.status = 'finished';
+    this.teardown();
+    this.changed();
+  }
+
+  private teardown() {
+    this.room?.end();
+    this.room = null;
+    this.beats?.stop();
+    this.beats = null;
+    if (this.ticker) clearInterval(this.ticker);
+    this.ticker = null;
+    this.unsub?.();
+    this.unsub = null;
+    void stopTracking();
+    this.speaker?.stop();
+    this.speaker = null;
+  }
+
+  private elapsedAt(ts: number): number {
+    if (this.status !== 'running') return this.activeMs / 1000;
+    return (this.activeMs + Math.max(0, ts - this.resumedAt)) / 1000;
+  }
+
+  private onFixes(fixes: Fix[]) {
+    if (this.status !== 'running') return;
+    for (const f of fixes) {
+      if (f.ts < this.resumedAt) continue;
+      this.lastFixAt = Date.now();
+      if (f.acc != null && f.acc > MAX_ACCURACY_M) continue;
+      const t = this.elapsedAt(f.ts);
+      const prev = this.lastFix;
+      if (prev) {
+        const dd = distanceM(prev, f);
+        const dt = (f.ts - prev.ts) / 1000;
+        if (dt <= 0) continue;
+        if (dd / dt > MAX_SPEED) continue; // GPS 튐
+        // 제자리 흔들림: 정확도에 비해 너무 조금 움직였으면 다음 점까지 모아서 본다
+        if (dd < Math.min(4, (f.acc ?? 10) * 0.25)) continue;
+        this.dist += dd;
+      }
+      this.lastFix = f;
+      this.track[this.track.length - 1]!.push({
+        lat: f.lat, lng: f.lng, t: Math.round(t * 10) / 10,
+        alt: f.alt ?? undefined, acc: f.acc != null ? Math.round(f.acc) : undefined,
+      });
+      this.push(t);
+    }
+    this.changed();
+  }
+
+  private push(t: number) {
+    if (this.status !== 'running') return;
+    if (t <= this.lastPushT) return;
+    this.lastPushT = t;
+    this.handle(this.coach.push({ t, d: this.dist }));
+    this.changed();
+  }
+
+  private handle(cues: Cue[]) {
+    for (const c of cues) {
+      this.lastCue = c;
+      if (c.speak) this.lines.push({ t: Math.round(c.t), text: c.text, type: c.type, mood: c.mood });
+      if (c.type === 'finish') this.planDone = true;
+      if (c.type === 'too_fast' || c.type === 'too_slow') void Haptics.impactAsync(c.type === 'too_fast' ? Haptics.ImpactFeedbackStyle.Heavy : Haptics.ImpactFeedbackStyle.Medium).catch(() => undefined);
+      else if (c.type === 'friend') void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning).catch(() => undefined);
+      else if (c.type === 'segment_start' || c.type === 'finish') void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => undefined);
+      this.speaker?.say(c);
+    }
+  }
+
+  private changed() {
+    this.snap = this.makeSnapshot();
+    this.syncBeat();
+    this.syncFriend();
+    this.listeners.forEach((fn) => fn());
+  }
+
+  private syncBeat() {
+    if (!this.beats || this.status !== 'running') return;
+    const live = this.snap.live;
+    this.beats.set(beatFor(live.segment, live.targetPace));
+    this.snap.beat = this.beats.choice;
+  }
+
+  private syncFriend() {
+    if (!this.room) return;
+    const live = this.snap.live;
+    const st = this.coach.friendStatus();
+    const why = (r: typeof st.attack) => (r ? roast.fill(roast.FRIEND_REFUSAL[r], { s: st.waitS }) : null);
+    const seg = live.segment;
+    const state: RunnerState = {
+      runner: this.settings.nickname.trim().slice(0, 12) || '러너',
+      status: this.status === 'ready' ? 'running' : this.status,
+      gear: seg.gear,
+      gearName: seg.gear ? GEAR_INFO[seg.gear].name : seg.label,
+      emoji: seg.gear ? GEAR_INFO[seg.gear].emoji : '',
+      targetPace: Math.round(live.targetPace),
+      currentPace: live.currentPace == null ? null : Math.round(live.currentPace),
+      distanceM: Math.round(this.dist),
+      elapsedS: Math.round(this.snap.elapsedS),
+      attack: why(st.attack),
+      mercy: why(st.mercy),
+      attacksLeft: st.attacksLeft,
+      mercyLeft: st.mercyLeft,
+      waitS: st.waitS,
+      bpm: this.beats?.choice?.bpm,
+    };
+    this.room.sendState(state);
+  }
+
+  private makeSnapshot(): RunSnapshot {
+    return {
+      status: this.status,
+      elapsedS: this.elapsedAt(Date.now()),
+      distanceM: this.dist,
+      live: this.coach.state(),
+      track: this.track,
+      lastCue: this.lastCue,
+      trackingMode: this.mode,
+      gpsWeak: this.status === 'running' && Date.now() - this.lastFixAt > 6000,
+      planDone: this.planDone,
+      error: this.error,
+      beat: this.beats?.choice ?? null,
+      friend: this.room ? { ...this.room.info } : null,
+      friendAvailable: this.friendAvailable(),
+      lastFriend: this.lastFriend,
+    };
+  }
+}
+
+/** 고도 누적 상승(m). GPS 고도는 흔들리니 3m 넘게 오른 것만 센다 */
+function elevationGain(track: TrackPoint[][]): number {
+  let gain = 0;
+  for (const seg of track) {
+    let base: number | undefined;
+    for (const p of seg) {
+      if (p.alt == null) continue;
+      if (base == null) { base = p.alt; continue; }
+      if (p.alt - base > 3) { gain += p.alt - base; base = p.alt; }
+      else if (base - p.alt > 3) base = p.alt;
+    }
+  }
+  return gain;
+}
+
+let current: RunSession | null = null;
+
+export function beginSession(plan: Plan, settings: Settings, history: RunRecord[]): RunSession {
+  current?.discard();
+  current = new RunSession(plan, settings, history);
+  return current;
+}
+
+export function getSession(): RunSession | null {
+  return current;
+}
+
+export function clearSession(): void {
+  current = null;
+}

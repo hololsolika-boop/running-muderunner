@@ -1,0 +1,21 @@
+{
+  "name": "@mirun/pace-engine",
+  "version": "0.1.0",
+  "private": true,
+  "description": "AI 페이스 엔진: 개인 러닝 기록으로 체력을 추정하고 오늘의 페이스 플랜과 실시간 코칭을 만든다. 플랫폼 비의존 순수 TypeScript.",
+  "type": "module",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "voice-script": "tsx scripts/export-voice-script.ts"
+  },
+  "license": "UNLICENSED",
+  "devDependencies": {
+    "tsx": "^4.23.16",
+    "typescript": "^5.6.3",
+    "vitest": "^2.1.8"
+  }
+}
