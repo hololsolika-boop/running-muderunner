@@ -9,6 +9,7 @@ import { ScrollView, Text, useColorScheme } from 'react-native';
 
 import { hydrate, useApp } from '@/lib/store';
 import { FONT_FILES } from '@/lib/theme';
+import { configureAudio } from '@/lib/voice';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -17,7 +18,7 @@ export default function RootLayout() {
   const [fontsLoaded] = useFonts(FONT_FILES);
   const { ready } = useApp();
 
-  useEffect(() => { void hydrate(); }, []);
+  useEffect(() => { void configureAudio(); void hydrate(); }, []);
   useEffect(() => { if (fontsLoaded && ready) void SplashScreen.hideAsync(); }, [fontsLoaded, ready]);
 
   if (!fontsLoaded || !ready) return null;

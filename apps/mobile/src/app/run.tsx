@@ -108,7 +108,7 @@ function Live({ session }: { session: RunSession }) {
 
   return (
     <View style={[styles.fill, { backgroundColor: c.bg }]}>
-      <RouteMap track={s.track} live style={styles.map} />
+      <RouteMap track={s.track} live here={s.here} style={styles.map} />
       <SafeAreaView edges={['bottom']} style={styles.panel}>
         <View style={styles.segHead}>
           <T w="bold" size={17} numberOfLines={1} style={{ flex: 1 }}>
@@ -148,7 +148,11 @@ function Live({ session }: { session: RunSession }) {
             {s.error ?? cue?.text ?? 'GPS 잡는 중…'}
           </T>
         </View>
-        {s.gpsWeak && <Muted>GPS 신호가 약해요. 하늘이 보이는 곳으로 가 주세요.</Muted>}
+        {s.gpsWeak && (
+          <Muted>
+            {s.here ? `GPS가 약해요${s.here.acc != null ? ` (오차 ±${Math.round(s.here.acc)}m)` : ''}. 실내에선 대략적인 위치만 보여요. 거리는 하늘이 보이는 곳에서 다시 재기 시작해요.` : 'GPS 잡는 중이에요. 하늘이 보이는 곳으로 가 주세요.'}
+          </Muted>
+        )}
         {s.trackingMode === 'foreground' && <Muted>이 기기에선 화면이 켜져 있어야 기록돼요.</Muted>}
         {s.planDone && <T w="bold" color={c.acc}>오늘 플랜 끝! 더 뛰어도 되고, 끝내도 돼요.</T>}
 

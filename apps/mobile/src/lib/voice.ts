@@ -50,6 +50,22 @@ export function toSpeech(text: string): string {
 }
 
 /** 한국어 음성 중 제일 자연스러운 것 (고품질 > 기본) */
+/**
+ * 사용자가 듣는 음악(스포티파이·유튜브 뮤직 등)을 절대 멈추거나 줄이지 않는다.
+ * - 'mixWithOthers': iOS는 다른 앱 소리와 섞어 재생, 안드로이드는 오디오 포커스를 아예 요청하지 않는다.
+ *   ('duckOthers'는 안드로이드에서 포커스를 가져가서 일부 음악 앱이 일시정지하고, iOS에선 러닝 내내 음악이 작아진다)
+ * - 코치 목소리(기기 TTS)는 포커스를 요청하지 않고 음악 위에 겹쳐 나온다.
+ * 앱 시작 때와 러닝 시작 때(비트·효과음보다 먼저) 부른다. 여러 번 불러도 된다.
+ */
+export async function configureAudio(): Promise<void> {
+  await setAudioModeAsync({
+    playsInSilentMode: true,
+    interruptionMode: 'mixWithOthers',
+    shouldPlayInBackground: true,
+    allowsRecording: false,
+  }).catch(() => undefined);
+}
+
 export async function pickKoreanVoice(): Promise<Speech.Voice | undefined> {
   try {
     const voices = (await Speech.getAvailableVoicesAsync()).filter((v) => v.language?.toLowerCase().startsWith('ko'));
@@ -83,12 +99,7 @@ export class TtsSpeaker implements Speaker {
   constructor(private opts: { earcons: boolean; voiceId?: string; onTalk?: (talking: boolean) => void }) {}
 
   async init(): Promise<void> {
-    await setAudioModeAsync({
-      playsInSilentMode: true,
-      // 음악은 끄지 않고 말할 때만 살짝 줄인다
-      interruptionMode: 'duckOthers',
-      shouldPlayInBackground: true,
-    }).catch(() => undefined);
+    await configureAudio();
     if (this.opts.earcons) {
       for (const [tone, src] of Object.entries(TONES) as [CueTone, number][]) {
         try { this.players.set(tone, createAudioPlayer(src)); } catch { /* 효과음 없이 */ }
@@ -148,6 +159,8 @@ export class TtsSpeaker implements Speaker {
       Speech.speak(toSpeech(cue.text), {
         language: 'ko-KR',
         voice: this.voiceId,
+        // iOS: 앱 오디오 세션(mixWithOthers)을 그대로 써서 음악을 끊지 않는다
+        useApplicationAudioSession: true,
         rate: p.rate,
         pitch: p.pitch,
         onDone: done,
