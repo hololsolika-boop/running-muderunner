@@ -1,0 +1,51 @@
+import { GEAR_INFO } from '../chaos';
+import type { Gear } from '../types';
+import { spokenPace } from '../util';
+import type { VoiceClip } from './types';
+
+/**
+ * 대사 앞뒤에 붙는 숫자 안내. 세 말투가 같이 쓰도록 '~요'도 '~해'도 아닌 짧은 명사형으로 둔다.
+ * 숫자는 미리 녹음한 클립을 이어 붙인다 (내비게이션 방식). 범위를 벗어나면 clips가 null이고, 그 말은 기기 음성으로 읽는다.
+ */
+export interface Info { text: string; clips: VoiceClip[] | null }
+
+/** 녹음할 숫자 범위 */
+export const NUM_RANGE = { min: [2, 15], sec: [1, 59], km: [1, 42] } as const;
+
+/** 숫자 옆에 붙는 고정 안내 (id → 읽을 말) */
+export const INFO_CLIPS = {
+  'info.target': '목표',
+  'info.average': '완주! 평균',
+  'info.than_target': '목표보다',
+  'info.faster': '빠름',
+  'info.after': '뒤',
+} as const;
+const c = (id: keyof typeof INFO_CLIPS): VoiceClip => ({ id });
+
+const num = (kind: keyof typeof NUM_RANGE, n: number): VoiceClip[] | null => {
+  const [lo, hi] = NUM_RANGE[kind];
+  return Number.isInteger(n) && n >= lo && n <= hi ? [{ id: `num.${kind}.${n}` }] : null;
+};
+const join = (...xs: Array<VoiceClip[] | null>): VoiceClip[] | null => (xs.some((x) => !x) ? null : xs.flatMap((x) => x!));
+
+function pace(sec: number): VoiceClip[] | null {
+  const s = Math.round(sec);
+  return join(num('min', Math.floor(s / 60)), s % 60 ? num('sec', s % 60) : []);
+}
+
+export const INFO = {
+  target: (p: number): Info => ({ text: `목표 ${spokenPace(p)}.`, clips: join([c('info.target')], pace(p)) }),
+  finish: (avg: number): Info => ({ text: `완주! 평균 ${spokenPace(avg)}.`, clips: join([c('info.average')], pace(avg)) }),
+  split: (km: number, p: number): Info => ({ text: `${km}킬로. ${spokenPace(p)}.`, clips: join(num('km', km), pace(p)) }),
+  /** 1분 넘게 빠르면 숫자가 의미 없어서 안 붙인다 */
+  faster: (s: number): Info | null =>
+    s >= 1 && s <= 59 ? { text: `목표보다 ${s}초 빠름.`, clips: join([c('info.than_target')], num('sec', s), [c('info.faster')]) } : null,
+  countdown: (s: number, next: { gear?: Gear; label: string }): Info => {
+    const name = next.gear ? GEAR_INFO[next.gear].name : next.label;
+    return { text: `${s}초 뒤, ${name}.`, clips: join(num('sec', s), [c('info.after')], next.gear ? [{ id: `name.gear.${next.gear}` }] : null) };
+  },
+  friend: (name: string, mercy: boolean): Info => {
+    const text = `${name}의 ${mercy ? '선물' : '공격'}!`;
+    return { text, clips: [{ tts: text }] };
+  },
+};

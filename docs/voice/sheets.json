@@ -1,0 +1,7723 @@
+[
+ {
+  "no": "01",
+  "pack": "기본 세트",
+  "voice": "roast",
+  "voiceName": "기본(놀림)",
+  "priority": 1,
+  "lines": [
+   {
+    "id": "base.roast.slow_warn.01",
+    "text": "팔을 조금만 더 흔들어 봐. 다리는 팔 따라온다.",
+    "when": "느려지기 시작했을 때 첫마디",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.roast.slow_warn.02",
+    "text": "보폭 말고 발을 자주 굴러 봐. 그게 더 쉬워.",
+    "when": "느려지기 시작했을 때 첫마디",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.roast.slow_warn.03",
+    "text": "다음 가로등까지만 살짝 올려 보자.",
+    "when": "느려지기 시작했을 때 첫마디",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.roast.slow_warn.04",
+    "text": "시선 들어 봐. 멀리 보면 몸이 앞으로 간다.",
+    "when": "느려지기 시작했을 때 첫마디",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.roast.slow_warn.05",
+    "text": "어깨에 힘 들어갔지? 툭 내리고 다시 가자.",
+    "when": "느려지기 시작했을 때 첫마디",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.roast.slow_warn.06",
+    "text": "숨 한 번 크게 내쉬고, 조금만 당겨 볼까.",
+    "when": "느려지기 시작했을 때 첫마디",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.roast.slow_warn.07",
+    "text": "내가 뒤에서 손바닥으로 살짝 밀어 줄게. 간다.",
+    "when": "느려지기 시작했을 때 첫마디",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.roast.slow_warn.08",
+    "text": "조금만 올리자. 딱 열 걸음만 같이.",
+    "when": "느려지기 시작했을 때 첫마디",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.roast.slow_warn.09",
+    "text": "좋아하는 노래 후렴 나왔다고 생각하고 가 보자.",
+    "when": "느려지기 시작했을 때 첫마디",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.roast.slow_warn.10",
+    "text": "저 앞에 붕어빵 트럭 있다고 치고, 조금만 빨리.",
+    "when": "느려지기 시작했을 때 첫마디",
+    "mood": "신나게",
+    "short": false
+   }
+  ]
+ },
+ {
+  "no": "02",
+  "pack": "기본 세트",
+  "voice": "roast",
+  "voiceName": "기본(놀림)",
+  "priority": 1,
+  "lines": [
+   {
+    "id": "base.roast.slow_warn.11",
+    "text": "여기 살짝만 올리면 리듬 돌아온다. 가자.",
+    "when": "느려지기 시작했을 때 첫마디",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.roast.slow_warn.12",
+    "text": "손을 주머니 옆까지 쭉 당겨 봐. 속도 붙는다.",
+    "when": "느려지기 시작했을 때 첫마디",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.roast.slow_warn.13",
+    "text": "언덕이면 괜찮아. 힘만 비슷하게 유지해.",
+    "when": "느려지기 시작했을 때 첫마디",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.roast.slow_warn.14",
+    "text": "몸을 아주 살짝 앞으로. 중력도 좀 써먹자.",
+    "when": "느려지기 시작했을 때 첫마디",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.roast.slow_warn.15",
+    "text": "발소리를 조금 더 빠르게. 탁탁탁탁.",
+    "when": "느려지기 시작했을 때 첫마디",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.roast.slow_warn.16",
+    "text": "바람이 뒤에서 분다고 생각해. 안 불어도.",
+    "when": "느려지기 시작했을 때 첫마디",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.roast.slow_warn.17",
+    "text": "턱 살짝 당기고, 가슴 펴고, 가 보자.",
+    "when": "느려지기 시작했을 때 첫마디",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.roast.slow_warn.18",
+    "text": "잠깐 딴생각했지? 나도. 다시 가자.",
+    "when": "느려지기 시작했을 때 첫마디",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.roast.slow_warn.19",
+    "text": "지금 살짝만 당기면 금방 붙는다.",
+    "when": "느려지기 시작했을 때 첫마디",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.roast.slow_warn.20",
+    "text": "발을 멀리 뻗지 말고 몸 바로 밑에 놔 봐. 훨씬 가벼워.",
+    "when": "느려지기 시작했을 때 첫마디",
+    "mood": "신나게",
+    "short": false
+   }
+  ]
+ },
+ {
+  "no": "03",
+  "pack": "기본 세트",
+  "voice": "roast",
+  "voiceName": "기본(놀림)",
+  "priority": 1,
+  "lines": [
+   {
+    "id": "base.roast.slow_warn_again.01",
+    "text": "오늘은 좀 무거운 날인가 보다. 그럴 수 있어. 되는 만큼만.",
+    "when": "오늘 여러 번 느려졌을 때 (다독이기)",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.slow_warn_again.02",
+    "text": "힘들면 이대로 가도 돼. 멈추지만 않으면 돼.",
+    "when": "오늘 여러 번 느려졌을 때 (다독이기)",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.slow_warn_again.03",
+    "text": "몸이 하는 말이 내 말보다 먼저야. 편한 만큼만 올려.",
+    "when": "오늘 여러 번 느려졌을 때 (다독이기)",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.slow_warn_again.04",
+    "text": "컨디션은 날씨 같은 거야. 오늘은 흐림. 그래도 나왔잖아.",
+    "when": "오늘 여러 번 느려졌을 때 (다독이기)",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.slow_warn_again.05",
+    "text": "목표는 내가 맞출게. 너는 숨만 맞춰.",
+    "when": "오늘 여러 번 느려졌을 때 (다독이기)",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.slow_warn_again.06",
+    "text": "느린 날도 기록이야. 안 뛴 날보다 훨씬 멀리 왔어.",
+    "when": "오늘 여러 번 느려졌을 때 (다독이기)",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.slow_warn_again.07",
+    "text": "숨이 급하면 먼저 숨부터. 페이스는 어디 안 가.",
+    "when": "오늘 여러 번 느려졌을 때 (다독이기)",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.slow_warn_again.08",
+    "text": "괜찮아. 다음 구간에서 다시 해 보자.",
+    "when": "오늘 여러 번 느려졌을 때 (다독이기)",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.slow_warn_again.09",
+    "text": "지금 힘든 거 다 알아. 열 걸음만 세어 볼까.",
+    "when": "오늘 여러 번 느려졌을 때 (다독이기)",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.slow_warn_again.10",
+    "text": "오늘 여기까지 온 것도 네 다리야. 고마운 다리지.",
+    "when": "오늘 여러 번 느려졌을 때 (다독이기)",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.slow_warn_again.11",
+    "text": "걷고 싶으면 잠깐 걸어. 나 안 도망가.",
+    "when": "오늘 여러 번 느려졌을 때 (다독이기)",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.slow_warn_again.12",
+    "text": "잘 버티고 있어. 리듬만 놓지 말자.",
+    "when": "오늘 여러 번 느려졌을 때 (다독이기)",
+    "mood": "느긋하게",
+    "short": false
+   }
+  ]
+ },
+ {
+  "no": "04",
+  "pack": "기본 세트",
+  "voice": "roast",
+  "voiceName": "기본(놀림)",
+  "priority": 1,
+  "lines": [
+   {
+    "id": "base.roast.slow_mild.01",
+    "text": "살짝만 더.",
+    "when": "아직 살짝 느릴 때",
+    "mood": "신나게",
+    "short": true
+   },
+   {
+    "id": "base.roast.slow_mild.02",
+    "text": "한 뼘만 당기자.",
+    "when": "아직 살짝 느릴 때",
+    "mood": "신나게",
+    "short": true
+   },
+   {
+    "id": "base.roast.slow_mild.03",
+    "text": "거의 맞아. 조금만.",
+    "when": "아직 살짝 느릴 때",
+    "mood": "신나게",
+    "short": true
+   },
+   {
+    "id": "base.roast.slow_mild.04",
+    "text": "반 발짝만 더.",
+    "when": "아직 살짝 느릴 때",
+    "mood": "신나게",
+    "short": true
+   },
+   {
+    "id": "base.roast.slow_mild.05",
+    "text": "팔 조금 더.",
+    "when": "아직 살짝 느릴 때",
+    "mood": "신나게",
+    "short": true
+   },
+   {
+    "id": "base.roast.slow_mild.06",
+    "text": "발만 살짝 빠르게.",
+    "when": "아직 살짝 느릴 때",
+    "mood": "신나게",
+    "short": true
+   },
+   {
+    "id": "base.roast.slow_mild.07",
+    "text": "조금만 올려 볼까.",
+    "when": "아직 살짝 느릴 때",
+    "mood": "신나게",
+    "short": true
+   },
+   {
+    "id": "base.roast.slow_mild.08",
+    "text": "시선 멀리, 조금 더.",
+    "when": "아직 살짝 느릴 때",
+    "mood": "신나게",
+    "short": true
+   },
+   {
+    "id": "base.roast.slow_mild.09",
+    "text": "톡톡톡, 가볍게.",
+    "when": "아직 살짝 느릴 때",
+    "mood": "신나게",
+    "short": true
+   },
+   {
+    "id": "base.roast.slow_mild.10",
+    "text": "아주 조금이야.",
+    "when": "아직 살짝 느릴 때",
+    "mood": "신나게",
+    "short": true
+   },
+   {
+    "id": "base.roast.slow_mild.11",
+    "text": "살짝 밀어 줄게.",
+    "when": "아직 살짝 느릴 때",
+    "mood": "신나게",
+    "short": true
+   },
+   {
+    "id": "base.roast.slow_mild.12",
+    "text": "한 칸만 더.",
+    "when": "아직 살짝 느릴 때",
+    "mood": "신나게",
+    "short": true
+   },
+   {
+    "id": "base.roast.slow_mild.13",
+    "text": "리듬만 조금 빠르게.",
+    "when": "아직 살짝 느릴 때",
+    "mood": "신나게",
+    "short": true
+   },
+   {
+    "id": "base.roast.slow_mild.14",
+    "text": "딱 요만큼만 더.",
+    "when": "아직 살짝 느릴 때",
+    "mood": "신나게",
+    "short": true
+   }
+  ]
+ },
+ {
+  "no": "05",
+  "pack": "기본 세트",
+  "voice": "roast",
+  "voiceName": "기본(놀림)",
+  "priority": 1,
+  "lines": [
+   {
+    "id": "base.roast.slow_medium.01",
+    "text": "팔 흔들고, 가자!",
+    "when": "아직 좀 느릴 때",
+    "mood": "신나게",
+    "short": true
+   },
+   {
+    "id": "base.roast.slow_medium.02",
+    "text": "조금 당겨 보자.",
+    "when": "아직 좀 느릴 때",
+    "mood": "신나게",
+    "short": true
+   },
+   {
+    "id": "base.roast.slow_medium.03",
+    "text": "발 자주 굴러!",
+    "when": "아직 좀 느릴 때",
+    "mood": "신나게",
+    "short": true
+   },
+   {
+    "id": "base.roast.slow_medium.04",
+    "text": "자, 리듬 올리고!",
+    "when": "아직 좀 느릴 때",
+    "mood": "신나게",
+    "short": true
+   },
+   {
+    "id": "base.roast.slow_medium.05",
+    "text": "저기까지만 가 보자.",
+    "when": "아직 좀 느릴 때",
+    "mood": "신나게",
+    "short": true
+   },
+   {
+    "id": "base.roast.slow_medium.06",
+    "text": "열 걸음만 같이!",
+    "when": "아직 좀 느릴 때",
+    "mood": "신나게",
+    "short": true
+   },
+   {
+    "id": "base.roast.slow_medium.07",
+    "text": "몸 살짝 앞으로.",
+    "when": "아직 좀 느릴 때",
+    "mood": "신나게",
+    "short": true
+   },
+   {
+    "id": "base.roast.slow_medium.08",
+    "text": "하나 둘, 하나 둘!",
+    "when": "아직 좀 느릴 때",
+    "mood": "신나게",
+    "short": true
+   },
+   {
+    "id": "base.roast.slow_medium.09",
+    "text": "어깨 풀고 다시!",
+    "when": "아직 좀 느릴 때",
+    "mood": "신나게",
+    "short": true
+   },
+   {
+    "id": "base.roast.slow_medium.10",
+    "text": "할 수 있다, 가자.",
+    "when": "아직 좀 느릴 때",
+    "mood": "신나게",
+    "short": true
+   },
+   {
+    "id": "base.roast.slow_medium.11",
+    "text": "숨 내쉬고, 간다!",
+    "when": "아직 좀 느릴 때",
+    "mood": "신나게",
+    "short": true
+   },
+   {
+    "id": "base.roast.slow_medium.12",
+    "text": "무릎 조금만 더!",
+    "when": "아직 좀 느릴 때",
+    "mood": "신나게",
+    "short": true
+   },
+   {
+    "id": "base.roast.slow_medium.13",
+    "text": "나랑 같이 올리자.",
+    "when": "아직 좀 느릴 때",
+    "mood": "신나게",
+    "short": true
+   },
+   {
+    "id": "base.roast.slow_medium.14",
+    "text": "천천히 다시 붙자.",
+    "when": "아직 좀 느릴 때",
+    "mood": "신나게",
+    "short": true
+   }
+  ]
+ },
+ {
+  "no": "06",
+  "pack": "기본 세트",
+  "voice": "roast",
+  "voiceName": "기본(놀림)",
+  "priority": 1,
+  "lines": [
+   {
+    "id": "base.roast.slow_severe.01",
+    "text": "괜찮아, 천천히 올려.",
+    "when": "많이 느릴 때",
+    "mood": "느긋하게",
+    "short": true
+   },
+   {
+    "id": "base.roast.slow_severe.02",
+    "text": "힘들면 말 안 할게.",
+    "when": "많이 느릴 때",
+    "mood": "느긋하게",
+    "short": true
+   },
+   {
+    "id": "base.roast.slow_severe.03",
+    "text": "숨부터 고르고 가자.",
+    "when": "많이 느릴 때",
+    "mood": "느긋하게",
+    "short": true
+   },
+   {
+    "id": "base.roast.slow_severe.04",
+    "text": "다시 시동 걸자!",
+    "when": "많이 느릴 때",
+    "mood": "느긋하게",
+    "short": true
+   },
+   {
+    "id": "base.roast.slow_severe.05",
+    "text": "한 걸음씩 올리자.",
+    "when": "많이 느릴 때",
+    "mood": "느긋하게",
+    "short": true
+   },
+   {
+    "id": "base.roast.slow_severe.06",
+    "text": "안 멈춘 게 어디야.",
+    "when": "많이 느릴 때",
+    "mood": "느긋하게",
+    "short": true
+   },
+   {
+    "id": "base.roast.slow_severe.07",
+    "text": "여기서 다시 출발!",
+    "when": "많이 느릴 때",
+    "mood": "느긋하게",
+    "short": true
+   },
+   {
+    "id": "base.roast.slow_severe.08",
+    "text": "팔부터 살살 흔들어.",
+    "when": "많이 느릴 때",
+    "mood": "느긋하게",
+    "short": true
+   },
+   {
+    "id": "base.roast.slow_severe.09",
+    "text": "편한 만큼만 더.",
+    "when": "많이 느릴 때",
+    "mood": "느긋하게",
+    "short": true
+   },
+   {
+    "id": "base.roast.slow_severe.10",
+    "text": "잠깐 쉬어도 돼.",
+    "when": "많이 느릴 때",
+    "mood": "느긋하게",
+    "short": true
+   },
+   {
+    "id": "base.roast.slow_severe.11",
+    "text": "너 아직 살아 있다!",
+    "when": "많이 느릴 때",
+    "mood": "느긋하게",
+    "short": true
+   },
+   {
+    "id": "base.roast.slow_severe.12",
+    "text": "급할 거 없어, 올려.",
+    "when": "많이 느릴 때",
+    "mood": "느긋하게",
+    "short": true
+   },
+   {
+    "id": "base.roast.slow_severe.13",
+    "text": "짧게 끊어서 가자.",
+    "when": "많이 느릴 때",
+    "mood": "느긋하게",
+    "short": true
+   },
+   {
+    "id": "base.roast.slow_severe.14",
+    "text": "다음 나무까지만!",
+    "when": "많이 느릴 때",
+    "mood": "느긋하게",
+    "short": true
+   }
+  ]
+ },
+ {
+  "no": "07",
+  "pack": "기본 세트",
+  "voice": "roast",
+  "voiceName": "기본(놀림)",
+  "priority": 1,
+  "lines": [
+   {
+    "id": "base.roast.slow_closing.01",
+    "text": "온다 온다, 조금만!",
+    "when": "느렸다가 목표에 가까워지는 중",
+    "mood": "신나게",
+    "short": true
+   },
+   {
+    "id": "base.roast.slow_closing.02",
+    "text": "그렇지, 붙는다!",
+    "when": "느렸다가 목표에 가까워지는 중",
+    "mood": "신나게",
+    "short": true
+   },
+   {
+    "id": "base.roast.slow_closing.03",
+    "text": "좋아, 그대로 쭉!",
+    "when": "느렸다가 목표에 가까워지는 중",
+    "mood": "신나게",
+    "short": true
+   },
+   {
+    "id": "base.roast.slow_closing.04",
+    "text": "오, 살아났다!",
+    "when": "느렸다가 목표에 가까워지는 중",
+    "mood": "신나게",
+    "short": true
+   },
+   {
+    "id": "base.roast.slow_closing.05",
+    "text": "거의 다 왔어!",
+    "when": "느렸다가 목표에 가까워지는 중",
+    "mood": "신나게",
+    "short": true
+   },
+   {
+    "id": "base.roast.slow_closing.06",
+    "text": "그 느낌이야, 더!",
+    "when": "느렸다가 목표에 가까워지는 중",
+    "mood": "신나게",
+    "short": true
+   },
+   {
+    "id": "base.roast.slow_closing.07",
+    "text": "이거지, 조금만 더!",
+    "when": "느렸다가 목표에 가까워지는 중",
+    "mood": "신나게",
+    "short": true
+   },
+   {
+    "id": "base.roast.slow_closing.08",
+    "text": "속도 붙었다!",
+    "when": "느렸다가 목표에 가까워지는 중",
+    "mood": "신나게",
+    "short": true
+   },
+   {
+    "id": "base.roast.slow_closing.09",
+    "text": "바로 그거야!",
+    "when": "느렸다가 목표에 가까워지는 중",
+    "mood": "신나게",
+    "short": true
+   },
+   {
+    "id": "base.roast.slow_closing.10",
+    "text": "올라온다, 좋다!",
+    "when": "느렸다가 목표에 가까워지는 중",
+    "mood": "신나게",
+    "short": true
+   }
+  ]
+ },
+ {
+  "no": "08",
+  "pack": "기본 세트",
+  "voice": "roast",
+  "voiceName": "기본(놀림)",
+  "priority": 1,
+  "lines": [
+   {
+    "id": "base.roast.slow_overshoot.01",
+    "text": "너무 풀었다, 살짝만.",
+    "when": "늦추다가 너무 느려졌을 때",
+    "mood": "느긋하게",
+    "short": true
+   },
+   {
+    "id": "base.roast.slow_overshoot.02",
+    "text": "조금만 다시 올려.",
+    "when": "늦추다가 너무 느려졌을 때",
+    "mood": "느긋하게",
+    "short": true
+   },
+   {
+    "id": "base.roast.slow_overshoot.03",
+    "text": "중간쯤이 좋아.",
+    "when": "늦추다가 너무 느려졌을 때",
+    "mood": "느긋하게",
+    "short": true
+   },
+   {
+    "id": "base.roast.slow_overshoot.04",
+    "text": "반만 되돌리자.",
+    "when": "늦추다가 너무 느려졌을 때",
+    "mood": "느긋하게",
+    "short": true
+   },
+   {
+    "id": "base.roast.slow_overshoot.05",
+    "text": "살짝 넘어왔어.",
+    "when": "늦추다가 너무 느려졌을 때",
+    "mood": "느긋하게",
+    "short": true
+   },
+   {
+    "id": "base.roast.slow_overshoot.06",
+    "text": "아까랑 딱 중간.",
+    "when": "늦추다가 너무 느려졌을 때",
+    "mood": "느긋하게",
+    "short": true
+   },
+   {
+    "id": "base.roast.slow_overshoot.07",
+    "text": "브레이크 떼고, 살살.",
+    "when": "늦추다가 너무 느려졌을 때",
+    "mood": "느긋하게",
+    "short": true
+   },
+   {
+    "id": "base.roast.slow_overshoot.08",
+    "text": "조금만 다시 가자.",
+    "when": "늦추다가 너무 느려졌을 때",
+    "mood": "느긋하게",
+    "short": true
+   }
+  ]
+ },
+ {
+  "no": "09",
+  "pack": "기본 세트",
+  "voice": "roast",
+  "voiceName": "기본(놀림)",
+  "priority": 1,
+  "lines": [
+   {
+    "id": "base.roast.fast_warn.01",
+    "text": "신난 건 알겠는데, 뒤에 재밌는 거 남아 있어. 아껴.",
+    "when": "너무 빠를 때 첫마디",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.fast_warn.02",
+    "text": "지금 힘은 저금해 두자. 이따 꺼내 써.",
+    "when": "너무 빠를 때 첫마디",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.fast_warn.03",
+    "text": "진정해. 아무도 안 쫓아와. 아직은.",
+    "when": "너무 빠를 때 첫마디",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.fast_warn.04",
+    "text": "3분 뒤의 네가 살살 하래.",
+    "when": "너무 빠를 때 첫마디",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.fast_warn.05",
+    "text": "다리가 신났네. 목줄 살짝 당겨.",
+    "when": "너무 빠를 때 첫마디",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.fast_warn.06",
+    "text": "멋있는데, 조금만 덜 멋있게 가자.",
+    "when": "너무 빠를 때 첫마디",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.fast_warn.07",
+    "text": "속도위반 딱지 끊기 전에 살짝 줄여.",
+    "when": "너무 빠를 때 첫마디",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.fast_warn.08",
+    "text": "좋은 다리다. 오래 쓰게 조금만 풀어.",
+    "when": "너무 빠를 때 첫마디",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.fast_warn.09",
+    "text": "앞에 아무것도 없어. 천천히 가도 안 없어져.",
+    "when": "너무 빠를 때 첫마디",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.fast_warn.10",
+    "text": "보폭을 살짝 줄여 봐. 숨이 편해질 거야.",
+    "when": "너무 빠를 때 첫마디",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.fast_warn.11",
+    "text": "엔진 좋다는 거 알았으니까 이제 내려.",
+    "when": "너무 빠를 때 첫마디",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.fast_warn.12",
+    "text": "이 속도는 마지막에 쓰자. 그때가 훨씬 멋있어.",
+    "when": "너무 빠를 때 첫마디",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.fast_warn.13",
+    "text": "숨소리 먼저 챙기자. 한 박자 늦춰.",
+    "when": "너무 빠를 때 첫마디",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.fast_warn.14",
+    "text": "지금 과속 카메라 지나갔다. 웃고, 줄여.",
+    "when": "너무 빠를 때 첫마디",
+    "mood": "느긋하게",
+    "short": false
+   }
+  ]
+ },
+ {
+  "no": "10",
+  "pack": "기본 세트",
+  "voice": "roast",
+  "voiceName": "기본(놀림)",
+  "priority": 1,
+  "lines": [
+   {
+    "id": "base.roast.fast_warn_easy.01",
+    "text": "지금은 쉬는 시간이야. 쉬는 것도 열심히 해 줘.",
+    "when": "쉬는 구간인데 빠를 때 첫마디",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.fast_warn_easy.02",
+    "text": "쉬라고 줬더니 또 일하네. 천천히.",
+    "when": "쉬는 구간인데 빠를 때 첫마디",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.fast_warn_easy.03",
+    "text": "충전하라니까 왜 방전하고 있어. 늦춰.",
+    "when": "쉬는 구간인데 빠를 때 첫마디",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.fast_warn_easy.04",
+    "text": "여기서 쉬어야 다음에 날아간다. 살살.",
+    "when": "쉬는 구간인데 빠를 때 첫마디",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.fast_warn_easy.05",
+    "text": "아무도 안 보니까 느려도 돼. 나만 봐.",
+    "when": "쉬는 구간인데 빠를 때 첫마디",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.fast_warn_easy.06",
+    "text": "산책 나온 척해 봐. 연기 연습이야.",
+    "when": "쉬는 구간인데 빠를 때 첫마디",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.fast_warn_easy.07",
+    "text": "커피 들고 있다고 생각해. 쏟으면 안 돼.",
+    "when": "쉬는 구간인데 빠를 때 첫마디",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.fast_warn_easy.08",
+    "text": "심장한테 휴가 줬는데 부르면 안 되지.",
+    "when": "쉬는 구간인데 빠를 때 첫마디",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.fast_warn_easy.09",
+    "text": "느리게 뛰는 것도 기술이야. 지금 배울 시간.",
+    "when": "쉬는 구간인데 빠를 때 첫마디",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.fast_warn_easy.10",
+    "text": "슬리퍼 신었다고 생각하고, 벗겨지지 않게 살살.",
+    "when": "쉬는 구간인데 빠를 때 첫마디",
+    "mood": "느긋하게",
+    "short": false
+   }
+  ]
+ },
+ {
+  "no": "11",
+  "pack": "기본 세트",
+  "voice": "roast",
+  "voiceName": "기본(놀림)",
+  "priority": 1,
+  "lines": [
+   {
+    "id": "base.roast.fast_warn_warmup.01",
+    "text": "아직 워밍업이야. 천천히, 몸이 놀란다.",
+    "when": "워밍업인데 빠를 때 첫마디",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.fast_warn_warmup.02",
+    "text": "워밍업인데 혼자 결승전이네. 살살 가자.",
+    "when": "워밍업인데 빠를 때 첫마디",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.fast_warn_warmup.03",
+    "text": "무릎이 아직 잠옷 입고 있어. 천천히.",
+    "when": "워밍업인데 빠를 때 첫마디",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.fast_warn_warmup.04",
+    "text": "시작이 빠르면 끝이 길어져. 지금은 살살.",
+    "when": "워밍업인데 빠를 때 첫마디",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.fast_warn_warmup.05",
+    "text": "밥도 뜸 들여야 맛있어. 조금만 천천히.",
+    "when": "워밍업인데 빠를 때 첫마디",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.fast_warn_warmup.06",
+    "text": "근육이 이제 눈 떴어. 세수할 시간은 줘야지.",
+    "when": "워밍업인데 빠를 때 첫마디",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.fast_warn_warmup.07",
+    "text": "예열 중. 오븐 문 열지 마. 천천히.",
+    "when": "워밍업인데 빠를 때 첫마디",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.fast_warn_warmup.08",
+    "text": "힘 좋은 거 알아. 조금만 있다가 보여 줘.",
+    "when": "워밍업인데 빠를 때 첫마디",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.fast_warn_warmup.09",
+    "text": "첫 5분은 느린 사람이 고수야.",
+    "when": "워밍업인데 빠를 때 첫마디",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.fast_warn_warmup.10",
+    "text": "몸 풀 때 아낀 힘이 제일 비싼 힘이야.",
+    "when": "워밍업인데 빠를 때 첫마디",
+    "mood": "느긋하게",
+    "short": false
+   }
+  ]
+ },
+ {
+  "no": "12",
+  "pack": "기본 세트",
+  "voice": "roast",
+  "voiceName": "기본(놀림)",
+  "priority": 1,
+  "lines": [
+   {
+    "id": "base.roast.fast_mild.01",
+    "text": "살짝만 풀자.",
+    "when": "아직 살짝 빠를 때",
+    "mood": "느긋하게",
+    "short": true
+   },
+   {
+    "id": "base.roast.fast_mild.02",
+    "text": "반 박자만 늦춰.",
+    "when": "아직 살짝 빠를 때",
+    "mood": "느긋하게",
+    "short": true
+   },
+   {
+    "id": "base.roast.fast_mild.03",
+    "text": "조금만 천천히.",
+    "when": "아직 살짝 빠를 때",
+    "mood": "느긋하게",
+    "short": true
+   },
+   {
+    "id": "base.roast.fast_mild.04",
+    "text": "힘 조금 빼고.",
+    "when": "아직 살짝 빠를 때",
+    "mood": "느긋하게",
+    "short": true
+   },
+   {
+    "id": "base.roast.fast_mild.05",
+    "text": "아주 살짝 빨라.",
+    "when": "아직 살짝 빠를 때",
+    "mood": "느긋하게",
+    "short": true
+   },
+   {
+    "id": "base.roast.fast_mild.06",
+    "text": "보폭 조금 줄이고.",
+    "when": "아직 살짝 빠를 때",
+    "mood": "느긋하게",
+    "short": true
+   },
+   {
+    "id": "base.roast.fast_mild.07",
+    "text": "한 칸만 내려.",
+    "when": "아직 살짝 빠를 때",
+    "mood": "느긋하게",
+    "short": true
+   },
+   {
+    "id": "base.roast.fast_mild.08",
+    "text": "여유 있게, 살살.",
+    "when": "아직 살짝 빠를 때",
+    "mood": "느긋하게",
+    "short": true
+   },
+   {
+    "id": "base.roast.fast_mild.09",
+    "text": "숨 길게 쉬고.",
+    "when": "아직 살짝 빠를 때",
+    "mood": "느긋하게",
+    "short": true
+   },
+   {
+    "id": "base.roast.fast_mild.10",
+    "text": "거의 맞아, 살짝만.",
+    "when": "아직 살짝 빠를 때",
+    "mood": "느긋하게",
+    "short": true
+   },
+   {
+    "id": "base.roast.fast_mild.11",
+    "text": "손에 힘 빼 봐.",
+    "when": "아직 살짝 빠를 때",
+    "mood": "느긋하게",
+    "short": true
+   },
+   {
+    "id": "base.roast.fast_mild.12",
+    "text": "조금만 아끼자.",
+    "when": "아직 살짝 빠를 때",
+    "mood": "느긋하게",
+    "short": true
+   }
+  ]
+ },
+ {
+  "no": "13",
+  "pack": "기본 세트",
+  "voice": "roast",
+  "voiceName": "기본(놀림)",
+  "priority": 1,
+  "lines": [
+   {
+    "id": "base.roast.fast_medium.01",
+    "text": "워워, 조금 늦춰.",
+    "when": "아직 좀 빠를 때",
+    "mood": "느긋하게",
+    "short": true
+   },
+   {
+    "id": "base.roast.fast_medium.02",
+    "text": "아껴, 아껴.",
+    "when": "아직 좀 빠를 때",
+    "mood": "느긋하게",
+    "short": true
+   },
+   {
+    "id": "base.roast.fast_medium.03",
+    "text": "한 단 내리자.",
+    "when": "아직 좀 빠를 때",
+    "mood": "느긋하게",
+    "short": true
+   },
+   {
+    "id": "base.roast.fast_medium.04",
+    "text": "이따 쓸 힘이야.",
+    "when": "아직 좀 빠를 때",
+    "mood": "느긋하게",
+    "short": true
+   },
+   {
+    "id": "base.roast.fast_medium.05",
+    "text": "브레이크 살짝.",
+    "when": "아직 좀 빠를 때",
+    "mood": "느긋하게",
+    "short": true
+   },
+   {
+    "id": "base.roast.fast_medium.06",
+    "text": "숨 돌리고 가자.",
+    "when": "아직 좀 빠를 때",
+    "mood": "느긋하게",
+    "short": true
+   },
+   {
+    "id": "base.roast.fast_medium.07",
+    "text": "천천히, 도망 안 가.",
+    "when": "아직 좀 빠를 때",
+    "mood": "느긋하게",
+    "short": true
+   },
+   {
+    "id": "base.roast.fast_medium.08",
+    "text": "발 좀 식히자.",
+    "when": "아직 좀 빠를 때",
+    "mood": "느긋하게",
+    "short": true
+   },
+   {
+    "id": "base.roast.fast_medium.09",
+    "text": "신났네, 살살 가.",
+    "when": "아직 좀 빠를 때",
+    "mood": "느긋하게",
+    "short": true
+   },
+   {
+    "id": "base.roast.fast_medium.10",
+    "text": "좋은데 좀 빨라.",
+    "when": "아직 좀 빠를 때",
+    "mood": "느긋하게",
+    "short": true
+   },
+   {
+    "id": "base.roast.fast_medium.11",
+    "text": "속도 조금 접어.",
+    "when": "아직 좀 빠를 때",
+    "mood": "느긋하게",
+    "short": true
+   },
+   {
+    "id": "base.roast.fast_medium.12",
+    "text": "여기선 참자.",
+    "when": "아직 좀 빠를 때",
+    "mood": "느긋하게",
+    "short": true
+   }
+  ]
+ },
+ {
+  "no": "14",
+  "pack": "기본 세트",
+  "voice": "roast",
+  "voiceName": "기본(놀림)",
+  "priority": 1,
+  "lines": [
+   {
+    "id": "base.roast.fast_severe.01",
+    "text": "브레이크! 확 줄여!",
+    "when": "많이 빠를 때",
+    "mood": "다급하고 진지하게",
+    "short": true
+   },
+   {
+    "id": "base.roast.fast_severe.02",
+    "text": "어디 불났어? 천천히!",
+    "when": "많이 빠를 때",
+    "mood": "다급하고 진지하게",
+    "short": true
+   },
+   {
+    "id": "base.roast.fast_severe.03",
+    "text": "스톱스톱, 늦추자!",
+    "when": "많이 빠를 때",
+    "mood": "다급하고 진지하게",
+    "short": true
+   },
+   {
+    "id": "base.roast.fast_severe.04",
+    "text": "야야야, 살살!",
+    "when": "많이 빠를 때",
+    "mood": "다급하고 진지하게",
+    "short": true
+   },
+   {
+    "id": "base.roast.fast_severe.05",
+    "text": "너무 신났다, 내려!",
+    "when": "많이 빠를 때",
+    "mood": "다급하고 진지하게",
+    "short": true
+   },
+   {
+    "id": "base.roast.fast_severe.06",
+    "text": "로켓이야? 줄여!",
+    "when": "많이 빠를 때",
+    "mood": "다급하고 진지하게",
+    "short": true
+   },
+   {
+    "id": "base.roast.fast_severe.07",
+    "text": "과속이다, 천천히!",
+    "when": "많이 빠를 때",
+    "mood": "다급하고 진지하게",
+    "short": true
+   },
+   {
+    "id": "base.roast.fast_severe.08",
+    "text": "잠깐, 숨부터!",
+    "when": "많이 빠를 때",
+    "mood": "다급하고 진지하게",
+    "short": true
+   },
+   {
+    "id": "base.roast.fast_severe.09",
+    "text": "그 힘 이따 쓰자!",
+    "when": "많이 빠를 때",
+    "mood": "다급하고 진지하게",
+    "short": true
+   },
+   {
+    "id": "base.roast.fast_severe.10",
+    "text": "날아가겠다, 내려!",
+    "when": "많이 빠를 때",
+    "mood": "다급하고 진지하게",
+    "short": true
+   },
+   {
+    "id": "base.roast.fast_severe.11",
+    "text": "진정, 진정, 진정!",
+    "when": "많이 빠를 때",
+    "mood": "다급하고 진지하게",
+    "short": true
+   },
+   {
+    "id": "base.roast.fast_severe.12",
+    "text": "많이 빨라, 늦춰!",
+    "when": "많이 빠를 때",
+    "mood": "다급하고 진지하게",
+    "short": true
+   }
+  ]
+ },
+ {
+  "no": "15",
+  "pack": "기본 세트",
+  "voice": "roast",
+  "voiceName": "기본(놀림)",
+  "priority": 1,
+  "lines": [
+   {
+    "id": "base.roast.fast_closing.01",
+    "text": "그렇지, 조금만 더.",
+    "when": "빨랐다가 목표에 가까워지는 중",
+    "mood": "느긋하게",
+    "short": true
+   },
+   {
+    "id": "base.roast.fast_closing.02",
+    "text": "좋아, 내려온다.",
+    "when": "빨랐다가 목표에 가까워지는 중",
+    "mood": "느긋하게",
+    "short": true
+   },
+   {
+    "id": "base.roast.fast_closing.03",
+    "text": "잘 참고 있어.",
+    "when": "빨랐다가 목표에 가까워지는 중",
+    "mood": "느긋하게",
+    "short": true
+   },
+   {
+    "id": "base.roast.fast_closing.04",
+    "text": "그대로 살살.",
+    "when": "빨랐다가 목표에 가까워지는 중",
+    "mood": "느긋하게",
+    "short": true
+   },
+   {
+    "id": "base.roast.fast_closing.05",
+    "text": "오케이, 거의 맞아.",
+    "when": "빨랐다가 목표에 가까워지는 중",
+    "mood": "느긋하게",
+    "short": true
+   },
+   {
+    "id": "base.roast.fast_closing.06",
+    "text": "부드럽다, 좋아.",
+    "when": "빨랐다가 목표에 가까워지는 중",
+    "mood": "느긋하게",
+    "short": true
+   },
+   {
+    "id": "base.roast.fast_closing.07",
+    "text": "착륙 중, 좋아.",
+    "when": "빨랐다가 목표에 가까워지는 중",
+    "mood": "느긋하게",
+    "short": true
+   },
+   {
+    "id": "base.roast.fast_closing.08",
+    "text": "숨 편해지지?",
+    "when": "빨랐다가 목표에 가까워지는 중",
+    "mood": "느긋하게",
+    "short": true
+   },
+   {
+    "id": "base.roast.fast_closing.09",
+    "text": "조금만 더 풀자.",
+    "when": "빨랐다가 목표에 가까워지는 중",
+    "mood": "느긋하게",
+    "short": true
+   },
+   {
+    "id": "base.roast.fast_closing.10",
+    "text": "딱 그렇게.",
+    "when": "빨랐다가 목표에 가까워지는 중",
+    "mood": "느긋하게",
+    "short": true
+   }
+  ]
+ },
+ {
+  "no": "16",
+  "pack": "기본 세트",
+  "voice": "roast",
+  "voiceName": "기본(놀림)",
+  "priority": 1,
+  "lines": [
+   {
+    "id": "base.roast.fast_overshoot.01",
+    "text": "앗, 너무 갔다. 살짝.",
+    "when": "올리다가 너무 빨라졌을 때",
+    "mood": "느긋하게",
+    "short": true
+   },
+   {
+    "id": "base.roast.fast_overshoot.02",
+    "text": "힘 좋네, 조금만 빼.",
+    "when": "올리다가 너무 빨라졌을 때",
+    "mood": "느긋하게",
+    "short": true
+   },
+   {
+    "id": "base.roast.fast_overshoot.03",
+    "text": "중간쯤으로 가자.",
+    "when": "올리다가 너무 빨라졌을 때",
+    "mood": "느긋하게",
+    "short": true
+   },
+   {
+    "id": "base.roast.fast_overshoot.04",
+    "text": "반만 풀어.",
+    "when": "올리다가 너무 빨라졌을 때",
+    "mood": "느긋하게",
+    "short": true
+   },
+   {
+    "id": "base.roast.fast_overshoot.05",
+    "text": "날아가진 말고.",
+    "when": "올리다가 너무 빨라졌을 때",
+    "mood": "느긋하게",
+    "short": true
+   },
+   {
+    "id": "base.roast.fast_overshoot.06",
+    "text": "열정 조금만 접자.",
+    "when": "올리다가 너무 빨라졌을 때",
+    "mood": "느긋하게",
+    "short": true
+   },
+   {
+    "id": "base.roast.fast_overshoot.07",
+    "text": "좋은데 살짝 넘쳤어.",
+    "when": "올리다가 너무 빨라졌을 때",
+    "mood": "느긋하게",
+    "short": true
+   },
+   {
+    "id": "base.roast.fast_overshoot.08",
+    "text": "아까랑 딱 중간쯤.",
+    "when": "올리다가 너무 빨라졌을 때",
+    "mood": "느긋하게",
+    "short": true
+   }
+  ]
+ },
+ {
+  "no": "17",
+  "pack": "기본 세트",
+  "voice": "roast",
+  "voiceName": "기본(놀림)",
+  "priority": 1,
+  "lines": [
+   {
+    "id": "base.roast.back.01",
+    "text": "그거야. 그대로.",
+    "when": "페이스를 다시 맞췄을 때",
+    "mood": "뿌듯하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.back.02",
+    "text": "딱 좋다. 여기 눌러앉자.",
+    "when": "페이스를 다시 맞췄을 때",
+    "mood": "뿌듯하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.back.03",
+    "text": "오케이, 이 느낌 기억해.",
+    "when": "페이스를 다시 맞췄을 때",
+    "mood": "뿌듯하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.back.04",
+    "text": "메트로놈이 따로 없네.",
+    "when": "페이스를 다시 맞췄을 때",
+    "mood": "뿌듯하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.back.05",
+    "text": "완벽해. 나 이제 조용히 있을게.",
+    "when": "페이스를 다시 맞췄을 때",
+    "mood": "뿌듯하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.back.06",
+    "text": "이 맛에 코치한다.",
+    "when": "페이스를 다시 맞췄을 때",
+    "mood": "뿌듯하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.back.07",
+    "text": "정확해. 자로 잰 줄 알았어.",
+    "when": "페이스를 다시 맞췄을 때",
+    "mood": "뿌듯하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.back.08",
+    "text": "폼 좋다. 그대로 가.",
+    "when": "페이스를 다시 맞췄을 때",
+    "mood": "뿌듯하게",
+    "short": false
+   }
+  ]
+ },
+ {
+  "no": "18",
+  "pack": "기본 세트",
+  "voice": "roast",
+  "voiceName": "기본(놀림)",
+  "priority": 1,
+  "lines": [
+   {
+    "id": "base.roast.back.09",
+    "text": "지금 숨이랑 발이 사이좋다.",
+    "when": "페이스를 다시 맞췄을 때",
+    "mood": "뿌듯하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.back.10",
+    "text": "이대로 가면 돼. 진짜로.",
+    "when": "페이스를 다시 맞췄을 때",
+    "mood": "뿌듯하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.back.11",
+    "text": "말 한마디에 딱 맞추네. 멋있다.",
+    "when": "페이스를 다시 맞췄을 때",
+    "mood": "뿌듯하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.back.12",
+    "text": "여기가 명당이다.",
+    "when": "페이스를 다시 맞췄을 때",
+    "mood": "뿌듯하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.back.13",
+    "text": "크, 부드럽다.",
+    "when": "페이스를 다시 맞췄을 때",
+    "mood": "뿌듯하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.back.14",
+    "text": "지금 네 뒷모습 좀 멋있다.",
+    "when": "페이스를 다시 맞췄을 때",
+    "mood": "뿌듯하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.back.15",
+    "text": "합격. 이대로 쭉.",
+    "when": "페이스를 다시 맞췄을 때",
+    "mood": "뿌듯하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.back.16",
+    "text": "리듬 찾았다. 놓치지 말자.",
+    "when": "페이스를 다시 맞췄을 때",
+    "mood": "뿌듯하게",
+    "short": false
+   }
+  ]
+ },
+ {
+  "no": "19",
+  "pack": "기본 세트",
+  "voice": "roast",
+  "voiceName": "기본(놀림)",
+  "priority": 1,
+  "lines": [
+   {
+    "id": "base.roast.back_from_slow.01",
+    "text": "왔다! 다시 붙었어. 멋있다.",
+    "when": "느렸다가 다시 올라왔을 때 (진심으로 칭찬)",
+    "mood": "뿌듯하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.back_from_slow.02",
+    "text": "봐, 되잖아. 네 다리 진짜 좋다.",
+    "when": "느렸다가 다시 올라왔을 때 (진심으로 칭찬)",
+    "mood": "뿌듯하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.back_from_slow.03",
+    "text": "방금 거 봤어? 힘들 때 올린 거잖아.",
+    "when": "느렸다가 다시 올라왔을 때 (진심으로 칭찬)",
+    "mood": "뿌듯하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.back_from_slow.04",
+    "text": "돌아왔다! 이대로 가자.",
+    "when": "느렸다가 다시 올라왔을 때 (진심으로 칭찬)",
+    "mood": "뿌듯하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.back_from_slow.05",
+    "text": "이게 진짜 실력이야. 버티고 올리는 거.",
+    "when": "느렸다가 다시 올라왔을 때 (진심으로 칭찬)",
+    "mood": "뿌듯하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.back_from_slow.06",
+    "text": "좋아, 숨 고르면서 이대로만.",
+    "when": "느렸다가 다시 올라왔을 때 (진심으로 칭찬)",
+    "mood": "뿌듯하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.back_from_slow.07",
+    "text": "한번 떨어졌다 올라온 게 더 대단해.",
+    "when": "느렸다가 다시 올라왔을 때 (진심으로 칭찬)",
+    "mood": "뿌듯하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.back_from_slow.08",
+    "text": "다리가 대답했네. 고맙다, 다리야.",
+    "when": "느렸다가 다시 올라왔을 때 (진심으로 칭찬)",
+    "mood": "뿌듯하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.back_from_slow.09",
+    "text": "살아났다! 표정 좋지 지금?",
+    "when": "느렸다가 다시 올라왔을 때 (진심으로 칭찬)",
+    "mood": "뿌듯하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.back_from_slow.10",
+    "text": "그 힘 어디 숨겨 놨었어. 최고다.",
+    "when": "느렸다가 다시 올라왔을 때 (진심으로 칭찬)",
+    "mood": "뿌듯하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.back_from_slow.11",
+    "text": "딱 붙었다. 이제 편하게 유지만.",
+    "when": "느렸다가 다시 올라왔을 때 (진심으로 칭찬)",
+    "mood": "뿌듯하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.back_from_slow.12",
+    "text": "포기 안 하니까 되네. 진짜 멋있어.",
+    "when": "느렸다가 다시 올라왔을 때 (진심으로 칭찬)",
+    "mood": "뿌듯하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.back_from_slow.13",
+    "text": "부활 성공. 배경 음악 깔아 줄게.",
+    "when": "느렸다가 다시 올라왔을 때 (진심으로 칭찬)",
+    "mood": "뿌듯하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.back_from_slow.14",
+    "text": "이 순간은 나중에 자랑해도 돼.",
+    "when": "느렸다가 다시 올라왔을 때 (진심으로 칭찬)",
+    "mood": "뿌듯하게",
+    "short": false
+   }
+  ]
+ },
+ {
+  "no": "20",
+  "pack": "기본 세트",
+  "voice": "numbers",
+  "voiceName": "숫자·안내말",
+  "priority": 1,
+  "lines": [
+   {
+    "id": "info.target",
+    "text": "목표",
+    "when": "숫자 앞뒤에 붙는 말",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "info.average",
+    "text": "완주! 평균",
+    "when": "숫자 앞뒤에 붙는 말",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "info.than_target",
+    "text": "목표보다",
+    "when": "숫자 앞뒤에 붙는 말",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "info.faster",
+    "text": "빠름",
+    "when": "숫자 앞뒤에 붙는 말",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "info.after",
+    "text": "뒤",
+    "when": "숫자 앞뒤에 붙는 말",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "name.gear.crawl",
+    "text": "편의점 슬리퍼 모드",
+    "when": "룰렛 모드 이름",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "name.gear.easy",
+    "text": "썸 타며 수다 모드",
+    "when": "룰렛 모드 이름",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "name.gear.cruise",
+    "text": "출근 지각 5분 전 모드",
+    "when": "룰렛 모드 이름",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "name.gear.tempo",
+    "text": "막차 문 닫히는 중 모드",
+    "when": "룰렛 모드 이름",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "name.gear.fast",
+    "text": "경찰한테 쫓기는 모드",
+    "when": "룰렛 모드 이름",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "name.gear.sprint",
+    "text": "뒤에 멧돼지 있음 모드",
+    "when": "룰렛 모드 이름",
+    "mood": "차분하게",
+    "short": true
+   }
+  ]
+ },
+ {
+  "no": "21",
+  "pack": "기본 세트",
+  "voice": "numbers",
+  "voiceName": "숫자·안내말",
+  "priority": 1,
+  "lines": [
+   {
+    "id": "num.min.2",
+    "text": "2분",
+    "when": "페이스의 분",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "num.min.3",
+    "text": "3분",
+    "when": "페이스의 분",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "num.min.4",
+    "text": "4분",
+    "when": "페이스의 분",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "num.min.5",
+    "text": "5분",
+    "when": "페이스의 분",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "num.min.6",
+    "text": "6분",
+    "when": "페이스의 분",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "num.min.7",
+    "text": "7분",
+    "when": "페이스의 분",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "num.min.8",
+    "text": "8분",
+    "when": "페이스의 분",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "num.min.9",
+    "text": "9분",
+    "when": "페이스의 분",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "num.min.10",
+    "text": "10분",
+    "when": "페이스의 분",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "num.min.11",
+    "text": "11분",
+    "when": "페이스의 분",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "num.min.12",
+    "text": "12분",
+    "when": "페이스의 분",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "num.min.13",
+    "text": "13분",
+    "when": "페이스의 분",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "num.min.14",
+    "text": "14분",
+    "when": "페이스의 분",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "num.min.15",
+    "text": "15분",
+    "when": "페이스의 분",
+    "mood": "차분하게",
+    "short": true
+   }
+  ]
+ },
+ {
+  "no": "22",
+  "pack": "기본 세트",
+  "voice": "numbers",
+  "voiceName": "숫자·안내말",
+  "priority": 1,
+  "lines": [
+   {
+    "id": "num.sec.1",
+    "text": "1초",
+    "when": "페이스와 카운트다운의 초",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "num.sec.2",
+    "text": "2초",
+    "when": "페이스와 카운트다운의 초",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "num.sec.3",
+    "text": "3초",
+    "when": "페이스와 카운트다운의 초",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "num.sec.4",
+    "text": "4초",
+    "when": "페이스와 카운트다운의 초",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "num.sec.5",
+    "text": "5초",
+    "when": "페이스와 카운트다운의 초",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "num.sec.6",
+    "text": "6초",
+    "when": "페이스와 카운트다운의 초",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "num.sec.7",
+    "text": "7초",
+    "when": "페이스와 카운트다운의 초",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "num.sec.8",
+    "text": "8초",
+    "when": "페이스와 카운트다운의 초",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "num.sec.9",
+    "text": "9초",
+    "when": "페이스와 카운트다운의 초",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "num.sec.10",
+    "text": "10초",
+    "when": "페이스와 카운트다운의 초",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "num.sec.11",
+    "text": "11초",
+    "when": "페이스와 카운트다운의 초",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "num.sec.12",
+    "text": "12초",
+    "when": "페이스와 카운트다운의 초",
+    "mood": "차분하게",
+    "short": true
+   }
+  ]
+ },
+ {
+  "no": "23",
+  "pack": "기본 세트",
+  "voice": "numbers",
+  "voiceName": "숫자·안내말",
+  "priority": 1,
+  "lines": [
+   {
+    "id": "num.sec.13",
+    "text": "13초",
+    "when": "페이스와 카운트다운의 초",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "num.sec.14",
+    "text": "14초",
+    "when": "페이스와 카운트다운의 초",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "num.sec.15",
+    "text": "15초",
+    "when": "페이스와 카운트다운의 초",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "num.sec.16",
+    "text": "16초",
+    "when": "페이스와 카운트다운의 초",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "num.sec.17",
+    "text": "17초",
+    "when": "페이스와 카운트다운의 초",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "num.sec.18",
+    "text": "18초",
+    "when": "페이스와 카운트다운의 초",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "num.sec.19",
+    "text": "19초",
+    "when": "페이스와 카운트다운의 초",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "num.sec.20",
+    "text": "20초",
+    "when": "페이스와 카운트다운의 초",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "num.sec.21",
+    "text": "21초",
+    "when": "페이스와 카운트다운의 초",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "num.sec.22",
+    "text": "22초",
+    "when": "페이스와 카운트다운의 초",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "num.sec.23",
+    "text": "23초",
+    "when": "페이스와 카운트다운의 초",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "num.sec.24",
+    "text": "24초",
+    "when": "페이스와 카운트다운의 초",
+    "mood": "차분하게",
+    "short": true
+   }
+  ]
+ },
+ {
+  "no": "24",
+  "pack": "기본 세트",
+  "voice": "numbers",
+  "voiceName": "숫자·안내말",
+  "priority": 1,
+  "lines": [
+   {
+    "id": "num.sec.25",
+    "text": "25초",
+    "when": "페이스와 카운트다운의 초",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "num.sec.26",
+    "text": "26초",
+    "when": "페이스와 카운트다운의 초",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "num.sec.27",
+    "text": "27초",
+    "when": "페이스와 카운트다운의 초",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "num.sec.28",
+    "text": "28초",
+    "when": "페이스와 카운트다운의 초",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "num.sec.29",
+    "text": "29초",
+    "when": "페이스와 카운트다운의 초",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "num.sec.30",
+    "text": "30초",
+    "when": "페이스와 카운트다운의 초",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "num.sec.31",
+    "text": "31초",
+    "when": "페이스와 카운트다운의 초",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "num.sec.32",
+    "text": "32초",
+    "when": "페이스와 카운트다운의 초",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "num.sec.33",
+    "text": "33초",
+    "when": "페이스와 카운트다운의 초",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "num.sec.34",
+    "text": "34초",
+    "when": "페이스와 카운트다운의 초",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "num.sec.35",
+    "text": "35초",
+    "when": "페이스와 카운트다운의 초",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "num.sec.36",
+    "text": "36초",
+    "when": "페이스와 카운트다운의 초",
+    "mood": "차분하게",
+    "short": true
+   }
+  ]
+ },
+ {
+  "no": "25",
+  "pack": "기본 세트",
+  "voice": "numbers",
+  "voiceName": "숫자·안내말",
+  "priority": 1,
+  "lines": [
+   {
+    "id": "num.sec.37",
+    "text": "37초",
+    "when": "페이스와 카운트다운의 초",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "num.sec.38",
+    "text": "38초",
+    "when": "페이스와 카운트다운의 초",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "num.sec.39",
+    "text": "39초",
+    "when": "페이스와 카운트다운의 초",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "num.sec.40",
+    "text": "40초",
+    "when": "페이스와 카운트다운의 초",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "num.sec.41",
+    "text": "41초",
+    "when": "페이스와 카운트다운의 초",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "num.sec.42",
+    "text": "42초",
+    "when": "페이스와 카운트다운의 초",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "num.sec.43",
+    "text": "43초",
+    "when": "페이스와 카운트다운의 초",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "num.sec.44",
+    "text": "44초",
+    "when": "페이스와 카운트다운의 초",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "num.sec.45",
+    "text": "45초",
+    "when": "페이스와 카운트다운의 초",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "num.sec.46",
+    "text": "46초",
+    "when": "페이스와 카운트다운의 초",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "num.sec.47",
+    "text": "47초",
+    "when": "페이스와 카운트다운의 초",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "num.sec.48",
+    "text": "48초",
+    "when": "페이스와 카운트다운의 초",
+    "mood": "차분하게",
+    "short": true
+   }
+  ]
+ },
+ {
+  "no": "26",
+  "pack": "기본 세트",
+  "voice": "numbers",
+  "voiceName": "숫자·안내말",
+  "priority": 1,
+  "lines": [
+   {
+    "id": "num.sec.49",
+    "text": "49초",
+    "when": "페이스와 카운트다운의 초",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "num.sec.50",
+    "text": "50초",
+    "when": "페이스와 카운트다운의 초",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "num.sec.51",
+    "text": "51초",
+    "when": "페이스와 카운트다운의 초",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "num.sec.52",
+    "text": "52초",
+    "when": "페이스와 카운트다운의 초",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "num.sec.53",
+    "text": "53초",
+    "when": "페이스와 카운트다운의 초",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "num.sec.54",
+    "text": "54초",
+    "when": "페이스와 카운트다운의 초",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "num.sec.55",
+    "text": "55초",
+    "when": "페이스와 카운트다운의 초",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "num.sec.56",
+    "text": "56초",
+    "when": "페이스와 카운트다운의 초",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "num.sec.57",
+    "text": "57초",
+    "when": "페이스와 카운트다운의 초",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "num.sec.58",
+    "text": "58초",
+    "when": "페이스와 카운트다운의 초",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "num.sec.59",
+    "text": "59초",
+    "when": "페이스와 카운트다운의 초",
+    "mood": "차분하게",
+    "short": true
+   }
+  ]
+ },
+ {
+  "no": "27",
+  "pack": "기본 세트",
+  "voice": "numbers",
+  "voiceName": "숫자·안내말",
+  "priority": 1,
+  "lines": [
+   {
+    "id": "num.km.1",
+    "text": "1킬로",
+    "when": "1킬로마다",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "num.km.2",
+    "text": "2킬로",
+    "when": "1킬로마다",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "num.km.3",
+    "text": "3킬로",
+    "when": "1킬로마다",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "num.km.4",
+    "text": "4킬로",
+    "when": "1킬로마다",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "num.km.5",
+    "text": "5킬로",
+    "when": "1킬로마다",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "num.km.6",
+    "text": "6킬로",
+    "when": "1킬로마다",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "num.km.7",
+    "text": "7킬로",
+    "when": "1킬로마다",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "num.km.8",
+    "text": "8킬로",
+    "when": "1킬로마다",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "num.km.9",
+    "text": "9킬로",
+    "when": "1킬로마다",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "num.km.10",
+    "text": "10킬로",
+    "when": "1킬로마다",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "num.km.11",
+    "text": "11킬로",
+    "when": "1킬로마다",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "num.km.12",
+    "text": "12킬로",
+    "when": "1킬로마다",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "num.km.13",
+    "text": "13킬로",
+    "when": "1킬로마다",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "num.km.14",
+    "text": "14킬로",
+    "when": "1킬로마다",
+    "mood": "차분하게",
+    "short": true
+   }
+  ]
+ },
+ {
+  "no": "28",
+  "pack": "기본 세트",
+  "voice": "numbers",
+  "voiceName": "숫자·안내말",
+  "priority": 1,
+  "lines": [
+   {
+    "id": "num.km.15",
+    "text": "15킬로",
+    "when": "1킬로마다",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "num.km.16",
+    "text": "16킬로",
+    "when": "1킬로마다",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "num.km.17",
+    "text": "17킬로",
+    "when": "1킬로마다",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "num.km.18",
+    "text": "18킬로",
+    "when": "1킬로마다",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "num.km.19",
+    "text": "19킬로",
+    "when": "1킬로마다",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "num.km.20",
+    "text": "20킬로",
+    "when": "1킬로마다",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "num.km.21",
+    "text": "21킬로",
+    "when": "1킬로마다",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "num.km.22",
+    "text": "22킬로",
+    "when": "1킬로마다",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "num.km.23",
+    "text": "23킬로",
+    "when": "1킬로마다",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "num.km.24",
+    "text": "24킬로",
+    "when": "1킬로마다",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "num.km.25",
+    "text": "25킬로",
+    "when": "1킬로마다",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "num.km.26",
+    "text": "26킬로",
+    "when": "1킬로마다",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "num.km.27",
+    "text": "27킬로",
+    "when": "1킬로마다",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "num.km.28",
+    "text": "28킬로",
+    "when": "1킬로마다",
+    "mood": "차분하게",
+    "short": true
+   }
+  ]
+ },
+ {
+  "no": "29",
+  "pack": "기본 세트",
+  "voice": "numbers",
+  "voiceName": "숫자·안내말",
+  "priority": 1,
+  "lines": [
+   {
+    "id": "num.km.29",
+    "text": "29킬로",
+    "when": "1킬로마다",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "num.km.30",
+    "text": "30킬로",
+    "when": "1킬로마다",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "num.km.31",
+    "text": "31킬로",
+    "when": "1킬로마다",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "num.km.32",
+    "text": "32킬로",
+    "when": "1킬로마다",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "num.km.33",
+    "text": "33킬로",
+    "when": "1킬로마다",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "num.km.34",
+    "text": "34킬로",
+    "when": "1킬로마다",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "num.km.35",
+    "text": "35킬로",
+    "when": "1킬로마다",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "num.km.36",
+    "text": "36킬로",
+    "when": "1킬로마다",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "num.km.37",
+    "text": "37킬로",
+    "when": "1킬로마다",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "num.km.38",
+    "text": "38킬로",
+    "when": "1킬로마다",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "num.km.39",
+    "text": "39킬로",
+    "when": "1킬로마다",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "num.km.40",
+    "text": "40킬로",
+    "when": "1킬로마다",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "num.km.41",
+    "text": "41킬로",
+    "when": "1킬로마다",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "num.km.42",
+    "text": "42킬로",
+    "when": "1킬로마다",
+    "mood": "차분하게",
+    "short": true
+   }
+  ]
+ },
+ {
+  "no": "30",
+  "pack": "기본 세트",
+  "voice": "roast",
+  "voiceName": "기본(놀림)",
+  "priority": 2,
+  "lines": [
+   {
+    "id": "base.roast.gear_crawl.01",
+    "text": "편의점 슬리퍼 모드. 삼각김밥 사러 가는 속도로.",
+    "when": "룰렛: 편의점 슬리퍼 모드 시작",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.gear_crawl.02",
+    "text": "휴전이다. 숨부터 챙겨.",
+    "when": "룰렛: 편의점 슬리퍼 모드 시작",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.gear_crawl.03",
+    "text": "강아지 산책 나온 속도로. 강아지가 끌면 안 돼.",
+    "when": "룰렛: 편의점 슬리퍼 모드 시작",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.gear_crawl.04",
+    "text": "쉬는 시간. 물 있으면 한 모금 해.",
+    "when": "룰렛: 편의점 슬리퍼 모드 시작",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.gear_crawl.05",
+    "text": "마트 시식 코너 도는 속도로 가자.",
+    "when": "룰렛: 편의점 슬리퍼 모드 시작",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.gear_crawl.06",
+    "text": "지금은 구름처럼. 바쁜 구름 말고.",
+    "when": "룰렛: 편의점 슬리퍼 모드 시작",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.gear_crawl.07",
+    "text": "어깨 내리고, 손에 힘 빼고, 슬슬.",
+    "when": "룰렛: 편의점 슬리퍼 모드 시작",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.gear_crawl.08",
+    "text": "일요일 오후 세 시 같은 속도로.",
+    "when": "룰렛: 편의점 슬리퍼 모드 시작",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.gear_crawl.09",
+    "text": "충전 중. 케이블 뽑지 마.",
+    "when": "룰렛: 편의점 슬리퍼 모드 시작",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.gear_crawl.10",
+    "text": "동네 한 바퀴 도는 할 일 없는 사람처럼.",
+    "when": "룰렛: 편의점 슬리퍼 모드 시작",
+    "mood": "느긋하게",
+    "short": false
+   }
+  ]
+ },
+ {
+  "no": "31",
+  "pack": "기본 세트",
+  "voice": "roast",
+  "voiceName": "기본(놀림)",
+  "priority": 2,
+  "lines": [
+   {
+    "id": "base.roast.gear_easy.01",
+    "text": "수다 모드. 옆 사람이랑 떠들 수 있을 만큼만.",
+    "when": "룰렛: 썸 타며 수다 모드 시작",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.gear_easy.02",
+    "text": "콧노래 되면 정답이야. 한 소절 해 봐.",
+    "when": "룰렛: 썸 타며 수다 모드 시작",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.gear_easy.03",
+    "text": "통화하면서 뛰어도 안 들킬 속도로.",
+    "when": "룰렛: 썸 타며 수다 모드 시작",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.gear_easy.04",
+    "text": "썸 타는 사람이랑 나란히 뛴다고 생각해. 헉헉대면 안 되잖아.",
+    "when": "룰렛: 썸 타며 수다 모드 시작",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.gear_easy.05",
+    "text": "좋아하는 노래 후렴이 편하게 나오는 속도로 가자.",
+    "when": "룰렛: 썸 타며 수다 모드 시작",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.gear_easy.06",
+    "text": "이 속도로는 온종일도 갈 수 있다. 진짜로는 가지 마.",
+    "when": "룰렛: 썸 타며 수다 모드 시작",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.gear_easy.07",
+    "text": "풍경 좀 봐. 여기 이런 가게 있었어?",
+    "when": "룰렛: 썸 타며 수다 모드 시작",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.gear_easy.08",
+    "text": "친구한테 오늘 있었던 일 얘기하는 속도로.",
+    "when": "룰렛: 썸 타며 수다 모드 시작",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.gear_easy.09",
+    "text": "편하게. 지금은 멋있는 척 안 해도 돼.",
+    "when": "룰렛: 썸 타며 수다 모드 시작",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.gear_easy.10",
+    "text": "숨이 말보다 편해야 돼. 살살 가자.",
+    "when": "룰렛: 썸 타며 수다 모드 시작",
+    "mood": "느긋하게",
+    "short": false
+   }
+  ]
+ },
+ {
+  "no": "32",
+  "pack": "기본 세트",
+  "voice": "roast",
+  "voiceName": "기본(놀림)",
+  "priority": 2,
+  "lines": [
+   {
+    "id": "base.roast.gear_cruise.01",
+    "text": "출근 지각 5분 전. 뛰는 거 티 안 나게 빠르게.",
+    "when": "룰렛: 출근 지각 5분 전 모드 시작",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.gear_cruise.02",
+    "text": "엘리베이터 문 닫힌다. 잠깐만요 하면서 가자.",
+    "when": "룰렛: 출근 지각 5분 전 모드 시작",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.gear_cruise.03",
+    "text": "신호등 초록불 깜빡인다. 우아하게 서둘러.",
+    "when": "룰렛: 출근 지각 5분 전 모드 시작",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.gear_cruise.04",
+    "text": "마트 마감 세일 시작했다. 품위는 지키면서 빠르게.",
+    "when": "룰렛: 출근 지각 5분 전 모드 시작",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.gear_cruise.05",
+    "text": "약속 시간에 거의 다 왔다고 했지? 그 말을 지켜 보자.",
+    "when": "룰렛: 출근 지각 5분 전 모드 시작",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.gear_cruise.06",
+    "text": "택배 기사님이 문 앞이래. 집까지 조금만 서둘러.",
+    "when": "룰렛: 출근 지각 5분 전 모드 시작",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.gear_cruise.07",
+    "text": "순항 고도 진입. 이대로 쭉 밀고 간다.",
+    "when": "룰렛: 출근 지각 5분 전 모드 시작",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.gear_cruise.08",
+    "text": "아직 웃을 수 있는 속도야. 웃으면서 가.",
+    "when": "룰렛: 출근 지각 5분 전 모드 시작",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.gear_cruise.09",
+    "text": "리듬 타자. 하나 둘, 하나 둘.",
+    "when": "룰렛: 출근 지각 5분 전 모드 시작",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.gear_cruise.10",
+    "text": "맛집 줄이 길어지고 있어. 조금만 빨리.",
+    "when": "룰렛: 출근 지각 5분 전 모드 시작",
+    "mood": "느긋하게",
+    "short": false
+   }
+  ]
+ },
+ {
+  "no": "33",
+  "pack": "기본 세트",
+  "voice": "roast",
+  "voiceName": "기본(놀림)",
+  "priority": 2,
+  "lines": [
+   {
+    "id": "base.roast.gear_tempo.01",
+    "text": "막차 문 닫힌다! 기사님이랑 눈 마주쳤어!",
+    "when": "룰렛: 막차 문 닫히는 중 모드 시작",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.roast.gear_tempo.02",
+    "text": "마지막 지하철이다. 계단 두 칸씩 간다는 느낌으로!",
+    "when": "룰렛: 막차 문 닫히는 중 모드 시작",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.roast.gear_tempo.03",
+    "text": "콘서트 시작 3분 전! 네 자리 비었다!",
+    "when": "룰렛: 막차 문 닫히는 중 모드 시작",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.roast.gear_tempo.04",
+    "text": "배달 기사님이 다른 집 벨 누르려고 한다. 달려!",
+    "when": "룰렛: 막차 문 닫히는 중 모드 시작",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.roast.gear_tempo.05",
+    "text": "비 온다! 빨래 널어놨다! 집까지 뛰어!",
+    "when": "룰렛: 막차 문 닫히는 중 모드 시작",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.roast.gear_tempo.06",
+    "text": "숨 차는 거 정상이야. 딱 이 맛에 뛰는 거지.",
+    "when": "룰렛: 막차 문 닫히는 중 모드 시작",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.roast.gear_tempo.07",
+    "text": "충전기 두고 왔다. 카페 문 닫기 전에 가자!",
+    "when": "룰렛: 막차 문 닫히는 중 모드 시작",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.roast.gear_tempo.08",
+    "text": "몸통은 가만히, 팔은 바쁘게. 간다!",
+    "when": "룰렛: 막차 문 닫히는 중 모드 시작",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.roast.gear_tempo.09",
+    "text": "티켓팅 열렸다! 다리로 클릭해!",
+    "when": "룰렛: 막차 문 닫히는 중 모드 시작",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.roast.gear_tempo.10",
+    "text": "한 단계 올린다. 겁먹지 마, 너 이거 할 줄 알아.",
+    "when": "룰렛: 막차 문 닫히는 중 모드 시작",
+    "mood": "신나게",
+    "short": false
+   }
+  ]
+ },
+ {
+  "no": "34",
+  "pack": "기본 세트",
+  "voice": "roast",
+  "voiceName": "기본(놀림)",
+  "priority": 2,
+  "lines": [
+   {
+    "id": "base.roast.gear_fast.01",
+    "text": "경찰 떴다! 죄는 없지만 일단 튀어!",
+    "when": "룰렛: 경찰한테 쫓기는 모드 시작",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.roast.gear_fast.02",
+    "text": "사이렌 들린다! 골목으로 꺾는 기분으로!",
+    "when": "룰렛: 경찰한테 쫓기는 모드 시작",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.roast.gear_fast.03",
+    "text": "추격전 시작! 배경 음악 깔렸다!",
+    "when": "룰렛: 경찰한테 쫓기는 모드 시작",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.roast.gear_fast.04",
+    "text": "전 애인이 뒤에서 걸어온다. 멋있게 사라져!",
+    "when": "룰렛: 경찰한테 쫓기는 모드 시작",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.roast.gear_fast.05",
+    "text": "친구가 네 흑역사 사진 올리려고 한다. 막아!",
+    "when": "룰렛: 경찰한테 쫓기는 모드 시작",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.roast.gear_fast.06",
+    "text": "아이스크림 녹는다! 냉동실까지 달려!",
+    "when": "룰렛: 경찰한테 쫓기는 모드 시작",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.roast.gear_fast.07",
+    "text": "지금 카메라 돌아간다. 주인공답게 가자!",
+    "when": "룰렛: 경찰한테 쫓기는 모드 시작",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.roast.gear_fast.08",
+    "text": "무릎 들고, 팔 당기고, 가자!",
+    "when": "룰렛: 경찰한테 쫓기는 모드 시작",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.roast.gear_fast.09",
+    "text": "사장님이 회식 가자고 부른다. 뒤돌아보지 마!",
+    "when": "룰렛: 경찰한테 쫓기는 모드 시작",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.roast.gear_fast.10",
+    "text": "치타가 옆 차선에 섰다. 신호 바뀐다. 출발!",
+    "when": "룰렛: 경찰한테 쫓기는 모드 시작",
+    "mood": "신나게",
+    "short": false
+   }
+  ]
+ },
+ {
+  "no": "35",
+  "pack": "기본 세트",
+  "voice": "roast",
+  "voiceName": "기본(놀림)",
+  "priority": 2,
+  "lines": [
+   {
+    "id": "base.roast.gear_sprint.01",
+    "text": "뒤에 멧돼지 있다! 뛰어!",
+    "when": "룰렛: 뒤에 멧돼지 있음 모드 시작",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.roast.gear_sprint.02",
+    "text": "멧돼지가 너를 봤다! 눈 마주쳤다! 달려!",
+    "when": "룰렛: 뒤에 멧돼지 있음 모드 시작",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.roast.gear_sprint.03",
+    "text": "전력질주! 생각은 나중에 해!",
+    "when": "룰렛: 뒤에 멧돼지 있음 모드 시작",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.roast.gear_sprint.04",
+    "text": "지금이다! 있는 거 다 꺼내!",
+    "when": "룰렛: 뒤에 멧돼지 있음 모드 시작",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.roast.gear_sprint.05",
+    "text": "멧돼지가 친구도 데려왔다! 두 마리다!",
+    "when": "룰렛: 뒤에 멧돼지 있음 모드 시작",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.roast.gear_sprint.06",
+    "text": "결승선 보인다! 마지막인 것처럼!",
+    "when": "룰렛: 뒤에 멧돼지 있음 모드 시작",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.roast.gear_sprint.07",
+    "text": "발에 불 붙었다! 끄지 말고 달려!",
+    "when": "룰렛: 뒤에 멧돼지 있음 모드 시작",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.roast.gear_sprint.08",
+    "text": "짧다! 금방 끝난다! 터뜨려!",
+    "when": "룰렛: 뒤에 멧돼지 있음 모드 시작",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.roast.gear_sprint.09",
+    "text": "로켓 점화! 셋, 둘, 발사!",
+    "when": "룰렛: 뒤에 멧돼지 있음 모드 시작",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.roast.gear_sprint.10",
+    "text": "이 구간은 전설로 남긴다! 가!",
+    "when": "룰렛: 뒤에 멧돼지 있음 모드 시작",
+    "mood": "신나게",
+    "short": false
+   }
+  ]
+ },
+ {
+  "no": "36",
+  "pack": "기본 세트",
+  "voice": "roast",
+  "voiceName": "기본(놀림)",
+  "priority": 2,
+  "lines": [
+   {
+    "id": "base.roast.countdown.01",
+    "text": "마음의 준비 해.",
+    "when": "기어 바뀌기 10초 전",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.roast.countdown.02",
+    "text": "표정 관리 시작.",
+    "when": "기어 바뀌기 10초 전",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.roast.countdown.03",
+    "text": "숨 한 번 크게 쉬어.",
+    "when": "기어 바뀌기 10초 전",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.roast.countdown.04",
+    "text": "도망갈 데는 없다.",
+    "when": "기어 바뀌기 10초 전",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.roast.countdown.05",
+    "text": "신발 끈은 괜찮지?",
+    "when": "기어 바뀌기 10초 전",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.roast.countdown.06",
+    "text": "손에 힘부터 빼.",
+    "when": "기어 바뀌기 10초 전",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.roast.countdown.07",
+    "text": "기대해도 좋아.",
+    "when": "기어 바뀌기 10초 전",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.roast.countdown.08",
+    "text": "어깨 한 번 털고.",
+    "when": "기어 바뀌기 10초 전",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.roast.countdown.09",
+    "text": "다리한테 귀띔해 줘.",
+    "when": "기어 바뀌기 10초 전",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.roast.countdown.10",
+    "text": "지금 자세 좋다. 그대로 간다.",
+    "when": "기어 바뀌기 10초 전",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.roast.countdown.11",
+    "text": "물 마실 거면 지금이야.",
+    "when": "기어 바뀌기 10초 전",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.roast.countdown.12",
+    "text": "룰렛이 골랐어. 나 아니야.",
+    "when": "기어 바뀌기 10초 전",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.roast.countdown.13",
+    "text": "미리 웃어 둬.",
+    "when": "기어 바뀌기 10초 전",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.roast.countdown.14",
+    "text": "자, 간다 간다.",
+    "when": "기어 바뀌기 10초 전",
+    "mood": "신나게",
+    "short": false
+   }
+  ]
+ },
+ {
+  "no": "37",
+  "pack": "기본 세트",
+  "voice": "roast",
+  "voiceName": "기본(놀림)",
+  "priority": 2,
+  "lines": [
+   {
+    "id": "base.roast.chaos_warmup.01",
+    "text": "미친 페이스 룰렛 시작! 뭐가 나올지는 나도 몰라. 일단 몸부터 풀자.",
+    "when": "룰렛 러닝 시작",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.roast.chaos_warmup.02",
+    "text": "룰렛 돌린다. 처음엔 살살, 재밌는 건 조금 있다가.",
+    "when": "룰렛 러닝 시작",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.roast.chaos_warmup.03",
+    "text": "오늘의 코스는 예측 불가. 지금은 산책하듯이 가.",
+    "when": "룰렛 러닝 시작",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.roast.chaos_warmup.04",
+    "text": "자, 안전벨트 매고. 처음 몇 분은 천천히 출발합니다.",
+    "when": "룰렛 러닝 시작",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.roast.chaos_warmup.05",
+    "text": "멧돼지는 아직 자고 있어. 깨우지 말고 조용히 몸 풀자.",
+    "when": "룰렛 러닝 시작",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.roast.chaos_warmup.06",
+    "text": "워밍업이야. 발목, 무릎, 어깨한테 인사부터 해.",
+    "when": "룰렛 러닝 시작",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.roast.chaos_warmup.07",
+    "text": "지금은 예고편. 본편은 몸 풀리면 틀어줄게.",
+    "when": "룰렛 러닝 시작",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.roast.chaos_warmup.08",
+    "text": "룰렛은 이미 돌아가고 있어. 너는 천천히 숨만 맞춰.",
+    "when": "룰렛 러닝 시작",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.roast.chaos_warmup.09",
+    "text": "힘은 주머니에 넣어 둬. 곧 쓸 데가 많아.",
+    "when": "룰렛 러닝 시작",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.roast.chaos_warmup.10",
+    "text": "오늘도 정상적인 러닝은 아닐 거야. 그래도 시작은 정상적으로.",
+    "when": "룰렛 러닝 시작",
+    "mood": "신나게",
+    "short": false
+   }
+  ]
+ },
+ {
+  "no": "38",
+  "pack": "기본 세트",
+  "voice": "roast",
+  "voiceName": "기본(놀림)",
+  "priority": 2,
+  "lines": [
+   {
+    "id": "base.roast.chaos_cooldown.01",
+    "text": "룰렛 끝! 살아남았다. 이제 천천히 식히자.",
+    "when": "룰렛 끝, 쿨다운",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.chaos_cooldown.02",
+    "text": "끝났어. 멧돼지 퇴근했고 경찰도 돌아갔다. 슬슬 걸어도 돼.",
+    "when": "룰렛 끝, 쿨다운",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.chaos_cooldown.03",
+    "text": "여기까지 온 네가 이겼다. 숨 크게 쉬고 천천히.",
+    "when": "룰렛 끝, 쿨다운",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.chaos_cooldown.04",
+    "text": "기어 다 내렸다. 남은 건 자랑할 일뿐이야.",
+    "when": "룰렛 끝, 쿨다운",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.chaos_cooldown.05",
+    "text": "롤러코스터 도착. 내리실 때까지 천천히 뛰어 주세요.",
+    "when": "룰렛 끝, 쿨다운",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.chaos_cooldown.06",
+    "text": "다리한테 고맙다고 해. 오늘 진짜 일 많이 했다.",
+    "when": "룰렛 끝, 쿨다운",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.chaos_cooldown.07",
+    "text": "어깨 툭 떨어뜨리고, 숨 길게. 이 시간이 제일 맛있어.",
+    "when": "룰렛 끝, 쿨다운",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.chaos_cooldown.08",
+    "text": "오늘 페이스 그래프 엄청 웃기게 나왔을 거다. 기대해.",
+    "when": "룰렛 끝, 쿨다운",
+    "mood": "느긋하게",
+    "short": false
+   }
+  ]
+ },
+ {
+  "no": "39",
+  "pack": "기본 세트",
+  "voice": "roast",
+  "voiceName": "기본(놀림)",
+  "priority": 2,
+  "lines": [
+   {
+    "id": "base.roast.start_warmup.01",
+    "text": "자, 시작. 처음엔 몸 깨우는 시간이야. 천천히.",
+    "when": "일반 러닝: 워밍업 시작",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.start_warmup.02",
+    "text": "출발. 다리한테 오늘 일정 설명하는 시간.",
+    "when": "일반 러닝: 워밍업 시작",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.start_warmup.03",
+    "text": "천천히 가자. 처음에 아낀 힘은 나중에 이자 붙어서 와.",
+    "when": "일반 러닝: 워밍업 시작",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.start_warmup.04",
+    "text": "몸이 덜 풀린 건 정상이야. 5분만 지나면 달라져.",
+    "when": "일반 러닝: 워밍업 시작",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.start_warmup.05",
+    "text": "첫 구간은 가볍게. 관절에 기름칠하는 중.",
+    "when": "일반 러닝: 워밍업 시작",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.start_warmup.06",
+    "text": "운동화 끈 괜찮지? 그럼 슬슬 가자.",
+    "when": "일반 러닝: 워밍업 시작",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.start_warmup.07",
+    "text": "지금은 느릴수록 잘하는 거야.",
+    "when": "일반 러닝: 워밍업 시작",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.start_warmup.08",
+    "text": "숨은 코로도 되고 입으로도 돼. 편한 대로 가자.",
+    "when": "일반 러닝: 워밍업 시작",
+    "mood": "느긋하게",
+    "short": false
+   }
+  ]
+ },
+ {
+  "no": "40",
+  "pack": "기본 세트",
+  "voice": "roast",
+  "voiceName": "기본(놀림)",
+  "priority": 2,
+  "lines": [
+   {
+    "id": "base.roast.start_build.01",
+    "text": "몸 풀렸지? 조금씩 올려 보자.",
+    "when": "일반 러닝: 속도 올리는 구간",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.roast.start_build.02",
+    "text": "시동 걸렸다. 한 단만 올릴게.",
+    "when": "일반 러닝: 속도 올리는 구간",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.roast.start_build.03",
+    "text": "이제 다리가 말을 듣기 시작했을 거야. 슬슬 올려.",
+    "when": "일반 러닝: 속도 올리는 구간",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.roast.start_build.04",
+    "text": "급하게 말고, 볼륨 키우듯이 천천히 올려.",
+    "when": "일반 러닝: 속도 올리는 구간",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.roast.start_build.05",
+    "text": "팔을 조금 더 흔들어 봐. 다리는 알아서 따라와.",
+    "when": "일반 러닝: 속도 올리는 구간",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.roast.start_build.06",
+    "text": "엔진 소리 좋다. 살짝 더 가 보자.",
+    "when": "일반 러닝: 속도 올리는 구간",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.roast.start_build.07",
+    "text": "여기부터 조금 재밌어진다.",
+    "when": "일반 러닝: 속도 올리는 구간",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.roast.start_build.08",
+    "text": "한 칸 올라간다. 숨은 그대로 편하게.",
+    "when": "일반 러닝: 속도 올리는 구간",
+    "mood": "신나게",
+    "short": false
+   }
+  ]
+ },
+ {
+  "no": "41",
+  "pack": "기본 세트",
+  "voice": "roast",
+  "voiceName": "기본(놀림)",
+  "priority": 2,
+  "lines": [
+   {
+    "id": "base.roast.start_steady.01",
+    "text": "본게임이다. 여기서부터 쭉 가 보자.",
+    "when": "일반 러닝: 본 구간",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.start_steady.02",
+    "text": "이제 네 리듬이야. 나는 옆에서 조용히 있을게.",
+    "when": "일반 러닝: 본 구간",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.start_steady.03",
+    "text": "여기가 오늘의 메인 요리다. 천천히 음미해.",
+    "when": "일반 러닝: 본 구간",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.start_steady.04",
+    "text": "편한 리듬 하나 찾아서 거기 눌러앉자.",
+    "when": "일반 러닝: 본 구간",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.start_steady.05",
+    "text": "시선은 멀리, 어깨는 편하게. 가자.",
+    "when": "일반 러닝: 본 구간",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.start_steady.06",
+    "text": "자동 운전 모드 켰다. 핸들만 잘 잡아.",
+    "when": "일반 러닝: 본 구간",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.start_steady.07",
+    "text": "발소리 들어 봐. 일정하면 잘 가고 있는 거야.",
+    "when": "일반 러닝: 본 구간",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.start_steady.08",
+    "text": "이 구간은 꾸준한 사람이 이긴다. 너 얘기야.",
+    "when": "일반 러닝: 본 구간",
+    "mood": "느긋하게",
+    "short": false
+   }
+  ]
+ },
+ {
+  "no": "42",
+  "pack": "기본 세트",
+  "voice": "roast",
+  "voiceName": "기본(놀림)",
+  "priority": 2,
+  "lines": [
+   {
+    "id": "base.roast.start_work.01",
+    "text": "빠른 구간! 지금 간다!",
+    "when": "일반 러닝: 빠른 구간",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.roast.start_work.02",
+    "text": "기어 올린다! 팔부터 흔들어!",
+    "when": "일반 러닝: 빠른 구간",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.roast.start_work.03",
+    "text": "자, 힘 쓰는 시간이다. 가자!",
+    "when": "일반 러닝: 빠른 구간",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.roast.start_work.04",
+    "text": "이번 거 하나만 생각해. 하나씩 부수자!",
+    "when": "일반 러닝: 빠른 구간",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.roast.start_work.05",
+    "text": "아껴 둔 힘 꺼낼 시간이야!",
+    "when": "일반 러닝: 빠른 구간",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.roast.start_work.06",
+    "text": "땅을 뒤로 민다는 느낌으로! 출발!",
+    "when": "일반 러닝: 빠른 구간",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.roast.start_work.07",
+    "text": "짧고 굵게! 가 보자!",
+    "when": "일반 러닝: 빠른 구간",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.roast.start_work.08",
+    "text": "숨 크게 한 번 쉬고, 간다!",
+    "when": "일반 러닝: 빠른 구간",
+    "mood": "신나게",
+    "short": false
+   }
+  ]
+ },
+ {
+  "no": "43",
+  "pack": "기본 세트",
+  "voice": "roast",
+  "voiceName": "기본(놀림)",
+  "priority": 2,
+  "lines": [
+   {
+    "id": "base.roast.start_jog.01",
+    "text": "잘했다! 이제 숨 골라. 걸어도 돼.",
+    "when": "일반 러닝: 쉬는 조깅",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.start_jog.02",
+    "text": "휴식. 물 마시고, 어깨 털고.",
+    "when": "일반 러닝: 쉬는 조깅",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.start_jog.03",
+    "text": "방금 거 좋았어. 지금은 아무것도 하지 마.",
+    "when": "일반 러닝: 쉬는 조깅",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.start_jog.04",
+    "text": "쉬는 것도 실력이야. 천천히.",
+    "when": "일반 러닝: 쉬는 조깅",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.start_jog.05",
+    "text": "숨 길게 내쉬어. 후우.",
+    "when": "일반 러닝: 쉬는 조깅",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.start_jog.06",
+    "text": "심장한테 커피 한 잔 사 주는 시간이야.",
+    "when": "일반 러닝: 쉬는 조깅",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.start_jog.07",
+    "text": "다리 털고, 손 털고, 표정도 풀고.",
+    "when": "일반 러닝: 쉬는 조깅",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.start_jog.08",
+    "text": "회복 중. 다음 거 생각은 아직 하지 마.",
+    "when": "일반 러닝: 쉬는 조깅",
+    "mood": "느긋하게",
+    "short": false
+   }
+  ]
+ },
+ {
+  "no": "44",
+  "pack": "기본 세트",
+  "voice": "roast",
+  "voiceName": "기본(놀림)",
+  "priority": 2,
+  "lines": [
+   {
+    "id": "base.roast.start_cooldown.01",
+    "text": "다 왔다! 이제 천천히 식히자.",
+    "when": "일반 러닝: 쿨다운",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.start_cooldown.02",
+    "text": "큰일은 끝났어. 슬렁슬렁 마무리하자.",
+    "when": "일반 러닝: 쿨다운",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.start_cooldown.03",
+    "text": "오늘 할 거 다 했다. 산책하듯이 가.",
+    "when": "일반 러닝: 쿨다운",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.start_cooldown.04",
+    "text": "속도 내리고, 숨 길게. 집에 갈 준비 하자.",
+    "when": "일반 러닝: 쿨다운",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.start_cooldown.05",
+    "text": "엔진 끄기 전에 천천히 한 바퀴.",
+    "when": "일반 러닝: 쿨다운",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.start_cooldown.06",
+    "text": "여기부터는 자기 칭찬하는 구간이야.",
+    "when": "일반 러닝: 쿨다운",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.start_cooldown.07",
+    "text": "내일의 다리를 위해 지금 천천히.",
+    "when": "일반 러닝: 쿨다운",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.start_cooldown.08",
+    "text": "마지막은 우아하게. 급할 거 하나도 없어.",
+    "when": "일반 러닝: 쿨다운",
+    "mood": "느긋하게",
+    "short": false
+   }
+  ]
+ },
+ {
+  "no": "45",
+  "pack": "기본 세트",
+  "voice": "roast",
+  "voiceName": "기본(놀림)",
+  "priority": 2,
+  "lines": [
+   {
+    "id": "base.roast.split_first.01",
+    "text": "첫 1킬로가 제일 어려운 건데 끝났다.",
+    "when": "첫 1킬로 통과",
+    "mood": "뿌듯하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.split_first.02",
+    "text": "시작 좋다. 몸 풀렸지?",
+    "when": "첫 1킬로 통과",
+    "mood": "뿌듯하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.split_first.03",
+    "text": "첫 단추 잘 끼웠어.",
+    "when": "첫 1킬로 통과",
+    "mood": "뿌듯하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.split_first.04",
+    "text": "이제 나머지는 이거 반복이야.",
+    "when": "첫 1킬로 통과",
+    "mood": "뿌듯하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.split_first.05",
+    "text": "첫 1킬로 도장 쾅.",
+    "when": "첫 1킬로 통과",
+    "mood": "뿌듯하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.split_first.06",
+    "text": "출발 깔끔하다.",
+    "when": "첫 1킬로 통과",
+    "mood": "뿌듯하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.split_first.07",
+    "text": "벌써 1킬로야. 생각보다 금방이지?",
+    "when": "첫 1킬로 통과",
+    "mood": "뿌듯하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.split_first.08",
+    "text": "좋아, 이제부터가 진짜 네 러닝이야.",
+    "when": "첫 1킬로 통과",
+    "mood": "뿌듯하게",
+    "short": false
+   }
+  ]
+ },
+ {
+  "no": "46",
+  "pack": "기본 세트",
+  "voice": "roast",
+  "voiceName": "기본(놀림)",
+  "priority": 2,
+  "lines": [
+   {
+    "id": "base.roast.split_faster.01",
+    "text": "아까보다 빨라졌어. 몸이 풀렸네.",
+    "when": "1킬로 통과, 앞 1킬로보다 빨라짐",
+    "mood": "뿌듯하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.split_faster.02",
+    "text": "방금 1킬로 전의 너를 추월했다.",
+    "when": "1킬로 통과, 앞 1킬로보다 빨라짐",
+    "mood": "뿌듯하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.split_faster.03",
+    "text": "점점 빨라지네. 뭐 먹고 나왔어?",
+    "when": "1킬로 통과, 앞 1킬로보다 빨라짐",
+    "mood": "뿌듯하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.split_faster.04",
+    "text": "속도 올라간다. 숨만 잘 챙겨.",
+    "when": "1킬로 통과, 앞 1킬로보다 빨라짐",
+    "mood": "뿌듯하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.split_faster.05",
+    "text": "다리가 이제 재밌나 보다.",
+    "when": "1킬로 통과, 앞 1킬로보다 빨라짐",
+    "mood": "뿌듯하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.split_faster.06",
+    "text": "뒤로 갈수록 빨라지는 거, 고수들이 하는 건데.",
+    "when": "1킬로 통과, 앞 1킬로보다 빨라짐",
+    "mood": "뿌듯하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.split_faster.07",
+    "text": "아까의 네가 뒤에서 손 흔든다.",
+    "when": "1킬로 통과, 앞 1킬로보다 빨라짐",
+    "mood": "뿌듯하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.split_faster.08",
+    "text": "엔진 예열 끝났나 보다.",
+    "when": "1킬로 통과, 앞 1킬로보다 빨라짐",
+    "mood": "뿌듯하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.split_faster.09",
+    "text": "기록이 자꾸 좋아지면 내가 할 말이 없는데.",
+    "when": "1킬로 통과, 앞 1킬로보다 빨라짐",
+    "mood": "뿌듯하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.split_faster.10",
+    "text": "빨라졌다. 무리한 거 아니면 그대로 가자.",
+    "when": "1킬로 통과, 앞 1킬로보다 빨라짐",
+    "mood": "뿌듯하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.split_faster.11",
+    "text": "이번 1킬로, 액자에 넣자.",
+    "when": "1킬로 통과, 앞 1킬로보다 빨라짐",
+    "mood": "뿌듯하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.split_faster.12",
+    "text": "좋다. 지금 흐름 탔다.",
+    "when": "1킬로 통과, 앞 1킬로보다 빨라짐",
+    "mood": "뿌듯하게",
+    "short": false
+   }
+  ]
+ },
+ {
+  "no": "47",
+  "pack": "기본 세트",
+  "voice": "roast",
+  "voiceName": "기본(놀림)",
+  "priority": 2,
+  "lines": [
+   {
+    "id": "base.roast.split_slower.01",
+    "text": "조금 여유 있게 왔네. 숨은 괜찮지?",
+    "when": "1킬로 통과, 앞 1킬로보다 느려짐 (다독이기)",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.split_slower.02",
+    "text": "이번엔 풍경 구경 좀 했구나. 좋아.",
+    "when": "1킬로 통과, 앞 1킬로보다 느려짐 (다독이기)",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.split_slower.03",
+    "text": "한 킬로 더 쌓았다. 그게 중요해.",
+    "when": "1킬로 통과, 앞 1킬로보다 느려짐 (다독이기)",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.split_slower.04",
+    "text": "힘 조절 잘하고 있어. 아직 길잖아.",
+    "when": "1킬로 통과, 앞 1킬로보다 느려짐 (다독이기)",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.split_slower.05",
+    "text": "천천히 와도 1킬로는 1킬로야.",
+    "when": "1킬로 통과, 앞 1킬로보다 느려짐 (다독이기)",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.split_slower.06",
+    "text": "이번 건 쉬어 가는 킬로라고 치자.",
+    "when": "1킬로 통과, 앞 1킬로보다 느려짐 (다독이기)",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.split_slower.07",
+    "text": "물 마실 타이밍이면 한 모금 하고 가자.",
+    "when": "1킬로 통과, 앞 1킬로보다 느려짐 (다독이기)",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.split_slower.08",
+    "text": "언덕이었나? 수고했어.",
+    "when": "1킬로 통과, 앞 1킬로보다 느려짐 (다독이기)",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.split_slower.09",
+    "text": "숨 고르고, 다음 거 가볍게 가 보자.",
+    "when": "1킬로 통과, 앞 1킬로보다 느려짐 (다독이기)",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.split_slower.10",
+    "text": "중요한 건 아직 뛰고 있다는 거야.",
+    "when": "1킬로 통과, 앞 1킬로보다 느려짐 (다독이기)",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.split_slower.11",
+    "text": "몸이 완급 조절을 하네. 똑똑하다.",
+    "when": "1킬로 통과, 앞 1킬로보다 느려짐 (다독이기)",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.split_slower.12",
+    "text": "좋아, 하나 더 지웠다.",
+    "when": "1킬로 통과, 앞 1킬로보다 느려짐 (다독이기)",
+    "mood": "느긋하게",
+    "short": false
+   }
+  ]
+ },
+ {
+  "no": "48",
+  "pack": "기본 세트",
+  "voice": "roast",
+  "voiceName": "기본(놀림)",
+  "priority": 2,
+  "lines": [
+   {
+    "id": "base.roast.split_even.01",
+    "text": "아까랑 거의 똑같아. 사람이야, 기계야?",
+    "when": "1킬로 통과, 앞 1킬로와 비슷",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.split_even.02",
+    "text": "자로 잰 것 같네.",
+    "when": "1킬로 통과, 앞 1킬로와 비슷",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.split_even.03",
+    "text": "이 정도면 시계 필요 없겠다.",
+    "when": "1킬로 통과, 앞 1킬로와 비슷",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.split_even.04",
+    "text": "일정하다. 이게 제일 어려운 건데.",
+    "when": "1킬로 통과, 앞 1킬로와 비슷",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.split_even.05",
+    "text": "복사해서 붙여넣기 한 줄 알았어.",
+    "when": "1킬로 통과, 앞 1킬로와 비슷",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.split_even.06",
+    "text": "한결같은 사람이네. 믿음 간다.",
+    "when": "1킬로 통과, 앞 1킬로와 비슷",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.split_even.07",
+    "text": "페이스가 아주 고르게 구워졌어.",
+    "when": "1킬로 통과, 앞 1킬로와 비슷",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.split_even.08",
+    "text": "이대로 가면 끝까지 편하다.",
+    "when": "1킬로 통과, 앞 1킬로와 비슷",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.split_even.09",
+    "text": "흔들림이 없네. 멋있다.",
+    "when": "1킬로 통과, 앞 1킬로와 비슷",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.split_even.10",
+    "text": "리듬이 몸에 붙었어.",
+    "when": "1킬로 통과, 앞 1킬로와 비슷",
+    "mood": "느긋하게",
+    "short": false
+   }
+  ]
+ },
+ {
+  "no": "49",
+  "pack": "기본 세트",
+  "voice": "roast",
+  "voiceName": "기본(놀림)",
+  "priority": 3,
+  "lines": [
+   {
+    "id": "base.roast.halfway.01",
+    "text": "반 왔다! 이제 집에 가는 길이야.",
+    "when": "절반 지점",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.roast.halfway.02",
+    "text": "절반 끝. 남은 건 지금까지 한 거 한 번 더.",
+    "when": "절반 지점",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.roast.halfway.03",
+    "text": "반환점이다. 여기부터는 줄어들기만 해.",
+    "when": "절반 지점",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.roast.halfway.04",
+    "text": "벌써 반이야. 시간 도둑 여기 있네.",
+    "when": "절반 지점",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.roast.halfway.05",
+    "text": "반 지났다. 어깨 한 번 털고 가자.",
+    "when": "절반 지점",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.roast.halfway.06",
+    "text": "절반 완료. 나머지 절반이 더 맛있어.",
+    "when": "절반 지점",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.roast.halfway.07",
+    "text": "여기까지 온 다리한테 박수.",
+    "when": "절반 지점",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.roast.halfway.08",
+    "text": "반이나 했어. 반밖에 안 남았고.",
+    "when": "절반 지점",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.roast.halfway.09",
+    "text": "중간 점검. 숨 좋고, 다리 있고. 통과.",
+    "when": "절반 지점",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.roast.halfway.10",
+    "text": "이제 내리막이다. 마음이.",
+    "when": "절반 지점",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.roast.halfway.11",
+    "text": "영화로 치면 지금부터 재밌어지는 부분이야.",
+    "when": "절반 지점",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.roast.halfway.12",
+    "text": "하프타임. 쉬지는 않지만 축하는 하자.",
+    "when": "절반 지점",
+    "mood": "신나게",
+    "short": false
+   }
+  ]
+ },
+ {
+  "no": "50",
+  "pack": "기본 세트",
+  "voice": "roast",
+  "voiceName": "기본(놀림)",
+  "priority": 3,
+  "lines": [
+   {
+    "id": "base.roast.adjusted.01",
+    "text": "오늘 몸에 맞게 목표 바꿨어. 이게 진짜 똑똑한 거야.",
+    "when": "힘들어해서 목표를 늦춰 줄 때",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.adjusted.02",
+    "text": "목표를 네 쪽으로 조금 당겨 놨어.",
+    "when": "힘들어해서 목표를 늦춰 줄 때",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.adjusted.03",
+    "text": "계획은 고치라고 있는 거야. 새 목표로 가자.",
+    "when": "힘들어해서 목표를 늦춰 줄 때",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.adjusted.04",
+    "text": "오늘은 이 정도가 딱 맞겠다. 다시 가 보자.",
+    "when": "힘들어해서 목표를 늦춰 줄 때",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.adjusted.05",
+    "text": "내가 욕심냈네. 조금 내렸어.",
+    "when": "힘들어해서 목표를 늦춰 줄 때",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.adjusted.06",
+    "text": "컨디션 접수. 살짝 편하게 바꿨어.",
+    "when": "힘들어해서 목표를 늦춰 줄 때",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.adjusted.07",
+    "text": "목표가 사람한테 맞춰야지, 사람이 목표한테 맞추냐. 내렸어.",
+    "when": "힘들어해서 목표를 늦춰 줄 때",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.adjusted.08",
+    "text": "조금 가볍게 해 줄게. 대신 끝까지 같이 가자.",
+    "when": "힘들어해서 목표를 늦춰 줄 때",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.hr_high.01",
+    "text": "심박이 많이 높아. 지금은 천천히 가자.",
+    "when": "심박이 너무 높을 때 (농담 없이 진지하게)",
+    "mood": "다급하고 진지하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.hr_high.02",
+    "text": "잠깐, 심박이 높다. 속도 늦추고 숨 골라.",
+    "when": "심박이 너무 높을 때 (농담 없이 진지하게)",
+    "mood": "다급하고 진지하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.hr_high.03",
+    "text": "심장이 너무 바빠. 걸어도 되니까 늦추자.",
+    "when": "심박이 너무 높을 때 (농담 없이 진지하게)",
+    "mood": "다급하고 진지하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.hr_high.04",
+    "text": "이건 진짜로 말할게. 천천히, 숨 길게.",
+    "when": "심박이 너무 높을 때 (농담 없이 진지하게)",
+    "mood": "다급하고 진지하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.hr_high.05",
+    "text": "심박부터 내리자. 천천히 가도 하나도 안 아까워.",
+    "when": "심박이 너무 높을 때 (농담 없이 진지하게)",
+    "mood": "다급하고 진지하게",
+    "short": false
+   }
+  ]
+ },
+ {
+  "no": "51",
+  "pack": "기본 세트",
+  "voice": "roast",
+  "voiceName": "기본(놀림)",
+  "priority": 3,
+  "lines": [
+   {
+    "id": "base.roast.finish_good.01",
+    "text": "깔끔하다. 오늘 거의 만점이야.",
+    "when": "완주, 페이스를 잘 지킴",
+    "mood": "뿌듯하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.finish_good.02",
+    "text": "시키는 거 다 해냈네. 무서운 사람이다.",
+    "when": "완주, 페이스를 잘 지킴",
+    "mood": "뿌듯하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.finish_good.03",
+    "text": "이건 자랑해야 돼. 캡처부터 해.",
+    "when": "완주, 페이스를 잘 지킴",
+    "mood": "뿌듯하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.finish_good.04",
+    "text": "오늘 폼 진짜 좋았다. 기억해 둬.",
+    "when": "완주, 페이스를 잘 지킴",
+    "mood": "뿌듯하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.finish_good.05",
+    "text": "완벽한 하루의 완벽한 마무리다.",
+    "when": "완주, 페이스를 잘 지킴",
+    "mood": "뿌듯하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.finish_good.06",
+    "text": "코치가 할 일이 없었어. 최고다.",
+    "when": "완주, 페이스를 잘 지킴",
+    "mood": "뿌듯하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.finish_good.07",
+    "text": "오늘의 너, 액자에 걸자.",
+    "when": "완주, 페이스를 잘 지킴",
+    "mood": "뿌듯하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.finish_good.08",
+    "text": "이 정도면 동네에 소문내도 돼.",
+    "when": "완주, 페이스를 잘 지킴",
+    "mood": "뿌듯하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.finish_good.09",
+    "text": "박수. 진짜로 치고 있어.",
+    "when": "완주, 페이스를 잘 지킴",
+    "mood": "뿌듯하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.finish_good.10",
+    "text": "다음엔 내가 배워야겠다.",
+    "when": "완주, 페이스를 잘 지킴",
+    "mood": "뿌듯하게",
+    "short": false
+   }
+  ]
+ },
+ {
+  "no": "52",
+  "pack": "기본 세트",
+  "voice": "roast",
+  "voiceName": "기본(놀림)",
+  "priority": 3,
+  "lines": [
+   {
+    "id": "base.roast.finish_mid.01",
+    "text": "좋은 러닝이었어. 샤워가 맛있겠다.",
+    "when": "완주, 반쯤 지킴",
+    "mood": "뿌듯하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.finish_mid.02",
+    "text": "중간에 흔들려도 끝까지 왔네. 그게 멋있는 거야.",
+    "when": "완주, 반쯤 지킴",
+    "mood": "뿌듯하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.finish_mid.03",
+    "text": "오늘도 하나 쌓았다. 이게 실력 되는 거야.",
+    "when": "완주, 반쯤 지킴",
+    "mood": "뿌듯하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.finish_mid.04",
+    "text": "고생했어. 물부터 마시자.",
+    "when": "완주, 반쯤 지킴",
+    "mood": "뿌듯하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.finish_mid.05",
+    "text": "재밌었지? 다음에 또 하자.",
+    "when": "완주, 반쯤 지킴",
+    "mood": "뿌듯하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.finish_mid.06",
+    "text": "오르락내리락, 그래도 도착했다.",
+    "when": "완주, 반쯤 지킴",
+    "mood": "뿌듯하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.finish_mid.07",
+    "text": "딱 사람답게 잘 뛰었어. 수고했다.",
+    "when": "완주, 반쯤 지킴",
+    "mood": "뿌듯하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.finish_mid.08",
+    "text": "오늘 밥은 두 배로 맛있을 거야.",
+    "when": "완주, 반쯤 지킴",
+    "mood": "뿌듯하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.finish_mid.09",
+    "text": "좋아. 다음번엔 여기서 한 칸만 더 가 보자.",
+    "when": "완주, 반쯤 지킴",
+    "mood": "뿌듯하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.finish_mid.10",
+    "text": "끝까지 온 사람만 아는 기분이지, 이거.",
+    "when": "완주, 반쯤 지킴",
+    "mood": "뿌듯하게",
+    "short": false
+   }
+  ]
+ },
+ {
+  "no": "53",
+  "pack": "기본 세트",
+  "voice": "roast",
+  "voiceName": "기본(놀림)",
+  "priority": 3,
+  "lines": [
+   {
+    "id": "base.roast.finish_hard.01",
+    "text": "힘든 날이었는데 끝까지 왔네. 오늘이 제일 대단해.",
+    "when": "완주, 힘든 날 (제일 따뜻하게)",
+    "mood": "뿌듯하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.finish_hard.02",
+    "text": "컨디션 별로인 날 뛴 게 진짜 실력이야.",
+    "when": "완주, 힘든 날 (제일 따뜻하게)",
+    "mood": "뿌듯하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.finish_hard.03",
+    "text": "쉽지 않았지. 그래도 해냈다. 고생 많았어.",
+    "when": "완주, 힘든 날 (제일 따뜻하게)",
+    "mood": "뿌듯하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.finish_hard.04",
+    "text": "오늘은 기록 말고 근성으로 이겼다.",
+    "when": "완주, 힘든 날 (제일 따뜻하게)",
+    "mood": "뿌듯하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.finish_hard.05",
+    "text": "이런 날이 쌓여서 잘 뛰는 날이 와.",
+    "when": "완주, 힘든 날 (제일 따뜻하게)",
+    "mood": "뿌듯하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.finish_hard.06",
+    "text": "다음엔 내가 좀 살살 짜 줄게. 푹 쉬어.",
+    "when": "완주, 힘든 날 (제일 따뜻하게)",
+    "mood": "뿌듯하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.finish_hard.07",
+    "text": "포기할 수 있었는데 안 했잖아. 그거면 됐어.",
+    "when": "완주, 힘든 날 (제일 따뜻하게)",
+    "mood": "뿌듯하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.finish_hard.08",
+    "text": "오늘은 몸이 무거웠나 봐. 잘 먹고 잘 자자.",
+    "when": "완주, 힘든 날 (제일 따뜻하게)",
+    "mood": "뿌듯하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.finish_hard.09",
+    "text": "느려도 완주는 완주야. 도장 쾅.",
+    "when": "완주, 힘든 날 (제일 따뜻하게)",
+    "mood": "뿌듯하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.finish_hard.10",
+    "text": "수고했어. 오늘 너한테 맛있는 거 사 줘.",
+    "when": "완주, 힘든 날 (제일 따뜻하게)",
+    "mood": "뿌듯하게",
+    "short": false
+   }
+  ]
+ },
+ {
+  "no": "54",
+  "pack": "기본 세트",
+  "voice": "roast",
+  "voiceName": "기본(놀림)",
+  "priority": 3,
+  "lines": [
+   {
+    "id": "base.roast.hello_dawn.01",
+    "text": "해도 아직 안 떴는데 네가 먼저 떴네.",
+    "when": "시작 인사 (새벽 4시~7시)",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.hello_dawn.02",
+    "text": "이 시간에 나온 것부터 오늘은 이긴 거야.",
+    "when": "시작 인사 (새벽 4시~7시)",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.hello_dawn.03",
+    "text": "새벽 공기 좋다. 아직 아무도 안 쓴 공기야.",
+    "when": "시작 인사 (새벽 4시~7시)",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.hello_dawn.04",
+    "text": "알람을 이긴 사람이 여기 있네.",
+    "when": "시작 인사 (새벽 4시~7시)",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.hello_dawn.05",
+    "text": "도로 전세 냈다. 마음껏 써.",
+    "when": "시작 인사 (새벽 4시~7시)",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.hello_dawn.06",
+    "text": "이불이 많이 서운해하겠다.",
+    "when": "시작 인사 (새벽 4시~7시)",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.hello_morning.01",
+    "text": "아침부터 뛰면 하루가 길어져. 좋은 쪽으로.",
+    "when": "시작 인사 (아침 7시~11시)",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.hello_morning.02",
+    "text": "커피보다 빠른 기상법, 시작하자.",
+    "when": "시작 인사 (아침 7시~11시)",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.hello_morning.03",
+    "text": "오늘 할 일 중에 제일 힘든 거 먼저 끝내러 왔구나.",
+    "when": "시작 인사 (아침 7시~11시)",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.hello_morning.04",
+    "text": "아침 러닝이라니. 오늘 하루는 네가 이겼다.",
+    "when": "시작 인사 (아침 7시~11시)",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.hello_morning.05",
+    "text": "좋은 아침. 다리는 아직 자고 있을 테니 살살 깨우자.",
+    "when": "시작 인사 (아침 7시~11시)",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.hello_morning.06",
+    "text": "남들 양치할 때 너는 뛴다. 양치는 했지?",
+    "when": "시작 인사 (아침 7시~11시)",
+    "mood": "느긋하게",
+    "short": false
+   }
+  ]
+ },
+ {
+  "no": "55",
+  "pack": "기본 세트",
+  "voice": "roast",
+  "voiceName": "기본(놀림)",
+  "priority": 3,
+  "lines": [
+   {
+    "id": "base.roast.hello_day.01",
+    "text": "대낮에 뛰는 여유, 부럽다.",
+    "when": "시작 인사 (낮 11시~5시)",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.hello_day.02",
+    "text": "점심 먹고 바로는 아니지? 그럼 가자.",
+    "when": "시작 인사 (낮 11시~5시)",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.hello_day.03",
+    "text": "해가 너만 비추는 것 같은데. 주인공이네.",
+    "when": "시작 인사 (낮 11시~5시)",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.hello_day.04",
+    "text": "낮에는 물 자주 챙겨. 잔소리는 이걸로 끝.",
+    "when": "시작 인사 (낮 11시~5시)",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.hello_day.05",
+    "text": "졸릴 시간에 뛰러 나오다니. 머리 좋다.",
+    "when": "시작 인사 (낮 11시~5시)",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.hello_day.06",
+    "text": "햇빛 충전하면서 가자. 요금은 땀으로.",
+    "when": "시작 인사 (낮 11시~5시)",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.hello_evening.01",
+    "text": "오늘 하루 고생했다. 이제 네 시간이야.",
+    "when": "시작 인사 (저녁 5시~9시)",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.hello_evening.02",
+    "text": "하루 종일 쌓인 거, 길바닥에 다 버리고 가자.",
+    "when": "시작 인사 (저녁 5시~9시)",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.hello_evening.03",
+    "text": "집에 가서 누울 수도 있었는데 나왔네. 멋있다.",
+    "when": "시작 인사 (저녁 5시~9시)",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.hello_evening.04",
+    "text": "노을 배경에 러너 한 명. 그림 좋다.",
+    "when": "시작 인사 (저녁 5시~9시)",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.hello_evening.05",
+    "text": "오늘 있었던 일은 첫 1킬로에 두고 가자.",
+    "when": "시작 인사 (저녁 5시~9시)",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.hello_evening.06",
+    "text": "저녁이 맛있어지는 방법, 지금 시작한다.",
+    "when": "시작 인사 (저녁 5시~9시)",
+    "mood": "느긋하게",
+    "short": false
+   }
+  ]
+ },
+ {
+  "no": "56",
+  "pack": "기본 세트",
+  "voice": "roast",
+  "voiceName": "기본(놀림)",
+  "priority": 3,
+  "lines": [
+   {
+    "id": "base.roast.hello_night.01",
+    "text": "야식 생각날 시간에 운동화 신었네. 대단하다.",
+    "when": "시작 인사 (밤 9시~12시)",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.hello_night.02",
+    "text": "밤공기 시원하다. 뛰기 딱 좋아.",
+    "when": "시작 인사 (밤 9시~12시)",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.hello_night.03",
+    "text": "오늘 하루 마무리를 이렇게 멋있게 한다고?",
+    "when": "시작 인사 (밤 9시~12시)",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.hello_night.04",
+    "text": "치킨이 너를 불렀는데 네가 못 들은 거지. 잘했어.",
+    "when": "시작 인사 (밤 9시~12시)",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.hello_night.05",
+    "text": "밤이니까 차 조심하고, 밝은 길로 가자.",
+    "when": "시작 인사 (밤 9시~12시)",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.hello_night.06",
+    "text": "오늘 잠은 진짜 꿀잠 예약이다.",
+    "when": "시작 인사 (밤 9시~12시)",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.hello_late.01",
+    "text": "이 시간에 깨어 있는 건 너랑 편의점뿐이야.",
+    "when": "시작 인사 (밤 12시~새벽 4시)",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.hello_late.02",
+    "text": "잠이 안 오면 뛰면 되지. 나도 안 자.",
+    "when": "시작 인사 (밤 12시~새벽 4시)",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.hello_late.03",
+    "text": "새벽 감성으로 문자 보내지 말고 뛰자.",
+    "when": "시작 인사 (밤 12시~새벽 4시)",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.hello_late.04",
+    "text": "조용하다. 발소리만 들리네.",
+    "when": "시작 인사 (밤 12시~새벽 4시)",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.hello_late.05",
+    "text": "어두우니까 밝은 길로만. 그거 하나만 약속해.",
+    "when": "시작 인사 (밤 12시~새벽 4시)",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.hello_late.06",
+    "text": "내일의 네가 조금 놀라겠지만, 일단 가자.",
+    "when": "시작 인사 (밤 12시~새벽 4시)",
+    "mood": "느긋하게",
+    "short": false
+   }
+  ]
+ },
+ {
+  "no": "57",
+  "pack": "기본 세트",
+  "voice": "roast",
+  "voiceName": "기본(놀림)",
+  "priority": 3,
+  "lines": [
+   {
+    "id": "base.roast.friend_boar.01",
+    "text": "멧돼지가 풀렸다! 원망은 친구한테, 일단 뛰어!",
+    "when": "친구가 멧돼지를 풀었을 때",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.roast.friend_boar.02",
+    "text": "우정이란 이런 거다! 멧돼지 온다!",
+    "when": "친구가 멧돼지를 풀었을 때",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.roast.friend_boar.03",
+    "text": "지금 소파에 누워서 버튼 눌렀대! 달려!",
+    "when": "친구가 멧돼지를 풀었을 때",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.roast.friend_boar.04",
+    "text": "너 너무 편해 보인대! 멧돼지 출발!",
+    "when": "친구가 멧돼지를 풀었을 때",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.roast.friend_boar.05",
+    "text": "이런 친구 없으면 못 웃지! 뛰어!",
+    "when": "친구가 멧돼지를 풀었을 때",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.roast.friend_boar.06",
+    "text": "복수는 나중에! 지금은 도망쳐!",
+    "when": "친구가 멧돼지를 풀었을 때",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.roast.friend_boar.07",
+    "text": "버튼 누르면서 웃었대! 전력질주!",
+    "when": "친구가 멧돼지를 풀었을 때",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.roast.friend_boar.08",
+    "text": "밥 한 끼 받아 내자! 일단 살아서!",
+    "when": "친구가 멧돼지를 풀었을 때",
+    "mood": "신나게",
+    "short": false
+   }
+  ]
+ },
+ {
+  "no": "58",
+  "pack": "기본 세트",
+  "voice": "roast",
+  "voiceName": "기본(놀림)",
+  "priority": 3,
+  "lines": [
+   {
+    "id": "base.roast.friend_police.01",
+    "text": "경찰 불렀다! 억울해도 일단 뛰어!",
+    "when": "친구가 경찰을 불렀을 때",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.roast.friend_police.02",
+    "text": "신고 들어갔다! 사이렌 울린다!",
+    "when": "친구가 경찰을 불렀을 때",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.roast.friend_police.03",
+    "text": "친구가 너를 팔았다! 튀어!",
+    "when": "친구가 경찰을 불렀을 때",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.roast.friend_police.04",
+    "text": "수배 떴다! 현상금은 커피 한 잔!",
+    "when": "친구가 경찰을 불렀을 때",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.roast.friend_police.05",
+    "text": "잡히면 친구가 밥 산다는데, 그래도 뛰어!",
+    "when": "친구가 경찰을 불렀을 때",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.roast.friend_police.06",
+    "text": "증거는 없다! 그래도 달려!",
+    "when": "친구가 경찰을 불렀을 때",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.roast.friend_police.07",
+    "text": "친구가 구경 중이다! 멋있게 도망쳐!",
+    "when": "친구가 경찰을 불렀을 때",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.roast.friend_police.08",
+    "text": "추격전 주문하셨습니다! 출발!",
+    "when": "친구가 경찰을 불렀을 때",
+    "mood": "신나게",
+    "short": false
+   }
+  ]
+ },
+ {
+  "no": "59",
+  "pack": "기본 세트",
+  "voice": "roast",
+  "voiceName": "기본(놀림)",
+  "priority": 3,
+  "lines": [
+   {
+    "id": "base.roast.friend_mercy.01",
+    "text": "1분 휴식이래. 이런 친구 놓치지 마.",
+    "when": "친구가 봐줬을 때",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.friend_mercy.02",
+    "text": "봐줬다. 숨 고르고, 나중에 커피 한 잔 사.",
+    "when": "친구가 봐줬을 때",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.friend_mercy.03",
+    "text": "휴전이다. 1분 동안 슬리퍼 모드.",
+    "when": "친구가 봐줬을 때",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.friend_mercy.04",
+    "text": "천사가 다녀갔다. 천천히 가자.",
+    "when": "친구가 봐줬을 때",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.friend_mercy.05",
+    "text": "숨 쉬래. 감사 인사는 끝나고 해.",
+    "when": "친구가 봐줬을 때",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.friend_mercy.06",
+    "text": "1분 쿠폰 도착. 지금 바로 사용할게.",
+    "when": "친구가 봐줬을 때",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.friend_mercy.07",
+    "text": "착한 버튼도 있었네. 어깨 풀고 쉬자.",
+    "when": "친구가 봐줬을 때",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.friend_mercy.08",
+    "text": "쉬는 시간 선물 받았다. 천천히 음미해.",
+    "when": "친구가 봐줬을 때",
+    "mood": "느긋하게",
+    "short": false
+   }
+  ]
+ },
+ {
+  "no": "60",
+  "pack": "기본 세트",
+  "voice": "calm",
+  "voiceName": "친절",
+  "priority": 1,
+  "lines": [
+   {
+    "id": "base.calm.slow_warn.01",
+    "text": "발걸음 수를 조금만 늘려 볼까요.",
+    "when": "느려지기 시작했을 때 첫마디",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.slow_warn.02",
+    "text": "팔을 조금 더 흔들어 봐요.",
+    "when": "느려지기 시작했을 때 첫마디",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.slow_warn.03",
+    "text": "시선을 멀리 두고 살짝 올려 봐요.",
+    "when": "느려지기 시작했을 때 첫마디",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.slow_warn.04",
+    "text": "어깨 힘을 빼고 다시 가 볼까요.",
+    "when": "느려지기 시작했을 때 첫마디",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.slow_warn.05",
+    "text": "숨을 크게 내쉬고, 조금만 올려요.",
+    "when": "느려지기 시작했을 때 첫마디",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.slow_warn.06",
+    "text": "발을 몸 바로 아래에 디뎌 보세요.",
+    "when": "느려지기 시작했을 때 첫마디",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.slow_warn.07",
+    "text": "언덕이라면 지금도 충분해요.",
+    "when": "느려지기 시작했을 때 첫마디",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.slow_warn.08",
+    "text": "조금만 더 가볍게 굴러 봐요.",
+    "when": "느려지기 시작했을 때 첫마디",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.slow_warn_again.01",
+    "text": "오늘은 몸이 무거운 날일 수 있어요. 편한 만큼만 가요.",
+    "when": "오늘 여러 번 느려졌을 때 (다독이기)",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.slow_warn_again.02",
+    "text": "힘들면 이대로 가도 괜찮아요.",
+    "when": "오늘 여러 번 느려졌을 때 (다독이기)",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.slow_warn_again.03",
+    "text": "호흡이 먼저예요. 천천히 맞춰 가요.",
+    "when": "오늘 여러 번 느려졌을 때 (다독이기)",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.slow_warn_again.04",
+    "text": "잠깐 걸어도 괜찮아요.",
+    "when": "오늘 여러 번 느려졌을 때 (다독이기)",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.slow_warn_again.05",
+    "text": "계속 달리고 있는 것만으로 충분해요.",
+    "when": "오늘 여러 번 느려졌을 때 (다독이기)",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.slow_warn_again.06",
+    "text": "다음 구간에서 다시 해 봐요.",
+    "when": "오늘 여러 번 느려졌을 때 (다독이기)",
+    "mood": "차분하게",
+    "short": false
+   }
+  ]
+ },
+ {
+  "no": "61",
+  "pack": "기본 세트",
+  "voice": "calm",
+  "voiceName": "친절",
+  "priority": 1,
+  "lines": [
+   {
+    "id": "base.calm.slow_mild.01",
+    "text": "조금만 올려요.",
+    "when": "아직 살짝 느릴 때",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "base.calm.slow_mild.02",
+    "text": "거의 맞아요.",
+    "when": "아직 살짝 느릴 때",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "base.calm.slow_mild.03",
+    "text": "살짝만 더 가요.",
+    "when": "아직 살짝 느릴 때",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "base.calm.slow_mild.04",
+    "text": "발걸음 조금 빠르게.",
+    "when": "아직 살짝 느릴 때",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "base.calm.slow_mild.05",
+    "text": "팔을 조금 더요.",
+    "when": "아직 살짝 느릴 때",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "base.calm.slow_mild.06",
+    "text": "한 걸음만 더.",
+    "when": "아직 살짝 느릴 때",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "base.calm.slow_medium.01",
+    "text": "조금 더 올려 봐요.",
+    "when": "아직 좀 느릴 때",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "base.calm.slow_medium.02",
+    "text": "리듬을 올려요.",
+    "when": "아직 좀 느릴 때",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "base.calm.slow_medium.03",
+    "text": "몸을 살짝 앞으로.",
+    "when": "아직 좀 느릴 때",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "base.calm.slow_medium.04",
+    "text": "열 걸음만 힘내요.",
+    "when": "아직 좀 느릴 때",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "base.calm.slow_medium.05",
+    "text": "팔을 흔들어 봐요.",
+    "when": "아직 좀 느릴 때",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "base.calm.slow_medium.06",
+    "text": "함께 올려 봐요.",
+    "when": "아직 좀 느릴 때",
+    "mood": "차분하게",
+    "short": true
+   }
+  ]
+ },
+ {
+  "no": "62",
+  "pack": "기본 세트",
+  "voice": "calm",
+  "voiceName": "친절",
+  "priority": 1,
+  "lines": [
+   {
+    "id": "base.calm.slow_severe.01",
+    "text": "천천히 올려 봐요.",
+    "when": "많이 느릴 때",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "base.calm.slow_severe.02",
+    "text": "숨부터 고르세요.",
+    "when": "많이 느릴 때",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "base.calm.slow_severe.03",
+    "text": "편한 만큼만 가요.",
+    "when": "많이 느릴 때",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "base.calm.slow_severe.04",
+    "text": "쉬어 가도 괜찮아요.",
+    "when": "많이 느릴 때",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "base.calm.slow_severe.05",
+    "text": "한 걸음씩 가요.",
+    "when": "많이 느릴 때",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "base.calm.slow_severe.06",
+    "text": "무리하지 않아도 돼요.",
+    "when": "많이 느릴 때",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "base.calm.slow_closing.01",
+    "text": "좋아요, 조금만 더요.",
+    "when": "느렸다가 목표에 가까워지는 중",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "base.calm.slow_closing.02",
+    "text": "잘 올라오고 있어요.",
+    "when": "느렸다가 목표에 가까워지는 중",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "base.calm.slow_closing.03",
+    "text": "그대로 가요.",
+    "when": "느렸다가 목표에 가까워지는 중",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "base.calm.slow_closing.04",
+    "text": "거의 다 왔어요.",
+    "when": "느렸다가 목표에 가까워지는 중",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "base.calm.slow_overshoot.01",
+    "text": "조금만 다시 올려요.",
+    "when": "늦추다가 너무 느려졌을 때",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "base.calm.slow_overshoot.02",
+    "text": "살짝 느려졌어요.",
+    "when": "늦추다가 너무 느려졌을 때",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "base.calm.slow_overshoot.03",
+    "text": "중간쯤이 좋아요.",
+    "when": "늦추다가 너무 느려졌을 때",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "base.calm.slow_overshoot.04",
+    "text": "조금 되돌려요.",
+    "when": "늦추다가 너무 느려졌을 때",
+    "mood": "차분하게",
+    "short": true
+   }
+  ]
+ },
+ {
+  "no": "63",
+  "pack": "기본 세트",
+  "voice": "calm",
+  "voiceName": "친절",
+  "priority": 1,
+  "lines": [
+   {
+    "id": "base.calm.fast_warn.01",
+    "text": "살짝 늦춰 볼까요.",
+    "when": "너무 빠를 때 첫마디",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.fast_warn.02",
+    "text": "뒤 구간을 위해 조금 아껴요.",
+    "when": "너무 빠를 때 첫마디",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.fast_warn.03",
+    "text": "보폭을 조금 줄여 봐요.",
+    "when": "너무 빠를 때 첫마디",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.fast_warn.04",
+    "text": "숨이 편해질 만큼 늦춰요.",
+    "when": "너무 빠를 때 첫마디",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.fast_warn.05",
+    "text": "좋은 힘이에요. 조금만 아껴 둬요.",
+    "when": "너무 빠를 때 첫마디",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.fast_warn.06",
+    "text": "여유 있게 가도 괜찮아요.",
+    "when": "너무 빠를 때 첫마디",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.fast_warn_easy.01",
+    "text": "지금은 쉬는 구간이에요. 천천히 가요.",
+    "when": "쉬는 구간인데 빠를 때 첫마디",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.fast_warn_easy.02",
+    "text": "충분히 회복해야 다음이 편해요.",
+    "when": "쉬는 구간인데 빠를 때 첫마디",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.fast_warn_easy.03",
+    "text": "걷듯이 천천히 가요.",
+    "when": "쉬는 구간인데 빠를 때 첫마디",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.fast_warn_easy.04",
+    "text": "여기서는 느릴수록 좋아요.",
+    "when": "쉬는 구간인데 빠를 때 첫마디",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.fast_warn_warmup.01",
+    "text": "아직 워밍업이에요. 천천히 가요.",
+    "when": "워밍업인데 빠를 때 첫마디",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.fast_warn_warmup.02",
+    "text": "워밍업은 가볍게 몸만 풀어요.",
+    "when": "워밍업인데 빠를 때 첫마디",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.fast_warn_warmup.03",
+    "text": "몸이 풀릴 때까지 조금 천천히요.",
+    "when": "워밍업인데 빠를 때 첫마디",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.fast_warn_warmup.04",
+    "text": "처음에 아끼면 끝이 편해요.",
+    "when": "워밍업인데 빠를 때 첫마디",
+    "mood": "차분하게",
+    "short": false
+   }
+  ]
+ },
+ {
+  "no": "64",
+  "pack": "기본 세트",
+  "voice": "calm",
+  "voiceName": "친절",
+  "priority": 1,
+  "lines": [
+   {
+    "id": "base.calm.fast_mild.01",
+    "text": "조금만 늦춰요.",
+    "when": "아직 살짝 빠를 때",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "base.calm.fast_mild.02",
+    "text": "살짝만 천천히.",
+    "when": "아직 살짝 빠를 때",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "base.calm.fast_mild.03",
+    "text": "힘을 조금 빼요.",
+    "when": "아직 살짝 빠를 때",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "base.calm.fast_mild.04",
+    "text": "숨을 길게 쉬어요.",
+    "when": "아직 살짝 빠를 때",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "base.calm.fast_mild.05",
+    "text": "보폭을 줄여요.",
+    "when": "아직 살짝 빠를 때",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "base.calm.fast_mild.06",
+    "text": "여유 있게 가요.",
+    "when": "아직 살짝 빠를 때",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "base.calm.fast_medium.01",
+    "text": "조금 더 늦춰요.",
+    "when": "아직 좀 빠를 때",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "base.calm.fast_medium.02",
+    "text": "힘을 아껴 둬요.",
+    "when": "아직 좀 빠를 때",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "base.calm.fast_medium.03",
+    "text": "천천히 가도 돼요.",
+    "when": "아직 좀 빠를 때",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "base.calm.fast_medium.04",
+    "text": "호흡을 가다듬어요.",
+    "when": "아직 좀 빠를 때",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "base.calm.fast_medium.05",
+    "text": "속도를 내려요.",
+    "when": "아직 좀 빠를 때",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "base.calm.fast_medium.06",
+    "text": "한 단계 낮춰요.",
+    "when": "아직 좀 빠를 때",
+    "mood": "차분하게",
+    "short": true
+   }
+  ]
+ },
+ {
+  "no": "65",
+  "pack": "기본 세트",
+  "voice": "calm",
+  "voiceName": "친절",
+  "priority": 1,
+  "lines": [
+   {
+    "id": "base.calm.fast_severe.01",
+    "text": "많이 빨라요. 천천히.",
+    "when": "많이 빠를 때",
+    "mood": "다급하고 진지하게",
+    "short": true
+   },
+   {
+    "id": "base.calm.fast_severe.02",
+    "text": "속도를 많이 줄여요.",
+    "when": "많이 빠를 때",
+    "mood": "다급하고 진지하게",
+    "short": true
+   },
+   {
+    "id": "base.calm.fast_severe.03",
+    "text": "숨부터 고르세요, 천천히.",
+    "when": "많이 빠를 때",
+    "mood": "다급하고 진지하게",
+    "short": true
+   },
+   {
+    "id": "base.calm.fast_severe.04",
+    "text": "크게 늦춰 주세요.",
+    "when": "많이 빠를 때",
+    "mood": "다급하고 진지하게",
+    "short": true
+   },
+   {
+    "id": "base.calm.fast_severe.05",
+    "text": "지금은 아껴야 해요.",
+    "when": "많이 빠를 때",
+    "mood": "다급하고 진지하게",
+    "short": true
+   },
+   {
+    "id": "base.calm.fast_severe.06",
+    "text": "잠깐, 천천히 가요.",
+    "when": "많이 빠를 때",
+    "mood": "다급하고 진지하게",
+    "short": true
+   },
+   {
+    "id": "base.calm.fast_closing.01",
+    "text": "좋아요, 조금만 더 천천히.",
+    "when": "빨랐다가 목표에 가까워지는 중",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "base.calm.fast_closing.02",
+    "text": "잘 내려오고 있어요.",
+    "when": "빨랐다가 목표에 가까워지는 중",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "base.calm.fast_closing.03",
+    "text": "그대로 편하게요.",
+    "when": "빨랐다가 목표에 가까워지는 중",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "base.calm.fast_closing.04",
+    "text": "거의 맞았어요.",
+    "when": "빨랐다가 목표에 가까워지는 중",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "base.calm.fast_overshoot.01",
+    "text": "이번엔 조금 빨라요.",
+    "when": "올리다가 너무 빨라졌을 때",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "base.calm.fast_overshoot.02",
+    "text": "살짝만 풀어 줘요.",
+    "when": "올리다가 너무 빨라졌을 때",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "base.calm.fast_overshoot.03",
+    "text": "중간쯤으로 가요.",
+    "when": "올리다가 너무 빨라졌을 때",
+    "mood": "차분하게",
+    "short": true
+   },
+   {
+    "id": "base.calm.fast_overshoot.04",
+    "text": "힘을 조금 빼 봐요.",
+    "when": "올리다가 너무 빨라졌을 때",
+    "mood": "차분하게",
+    "short": true
+   }
+  ]
+ },
+ {
+  "no": "66",
+  "pack": "기본 세트",
+  "voice": "calm",
+  "voiceName": "친절",
+  "priority": 1,
+  "lines": [
+   {
+    "id": "base.calm.back.01",
+    "text": "좋아요, 지금 그대로!",
+    "when": "페이스를 다시 맞췄을 때",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.back.02",
+    "text": "딱 맞아요.",
+    "when": "페이스를 다시 맞췄을 때",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.back.03",
+    "text": "아주 안정적이에요.",
+    "when": "페이스를 다시 맞췄을 때",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.back.04",
+    "text": "이 느낌을 기억해요.",
+    "when": "페이스를 다시 맞췄을 때",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.back.05",
+    "text": "호흡이 편해 보여요.",
+    "when": "페이스를 다시 맞췄을 때",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.back.06",
+    "text": "완벽해요. 계속 가요.",
+    "when": "페이스를 다시 맞췄을 때",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.back_from_slow.01",
+    "text": "잘 올라왔어요!",
+    "when": "느렸다가 다시 올라왔을 때 (진심으로 칭찬)",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.back_from_slow.02",
+    "text": "힘든데도 해냈네요.",
+    "when": "느렸다가 다시 올라왔을 때 (진심으로 칭찬)",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.back_from_slow.03",
+    "text": "다시 리듬을 찾았어요.",
+    "when": "느렸다가 다시 올라왔을 때 (진심으로 칭찬)",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.back_from_slow.04",
+    "text": "멋져요. 이대로 유지해요.",
+    "when": "느렸다가 다시 올라왔을 때 (진심으로 칭찬)",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.back_from_slow.05",
+    "text": "끝까지 해내는 힘이 있네요.",
+    "when": "느렸다가 다시 올라왔을 때 (진심으로 칭찬)",
+    "mood": "차분하게",
+    "short": false
+   }
+  ]
+ },
+ {
+  "no": "67",
+  "pack": "기본 세트",
+  "voice": "calm",
+  "voiceName": "친절",
+  "priority": 2,
+  "lines": [
+   {
+    "id": "base.calm.gear_crawl.01",
+    "text": "아주 천천히, 숨을 고르세요.",
+    "when": "룰렛: 편의점 슬리퍼 모드 시작",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.gear_crawl.02",
+    "text": "쉬는 구간이에요. 어깨 힘을 빼요.",
+    "when": "룰렛: 편의점 슬리퍼 모드 시작",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.gear_crawl.03",
+    "text": "걷듯이 편하게 가요.",
+    "when": "룰렛: 편의점 슬리퍼 모드 시작",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.gear_crawl.04",
+    "text": "회복하는 시간이에요.",
+    "when": "룰렛: 편의점 슬리퍼 모드 시작",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.gear_easy.01",
+    "text": "대화할 수 있을 만큼 편하게 가요.",
+    "when": "룰렛: 썸 타며 수다 모드 시작",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.gear_easy.02",
+    "text": "가볍고 편안한 구간이에요.",
+    "when": "룰렛: 썸 타며 수다 모드 시작",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.gear_easy.03",
+    "text": "콧노래가 나올 정도면 좋아요.",
+    "when": "룰렛: 썸 타며 수다 모드 시작",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.gear_easy.04",
+    "text": "주변 풍경도 한번 보세요.",
+    "when": "룰렛: 썸 타며 수다 모드 시작",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.gear_cruise.01",
+    "text": "조금 속도를 올려요. 리듬을 타 봐요.",
+    "when": "룰렛: 출근 지각 5분 전 모드 시작",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.gear_cruise.02",
+    "text": "안정적으로 쭉 가는 구간이에요.",
+    "when": "룰렛: 출근 지각 5분 전 모드 시작",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.gear_cruise.03",
+    "text": "힘차지만 여유 있게 가요.",
+    "when": "룰렛: 출근 지각 5분 전 모드 시작",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.gear_cruise.04",
+    "text": "호흡과 발걸음을 맞춰 봐요.",
+    "when": "룰렛: 출근 지각 5분 전 모드 시작",
+    "mood": "차분하게",
+    "short": false
+   }
+  ]
+ },
+ {
+  "no": "68",
+  "pack": "기본 세트",
+  "voice": "calm",
+  "voiceName": "친절",
+  "priority": 2,
+  "lines": [
+   {
+    "id": "base.calm.gear_tempo.01",
+    "text": "조금 힘든 구간이에요. 할 수 있어요!",
+    "when": "룰렛: 막차 문 닫히는 중 모드 시작",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.gear_tempo.02",
+    "text": "속도를 올려요. 팔을 힘차게!",
+    "when": "룰렛: 막차 문 닫히는 중 모드 시작",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.gear_tempo.03",
+    "text": "숨이 차는 게 정상이에요. 가 볼까요!",
+    "when": "룰렛: 막차 문 닫히는 중 모드 시작",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.gear_tempo.04",
+    "text": "집중해서 가 봐요!",
+    "when": "룰렛: 막차 문 닫히는 중 모드 시작",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.gear_fast.01",
+    "text": "빠른 구간이에요. 힘차게!",
+    "when": "룰렛: 경찰한테 쫓기는 모드 시작",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.gear_fast.02",
+    "text": "무릎을 들고, 팔을 당겨요!",
+    "when": "룰렛: 경찰한테 쫓기는 모드 시작",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.gear_fast.03",
+    "text": "짧게 집중해 봐요!",
+    "when": "룰렛: 경찰한테 쫓기는 모드 시작",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.gear_fast.04",
+    "text": "지금이에요. 속도를 내요!",
+    "when": "룰렛: 경찰한테 쫓기는 모드 시작",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.gear_sprint.01",
+    "text": "전력으로 달려요! 아주 짧아요!",
+    "when": "룰렛: 뒤에 멧돼지 있음 모드 시작",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.gear_sprint.02",
+    "text": "있는 힘껏! 금방 끝나요!",
+    "when": "룰렛: 뒤에 멧돼지 있음 모드 시작",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.gear_sprint.03",
+    "text": "마지막 힘까지, 가요!",
+    "when": "룰렛: 뒤에 멧돼지 있음 모드 시작",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.gear_sprint.04",
+    "text": "몸이 불편하면 바로 멈추세요. 자, 가요!",
+    "when": "룰렛: 뒤에 멧돼지 있음 모드 시작",
+    "mood": "차분하게",
+    "short": false
+   }
+  ]
+ },
+ {
+  "no": "69",
+  "pack": "기본 세트",
+  "voice": "calm",
+  "voiceName": "친절",
+  "priority": 2,
+  "lines": [
+   {
+    "id": "base.calm.countdown.01",
+    "text": "준비해 주세요.",
+    "when": "기어 바뀌기 10초 전",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.countdown.02",
+    "text": "숨을 한번 고르세요.",
+    "when": "기어 바뀌기 10초 전",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.countdown.03",
+    "text": "어깨 힘을 빼요.",
+    "when": "기어 바뀌기 10초 전",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.countdown.04",
+    "text": "곧 바뀌어요.",
+    "when": "기어 바뀌기 10초 전",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.countdown.05",
+    "text": "천천히 준비해요.",
+    "when": "기어 바뀌기 10초 전",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.chaos_warmup.01",
+    "text": "오늘은 속도가 계속 바뀌어요. 먼저 천천히 몸을 풀어요.",
+    "when": "룰렛 러닝 시작",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.chaos_warmup.02",
+    "text": "변화가 많은 러닝이에요. 처음은 편안하게 시작해요.",
+    "when": "룰렛 러닝 시작",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.chaos_warmup.03",
+    "text": "곧 재미있어질 거예요. 지금은 가볍게 가요.",
+    "when": "룰렛 러닝 시작",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.chaos_cooldown.01",
+    "text": "모든 변화를 잘 해냈어요. 천천히 식혀요.",
+    "when": "룰렛 끝, 쿨다운",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.chaos_cooldown.02",
+    "text": "이제 마무리예요. 숨을 길게 쉬어요.",
+    "when": "룰렛 끝, 쿨다운",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.chaos_cooldown.03",
+    "text": "정말 잘했어요. 편안하게 속도를 내려요.",
+    "when": "룰렛 끝, 쿨다운",
+    "mood": "차분하게",
+    "short": false
+   }
+  ]
+ },
+ {
+  "no": "70",
+  "pack": "기본 세트",
+  "voice": "calm",
+  "voiceName": "친절",
+  "priority": 2,
+  "lines": [
+   {
+    "id": "base.calm.start_warmup.01",
+    "text": "러닝을 시작해요. 천천히 몸을 풀어요.",
+    "when": "일반 러닝: 워밍업 시작",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.start_warmup.02",
+    "text": "옆 사람과 대화할 수 있을 만큼만 가요.",
+    "when": "일반 러닝: 워밍업 시작",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.start_warmup.03",
+    "text": "처음 몇 분은 가볍게 갈게요.",
+    "when": "일반 러닝: 워밍업 시작",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.start_warmup.04",
+    "text": "몸이 따뜻해질 때까지 천천히 가요.",
+    "when": "일반 러닝: 워밍업 시작",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.start_warmup.05",
+    "text": "편안한 호흡으로 시작해요.",
+    "when": "일반 러닝: 워밍업 시작",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.start_build.01",
+    "text": "몸이 풀렸어요. 조금씩 올려 볼게요.",
+    "when": "일반 러닝: 속도 올리는 구간",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.start_build.02",
+    "text": "서두르지 말고 천천히 속도를 올려요.",
+    "when": "일반 러닝: 속도 올리는 구간",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.start_build.03",
+    "text": "팔을 조금 더 흔들어 볼까요.",
+    "when": "일반 러닝: 속도 올리는 구간",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.start_build.04",
+    "text": "호흡은 그대로, 발걸음만 조금 빠르게요.",
+    "when": "일반 러닝: 속도 올리는 구간",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.start_steady.01",
+    "text": "이제 본 구간이에요. 편한 리듬을 찾아요.",
+    "when": "일반 러닝: 본 구간",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.start_steady.02",
+    "text": "시선은 멀리, 어깨는 편하게요.",
+    "when": "일반 러닝: 본 구간",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.start_steady.03",
+    "text": "일정하게 가는 게 제일 중요해요.",
+    "when": "일반 러닝: 본 구간",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.start_steady.04",
+    "text": "지금부터 꾸준히 가 볼게요.",
+    "when": "일반 러닝: 본 구간",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.start_steady.05",
+    "text": "발소리에 귀를 기울여 봐요.",
+    "when": "일반 러닝: 본 구간",
+    "mood": "차분하게",
+    "short": false
+   }
+  ]
+ },
+ {
+  "no": "71",
+  "pack": "기본 세트",
+  "voice": "calm",
+  "voiceName": "친절",
+  "priority": 2,
+  "lines": [
+   {
+    "id": "base.calm.start_work.01",
+    "text": "빠른 구간이에요. 힘차게 가요!",
+    "when": "일반 러닝: 빠른 구간",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.start_work.02",
+    "text": "이번 구간만 집중해요!",
+    "when": "일반 러닝: 빠른 구간",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.start_work.03",
+    "text": "팔을 흔들며 속도를 올려요!",
+    "when": "일반 러닝: 빠른 구간",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.start_work.04",
+    "text": "준비됐죠? 시작할게요!",
+    "when": "일반 러닝: 빠른 구간",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.start_jog.01",
+    "text": "잘했어요. 천천히 숨을 고르세요.",
+    "when": "일반 러닝: 쉬는 조깅",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.start_jog.02",
+    "text": "걸어도 괜찮아요. 충분히 쉬어요.",
+    "when": "일반 러닝: 쉬는 조깅",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.start_jog.03",
+    "text": "어깨를 털고 편하게 가요.",
+    "when": "일반 러닝: 쉬는 조깅",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.start_jog.04",
+    "text": "숨을 길게 내쉬어 봐요.",
+    "when": "일반 러닝: 쉬는 조깅",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.start_cooldown.01",
+    "text": "마지막이에요. 천천히 마무리해요.",
+    "when": "일반 러닝: 쿨다운",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.start_cooldown.02",
+    "text": "속도를 내리고 몸을 식혀요.",
+    "when": "일반 러닝: 쿨다운",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.start_cooldown.03",
+    "text": "오늘 할 일을 다 했어요. 편하게 가요.",
+    "when": "일반 러닝: 쿨다운",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.start_cooldown.04",
+    "text": "숨을 고르며 천천히 정리해요.",
+    "when": "일반 러닝: 쿨다운",
+    "mood": "차분하게",
+    "short": false
+   }
+  ]
+ },
+ {
+  "no": "72",
+  "pack": "기본 세트",
+  "voice": "calm",
+  "voiceName": "친절",
+  "priority": 2,
+  "lines": [
+   {
+    "id": "base.calm.split_first.01",
+    "text": "시작이 좋아요.",
+    "when": "첫 1킬로 통과",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.split_first.02",
+    "text": "첫 1킬로를 잘 지났어요.",
+    "when": "첫 1킬로 통과",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.split_first.03",
+    "text": "몸이 풀렸을 거예요.",
+    "when": "첫 1킬로 통과",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.split_faster.01",
+    "text": "조금 더 빨라졌어요.",
+    "when": "1킬로 통과, 앞 1킬로보다 빨라짐",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.split_faster.02",
+    "text": "좋은 흐름이에요.",
+    "when": "1킬로 통과, 앞 1킬로보다 빨라짐",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.split_faster.03",
+    "text": "속도가 올라왔어요. 호흡을 챙겨요.",
+    "when": "1킬로 통과, 앞 1킬로보다 빨라짐",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.split_faster.04",
+    "text": "점점 좋아지고 있어요.",
+    "when": "1킬로 통과, 앞 1킬로보다 빨라짐",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.split_slower.01",
+    "text": "여유 있게 잘 왔어요.",
+    "when": "1킬로 통과, 앞 1킬로보다 느려짐 (다독이기)",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.split_slower.02",
+    "text": "힘을 잘 나누고 있어요.",
+    "when": "1킬로 통과, 앞 1킬로보다 느려짐 (다독이기)",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.split_slower.03",
+    "text": "숨을 고르고 계속 가요.",
+    "when": "1킬로 통과, 앞 1킬로보다 느려짐 (다독이기)",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.split_slower.04",
+    "text": "한 킬로를 더 쌓았어요.",
+    "when": "1킬로 통과, 앞 1킬로보다 느려짐 (다독이기)",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.split_even.01",
+    "text": "아주 일정해요.",
+    "when": "1킬로 통과, 앞 1킬로와 비슷",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.split_even.02",
+    "text": "페이스 조절이 훌륭해요.",
+    "when": "1킬로 통과, 앞 1킬로와 비슷",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.split_even.03",
+    "text": "흔들림이 없네요.",
+    "when": "1킬로 통과, 앞 1킬로와 비슷",
+    "mood": "차분하게",
+    "short": false
+   }
+  ]
+ },
+ {
+  "no": "73",
+  "pack": "기본 세트",
+  "voice": "calm",
+  "voiceName": "친절",
+  "priority": 3,
+  "lines": [
+   {
+    "id": "base.calm.halfway.01",
+    "text": "절반 왔어요. 지금처럼만 가요.",
+    "when": "절반 지점",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.halfway.02",
+    "text": "반을 지났어요. 어깨를 한번 털어요.",
+    "when": "절반 지점",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.halfway.03",
+    "text": "이제 남은 거리가 더 짧아요.",
+    "when": "절반 지점",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.halfway.04",
+    "text": "절반을 해냈어요. 잘하고 있어요.",
+    "when": "절반 지점",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.adjusted.01",
+    "text": "오늘 몸 상태에 맞춰 목표를 늦췄어요.",
+    "when": "힘들어해서 목표를 늦춰 줄 때",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.adjusted.02",
+    "text": "조금 더 편한 목표로 바꿨어요.",
+    "when": "힘들어해서 목표를 늦춰 줄 때",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.adjusted.03",
+    "text": "괜찮아요. 목표를 다시 맞췄어요.",
+    "when": "힘들어해서 목표를 늦춰 줄 때",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.adjusted.04",
+    "text": "무리하지 않게 조정했어요.",
+    "when": "힘들어해서 목표를 늦춰 줄 때",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.hr_high.01",
+    "text": "심박이 많이 높아요. 속도를 늦추고 숨을 고르세요.",
+    "when": "심박이 너무 높을 때 (농담 없이 진지하게)",
+    "mood": "다급하고 진지하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.hr_high.02",
+    "text": "심박이 높아요. 천천히 걸어도 괜찮아요.",
+    "when": "심박이 너무 높을 때 (농담 없이 진지하게)",
+    "mood": "다급하고 진지하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.hr_high.03",
+    "text": "잠시 늦춰요. 심박을 먼저 내려요.",
+    "when": "심박이 너무 높을 때 (농담 없이 진지하게)",
+    "mood": "다급하고 진지하게",
+    "short": false
+   }
+  ]
+ },
+ {
+  "no": "74",
+  "pack": "기본 세트",
+  "voice": "calm",
+  "voiceName": "친절",
+  "priority": 3,
+  "lines": [
+   {
+    "id": "base.calm.finish_good.01",
+    "text": "계획대로 완벽하게 달렸어요.",
+    "when": "완주, 페이스를 잘 지킴",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.finish_good.02",
+    "text": "정말 훌륭한 러닝이었어요.",
+    "when": "완주, 페이스를 잘 지킴",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.finish_good.03",
+    "text": "오늘 페이스 조절이 최고였어요.",
+    "when": "완주, 페이스를 잘 지킴",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.finish_good.04",
+    "text": "멋진 완주예요. 물 한 잔 드세요.",
+    "when": "완주, 페이스를 잘 지킴",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.finish_mid.01",
+    "text": "끝까지 잘 달렸어요.",
+    "when": "완주, 반쯤 지킴",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.finish_mid.02",
+    "text": "오늘도 한 걸음 성장했어요.",
+    "when": "완주, 반쯤 지킴",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.finish_mid.03",
+    "text": "수고하셨어요. 천천히 스트레칭해요.",
+    "when": "완주, 반쯤 지킴",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.finish_mid.04",
+    "text": "좋은 러닝이었어요.",
+    "when": "완주, 반쯤 지킴",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.finish_hard.01",
+    "text": "힘든 날에도 끝까지 왔네요.",
+    "when": "완주, 힘든 날 (제일 따뜻하게)",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.finish_hard.02",
+    "text": "오늘의 완주가 더 값져요.",
+    "when": "완주, 힘든 날 (제일 따뜻하게)",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.finish_hard.03",
+    "text": "정말 고생하셨어요. 푹 쉬어요.",
+    "when": "완주, 힘든 날 (제일 따뜻하게)",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.finish_hard.04",
+    "text": "다음엔 더 편하게 준비할게요.",
+    "when": "완주, 힘든 날 (제일 따뜻하게)",
+    "mood": "차분하게",
+    "short": false
+   }
+  ]
+ },
+ {
+  "no": "75",
+  "pack": "기본 세트",
+  "voice": "calm",
+  "voiceName": "친절",
+  "priority": 3,
+  "lines": [
+   {
+    "id": "base.calm.hello_dawn.01",
+    "text": "이른 시간에 나오셨네요.",
+    "when": "시작 인사 (새벽 4시~7시)",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.hello_dawn.02",
+    "text": "조용한 새벽이에요. 천천히 시작해요.",
+    "when": "시작 인사 (새벽 4시~7시)",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.hello_dawn.03",
+    "text": "새벽 공기와 함께 가요.",
+    "when": "시작 인사 (새벽 4시~7시)",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.hello_morning.01",
+    "text": "좋은 아침이에요.",
+    "when": "시작 인사 (아침 7시~11시)",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.hello_morning.02",
+    "text": "상쾌한 아침이에요. 몸을 깨워 볼까요.",
+    "when": "시작 인사 (아침 7시~11시)",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.hello_morning.03",
+    "text": "오늘 하루를 달리기로 시작하네요.",
+    "when": "시작 인사 (아침 7시~11시)",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.hello_day.01",
+    "text": "오늘도 만나서 반가워요.",
+    "when": "시작 인사 (낮 11시~5시)",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.hello_day.02",
+    "text": "햇볕이 강하면 그늘로 가요.",
+    "when": "시작 인사 (낮 11시~5시)",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.hello_day.03",
+    "text": "낮에는 물을 자주 챙겨요.",
+    "when": "시작 인사 (낮 11시~5시)",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.hello_evening.01",
+    "text": "오늘 하루도 고생하셨어요.",
+    "when": "시작 인사 (저녁 5시~9시)",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.hello_evening.02",
+    "text": "하루의 긴장을 풀어 볼까요.",
+    "when": "시작 인사 (저녁 5시~9시)",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.hello_evening.03",
+    "text": "편안한 저녁 러닝이에요.",
+    "when": "시작 인사 (저녁 5시~9시)",
+    "mood": "차분하게",
+    "short": false
+   }
+  ]
+ },
+ {
+  "no": "76",
+  "pack": "기본 세트",
+  "voice": "calm",
+  "voiceName": "친절",
+  "priority": 3,
+  "lines": [
+   {
+    "id": "base.calm.hello_night.01",
+    "text": "밤에는 밝은 길로 달려요.",
+    "when": "시작 인사 (밤 9시~12시)",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.hello_night.02",
+    "text": "하루를 잘 마무리해 봐요.",
+    "when": "시작 인사 (밤 9시~12시)",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.hello_night.03",
+    "text": "시원한 밤이에요. 차 조심하세요.",
+    "when": "시작 인사 (밤 9시~12시)",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.hello_late.01",
+    "text": "늦은 시간이에요. 밝은 길로 가요.",
+    "when": "시작 인사 (밤 12시~새벽 4시)",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.hello_late.02",
+    "text": "조용한 밤이에요. 주변을 살피며 가요.",
+    "when": "시작 인사 (밤 12시~새벽 4시)",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.hello_late.03",
+    "text": "오늘은 가볍게 달리고 푹 쉬어요.",
+    "when": "시작 인사 (밤 12시~새벽 4시)",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.friend_boar.01",
+    "text": "잠깐 전력으로 달려요!",
+    "when": "친구가 멧돼지를 풀었을 때",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.friend_boar.02",
+    "text": "짧고 빠르게 가 볼까요!",
+    "when": "친구가 멧돼지를 풀었을 때",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.friend_boar.03",
+    "text": "친구의 도전이에요. 힘내요!",
+    "when": "친구가 멧돼지를 풀었을 때",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.friend_police.01",
+    "text": "페이스를 올려요!",
+    "when": "친구가 경찰을 불렀을 때",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.friend_police.02",
+    "text": "잠시 빠르게 달려 봐요!",
+    "when": "친구가 경찰을 불렀을 때",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.friend_police.03",
+    "text": "친구가 보고 있어요. 가요!",
+    "when": "친구가 경찰을 불렀을 때",
+    "mood": "차분하게",
+    "short": false
+   }
+  ]
+ },
+ {
+  "no": "77",
+  "pack": "기본 세트",
+  "voice": "calm",
+  "voiceName": "친절",
+  "priority": 3,
+  "lines": [
+   {
+    "id": "base.calm.friend_mercy.01",
+    "text": "1분 동안 천천히 쉬어요.",
+    "when": "친구가 봐줬을 때",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.friend_mercy.02",
+    "text": "쉬는 시간을 받았어요. 숨을 고르세요.",
+    "when": "친구가 봐줬을 때",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.friend_mercy.03",
+    "text": "고마운 휴식이에요. 편하게 가요.",
+    "when": "친구가 봐줬을 때",
+    "mood": "차분하게",
+    "short": false
+   }
+  ]
+ },
+ {
+  "no": "78",
+  "pack": "기본 세트",
+  "voice": "spicy",
+  "voiceName": "욕 모드 (19+)",
+  "priority": 1,
+  "lines": [
+   {
+    "id": "base.spicy.slow_warn.01",
+    "text": "아 씨, 다리 무겁지? 팔부터 흔들어 봐.",
+    "when": "느려지기 시작했을 때 첫마디",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.spicy.slow_warn.02",
+    "text": "시발 할 수 있어. 열 걸음만 같이 가자.",
+    "when": "느려지기 시작했을 때 첫마디",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.spicy.slow_warn.03",
+    "text": "오르막 존나 얄밉네. 살살 넘어가자.",
+    "when": "느려지기 시작했을 때 첫마디",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.spicy.slow_warn.04",
+    "text": "발을 자주 굴러 봐. 존나 가벼워진다.",
+    "when": "느려지기 시작했을 때 첫마디",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.spicy.slow_warn.05",
+    "text": "바람 왜 이래 시발. 몸 살짝 숙이고 가자.",
+    "when": "느려지기 시작했을 때 첫마디",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.spicy.slow_warn.06",
+    "text": "숨 크게 뱉어. 후우, 시발. 다시 가자.",
+    "when": "느려지기 시작했을 때 첫마디",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.spicy.slow_warn.07",
+    "text": "저 가로등까지만. 시발 저건 이긴다.",
+    "when": "느려지기 시작했을 때 첫마디",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.spicy.slow_warn.08",
+    "text": "어깨 풀어. 존나 뭉쳤다. 그리고 가자.",
+    "when": "느려지기 시작했을 때 첫마디",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.spicy.slow_warn.09",
+    "text": "여기만 넘기면 존나 편해진다.",
+    "when": "느려지기 시작했을 때 첫마디",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.spicy.slow_warn.10",
+    "text": "리듬 다시 잡자. 너 이거 존나 잘하잖아.",
+    "when": "느려지기 시작했을 때 첫마디",
+    "mood": "신나게",
+    "short": false
+   }
+  ]
+ },
+ {
+  "no": "79",
+  "pack": "기본 세트",
+  "voice": "spicy",
+  "voiceName": "욕 모드 (19+)",
+  "priority": 1,
+  "lines": [
+   {
+    "id": "base.spicy.slow_warn_again.01",
+    "text": "오늘 존나 무거운 날이네. 되는 만큼만 가자.",
+    "when": "오늘 여러 번 느려졌을 때 (다독이기)",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.spicy.slow_warn_again.02",
+    "text": "힘들면 이대로 가. 시발 나온 게 어디야.",
+    "when": "오늘 여러 번 느려졌을 때 (다독이기)",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.spicy.slow_warn_again.03",
+    "text": "걷고 싶으면 걸어. 아무도 뭐라 안 해, 시발.",
+    "when": "오늘 여러 번 느려졌을 때 (다독이기)",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.spicy.slow_warn_again.04",
+    "text": "컨디션 개떡 같은 날도 있지. 그래도 뛰고 있잖아.",
+    "when": "오늘 여러 번 느려졌을 때 (다독이기)",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.spicy.slow_warn_again.05",
+    "text": "숨부터 챙겨. 페이스는 시발 나중이야.",
+    "when": "오늘 여러 번 느려졌을 때 (다독이기)",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.spicy.slow_warn_again.06",
+    "text": "이런 날 뛰는 게 존나 멋있는 거야.",
+    "when": "오늘 여러 번 느려졌을 때 (다독이기)",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.spicy.slow_mild.01",
+    "text": "아 씨, 거의 맞아.",
+    "when": "아직 살짝 느릴 때",
+    "mood": "신나게",
+    "short": true
+   },
+   {
+    "id": "base.spicy.slow_mild.02",
+    "text": "살짝만, 시발 살짝.",
+    "when": "아직 살짝 느릴 때",
+    "mood": "신나게",
+    "short": true
+   },
+   {
+    "id": "base.spicy.slow_mild.03",
+    "text": "조금만 더, 존나 좋아.",
+    "when": "아직 살짝 느릴 때",
+    "mood": "신나게",
+    "short": true
+   },
+   {
+    "id": "base.spicy.slow_mild.04",
+    "text": "한 뼘만 더, 가자.",
+    "when": "아직 살짝 느릴 때",
+    "mood": "신나게",
+    "short": true
+   },
+   {
+    "id": "base.spicy.slow_mild.05",
+    "text": "아 씨 아깝다, 조금만.",
+    "when": "아직 살짝 느릴 때",
+    "mood": "신나게",
+    "short": true
+   },
+   {
+    "id": "base.spicy.slow_mild.06",
+    "text": "존나 가까워, 더.",
+    "when": "아직 살짝 느릴 때",
+    "mood": "신나게",
+    "short": true
+   }
+  ]
+ },
+ {
+  "no": "80",
+  "pack": "기본 세트",
+  "voice": "spicy",
+  "voiceName": "욕 모드 (19+)",
+  "priority": 1,
+  "lines": [
+   {
+    "id": "base.spicy.slow_medium.01",
+    "text": "시발 가 보자!",
+    "when": "아직 좀 느릴 때",
+    "mood": "신나게",
+    "short": true
+   },
+   {
+    "id": "base.spicy.slow_medium.02",
+    "text": "팔 흔들어, 존나!",
+    "when": "아직 좀 느릴 때",
+    "mood": "신나게",
+    "short": true
+   },
+   {
+    "id": "base.spicy.slow_medium.03",
+    "text": "아 씨, 할 수 있어!",
+    "when": "아직 좀 느릴 때",
+    "mood": "신나게",
+    "short": true
+   },
+   {
+    "id": "base.spicy.slow_medium.04",
+    "text": "존나 버텨, 가자!",
+    "when": "아직 좀 느릴 때",
+    "mood": "신나게",
+    "short": true
+   },
+   {
+    "id": "base.spicy.slow_medium.05",
+    "text": "열 걸음만, 시발!",
+    "when": "아직 좀 느릴 때",
+    "mood": "신나게",
+    "short": true
+   },
+   {
+    "id": "base.spicy.slow_medium.06",
+    "text": "리듬 올려, 아 씨!",
+    "when": "아직 좀 느릴 때",
+    "mood": "신나게",
+    "short": true
+   },
+   {
+    "id": "base.spicy.slow_severe.01",
+    "text": "괜찮아 시발, 천천히.",
+    "when": "많이 느릴 때",
+    "mood": "느긋하게",
+    "short": true
+   },
+   {
+    "id": "base.spicy.slow_severe.02",
+    "text": "숨 쉬어, 아 씨 힘들지.",
+    "when": "많이 느릴 때",
+    "mood": "느긋하게",
+    "short": true
+   },
+   {
+    "id": "base.spicy.slow_severe.03",
+    "text": "존나 잘 버티고 있어.",
+    "when": "많이 느릴 때",
+    "mood": "느긋하게",
+    "short": true
+   },
+   {
+    "id": "base.spicy.slow_severe.04",
+    "text": "시발 여기서 다시 가자!",
+    "when": "많이 느릴 때",
+    "mood": "느긋하게",
+    "short": true
+   },
+   {
+    "id": "base.spicy.slow_severe.05",
+    "text": "안 멈췄잖아, 존나 멋져.",
+    "when": "많이 느릴 때",
+    "mood": "느긋하게",
+    "short": true
+   },
+   {
+    "id": "base.spicy.slow_severe.06",
+    "text": "아 씨, 한 걸음씩 가자.",
+    "when": "많이 느릴 때",
+    "mood": "느긋하게",
+    "short": true
+   }
+  ]
+ },
+ {
+  "no": "81",
+  "pack": "기본 세트",
+  "voice": "spicy",
+  "voiceName": "욕 모드 (19+)",
+  "priority": 1,
+  "lines": [
+   {
+    "id": "base.spicy.slow_closing.01",
+    "text": "시발 붙는다, 더!",
+    "when": "느렸다가 목표에 가까워지는 중",
+    "mood": "신나게",
+    "short": true
+   },
+   {
+    "id": "base.spicy.slow_closing.02",
+    "text": "온다 온다, 존나 좋다!",
+    "when": "느렸다가 목표에 가까워지는 중",
+    "mood": "신나게",
+    "short": true
+   },
+   {
+    "id": "base.spicy.slow_closing.03",
+    "text": "아 씨 그거야!",
+    "when": "느렸다가 목표에 가까워지는 중",
+    "mood": "신나게",
+    "short": true
+   },
+   {
+    "id": "base.spicy.slow_closing.04",
+    "text": "존나 살아났다!",
+    "when": "느렸다가 목표에 가까워지는 중",
+    "mood": "신나게",
+    "short": true
+   },
+   {
+    "id": "base.spicy.slow_closing.05",
+    "text": "그래 시발, 거의 다!",
+    "when": "느렸다가 목표에 가까워지는 중",
+    "mood": "신나게",
+    "short": true
+   },
+   {
+    "id": "base.spicy.slow_overshoot.01",
+    "text": "아 씨, 너무 풀었다.",
+    "when": "늦추다가 너무 느려졌을 때",
+    "mood": "느긋하게",
+    "short": true
+   },
+   {
+    "id": "base.spicy.slow_overshoot.02",
+    "text": "조금만 다시, 시발.",
+    "when": "늦추다가 너무 느려졌을 때",
+    "mood": "느긋하게",
+    "short": true
+   },
+   {
+    "id": "base.spicy.slow_overshoot.03",
+    "text": "존나 중간이 없네, 살짝.",
+    "when": "늦추다가 너무 느려졌을 때",
+    "mood": "느긋하게",
+    "short": true
+   },
+   {
+    "id": "base.spicy.slow_overshoot.04",
+    "text": "아 씨, 반만 올려.",
+    "when": "늦추다가 너무 느려졌을 때",
+    "mood": "느긋하게",
+    "short": true
+   }
+  ]
+ },
+ {
+  "no": "82",
+  "pack": "기본 세트",
+  "voice": "spicy",
+  "voiceName": "욕 모드 (19+)",
+  "priority": 1,
+  "lines": [
+   {
+    "id": "base.spicy.fast_warn.01",
+    "text": "야 시발 너무 빠른데? 브레이크 좀 밟아.",
+    "when": "너무 빠를 때 첫마디",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.spicy.fast_warn.02",
+    "text": "아 씨, 신난 건 알겠는데 아껴.",
+    "when": "너무 빠를 때 첫마디",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.spicy.fast_warn.03",
+    "text": "존나 빠르네. 이따 써먹자, 그 힘.",
+    "when": "너무 빠를 때 첫마디",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.spicy.fast_warn.04",
+    "text": "시발 누가 쫓아와? 천천히 가.",
+    "when": "너무 빠를 때 첫마디",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.spicy.fast_warn.05",
+    "text": "3분 뒤에 시발 소리 나온다. 지금 줄여.",
+    "when": "너무 빠를 때 첫마디",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.spicy.fast_warn.06",
+    "text": "다리 존나 좋네. 근데 아껴 쓰자.",
+    "when": "너무 빠를 때 첫마디",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.spicy.fast_warn.07",
+    "text": "아 씨, 과속이다. 살살.",
+    "when": "너무 빠를 때 첫마디",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.spicy.fast_warn.08",
+    "text": "존나 멋있는데 지금은 아니야.",
+    "when": "너무 빠를 때 첫마디",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.spicy.fast_warn_easy.01",
+    "text": "쉬라고 시발, 쉬라고.",
+    "when": "쉬는 구간인데 빠를 때 첫마디",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.spicy.fast_warn_easy.02",
+    "text": "쉬는 시간인데 왜 존나 열심히 해.",
+    "when": "쉬는 구간인데 빠를 때 첫마디",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.spicy.fast_warn_easy.03",
+    "text": "아 씨, 충전하라니까. 천천히.",
+    "when": "쉬는 구간인데 빠를 때 첫마디",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.spicy.fast_warn_easy.04",
+    "text": "여기서 쉬어야 이따 존나 날아간다.",
+    "when": "쉬는 구간인데 빠를 때 첫마디",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.spicy.fast_warn_easy.05",
+    "text": "시발 산책이야, 산책. 살살.",
+    "when": "쉬는 구간인데 빠를 때 첫마디",
+    "mood": "느긋하게",
+    "short": false
+   }
+  ]
+ },
+ {
+  "no": "83",
+  "pack": "기본 세트",
+  "voice": "spicy",
+  "voiceName": "욕 모드 (19+)",
+  "priority": 1,
+  "lines": [
+   {
+    "id": "base.spicy.fast_warn_warmup.01",
+    "text": "아 씨, 아직 워밍업이야. 천천히.",
+    "when": "워밍업인데 빠를 때 첫마디",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.spicy.fast_warn_warmup.02",
+    "text": "몸도 안 풀렸는데 시발 왜 결승전이야.",
+    "when": "워밍업인데 빠를 때 첫마디",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.spicy.fast_warn_warmup.03",
+    "text": "무릎 존나 놀란다. 살살 가.",
+    "when": "워밍업인데 빠를 때 첫마디",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.spicy.fast_warn_warmup.04",
+    "text": "시발 5분만 참아. 천천히.",
+    "when": "워밍업인데 빠를 때 첫마디",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.spicy.fast_warn_warmup.05",
+    "text": "워밍업은 존나 느린 게 고수야.",
+    "when": "워밍업인데 빠를 때 첫마디",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.spicy.fast_mild.01",
+    "text": "아 씨, 살짝 빨라.",
+    "when": "아직 살짝 빠를 때",
+    "mood": "느긋하게",
+    "short": true
+   },
+   {
+    "id": "base.spicy.fast_mild.02",
+    "text": "조금만 풀자, 시발.",
+    "when": "아직 살짝 빠를 때",
+    "mood": "느긋하게",
+    "short": true
+   },
+   {
+    "id": "base.spicy.fast_mild.03",
+    "text": "존나 살짝만 늦춰.",
+    "when": "아직 살짝 빠를 때",
+    "mood": "느긋하게",
+    "short": true
+   },
+   {
+    "id": "base.spicy.fast_mild.04",
+    "text": "반 박자만, 아 씨.",
+    "when": "아직 살짝 빠를 때",
+    "mood": "느긋하게",
+    "short": true
+   },
+   {
+    "id": "base.spicy.fast_mild.05",
+    "text": "힘 빼, 존나 살살.",
+    "when": "아직 살짝 빠를 때",
+    "mood": "느긋하게",
+    "short": true
+   },
+   {
+    "id": "base.spicy.fast_mild.06",
+    "text": "거의 맞아, 아 씨.",
+    "when": "아직 살짝 빠를 때",
+    "mood": "느긋하게",
+    "short": true
+   }
+  ]
+ },
+ {
+  "no": "84",
+  "pack": "기본 세트",
+  "voice": "spicy",
+  "voiceName": "욕 모드 (19+)",
+  "priority": 1,
+  "lines": [
+   {
+    "id": "base.spicy.fast_medium.01",
+    "text": "빠르다고 시발, 살살.",
+    "when": "아직 좀 빠를 때",
+    "mood": "느긋하게",
+    "short": true
+   },
+   {
+    "id": "base.spicy.fast_medium.02",
+    "text": "아 씨, 아껴 아껴.",
+    "when": "아직 좀 빠를 때",
+    "mood": "느긋하게",
+    "short": true
+   },
+   {
+    "id": "base.spicy.fast_medium.03",
+    "text": "존나 빨라, 내려.",
+    "when": "아직 좀 빠를 때",
+    "mood": "느긋하게",
+    "short": true
+   },
+   {
+    "id": "base.spicy.fast_medium.04",
+    "text": "시발 숨 좀 쉬자.",
+    "when": "아직 좀 빠를 때",
+    "mood": "느긋하게",
+    "short": true
+   },
+   {
+    "id": "base.spicy.fast_medium.05",
+    "text": "한 단 내려, 아 씨.",
+    "when": "아직 좀 빠를 때",
+    "mood": "느긋하게",
+    "short": true
+   },
+   {
+    "id": "base.spicy.fast_medium.06",
+    "text": "존나 신났네, 늦춰.",
+    "when": "아직 좀 빠를 때",
+    "mood": "느긋하게",
+    "short": true
+   },
+   {
+    "id": "base.spicy.fast_severe.01",
+    "text": "야 시발 너무 빨라!",
+    "when": "많이 빠를 때",
+    "mood": "다급하고 진지하게",
+    "short": true
+   },
+   {
+    "id": "base.spicy.fast_severe.02",
+    "text": "아 씨, 브레이크!",
+    "when": "많이 빠를 때",
+    "mood": "다급하고 진지하게",
+    "short": true
+   },
+   {
+    "id": "base.spicy.fast_severe.03",
+    "text": "존나 빨라, 줄여!",
+    "when": "많이 빠를 때",
+    "mood": "다급하고 진지하게",
+    "short": true
+   },
+   {
+    "id": "base.spicy.fast_severe.04",
+    "text": "시발 로켓이냐, 내려!",
+    "when": "많이 빠를 때",
+    "mood": "다급하고 진지하게",
+    "short": true
+   },
+   {
+    "id": "base.spicy.fast_severe.05",
+    "text": "아 씨, 숨부터 쉬어!",
+    "when": "많이 빠를 때",
+    "mood": "다급하고 진지하게",
+    "short": true
+   },
+   {
+    "id": "base.spicy.fast_severe.06",
+    "text": "어디 가 시발, 천천히!",
+    "when": "많이 빠를 때",
+    "mood": "다급하고 진지하게",
+    "short": true
+   }
+  ]
+ },
+ {
+  "no": "85",
+  "pack": "기본 세트",
+  "voice": "spicy",
+  "voiceName": "욕 모드 (19+)",
+  "priority": 1,
+  "lines": [
+   {
+    "id": "base.spicy.fast_closing.01",
+    "text": "그래 시발 그거야.",
+    "when": "빨랐다가 목표에 가까워지는 중",
+    "mood": "느긋하게",
+    "short": true
+   },
+   {
+    "id": "base.spicy.fast_closing.02",
+    "text": "존나 부드럽다, 더.",
+    "when": "빨랐다가 목표에 가까워지는 중",
+    "mood": "느긋하게",
+    "short": true
+   },
+   {
+    "id": "base.spicy.fast_closing.03",
+    "text": "아 씨 좋다, 살살.",
+    "when": "빨랐다가 목표에 가까워지는 중",
+    "mood": "느긋하게",
+    "short": true
+   },
+   {
+    "id": "base.spicy.fast_closing.04",
+    "text": "내려온다, 존나 좋아.",
+    "when": "빨랐다가 목표에 가까워지는 중",
+    "mood": "느긋하게",
+    "short": true
+   },
+   {
+    "id": "base.spicy.fast_closing.05",
+    "text": "시발 거의 맞았다.",
+    "when": "빨랐다가 목표에 가까워지는 중",
+    "mood": "느긋하게",
+    "short": true
+   },
+   {
+    "id": "base.spicy.fast_overshoot.01",
+    "text": "아 씨, 너무 갔다.",
+    "when": "올리다가 너무 빨라졌을 때",
+    "mood": "느긋하게",
+    "short": true
+   },
+   {
+    "id": "base.spicy.fast_overshoot.02",
+    "text": "시발 힘 좋네, 살짝 풀어.",
+    "when": "올리다가 너무 빨라졌을 때",
+    "mood": "느긋하게",
+    "short": true
+   },
+   {
+    "id": "base.spicy.fast_overshoot.03",
+    "text": "존나 넘쳤어, 반만.",
+    "when": "올리다가 너무 빨라졌을 때",
+    "mood": "느긋하게",
+    "short": true
+   },
+   {
+    "id": "base.spicy.fast_overshoot.04",
+    "text": "날아가겠다 시발, 살살.",
+    "when": "올리다가 너무 빨라졌을 때",
+    "mood": "느긋하게",
+    "short": true
+   }
+  ]
+ },
+ {
+  "no": "86",
+  "pack": "기본 세트",
+  "voice": "spicy",
+  "voiceName": "욕 모드 (19+)",
+  "priority": 1,
+  "lines": [
+   {
+    "id": "base.spicy.back.01",
+    "text": "오 시발, 딱 맞았다.",
+    "when": "페이스를 다시 맞췄을 때",
+    "mood": "뿌듯하게",
+    "short": false
+   },
+   {
+    "id": "base.spicy.back.02",
+    "text": "존나 정확해. 그대로.",
+    "when": "페이스를 다시 맞췄을 때",
+    "mood": "뿌듯하게",
+    "short": false
+   },
+   {
+    "id": "base.spicy.back.03",
+    "text": "그래, 시발 이 맛이지.",
+    "when": "페이스를 다시 맞췄을 때",
+    "mood": "뿌듯하게",
+    "short": false
+   },
+   {
+    "id": "base.spicy.back.04",
+    "text": "아 씨, 폼 좋다.",
+    "when": "페이스를 다시 맞췄을 때",
+    "mood": "뿌듯하게",
+    "short": false
+   },
+   {
+    "id": "base.spicy.back.05",
+    "text": "존나 부드럽네. 계속 가.",
+    "when": "페이스를 다시 맞췄을 때",
+    "mood": "뿌듯하게",
+    "short": false
+   },
+   {
+    "id": "base.spicy.back.06",
+    "text": "시발 완벽해. 나 조용히 할게.",
+    "when": "페이스를 다시 맞췄을 때",
+    "mood": "뿌듯하게",
+    "short": false
+   },
+   {
+    "id": "base.spicy.back.07",
+    "text": "크, 존나 멋있다.",
+    "when": "페이스를 다시 맞췄을 때",
+    "mood": "뿌듯하게",
+    "short": false
+   },
+   {
+    "id": "base.spicy.back.08",
+    "text": "이대로 가, 시발 최고다.",
+    "when": "페이스를 다시 맞췄을 때",
+    "mood": "뿌듯하게",
+    "short": false
+   }
+  ]
+ },
+ {
+  "no": "87",
+  "pack": "기본 세트",
+  "voice": "spicy",
+  "voiceName": "욕 모드 (19+)",
+  "priority": 1,
+  "lines": [
+   {
+    "id": "base.spicy.back_from_slow.01",
+    "text": "시발 왔다! 존나 멋있어!",
+    "when": "느렸다가 다시 올라왔을 때 (진심으로 칭찬)",
+    "mood": "뿌듯하게",
+    "short": false
+   },
+   {
+    "id": "base.spicy.back_from_slow.02",
+    "text": "봐, 되잖아 시발!",
+    "when": "느렸다가 다시 올라왔을 때 (진심으로 칭찬)",
+    "mood": "뿌듯하게",
+    "short": false
+   },
+   {
+    "id": "base.spicy.back_from_slow.03",
+    "text": "아 씨, 방금 거 감동이다.",
+    "when": "느렸다가 다시 올라왔을 때 (진심으로 칭찬)",
+    "mood": "뿌듯하게",
+    "short": false
+   },
+   {
+    "id": "base.spicy.back_from_slow.04",
+    "text": "존나 힘든데 올렸네. 최고다.",
+    "when": "느렸다가 다시 올라왔을 때 (진심으로 칭찬)",
+    "mood": "뿌듯하게",
+    "short": false
+   },
+   {
+    "id": "base.spicy.back_from_slow.05",
+    "text": "부활했다 시발! 이대로 가!",
+    "when": "느렸다가 다시 올라왔을 때 (진심으로 칭찬)",
+    "mood": "뿌듯하게",
+    "short": false
+   },
+   {
+    "id": "base.spicy.back_from_slow.06",
+    "text": "이게 근성이지. 존나 대단해.",
+    "when": "느렸다가 다시 올라왔을 때 (진심으로 칭찬)",
+    "mood": "뿌듯하게",
+    "short": false
+   },
+   {
+    "id": "base.spicy.back_from_slow.07",
+    "text": "다리 살아났다, 시발!",
+    "when": "느렸다가 다시 올라왔을 때 (진심으로 칭찬)",
+    "mood": "뿌듯하게",
+    "short": false
+   }
+  ]
+ },
+ {
+  "no": "88",
+  "pack": "기본 세트",
+  "voice": "spicy",
+  "voiceName": "욕 모드 (19+)",
+  "priority": 2,
+  "lines": [
+   {
+    "id": "base.spicy.gear_tempo.01",
+    "text": "시발 막차다! 문 닫힌다! 가자!",
+    "when": "룰렛: 막차 문 닫히는 중 모드 시작",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.spicy.gear_tempo.02",
+    "text": "아 씨 비 온다! 빨래! 뛰어!",
+    "when": "룰렛: 막차 문 닫히는 중 모드 시작",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.spicy.gear_tempo.03",
+    "text": "슬슬 존나 재밌어진다. 올려!",
+    "when": "룰렛: 막차 문 닫히는 중 모드 시작",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.spicy.gear_tempo.04",
+    "text": "숨 차지? 시발 그게 정상이야. 가자!",
+    "when": "룰렛: 막차 문 닫히는 중 모드 시작",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.spicy.gear_tempo.05",
+    "text": "배달 왔는데 집에 없다! 시발 달려!",
+    "when": "룰렛: 막차 문 닫히는 중 모드 시작",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.spicy.gear_tempo.06",
+    "text": "한 단 올린다. 존나 잘할 거야 너.",
+    "when": "룰렛: 막차 문 닫히는 중 모드 시작",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.spicy.gear_fast.01",
+    "text": "시발 경찰이다! 일단 튀어!",
+    "when": "룰렛: 경찰한테 쫓기는 모드 시작",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.spicy.gear_fast.02",
+    "text": "아 씨 사이렌! 달려!",
+    "when": "룰렛: 경찰한테 쫓기는 모드 시작",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.spicy.gear_fast.03",
+    "text": "존나 멋있게 사라지자! 가!",
+    "when": "룰렛: 경찰한테 쫓기는 모드 시작",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.spicy.gear_fast.04",
+    "text": "추격전이다 시발! 밟아!",
+    "when": "룰렛: 경찰한테 쫓기는 모드 시작",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.spicy.gear_fast.05",
+    "text": "아이스크림 녹는다 시발! 뛰어!",
+    "when": "룰렛: 경찰한테 쫓기는 모드 시작",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.spicy.gear_fast.06",
+    "text": "카메라 돈다! 존나 주인공처럼!",
+    "when": "룰렛: 경찰한테 쫓기는 모드 시작",
+    "mood": "신나게",
+    "short": false
+   }
+  ]
+ },
+ {
+  "no": "89",
+  "pack": "기본 세트",
+  "voice": "spicy",
+  "voiceName": "욕 모드 (19+)",
+  "priority": 2,
+  "lines": [
+   {
+    "id": "base.spicy.gear_sprint.01",
+    "text": "시발 멧돼지다! 뛰어!",
+    "when": "룰렛: 뒤에 멧돼지 있음 모드 시작",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.spicy.gear_sprint.02",
+    "text": "아 씨 존나 크다! 도망쳐!",
+    "when": "룰렛: 뒤에 멧돼지 있음 모드 시작",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.spicy.gear_sprint.03",
+    "text": "전력질주! 시발 다 꺼내!",
+    "when": "룰렛: 뒤에 멧돼지 있음 모드 시작",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.spicy.gear_sprint.04",
+    "text": "멧돼지 두 마리다 시발! 달려!",
+    "when": "룰렛: 뒤에 멧돼지 있음 모드 시작",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.spicy.gear_sprint.05",
+    "text": "짧다! 존나 터뜨려!",
+    "when": "룰렛: 뒤에 멧돼지 있음 모드 시작",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.spicy.gear_sprint.06",
+    "text": "로켓이다 시발! 발사!",
+    "when": "룰렛: 뒤에 멧돼지 있음 모드 시작",
+    "mood": "신나게",
+    "short": false
+   }
+  ]
+ },
+ {
+  "no": "90",
+  "pack": "기본 세트",
+  "voice": "spicy",
+  "voiceName": "욕 모드 (19+)",
+  "priority": 3,
+  "lines": [
+   {
+    "id": "base.spicy.halfway.01",
+    "text": "시발 반 왔다! 존나 잘했어!",
+    "when": "절반 지점",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.spicy.halfway.02",
+    "text": "절반 끝! 아 씨, 할 만하네!",
+    "when": "절반 지점",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.spicy.halfway.03",
+    "text": "존나 많이 왔다. 이제 집에 가는 길이야.",
+    "when": "절반 지점",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.spicy.halfway.04",
+    "text": "반밖에 안 남았다 시발!",
+    "when": "절반 지점",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "base.spicy.finish_good.01",
+    "text": "시발 완벽했다. 존나 자랑해.",
+    "when": "완주, 페이스를 잘 지킴",
+    "mood": "뿌듯하게",
+    "short": false
+   },
+   {
+    "id": "base.spicy.finish_good.02",
+    "text": "오늘 폼 존나 미쳤다. 캡처해.",
+    "when": "완주, 페이스를 잘 지킴",
+    "mood": "뿌듯하게",
+    "short": false
+   },
+   {
+    "id": "base.spicy.finish_good.03",
+    "text": "아 씨, 코치가 할 말이 없네. 최고다.",
+    "when": "완주, 페이스를 잘 지킴",
+    "mood": "뿌듯하게",
+    "short": false
+   },
+   {
+    "id": "base.spicy.finish_good.04",
+    "text": "존나 깔끔했어. 이건 액자감이야.",
+    "when": "완주, 페이스를 잘 지킴",
+    "mood": "뿌듯하게",
+    "short": false
+   },
+   {
+    "id": "base.spicy.finish_mid.01",
+    "text": "고생했다 시발. 샤워 존나 맛있겠다.",
+    "when": "완주, 반쯤 지킴",
+    "mood": "뿌듯하게",
+    "short": false
+   },
+   {
+    "id": "base.spicy.finish_mid.02",
+    "text": "아 씨, 재밌었다. 또 하자.",
+    "when": "완주, 반쯤 지킴",
+    "mood": "뿌듯하게",
+    "short": false
+   },
+   {
+    "id": "base.spicy.finish_mid.03",
+    "text": "존나 잘 버텼어. 물부터 마셔.",
+    "when": "완주, 반쯤 지킴",
+    "mood": "뿌듯하게",
+    "short": false
+   },
+   {
+    "id": "base.spicy.finish_mid.04",
+    "text": "흔들려도 끝까지 왔네. 시발 멋있다.",
+    "when": "완주, 반쯤 지킴",
+    "mood": "뿌듯하게",
+    "short": false
+   }
+  ]
+ },
+ {
+  "no": "91",
+  "pack": "기본 세트",
+  "voice": "spicy",
+  "voiceName": "욕 모드 (19+)",
+  "priority": 3,
+  "lines": [
+   {
+    "id": "base.spicy.finish_hard.01",
+    "text": "시발 힘든 날이었는데 끝까지 왔네. 존나 대단해.",
+    "when": "완주, 힘든 날 (제일 따뜻하게)",
+    "mood": "뿌듯하게",
+    "short": false
+   },
+   {
+    "id": "base.spicy.finish_hard.02",
+    "text": "아 씨, 고생 많았다. 맛있는 거 먹어.",
+    "when": "완주, 힘든 날 (제일 따뜻하게)",
+    "mood": "뿌듯하게",
+    "short": false
+   },
+   {
+    "id": "base.spicy.finish_hard.03",
+    "text": "이런 날 완주가 존나 비싼 거야.",
+    "when": "완주, 힘든 날 (제일 따뜻하게)",
+    "mood": "뿌듯하게",
+    "short": false
+   },
+   {
+    "id": "base.spicy.finish_hard.04",
+    "text": "시발 안 멈춘 네가 이겼다. 푹 쉬어.",
+    "when": "완주, 힘든 날 (제일 따뜻하게)",
+    "mood": "뿌듯하게",
+    "short": false
+   }
+  ]
+ }
+]

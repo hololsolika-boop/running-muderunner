@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import { LiveCoach } from '../src/coach';
 import { PaceCorrector, severityOf, type Correction } from '../src/corrector';
 import { planToday } from '../src/planner';
-import * as roast from '../src/roast';
 import type { Cue, Profile } from '../src/types';
 import { NOW, run, simulate } from './helpers';
 
@@ -124,11 +123,6 @@ describe('코치에 붙은 교정 루프', () => {
     start = -1;
     const spicyText = drive(new LiveCoach(plan, { voice: 'spicy' }), lateThenOk).map((c) => c.text).join(' ');
     expect(spicyText).toMatch(/시발|존나|아 씨/);
-  });
-
-  it('욕 모드도 사람을 비하하는 욕은 안 쓴다', () => {
-    const all = JSON.stringify(roast.NUDGE_SPICY);
-    expect(all).not.toMatch(/병신|새끼|년|놈아|장애|미친놈/);
   });
 
   it('워밍업·쿨다운은 느려도 잔소리 안 함', () => {

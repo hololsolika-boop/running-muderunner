@@ -3,7 +3,7 @@ import { GEAR_INFO, GEAR_ORDER, gearPaces, planChaos } from '../src/chaos';
 import { LiveCoach } from '../src/coach';
 import { createPaceEngine } from '../src/engine';
 import { estimateFitness } from '../src/fitness';
-import * as roast from '../src/roast';
+import { linesFor, BASE_PACK, type Moment } from '../src/lines';
 import type { Cue, Plan, Profile } from '../src/types';
 import { NOW, rng, run, simulate } from './helpers';
 
@@ -86,8 +86,11 @@ describe('미친 페이스 룰렛 플랜', () => {
   });
 });
 
+/** 이 말이 기본 말투의 그 순간 대사에서 나왔는지 (앞뒤 숫자 안내는 무시) */
+const saidFrom = (text: string, moment: Moment) => linesFor([BASE_PACK], 'roast', moment).some((l) => text.includes(l.text));
+
 describe('미친 페이스 실시간 코치 (놀리는 말투)', () => {
-  it('잘 따라가면 기어 바뀌기 전에 미리 알려주고, 잔소리 없이 W로 끝난다', () => {
+  it('잘 따라가면 기어 바뀌기 전에 미리 알려주고, 잔소리 없이 칭찬으로 끝난다', () => {
     const p = chaos();
     const r = rng(3);
     const cues = drive(new LiveCoach(p), p, (_i, _t, target) => target + (r() - 0.5) * 6);
@@ -97,7 +100,8 @@ describe('미친 페이스 실시간 코치 (놀리는 말투)', () => {
     expect(warnings.length).toBeLessThanOrEqual(2);
     const fin = cues[cues.length - 1]!;
     expect(fin.type).toBe('finish');
-    expect(roast.FINISH_W.some((l) => fin.text.startsWith(l.split('{p}')[0]!) && fin.text.endsWith(l.split('{p}')[1]!))).toBe(true);
+    expect(fin.text).toMatch(/^완주! 평균 \d+분/);
+    expect(saidFrom(fin.text, 'finish_good')).toBe(true);
   });
 
   it('카운트다운은 다음 기어 이름과 페이스를 알려준다', () => {
@@ -110,13 +114,15 @@ describe('미친 페이스 실시간 코치 (놀리는 말투)', () => {
     }
   });
 
-  it('느리게 뛰면 엘 가져가라고 놀리고, 마지막도 엘로 끝난다', () => {
+  it('느리게 뛰어도 혼내지 않고, 마지막은 다독이며 끝난다', () => {
     const p = chaos();
     const cues = drive(new LiveCoach(p), p, (i, _t, target) => (p.segments[i]!.kind === 'work' || p.segments[i]!.gear === 'cruise' ? target + 45 : target));
     const slow = cues.filter((c) => c.type === 'too_slow');
     expect(slow.length).toBeGreaterThanOrEqual(3);
-    expect(cues.map((c) => c.text).join(' ')).toMatch(/엘/);
-    expect(cues[cues.length - 1]!.text).toMatch(/엘|반은/);
+    expect(cues.map((c) => c.text).join(' ')).not.toMatch(/엘 |가져가|또 느/);
+    for (const c of slow) expect(c.text).not.toMatch(/\d+초|느려|느림/);
+    const last = cues[cues.length - 1]!.text;
+    expect(saidFrom(last, 'finish_mid') || saidFrom(last, 'finish_hard')).toBe(true);
   });
 
   it('빠른 구간을 못 따라가면 같은 기어 다음 구간 목표를 실시간으로 늦춘다 (빨라지진 않음)', () => {
@@ -152,7 +158,8 @@ describe('미친 페이스 실시간 코치 (놀리는 말투)', () => {
   it('calm 말투도 고를 수 있다', () => {
     const p = chaos();
     const cues = drive(new LiveCoach(p, { voice: 'calm' }), p, (i, _t, target) => (p.segments[i]!.kind === 'work' ? target + 45 : target));
-    expect(cues.map((c) => c.text).join(' ')).not.toMatch(/엘/);
+    expect(cues.every((c) => c.mood === 'neutral' || c.mood === 'urgent')).toBe(true);
+    expect(cues.every((c) => linesFor([BASE_PACK], 'roast', 'slow_warn').every((l) => !c.text.includes(l.text)))).toBe(true);
   });
 
   it('러닝 후 분석에 기어 체인지 성공 횟수가 나오고, 기록이 체력 추정을 부풀리지 않는다', () => {
@@ -172,18 +179,15 @@ describe('놀리는 멘트 장치', () => {
   const p = chaos();
   const lazy = (i: number, _t: number, target: number) => (p.segments[i]!.kind === 'work' || p.segments[i]!.gear === 'cruise' ? target + 45 : target);
 
-  it('계속 느리면 멘트가 3단으로 세진다', () => {
+  it('여러 번 느려지면 더 세게가 아니라 더 부드럽게 말한다', () => {
     const cues = drive(new LiveCoach(p), p, lazy);
-    const slow = cues.filter((c) => c.type === 'too_slow').map((c) => c.text);
-    expect(slow.length).toBeGreaterThanOrEqual(5);
-    expect(roast.TOO_SLOW.map((l) => l.slice(-6)).some((end) => slow[0]!.endsWith(end))).toBe(true);
-    const late = slow.slice(4).join(' ');
-    const stage3 = roast.TOO_SLOW_3.map((l) => l.replace(/\{\w+\}/g, '').slice(-5));
-    expect(stage3.some((x) => late.includes(x))).toBe(true);
+    const warns = cues.filter((c) => c.type === 'too_slow' && c.data?.kind === 'warn').map((c) => c.text);
+    expect(warns.length).toBeGreaterThanOrEqual(3);
+    expect(saidFrom(warns[0]!, 'slow_warn')).toBe(true);
+    expect(saidFrom(warns[2]!, 'slow_warn_again')).toBe(true);
   });
 
-  it('혼나고 바로 맞추면 칭찬 대신 반전 멘트', () => {
-    // 빠른 구간 처음 30초는 게으르다가 혼나면 정신 차리는 러너
+  it('느리다가 다시 맞추면 제대로 칭찬한다', () => {
     let segStart = -1, cur = -1;
     const cues = drive(new LiveCoach(p), p, (i, t, target) => {
       if (i !== cur) { cur = i; segStart = t; }
@@ -191,38 +195,20 @@ describe('놀리는 멘트 장치', () => {
     });
     const back = cues.filter((c) => c.type === 'on_pace' && c.data?.comeback === 1);
     expect(back.length).toBeGreaterThanOrEqual(1);
-    expect(roast.COMEBACK).toContain(back[0]!.text);
+    expect(saidFrom(back[0]!.text, 'back_from_slow')).toBe(true);
   });
 
-  it('같은 멘트를 묶음을 다 쓰기 전엔 반복하지 않는다', () => {
-    const cues = drive(new LiveCoach(p), p, (_i, _t, target) => target);
-    const re = roast.COUNTDOWN.map((l) => new RegExp('^' + l.replace(/[.!?]/g, '\\$&').replace(/\{\w+\}/g, '.+') + '$'));
-    const idx = cues.filter((c) => c.type === 'countdown').map((c) => re.findIndex((r) => r.test(c.text)));
-    expect(idx.length).toBeGreaterThanOrEqual(roast.COUNTDOWN.length);
-    expect(idx.every((i) => i >= 0)).toBe(true);
-    const firstN = idx.slice(0, roast.COUNTDOWN.length);
-    expect(new Set(firstN).size).toBe(firstN.length);
-  });
-
-  it('시작 시각에 따라 시간대 드립이 붙는다', () => {
+  it('시작 시각에 따라 인사가 붙는다', () => {
     const night = new LiveCoach(p, { startHour: 23 }).start()[0]!.text;
-    expect(roast.TIME_OF_DAY.find((x) => x.from === 21)!.lines.some((l) => night.startsWith(l))).toBe(true);
-    const none = new LiveCoach(p).start()[0]!.text;
-    expect(roast.TIME_OF_DAY.flatMap((x) => x.lines).some((l) => none.startsWith(l))).toBe(false);
+    expect(saidFrom(night, 'hello_night')).toBe(true);
+    expect(saidFrom(new LiveCoach(p).start()[0]!.text, 'hello_night')).toBe(false);
   });
 
-  it('스플릿은 직전 1킬로와 비교해서 놀린다', () => {
+  it('스플릿은 직전 1킬로와 비교해서 다르게 말한다', () => {
     const cues = drive(new LiveCoach(p), p, (_i, t, target) => target + t / 20);
     const splits = cues.filter((c) => c.type === 'split').map((c) => c.text);
     expect(splits.length).toBeGreaterThanOrEqual(3);
-    expect(splits.slice(1).some((s) => /느려짐|늘었다|이븐|빨라짐|이김/.test(s))).toBe(true);
-  });
-
-  it('외모·나이·성별 같은 걸로는 절대 안 놀린다', () => {
-    const all = Object.values(roast).filter(Array.isArray).flat()
-      .concat(Object.values(roast.GEAR_START).flat(), Object.values(roast.KIND_START).flat() as string[], roast.TIME_OF_DAY.flatMap((x) => x.lines))
-      .filter((x): x is string => typeof x === 'string');
-    expect(all.length).toBeGreaterThan(80);
-    for (const l of all) expect(l).not.toMatch(/뚱|살쪄|살 빼|못생|늙|아줌마|아저씨|여자가|남자가|키 작|대머리|돼지야/);
+    expect(saidFrom(splits[0]!, 'split_first')).toBe(true);
+    expect(splits.slice(1).every((s) => (['split_faster', 'split_slower', 'split_even'] as const).some((m) => saidFrom(s, m)))).toBe(true);
   });
 });

@@ -1,13 +1,13 @@
 import { GEAR_INFO, gearPaces, makeRng } from './chaos';
 import { PaceCorrector, type Correction, type CorrectorOptions } from './corrector';
 import { estimateMaxHr } from './fitness';
-import { CALM } from './calm';
+import { activePacks, helloMoment, LinePicker, MOMENTS, type LinePack, type Moment, type MomentInfo, type VoiceClip } from './lines';
+import { INFO, type Info } from './lines/info';
 import * as R from './roast';
-import { fill } from './roast';
 import type {
-  Cue, CueMood, CueTone, CueType, Effort, FeedbackMode, FriendMove, FriendRefusal, FriendResult, FriendStatus, Gear, Voice, LiveState, Plan, PlanSegment, Profile, RunRecord, RunReport, Sample, SegmentReport, SegmentResult,
+  Cue, CueType, Effort, FeedbackMode, FriendMove, FriendRefusal, FriendResult, FriendStatus, Gear, Voice, LiveState, Plan, PlanSegment, Profile, RunRecord, RunReport, Sample, SegmentReport, SegmentResult,
 } from './types';
-import { clamp, formatPace, spokenPace } from './util';
+import { clamp, formatPace } from './util';
 import { intensityOfPace } from './vdot';
 
 export interface CoachOptions {
@@ -29,7 +29,9 @@ export interface CoachOptions {
   countdownS?: number;
   /** 멘트 고르는 난수 시드 */
   seed?: number;
-  /** 러닝 시작 시각(기기 로컬, 0~23). 주면 첫 멘트에 시간대 드립이 붙는다 */
+  /** 쓸 대사 팩. 기본은 오늘 켜져 있는 팩 전부 (기본 세트 + 시즌) */
+  packs?: LinePack[];
+  /** 러닝 시작 시각(기기 로컬, 0~23). 주면 첫 멘트 앞에 시간대 인사가 붙는다 */
   startHour?: number;
   /** 페이스 교정 방식. 기본 adaptive (벗어난 정도에 따라 5/7/9초마다) */
   feedback?: FeedbackMode;
@@ -41,6 +43,9 @@ interface SegStat {
   t: number; d: number; inRangeT: number; hrSum: number; hrT: number;
   slowT: number; adjusted: number;
 }
+
+/** 코치가 할 말 하나: 화면·TTS용 글과 녹음 클립 순서 */
+interface Said { text: string; clips?: VoiceClip[]; moment: Moment }
 
 const MAX_SPEED = 11; // m/s. 이보다 빠르면 GPS 튐으로 보고 무시
 
@@ -95,10 +100,9 @@ export class LiveCoach {
   private done = false;
   private maxHr?: number;
   private countdownDone = -1;
-  private rnd: () => number;
   private slowCount = 0;
   private lastWarnDir: 'fast' | 'slow' | null = null;
-  private usedLines = new Map<string[], Set<number>>();
+  private lines: LinePicker;
   private corr: PaceCorrector;
   private friendAttacks = 0;
   private friendMercies = 0;
@@ -120,10 +124,10 @@ export class LiveCoach {
         : { cueCooldownS: 30, graceS: 10, graceM: 40, sustainS: 3, windowS: 12 };
     this.o = {
       ...base, voice: chaos ? 'roast' : 'calm', countdownS: chaos ? 10 : 0, feedback, corrector: {},
-      autoAdjust: true, seed: plan.seed ?? 1, startHour: -1, ...opts,
+      autoAdjust: true, seed: plan.seed ?? 1, startHour: -1, packs: opts.packs ?? activePacks(new Date()), ...opts,
     };
     this.corr = new PaceCorrector({ firstDelayS: this.o.sustainS, ...this.o.corrector });
-    this.rnd = makeRng(this.o.seed + 7);
+    this.lines = new LinePicker(this.o.packs, this.o.voice, makeRng(this.o.seed + 7));
     let acc = 0;
     for (const s of plan.segments) { acc += s.distanceM; this.bounds.push(acc); }
     this.targets = plan.segments.map((s) => s.pace);
@@ -135,12 +139,12 @@ export class LiveCoach {
   start(): Cue[] {
     const s = this.plan.segments[0];
     if (!s) return [];
-    let text = this.startLine(s, 0);
-    if (this.roast && this.o.startHour >= 0) {
-      const tod = R.timeOfDayLine(this.o.startHour, this.rnd);
-      if (tod) text = `${tod} ${text}`;
+    let said = this.startLine(s, 0);
+    if (this.o.startHour >= 0) {
+      const hi = this.say(helloMoment(this.o.startHour));
+      said = { ...said, text: `${hi.text} ${said.text}`, clips: hi.clips && said.clips && [...hi.clips, ...said.clips] };
     }
-    return [this.cue('segment_start', 0, text, { index: 0, ...gearData(s) })];
+    return [this.cue('segment_start', 0, said, { index: 0, ...gearData(s) })];
   }
 
   push(raw: Sample): Cue[] {
@@ -176,12 +180,11 @@ export class LiveCoach {
       const split = this.interpTime((this.splitsDone) * 1000) - this.lastSplitT;
       this.lastSplitT += split;
       this.splits.push(Math.round(split));
-      const text = this.roast ? this.splitLine(split) : fill(CALM.split, { km: this.splitsDone, p: spokenPace(split) });
-      cues.push(this.cue('split', t, text, { km: this.splitsDone, split: Math.round(split) }));
+      cues.push(this.cue('split', t, this.splitLine(split), { km: this.splitsDone, split: Math.round(split) }));
     }
     if (!this.halfwayDone && d >= this.plan.totalDistanceM / 2 && this.plan.totalDistanceM >= 3000) {
       this.halfwayDone = true;
-      cues.push(this.roast ? this.cue('halfway', t, this.say(R.HALFWAY, {}), {}, true) : this.cue('halfway', t, CALM.halfway, {}, false));
+      cues.push(this.cue('halfway', t, this.say('halfway')));
     }
 
     // 구간 전환
@@ -198,18 +201,15 @@ export class LiveCoach {
       if (this.seg >= this.plan.segments.length) {
         this.done = true;
         const avg = t / (d / 1000);
-        let text = fill(CALM.finish, { p: spokenPace(avg) });
-        if (this.roast) {
-          const c = this.report().compliance;
-          text = this.say(c >= 75 ? R.FINISH_W : c >= 45 ? R.FINISH_MID : R.FINISH_L, { p: spokenPace(avg) });
-        }
-        cues.push(this.cue('finish', t, text, { avg: Math.round(avg) }));
+        const c = this.report().compliance;
+        const said = this.say(c >= 75 ? 'finish_good' : c >= 45 ? 'finish_mid' : 'finish_hard', { before: INFO.finish(avg) });
+        cues.push(this.cue('finish', t, said, { avg: Math.round(avg) }));
         return cues;
       }
       const n = this.plan.segments[this.seg]!;
       const eased = this.maybeCarryAdjust();
       cues.push(this.cue('segment_start', t, this.startLine(n, this.seg), { index: this.seg, ...gearData(n), target: this.targets[this.seg]! }));
-      if (eased) cues.push(this.cue('adjusted', t, this.say(R.ADJUSTED, { p: spokenPace(this.targets[this.seg]!) }), { from: n.pace, to: this.targets[this.seg]! }));
+      if (eased) cues.push(this.cue('adjusted', t, this.say('adjusted', { after: INFO.target(this.targets[this.seg]!) }), { from: n.pace, to: this.targets[this.seg]! }));
     }
     if (this.done) return cues;
 
@@ -222,9 +222,7 @@ export class LiveCoach {
       if (left <= this.o.countdownS && t - this.segStartT >= 3) {
         this.countdownDone = this.seg;
         const s = Math.max(1, Math.round(left));
-        const g = next.gear ? GEAR_INFO[next.gear].name : next.label;
-        const text = this.roast ? this.say(R.COUNTDOWN, { s, g, p: spokenPace(next.pace) }) : fill(CALM.countdown, { s, label: next.label, p: spokenPace(next.pace) });
-        cues.push(this.cue('countdown', t, text, { inS: s, ...gearData(next) }));
+        cues.push(this.cue('countdown', t, this.say('countdown', { before: INFO.countdown(s, next) }), { inS: s, ...gearData(next) }));
       }
     }
 
@@ -262,12 +260,12 @@ export class LiveCoach {
         this.warned = true;
         this.lastWarnDir = dir;
         if (dir === 'slow') this.slowCount++;
-        out.push(this.cue(type, t, this.roast ? this.roastPace(seg, dir, Math.abs(diff), target) : paceText(seg, dir, Math.abs(diff), target), { diff: Math.round(diff), target }));
+        out.push(this.cue(type, t, this.warnLine(seg, dir, Math.abs(diff)), { diff: Math.round(diff), target }));
       }
     } else if (!dir && this.warned && held >= 8) {
       this.warned = false;
-      const lines = this.lastWarnDir === 'slow' ? R.COMEBACK : R.ON_PACE;
-      out.push(this.cue('on_pace', t, this.roast ? this.say(lines, {}) : CALM.onPace, { comeback: this.lastWarnDir === 'slow' ? 1 : 0 }, true));
+      const comeback = this.lastWarnDir === 'slow';
+      out.push(this.cue('on_pace', t, this.say(comeback ? 'back_from_slow' : 'back'), { comeback: comeback ? 1 : 0 }));
       this.lastWarnDir = null;
     }
 
@@ -277,7 +275,7 @@ export class LiveCoach {
       this.targets[this.seg] = target + add;
       st.adjusted++;
       st.slowT = 0;
-      out.push(this.cue('adjusted', t, this.roast ? this.say(R.ADJUSTED, { p: spokenPace(target + add) }) : fill(CALM.adjusted, { p: spokenPace(target + add) }), { from: target, to: target + add }));
+      out.push(this.cue('adjusted', t, this.say('adjusted', { after: INFO.target(target + add) }), { from: target, to: target + add }));
     }
     return out;
   }
@@ -301,7 +299,7 @@ export class LiveCoach {
         const miss = st.t / (st.d / 1000) - this.targets[i]!;
         if (miss > p.tolerance + 4) {
           this.targets[this.seg] = n.pace + Math.round(clamp(miss / 2, 3, 20));
-          return this.roast;
+          return true;
         }
         return false;
       }
@@ -312,72 +310,51 @@ export class LiveCoach {
     return false;
   }
 
-  private get roast() { return this.o.voice !== 'calm'; }
-
   private correctionCue(c: Correction, seg: PlanSegment, target: number, t: number): Cue {
     const data = { diff: c.deltaS, target, severity: c.severity, kind: c.kind, count: c.count, nextInS: c.nextInS };
     if (c.kind === 'back') {
-      const comeback = this.lastWarnDir === 'slow' && this.roast;
-      const lines = this.o.voice === 'spicy' ? R.NUDGE_SPICY.back : comeback ? R.COMEBACK : this.roast ? [...R.ON_PACE, ...R.NUDGE_ROAST.back] : null;
+      const comeback = this.lastWarnDir === 'slow';
       this.lastWarnDir = null;
-      return this.cue('on_pace', t, lines ? this.say(lines, {}) : CALM.onPace, { ...data, comeback: comeback ? 1 : 0 });
+      return this.cue('on_pace', t, this.say(comeback ? 'back_from_slow' : 'back'), { ...data, comeback: comeback ? 1 : 0 });
     }
     const type: CueType = c.kind === 'closing' ? 'closing' : c.dir === 'fast' ? 'too_fast' : 'too_slow';
-    if (c.kind === 'warn' || c.kind === 'repeat' || c.kind === 'overshoot') this.lastWarnDir = c.dir;
+    if (c.kind !== 'closing') this.lastWarnDir = c.dir;
     if (c.kind === 'warn' && c.dir === 'slow') this.slowCount++;
-    const abs = Math.abs(c.deltaS);
-    let text: string;
-    if (!this.roast) text = calmCorrection(c, seg, abs, target);
-    else {
-      const set = this.o.voice === 'spicy' ? R.NUDGE_SPICY : R.NUDGE_ROAST;
-      const v = { s: abs, p: spokenPace(target), n: this.slowCount };
-      if (c.kind === 'warn') text = set.warn ? this.say(set.warn[c.dir], v) : this.roastPace(seg, c.dir, abs, target);
-      else if (c.kind === 'closing') text = this.say(set.closing[c.dir], v);
-      else if (c.kind === 'overshoot') text = this.say(set.overshoot[c.dir], v);
-      else text = this.say(set.repeat[c.dir][c.severity], v);
-    }
-    return this.cue(type, t, text, data);
+    const said = c.kind === 'warn' ? this.warnLine(seg, c.dir, Math.abs(c.deltaS)) : this.say(`${c.dir}_${c.kind === 'repeat' ? c.severity : c.kind}`);
+    return this.cue(type, t, said, data);
   }
 
-  /** 묶음에서 아직 안 쓴 멘트를 골라 채운다 (다 쓰면 다시 섞음) */
-  private say(lines: string[], v: Record<string, string | number>): string {
-    let used = this.usedLines.get(lines);
-    if (!used || used.size >= lines.length) { used = new Set(); this.usedLines.set(lines, used); }
-    const free = lines.map((_, i) => i).filter((i) => !used!.has(i));
-    const i = free[Math.floor(this.rnd() * free.length)]!;
-    used.add(i);
-    return R.fill(lines[i]!, v);
+  /** 대사를 하나 뽑고 앞뒤에 숫자 안내를 붙인다 */
+  private say(moment: Moment, info: { before?: Info | null; after?: Info | null } = {}): Said {
+    const line = this.lines.pick(moment);
+    const parts: Info[] = [{ text: line.text, clips: [{ id: line.id }] }];
+    if (info.before) parts.unshift(info.before);
+    if (info.after) parts.push(info.after);
+    const clips = parts.flatMap((p) => p.clips ?? []);
+    return { moment, text: parts.map((p) => p.text).join(' '), clips: parts.every((p) => p.clips) ? clips : undefined };
   }
 
-  private splitLine(split: number): string {
-    const km = this.splitsDone, p = spokenPace(split);
+  private splitLine(split: number): Said {
     const prev = this.splits[this.splits.length - 2];
-    if (prev === undefined) return this.say(R.SPLIT, { km, p });
-    const diff = Math.round(split - prev);
-    if (Math.abs(diff) <= 3) return this.say(R.SPLIT_EVEN, { km, p });
-    return this.say(diff < 0 ? R.SPLIT_FASTER : R.SPLIT_SLOWER, { km, p, s: Math.abs(diff) });
+    const diff = prev === undefined ? 0 : Math.round(split - prev);
+    const moment: Moment = prev === undefined ? 'split_first' : Math.abs(diff) <= 3 ? 'split_even' : diff < 0 ? 'split_faster' : 'split_slower';
+    return this.say(moment, { before: INFO.split(this.splitsDone, split) });
   }
 
-  private startLine(s: PlanSegment, i: number): string {
-    const target = this.targets[i]!;
-    if (!this.roast) return startText(s, i, this.plan.segments.length, target);
-    const p = spokenPace(target);
-    if (this.plan.mode !== 'chaos') return this.say(R.KIND_START_PLAIN[s.kind], { p });
-    const byKind = R.KIND_START[s.kind];
-    if (byKind) return this.say(byKind, { p });
-    if (s.gear) return this.say(R.GEAR_START[s.gear], { p });
-    return this.say(R.GEAR_START[s.kind === 'work' ? 'fast' : 'easy'], { p });
+  private startLine(s: PlanSegment, i: number): Said {
+    const edge = s.kind === 'warmup' || s.kind === 'cooldown';
+    const moment: Moment = this.plan.mode !== 'chaos' ? `start_${s.kind}`
+      : edge ? `chaos_${s.kind as 'warmup' | 'cooldown'}`
+      : `gear_${s.gear ?? (s.kind === 'work' ? 'fast' : 'easy')}`;
+    // 회복 조깅은 페이스가 자유라 목표를 말하지 않는다
+    return this.say(moment, { after: s.kind === 'jog' ? null : INFO.target(this.targets[i]!) });
   }
 
-  private roastPace(s: PlanSegment, dir: 'fast' | 'slow', diff: number, target: number): string {
-    const v = { s: Math.round(diff), p: spokenPace(target) };
-    if (dir === 'slow') {
-      const n = this.slowCount;
-      return this.say(n >= 5 ? R.TOO_SLOW_3 : n >= 3 ? R.TOO_SLOW_2 : R.TOO_SLOW, { ...v, n });
-    }
-    if (s.kind === 'warmup') return this.say(R.TOO_FAST_WARMUP, v);
+  /** 벗어났을 때 첫마디. 느릴 때는 숫자를 말하지 않고, 여러 번 느려지면 더 세게가 아니라 더 부드럽게 */
+  private warnLine(s: PlanSegment, dir: 'fast' | 'slow', diff: number): Said {
+    if (dir === 'slow') return this.say(this.slowCount >= 3 ? 'slow_warn_again' : 'slow_warn');
     const chill = s.kind === 'cooldown' || s.gear === 'crawl' || s.gear === 'easy';
-    return this.say(chill ? R.TOO_FAST_EASY : R.TOO_FAST, v);
+    return this.say(s.kind === 'warmup' ? 'fast_warn_warmup' : chill ? 'fast_warn_easy' : 'fast_warn', { before: INFO.faster(Math.round(diff)) });
   }
 
   private hrCues(t: number, hr?: number): Cue[] {
@@ -387,8 +364,7 @@ export class LiveCoach {
     if (hr > cap * this.maxHr) {
       this.hrHighSince ??= t;
       if (t - this.hrHighSince >= 20 && this.ready('hr_high', t)) {
-        const text = this.roast ? this.say(R.HR_HIGH, { hr: Math.round(hr) }) : fill(CALM.hrHigh, { hr: Math.round(hr) });
-        return [this.cue('hr_high', t, text, { hr: Math.round(hr) })];
+        return [this.cue('hr_high', t, this.say('hr_high'), { hr: Math.round(hr) })];
       }
     } else this.hrHighSince = null;
     return [];
@@ -399,13 +375,13 @@ export class LiveCoach {
     return last === undefined || t - last >= this.o.cueCooldownS;
   }
 
-  private cue(type: CueType, t: number, text: string, data: Record<string, number | string> = {}, speak = true): Cue {
+  private cue(type: CueType, t: number, said: Said, data: Record<string, number | string> = {}): Cue {
     this.lastCue.set(type, t);
-    const { tone, mood, interrupt } = cueStyle(type, data, this.o.voice);
+    const { tone, mood } = MOMENTS[said.moment] as MomentInfo;
     // 반대 방향 경고도 같이 쿨다운 (빨라요/느려요 번갈아 말하지 않게)
     if (type === 'too_fast') this.lastCue.set('too_slow', t - this.o.cueCooldownS / 2);
     if (type === 'too_slow') this.lastCue.set('too_fast', t - this.o.cueCooldownS / 2);
-    return { type, t, text, speak, data, tone, mood, interrupt };
+    return { type, t, text: said.text, clips: said.clips, speak: true, data, tone, mood: this.o.voice === 'calm' && mood !== 'urgent' ? 'neutral' : mood, interrupt: INTERRUPTS.has(type) };
   }
 
   /** 이번 구간 시작 3초 뒤부터, 최근 windowS 초 동안의 페이스 (최소 6초·25m) */
@@ -524,11 +500,9 @@ export class LiveCoach {
     this.lastFriendT = t;
 
     const target = this.targets[this.seg]!;
-    const v = { n: name, ni: R.josa(name, '이', '가'), nn: R.josa(name, '은', '는'), p: spokenPace(target) };
-    const lines = move === 'mercy' ? R.FRIEND_MERCY : R.FRIEND_ATTACK[gear as 'sprint' | 'fast'];
-    const text = this.roast ? this.say(lines, v) : R.fill(move === 'mercy' ? R.FRIEND_MERCY_CALM : R.FRIEND_ATTACK_CALM, v);
-    const cue = this.cue('friend', t, text, { move, friend: name, index: this.seg, ...gearData(segs[this.seg]!), target });
-    return { ok: true, text, cues: [cue] };
+    const said = this.say(`friend_${move}`, { before: INFO.friend(name, move === 'mercy'), after: INFO.target(target) });
+    const cue = this.cue('friend', t, said, { move, friend: name, index: this.seg, ...gearData(segs[this.seg]!), target });
+    return { ok: true, text: said.text, cues: [cue] };
   }
 
   private friendCheck(move: FriendMove, t: number): { reason: FriendRefusal | null; waitS: number } {
@@ -686,47 +660,10 @@ export class LiveCoach {
   }
 }
 
-/** 효과음·감정·끊기 여부. 사람 코치처럼 들리게 하는 앱 쪽 힌트 */
-function cueStyle(type: CueType, data: Record<string, number | string>, voice: Voice): { tone?: CueTone; mood: CueMood; interrupt: boolean } {
-  const calm = voice === 'calm';
-  const severe = data.severity === 'severe';
-  switch (type) {
-    case 'too_fast': return { tone: 'slow_down', mood: calm ? 'neutral' : severe ? 'urgent' : 'annoyed', interrupt: true };
-    case 'too_slow': return { tone: 'speed_up', mood: calm ? 'neutral' : severe ? 'urgent' : 'annoyed', interrupt: true };
-    case 'closing': return { tone: data.diff !== undefined && Number(data.diff) < 0 ? 'slow_down' : 'speed_up', mood: calm ? 'neutral' : 'hype', interrupt: true };
-    case 'on_pace': return { tone: 'good', mood: calm ? 'neutral' : 'proud', interrupt: false };
-    case 'hr_high': return { tone: 'alert', mood: 'urgent', interrupt: true };
-    case 'segment_start': case 'countdown': return { tone: 'info', mood: calm ? 'neutral' : 'hype', interrupt: true };
-    case 'finish': return { tone: 'good', mood: calm ? 'neutral' : 'proud', interrupt: true };
-    case 'friend': return { tone: data.move === 'mercy' ? 'good' : 'alert', mood: calm ? 'neutral' : data.move === 'mercy' ? 'chill' : 'hype', interrupt: true };
-    case 'adjusted': return { tone: 'info', mood: calm ? 'neutral' : 'chill', interrupt: false };
-    default: return { mood: calm ? 'neutral' : 'chill', interrupt: false };
-  }
-}
-
-function calmCorrection(c: Correction, s: PlanSegment, abs: number, target: number): string {
-  if (c.kind === 'warn') return paceText(s, c.dir, abs, target);
-  if (c.kind === 'closing') return CALM.closing[c.dir];
-  if (c.kind === 'overshoot') return CALM.overshoot[c.dir];
-  return CALM.repeat[c.dir][c.severity];
-}
+/** 하던 말을 끊고 바로 말해야 하는 큐 */
+const INTERRUPTS = new Set<CueType>(['too_fast', 'too_slow', 'closing', 'hr_high', 'segment_start', 'countdown', 'finish', 'friend']);
 
 const gearData = (s: PlanSegment): Record<string, string | number> =>
   s.gear ? { gear: s.gear, gearName: GEAR_INFO[s.gear].name, emoji: GEAR_INFO[s.gear].emoji, pace: s.pace } : { pace: s.pace };
 
 const avg = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / xs.length;
-
-function startText(s: PlanSegment, _i: number, _n: number, target = s.pace): string {
-  return fill(CALM.start[s.kind], { p: spokenPace(target), label: s.label });
-}
-
-function paceText(s: PlanSegment, dir: 'fast' | 'slow', diff: number, target: number): string {
-  const v = { s: Math.round(diff), p: spokenPace(target) };
-  const w = CALM.warn;
-  if (dir === 'fast') {
-    if (s.kind === 'warmup') return fill(w.fastWarmup, v);
-    if (s.kind === 'cooldown') return w.fastCooldown;
-    return fill(s.kind === 'work' ? w.fastWork : w.fast, v);
-  }
-  return fill(s.kind === 'work' ? w.slowWork : w.slow, v);
-}

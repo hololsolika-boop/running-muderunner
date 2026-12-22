@@ -1,7 +1,8 @@
 /**
  * 그날 코치가 한 말 중에서 스티커에 넣을 '제일 웃긴 멘트'를 고른다.
  *
- * 웃긴 건 대개 혼날 때(too_fast/too_slow), 룰렛 기어가 바뀔 때(segment_start), 스플릿 비교 놀림(split)에서 나온다.
+ * 웃긴 건 대개 룰렛 기어가 바뀔 때(segment_start), 친구가 조종할 때(friend), 너무 빠를 때(too_fast) 나온다.
+ * 느릴 때(too_slow) 말은 자세 요령과 응원이라 뒤로 민다.
  * 심박 경고는 웃기라고 넣은 말이 아니라 안전 안내라 절대 안 고른다.
  * 반복 교정용 1~2초짜리 짧은 말("더 빨리")은 스티커에선 재미가 없어 뒤로 민다.
  */
@@ -16,8 +17,9 @@ export interface CoachLine {
 
 const TYPE_SCORE: Record<string, number> = {
   too_fast: 3,
-  too_slow: 3,
-  segment_start: 2.5,
+  too_slow: 1,
+  segment_start: 3,
+  friend: 3,
   on_pace: 2,
   split: 2,
   adjusted: 1,
@@ -46,16 +48,20 @@ export function funnyScore(line: CoachLine): number {
   else if (n > 70) s -= 2;
   if (/[!?~]/.test(text)) s += 0.5;
   if (/ㅋ|ㅎㅎ/.test(text)) s += 1;
-  // 상황 비유·밈 장치가 들어간 말 (roast.ts의 웃음 장치)
-  if (/엘|멧돼지|막차|지각|부장|등짝|경찰|전 애인|사후르|T야|칠가이|가보자고|릴스/.test(text)) s += 1.5;
+  // 상황 비유·밈 장치가 들어간 말 (pace-engine lines/의 웃음 장치)
+  if (/멧돼지|막차|지하철|지각|엘리베이터|사장님|배달|빨래|경찰|사이렌|전 애인|흑역사|슬리퍼|치킨|아이스크림|치타|로켓/.test(text)) s += 1.5;
   return s;
 }
+
+/** 코치가 말 앞뒤에 붙이는 페이스 안내("목표 5분 30초.", "목표보다 12초 빠름.")는 스티커에선 군더더기라 뺀다 */
+const withoutPace = (text: string): string =>
+  text.trim().replace(/^목표보다 \d+초 빠름\. /, '').replace(/ 목표 \d+분( \d+초)?\.$/, '');
 
 /** 웃긴 순서로 겹치지 않게. 첫 번째가 기본 멘트, 나머지는 '다른 멘트' 버튼용 */
 export function rankFunnyLines(lines: CoachLine[], limit = 8): string[] {
   const seen = new Set<string>();
   return lines
-    .map((l, i) => ({ text: l.text.trim(), score: funnyScore(l), i }))
+    .map((l, i) => { const text = withoutPace(l.text); return { text, score: funnyScore({ ...l, text }), i }; })
     .filter((x) => x.score > -Infinity)
     .sort((a, b) => b.score - a.score || a.i - b.i)
     .filter((x) => (seen.has(x.text) ? false : (seen.add(x.text), true)))

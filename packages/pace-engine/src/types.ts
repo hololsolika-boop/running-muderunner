@@ -1,3 +1,5 @@
+import type { VoiceClip } from './lines/types';
+
 /** 모든 페이스는 초/km, 거리는 미터, 시간은 초, 시각은 epoch ms. */
 
 export type Level = 'beginner' | 'intermediate' | 'advanced';
@@ -206,6 +208,8 @@ export interface Cue {
   type: CueType;
   t: number;
   text: string;
+  /** 녹음 파일로 이어 말할 때의 순서. 없으면(범위 밖 숫자 등) text를 기기 음성으로 읽는다 */
+  clips?: VoiceClip[];
   /** 음성으로 읽을지 (TTS) */
   speak: boolean;
   tone?: CueTone;

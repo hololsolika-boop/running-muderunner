@@ -12,10 +12,19 @@ describe('rankFunnyLines', () => {
     { type: 'too_slow', text: '멧돼지가 너 찜했다. 지금 이 속도면 엘 확정!', mood: 'annoyed' },
   ];
 
-  it('혼나는 밈 멘트가 1등, 심박 경고는 절대 안 고른다', () => {
+  it('룰렛 상황극 멘트가 1등, 심박 경고는 절대 안 고른다', () => {
     const r = rankFunnyLines(lines);
     expect(r[0]).toContain('멧돼지');
     expect(r.some((t) => t.includes('심박'))).toBe(false);
+  });
+
+  it('말 앞뒤 페이스 안내는 떼고, 룰렛 말이 자세 요령보다 앞선다', () => {
+    const r = rankFunnyLines([
+      { type: 'too_slow', text: '팔을 조금만 더 흔들어 봐. 다리는 팔 따라온다.', mood: 'hype' },
+      { type: 'too_fast', text: '목표보다 12초 빠름. 3분 뒤의 네가 살살 하래.', mood: 'chill' },
+      { type: 'segment_start', text: '뒤에 멧돼지 있다! 뛰어! 목표 3분 40초.', mood: 'hype' },
+    ]);
+    expect(r).toEqual(['뒤에 멧돼지 있다! 뛰어!', '3분 뒤의 네가 살살 하래.', '팔을 조금만 더 흔들어 봐. 다리는 팔 따라온다.']);
   });
 
   it('같은 말은 한 번만', () => {

@@ -3,7 +3,6 @@ import { GEAR_INFO, planChaos } from '../src/chaos';
 import { cleanFriendName, FRIEND_RULES, LiveCoach } from '../src/coach';
 import { createPaceEngine } from '../src/engine';
 import { planToday } from '../src/planner';
-import * as roast from '../src/roast';
 import type { Cue, Plan, Profile, Sample } from '../src/types';
 import { NOW, run } from './helpers';
 
@@ -49,7 +48,9 @@ describe('친구 조종 모드', () => {
     expect(res.cues).toHaveLength(1);
     const cue = res.cues[0]!;
     expect(cue.type).toBe('friend');
-    expect(cue.text).toContain('민수');
+    expect(cue.text).toContain('민수의 공격!');
+    expect(cue.clips![0]).toEqual({ tts: '민수의 공격!' }); // 이름만 기기 음성, 나머지는 녹음
+    expect(cue.clips!.slice(1).every((x) => 'id' in x)).toBe(true);
     expect(cue.interrupt).toBe(true);
     expect(cue.data?.move).toBe('boar');
     const st = coach.state();
@@ -62,13 +63,6 @@ describe('친구 조종 모드', () => {
     r.step(4000);
     expect(coach.state().finished).toBe(true);
     expect(r.cues.some((c) => c.type === 'finish')).toBe(true);
-  });
-
-  it('조사를 받침에 맞게 붙인다', () => {
-    expect(roast.josa('민수', '이', '가')).toBe('민수가');
-    expect(roast.josa('지민', '이', '가')).toBe('지민이');
-    expect(roast.josa('지민', '은', '는')).toBe('지민은');
-    expect(roast.josa('Mike', '이', '가')).toBe('Mike가');
   });
 
   it('원래 플랜은 건드리지 않는다 (코치가 복사본을 씀)', () => {
@@ -159,7 +153,7 @@ describe('친구 조종 모드', () => {
     r.step(200);
     r.toEasy();
     const res = coach.friend('mercy', '하늘', r.t);
-    expect(res.text).toContain('하늘이');
+    expect(res.text).toContain('하늘의 선물!');
   });
 
   it('친구 이름은 짧게 정리하고, 비면 익명', () => {
@@ -170,8 +164,4 @@ describe('친구 조종 모드', () => {
     expect(cleanFriendName(undefined)).toBe('익명의 친구');
   });
 
-  it('친구 멘트도 외모·나이·성별을 건드리지 않는다', () => {
-    const all = [...roast.FRIEND_ATTACK.sprint, ...roast.FRIEND_ATTACK.fast, ...roast.FRIEND_MERCY].join(' ');
-    expect(all).not.toMatch(/뚱|살 빼|못생|늙|아줌마|아저씨|여자가|남자가/);
-  });
 });

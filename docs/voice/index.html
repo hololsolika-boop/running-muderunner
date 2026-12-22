@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<title>미친런닝 녹음 대본</title>
+<meta name="claude:search" content="미친런닝 러닝 코치 목소리를 직접 녹음하기 위한 대본. 한 장씩 큰 글씨로 대사를 보며 읽고, 끝낸 장을 표시한다. 진한 바탕에 주황 강조색, 텔레프롬프터 같은 화면.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600&family=Black+Han+Sans&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#15110f);--ink:light-dark(#1b1411,#fff5ee);--dim:light-dark(#6b5a51,#b9a497);--line:light-dark(#e6dad2,#3a2e28);--hot:#ff5a1f;--on:#1b1008}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans KR",sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
+header{background:var(--hot);color:var(--on);padding:22px max(5vw,16px) 18px}
+h1,h2{font-family:"Black Han Sans",sans-serif;font-weight:400;line-height:1.05;margin:0}
+h1{font-size:34px}header p{margin:8px 0 0;max-width:60ch}
+main{padding:20px max(5vw,16px) 120px;max-width:900px;margin:auto}
+button,select{font:inherit;min-height:44px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:0 14px;cursor:pointer}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+select{width:100%;font-size:16px}
+details{border-block:1px solid var(--line);margin:18px 0;padding:12px 0}summary{cursor:pointer;font-weight:600;min-height:28px}
+details li{margin:6px 0}
+h2{font-size:44px;margin-top:22px}#meta{color:var(--dim);margin:6px 0 0}
+h3{font-size:15px;font-weight:600;color:var(--dim);margin:28px 0 4px}
+ol{list-style:none;margin:0;padding:0}
+#lines li{border-bottom:1px solid var(--line)}
+#lines button{display:flex;gap:14px;width:100%;text-align:left;border:0;border-radius:0;padding:16px 8px;font-size:23px;line-height:1.4;background:none}
+#lines span{flex:none;width:26px;font-size:15px;line-height:32px;color:var(--dim)}
+#lines .now{background:var(--hot);color:var(--on)}#lines .now span{color:var(--on)}
+#lines .past{opacity:.4}
+nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);padding:10px max(5vw,16px) calc(10px + env(safe-area-inset-bottom,0px));display:flex;gap:8px;justify-content:center}
+nav button{flex:1;max-width:220px}#done{background:var(--hot);color:var(--on);border-color:var(--hot);font-weight:600}
+</style></head><body>
+<header><h1>녹음 대본</h1><p id="sum">대본을 불러오는 중이에요.</p></header>
+<main>
+<label for="pick">몇 장을 녹음할까요?</label><select id="pick"></select>
+<details open><summary>녹음하는 법</summary><ul>
+<li>폰 녹음 앱을 켜고, 이 화면의 한 장을 위에서부터 쭉 읽어요. 한 장이 파일 하나예요.</li>
+<li>줄과 줄 사이는 3초 쉬어요. 속으로 하나, 둘, 셋.</li>
+<li>문장 안에서는 1초 넘게 쉬지 않아요.</li>
+<li>회색 상황 설명과 번호는 읽지 않아요. 연기할 때 참고만 해요.</li>
+<li>틀리면 그 장만 처음부터 다시 녹음해요.</li>
+<li>파일 이름은 장 번호로 저장해요. 1장이면 01.</li>
+<li>조용하고 옷이나 이불이 많은 방에서, 폰은 입에서 한 뼘 떨어뜨려요.</li>
+</ul></details>
+<h2 id="no"></h2><p id="meta"></p><div id="lines"></div>
+</main>
+<nav><button id="prev">이전 장</button><button id="done">녹음했어요</button><button id="next">다음 장</button></nav>
+<script>
+{
+const $=i=>document.getElementById(i),K='mirun-voice-done',E=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+let S=[],i=0,now=0,done={};
+try{done=JSON.parse(localStorage.getItem(K))||{}}catch{}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(done))}catch{}};
+const label=s=>`${done[s.no]?'✓ ':''}${s.no}장 · ${s.voiceName} · ${s.lines[0].when}`;
+function menu(){
+  const g={};S.forEach((s,k)=>{const n=(s.pack==='기본 세트'?'':s.pack+' ')+s.voiceName;(g[n]??=[]).push(`<option value="${k}">${E(label(s))}</option>`)});
+  $('pick').innerHTML=Object.entries(g).map(([n,o])=>`<optgroup label="${E(n)}">${o.join('')}</optgroup>`).join('');$('pick').value=i;
+  const d=S.filter(s=>done[s.no]).length;
+  $('sum').textContent=`${S.length}장 가운데 ${d}장 녹음했어요. 앞 번호일수록 달리면서 자주 들리는 말이에요. 앞에서부터 하는 만큼만 하면 돼요.`;
+}
+function mark(){document.querySelectorAll('#lines button').forEach((b,k)=>{b.className=k===now?'now':k<now?'past':''})}
+function show(k,top){
+  i=Math.max(0,Math.min(S.length-1,k));now=0;const s=S[i];let w='',h='';
+  s.lines.forEach((l,n)=>{if(l.when!==w){h+=`${w?'</ol>':''}<h3>${E(l.when)} (${E(l.mood)}${l.short?', 짧게':''})</h3><ol>`;w=l.when}h+=`<li><button data-k="${n}"><span>${n+1}</span>${E(l.text)}</button></li>`});
+  $('lines').innerHTML=h+'</ol>';$('no').textContent=s.no+'장';$('meta').textContent=`${s.voiceName}, ${s.lines.length}줄. 파일 이름은 ${s.no}`;
+  $('pick').value=i;$('done').textContent=done[s.no]?'녹음함 (취소)':'녹음했어요';$('prev').disabled=!i;$('next').disabled=i===S.length-1;
+  mark();if(top)$('no').scrollIntoView();
+  try{history.replaceState(null,'','#sheet-'+s.no)}catch{}
+}
+$('lines').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=+b.dataset.k;now=k===now?k+1:k;mark();document.querySelectorAll('#lines button')[now]?.scrollIntoView({block:'center'})};
+$('pick').onchange=e=>show(+e.target.value,1);$('prev').onclick=()=>show(i-1,1);$('next').onclick=()=>show(i+1,1);
+$('done').onclick=()=>{const n=S[i].no,on=!done[n];if(on)done[n]=1;else delete done[n];save();menu();show(on?i+1:i,on)};
+addEventListener('claude:export',e=>e.detail.setRows('#lines',S.flatMap(s=>s.lines.map((l,n)=>({장:s.no,순서:n+1,대사:l.text,언제:l.when,톤:l.mood,말투:s.voiceName,'파일 이름':l.id})))));
+fetch('sheets.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{S=d;const h=S.findIndex(s=>'#sheet-'+s.no===location.hash),f=S.findIndex(s=>!done[s.no]);i=h>=0?h:Math.max(0,f);menu();show(i)}).catch(()=>{$('sum').textContent='대본을 불러오지 못했어요. 새로고침해 주세요.'});
+}
+</script></body></html>
