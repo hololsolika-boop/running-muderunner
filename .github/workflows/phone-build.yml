@@ -55,6 +55,10 @@ jobs:
 
       - name: 안드로이드 앱 만들기 (15~25분)
         working-directory: apps/mobile
+        env:
+          # EAS 서버가 40자(SHA-1) 커밋 ID만 받아서, git 정보를 빼고 폴더 그대로 올린다 (.gitignore는 그대로 지킴)
+          EAS_NO_VCS: '1'
+          EAS_PROJECT_ROOT: ${{ github.workspace }}
         run: |
           eas build --platform android --profile preview --non-interactive --json > /tmp/build.json
           cat /tmp/build.json
