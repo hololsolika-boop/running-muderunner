@@ -1,10 +1,9 @@
 import * as Clipboard from 'expo-clipboard';
-import Constants from 'expo-constants';
+import Constants, { ExecutionEnvironment } from 'expo-constants';
 import { Asset, requestPermissionsAsync } from 'expo-media-library';
 import * as Sharing from 'expo-sharing';
 import type { ComponentRef } from 'react';
 import { Linking, Platform, type View } from 'react-native';
-import Share, { Social } from 'react-native-share';
 import { captureRef } from 'react-native-view-shot';
 
 /**
@@ -14,6 +13,25 @@ import { captureRef } from 'react-native-view-shot';
  * 안드로이드: com.instagram.share.ADD_TO_STORY 인텐트)을 react-native-share가 대신 해 준다.
  * 메타는 이때 페이스북 앱 ID를 요구한다(app.config.ts의 FACEBOOK_APP_ID).
  */
+
+type RNShare = typeof import('react-native-share');
+
+/**
+ * react-native-share는 Expo Go에 없는 네이티브 모듈이라 파일 맨 위에서 import하면 Expo Go에서 앱이 통째로 죽는다.
+ * 쓸 때만 불러오고, Expo Go(아이폰 체험용)에서는 없다고 보고 복사/사진 저장/공유 시트로 대신한다.
+ */
+let shareMod: RNShare | null | undefined;
+function rnShare(): RNShare | null {
+  if (shareMod !== undefined) return shareMod;
+  if (Constants.executionEnvironment === ExecutionEnvironment.StoreClient) return (shareMod = null);
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    shareMod = require('react-native-share') as RNShare;
+  } catch {
+    shareMod = null;
+  }
+  return shareMod;
+}
 
 /** 인스타 스토리 화면 1080px 폭 기준으로 또렷하게 */
 export const STICKER_PX = 1080;
@@ -32,7 +50,7 @@ export function instagramAppId(): string {
 
 export async function instagramInstalled(): Promise<boolean> {
   try {
-    if (Platform.OS === 'android') return (await Share.isPackageInstalled('com.instagram.android')).isInstalled;
+    if (Platform.OS === 'android') return !!(await rnShare()?.default.isPackageInstalled('com.instagram.android'))?.isInstalled;
     return await Linking.canOpenURL('instagram-stories://share');
   } catch {
     return false;
@@ -44,10 +62,11 @@ export type StoryResult = 'shared' | 'no_instagram' | 'no_app_id';
 /** 스티커를 인스타 스토리 편집 화면에 바로 올린다. 배경 사진을 주면 그 위에, 없으면 그라데이션 위에 */
 export async function shareToInstagramStory(stickerUri: string, backgroundUri?: string | null): Promise<StoryResult> {
   const appId = instagramAppId();
-  if (!appId) return 'no_app_id';
+  const mod = rnShare();
+  if (!appId || !mod) return 'no_app_id';
   if (!(await instagramInstalled())) return 'no_instagram';
-  await Share.shareSingle({
-    social: Social.InstagramStories,
+  await mod.default.shareSingle({
+    social: mod.Social.InstagramStories,
     appId,
     stickerImage: stickerUri,
     ...(backgroundUri ? { backgroundImage: backgroundUri } : { backgroundTopColor: '#1b1c21', backgroundBottomColor: '#ff5a1f' }),

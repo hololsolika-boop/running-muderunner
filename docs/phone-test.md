@@ -19,15 +19,28 @@ Expo Go나 개발용 빌드가 아니라 **그냥 설치하는 앱 파일**을 �
 
 expo.dev의 mirun 프로젝트 → Builds에서도 같은 파일과 설치 QR을 볼 수 있어요.
 
-## 아이폰
+## 아이폰 (무료, Expo Go로 열기)
 
-애플이 정식 개발자 계정(연 $99) 없이는 직접 만든 앱 설치를 막아서, 먼저 [developer.apple.com](https://developer.apple.com/programs/enroll/) 가입이 필요해요.
-가입한 뒤에는 컴퓨터에서 한 번만 아래를 실행해 애플 인증서를 만들면 돼요 (애플 로그인, 폰 등록 링크가 나와요).
+애플 개발자 계정 없이 쓰는 방법이에요. 아이폰의 **Expo Go** 앱 안에서 미친런닝이 열려요.
 
-```bash
-cd apps/mobile
-npx eas-cli@latest build --platform ios --profile preview
-```
+처음 한 번만:
+
+1. App Store에서 **Expo Go** 설치 → 열고 **Log in** → expo.dev와 같은 계정으로 로그인
+   (Expo Go는 내 계정의 프로젝트만 열 수 있어요)
+
+앱 코드를 올릴 때마다:
+
+2. GitHub 저장소 → **Actions** → 왼쪽 **아이폰 Expo Go로 올리기** → **Run workflow** (5분쯤)
+3. Expo Go 첫 화면 **Projects → mirun → main** 에서 맨 위 업데이트를 누르면 열려요
+
+Expo Go 안에서는 이렇게 달라요:
+
+- **화면이 켜져 있는 동안만 GPS 기록**돼요 (Expo Go는 백그라운드 위치를 못 써요). 달릴 때 화면을 켜 두세요. 앱이 화면 꺼짐을 막아 줘요.
+- 인스타 스토리 바로 열기 대신 **복사 / 사진 저장 / 공유**로 스티커를 올려요.
+- 앱 아이콘은 Expo Go 안에 있어요 (홈 화면에 따로 안 생겨요).
+
+나머지(실제 지도, 거리·페이스, 음성 코칭, AI 추천, 룰렛, 비트, 기록, 스티커)는 다 돼요.
+정식 앱처럼 화면 꺼도 기록되게 하려면 애플 개발자 계정(연 $99) 뒤에 컴퓨터에서 한 번 `npx eas-cli@latest build --platform ios --profile preview` 를 실행하면 돼요.
 
 ## 키 없이 되는 것과 키가 있어야 되는 것
 

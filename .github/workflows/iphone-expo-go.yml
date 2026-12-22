@@ -1,0 +1,68 @@
+# 아이폰(애플 개발자 계정 없이)에서 써 보기: 앱 코드를 EAS Update에 올리고, 아이폰의 Expo Go 앱으로 연다.
+# 필요한 것: 저장소 시크릿 EXPO_TOKEN (폰 설치 파일 만들기와 같은 것). 5분쯤 걸림.
+# 결과: 이 실행의 Summary에 Expo Go로 여는 링크가 나온다.
+name: 아이폰 Expo Go로 올리기
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/project-thread-95vt68]
+
+concurrency:
+  group: iphone-expo-go
+  cancel-in-progress: true
+
+jobs:
+  ios:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      # SHA-256 형식 저장소라 actions/checkout 대신 git clone (phone-build.yml 참고)
+      - name: 코드 받기
+        run: |
+          git clone --depth 1 --branch "$GITHUB_REF_NAME" "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" .
+          git log --oneline -1
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: EXPO_TOKEN 확인
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          if [ -z "$EXPO_TOKEN" ]; then
+            echo "::error::저장소 Settings > Secrets and variables > Actions 에 EXPO_TOKEN 을 먼저 넣어 주세요."
+            exit 1
+          fi
+
+      - uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+
+      - run: npm ci
+
+      - name: EAS Update에 올리기 (아이폰용)
+        working-directory: apps/mobile
+        env:
+          # EAS 서버가 40자 커밋 ID만 받아서 git 정보 없이 올린다
+          EAS_NO_VCS: '1'
+          EAS_PROJECT_ROOT: ${{ github.workspace }}
+        run: |
+          eas update --branch main --platform ios --environment preview --non-interactive --json \
+            --message "GitHub에서 올림 $(date -u +%F' '%H:%M)" > /tmp/update.json
+          cat /tmp/update.json
+          GROUP=$(node -e "console.log(require('/tmp/update.json')[0].group)")
+          PROJECT=$(node -e "console.log(require('./app.json').expo.extra.eas.projectId)")
+          OWNER=$(node -e "console.log(require('./app.json').expo.owner)")
+          {
+            echo "## 📱 아이폰에서 열기"
+            echo ""
+            echo "1. 아이폰에 App Store에서 **Expo Go** 설치하고, 같은 Expo 계정(@$OWNER)으로 로그인"
+            echo "2. Expo Go 첫 화면의 **Projects → mirun → main** 에서 맨 위 업데이트를 누르기"
+            echo "   (또는 아이폰 사파리에서 이 링크 열기: exp://u.expo.dev/$PROJECT/group/$GROUP )"
+            echo ""
+            echo "expo.dev 업데이트 페이지: https://expo.dev/accounts/$OWNER/projects/mirun/updates/$GROUP"
+          } >> "$GITHUB_STEP_SUMMARY"
