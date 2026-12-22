@@ -54,22 +54,11 @@ FACEBOOK_APP_ID=... GOOGLE_MAPS_ANDROID_API_KEY=... npx eas-cli@latest build --p
   - **안전 규칙은 엔진이 정해요** (`packages/pace-engine/src/coach.ts`의 `FRIEND_RULES`): 워밍업 3분·쿨다운 중엔 안 먹힘, 이미 빠른 기어거나 직후 회복 중이거나 심박이 높으면 공격 무시, 빠른 기어가 전체의 40%를 넘으면 무시, 공격은 러닝당 3번·봐주기 2번, 누른 뒤 90초는 다시 못 누름. 서버는 판단 안 하고 전달만 하며, 친구 한 명당 8초에 한 번·방당 50명·이름 8글자로 남용만 막아요.
 - **기어별 비트**: 기어가 바뀌면 드럼 비트도 바뀌어요. 비트 한 번 = 발 한 번이고, BPM은 목표 페이스에서 계산해요(`beat.ts`: 시속 8km에서 155, 시속 1km당 +3.5, 148~192). 기어마다 루프가 달라서(슬리퍼 모드는 느슨한 림샷, 경찰 모드는 두 음 사이렌, 멧돼지 모드는 스네어 롤) 귀로도 기어를 알 수 있어요. 코치가 말할 땐 비트가 작아져요. 나 탭에서 끌 수 있어요.
 
-### 친구 조종 서버 배포 (처음 한 번)
+### 친구 조종 서버 배포
 
-Cloudflare 무료 계정이 있어야 해요. 무료 플랜에서 SQLite Durable Object를 쓰므로 돈이 들지 않아요.
+폰만으로 하려면 [docs/phone-test.md](docs/phone-test.md)의 '친구 조종 모드 켜기'를 따라 하면 돼요 (Cloudflare 토큰 하나 → GitHub 시크릿 `CLOUDFLARE_API_TOKEN` → Actions의 **친구 조종 서버 켜기**). 서버 주소는 expo.dev preview 환경 변수 `EXPO_PUBLIC_FRIEND_URL`에 자동으로 들어가요.
 
-```bash
-cd apps/friend-relay
-npx wrangler login     # 브라우저에서 Cloudflare 로그인
-npx wrangler deploy    # → https://mirun-friend.<계정이름>.workers.dev
-npm test               # 로컬 서버를 띄워 러너 1 + 친구 2 연결 시험
-```
-
-나온 주소를 앱 빌드 환경 변수로 넣어요. 없으면 앱에서 친구 조종 버튼이 안 보여요.
-
-```bash
-EXPO_PUBLIC_FRIEND_URL=https://mirun-friend.<계정이름>.workers.dev npx eas-cli@latest build --profile development --platform android
-```
+컴퓨터에서는 `cd apps/friend-relay && npx wrangler login && npx wrangler deploy`, 로컬 시험은 `npm test` (러너 1 + 친구 2 연결).
 
 ## 라이선스 (상업 이용)
 
