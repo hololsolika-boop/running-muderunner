@@ -63,7 +63,7 @@ jobs:
           eas build --platform android --profile preview --non-interactive --json > /tmp/build.json
           cat /tmp/build.json
           URL=$(node -e "const b=require('/tmp/build.json')[0]; console.log(b.artifacts?.applicationArchiveUrl || b.artifacts?.buildUrl || '')")
-          PAGE=$(node -e "const b=require('/tmp/build.json')[0]; console.log('https://expo.dev/accounts/'+b.project.ownerAccount.name+'/projects/'+b.project.slug+'/builds/'+b.id)")
+          PAGE=$(node -e "const b=require('/tmp/build.json')[0]; console.log('https://expo.dev/accounts/'+(b.app||b.project).ownerAccount.name+'/projects/'+(b.app||b.project).slug+'/builds/'+b.id)")
           {
             echo "## 📱 안드로이드 설치 파일 완성"
             echo ""
