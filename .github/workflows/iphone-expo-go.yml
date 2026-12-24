@@ -19,8 +19,10 @@ jobs:
     steps:
       # SHA-256 형식 저장소라 actions/checkout 대신 git clone (phone-build.yml 참고)
       - name: 코드 받기
+        env:
+          CLONE_TOKEN: ${{ github.token }}
         run: |
-          git clone --depth 1 --branch "$GITHUB_REF_NAME" "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" .
+          git -c "http.extraheader=AUTHORIZATION: basic $(printf 'x-access-token:%s' "$CLONE_TOKEN" | base64 -w0)" clone --depth 1 --branch "$GITHUB_REF_NAME" "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" .
           git log --oneline -1
 
       - uses: actions/setup-node@v4

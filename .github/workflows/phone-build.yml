@@ -16,10 +16,12 @@ jobs:
     timeout-minutes: 90
     steps:
       # 이 저장소는 SHA-256 형식 git 저장소라 actions/checkout이 커밋을 못 찾는다 (SHA-1만 지원).
-      # git clone은 형식을 스스로 알아내므로 직접 받는다. 공개 저장소라 토큰 필요 없음.
+      # git clone은 형식을 스스로 알아내므로 직접 받는다. 비공개 저장소여도 받을 수 있게 워크플로 토큰을 씀.
       - name: 코드 받기
+        env:
+          CLONE_TOKEN: ${{ github.token }}
         run: |
-          git clone --depth 1 --branch "$GITHUB_REF_NAME" "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" .
+          git -c "http.extraheader=AUTHORIZATION: basic $(printf 'x-access-token:%s' "$CLONE_TOKEN" | base64 -w0)" clone --depth 1 --branch "$GITHUB_REF_NAME" "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" .
           git log --oneline -1
 
       - uses: actions/setup-node@v4
