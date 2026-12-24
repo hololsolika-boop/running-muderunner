@@ -1,10 +1,12 @@
 import { formatDuration, formatPace, friendPace, hillPace, segmentTitle, type Effort, type RunReport, formatDistance, perUnit } from '@mirun/pace-engine';
+import * as Haptics from 'expo-haptics';
 import { useKeepAwake } from 'expo-keep-awake';
 import { Redirect, router } from 'expo-router';
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { Alert, BackHandler, Linking, Pressable, ScrollView, Share, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { PauseScreen } from '@/components/pause-screen';
 import { PaceScoreCard } from '@/components/pace-score';
 import { RouteMap } from '@/components/route-map';
 import { Button, Card, Muted, Num, T } from '@/components/ui';
@@ -31,7 +33,7 @@ const EFFORTS: { v: Effort; label: string }[] = [
 function Live({ session }: { session: RunSession }) {
   useKeepAwake();
   const c = usePalette();
-  const unit = useApp().settings.profile.unit ?? 'km';
+  const { settings: { profile: { unit = 'km' }, voice } } = useApp();
   const s = useSyncExternalStore(session.subscribe, session.getSnapshot);
   const [opening, setOpening] = useState(false);
   const [ending, setEnding] = useState(false);
@@ -63,6 +65,9 @@ function Live({ session }: { session: RunSession }) {
       ]);
     }
   };
+
+  const tap = () => void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => undefined);
+  const end = () => { session.pause(); setEnding(true); };
 
   const discard = () => Alert.alert(
     '정말 버릴까요?',
@@ -251,7 +256,7 @@ function Live({ session }: { session: RunSession }) {
 
         <View style={[styles.cue, { backgroundColor: warn ? c.acc : c.ink }]}>
           <T w="bold" size={18} color={warn ? c.onAcc : c.bg}>
-            {s.autoPaused ? '멈춰서 시간도 멈췄어요. 움직이면 다시 가요.' : s.status === 'paused' ? '전부 멈췄어요. 계속을 눌러야 다시 가요.' : cue?.text ?? '출발!'}
+            {cue?.text ?? '출발!'}
           </T>
         </View>
         {s.gpsWeak && (
@@ -263,20 +268,17 @@ function Live({ session }: { session: RunSession }) {
         {s.planDone && <T w="bold" color={c.acc}>오늘 플랜 끝! 더 뛰어도 되고, 끝내도 돼요.</T>}
 
         <View style={styles.row}>
-          {s.status === 'paused' ? (
-            <Button style={styles.pause} kind="sup" title="▶ 계속" onPress={() => session.resume()} />
-          ) : (
-            <Button style={styles.pause} title="⏸ 멈추기" disabled={s.status !== 'running'} onPress={() => session.pause()} />
-          )}
+          <Button style={styles.pause} title="⏸ 멈추기" disabled={s.status !== 'running'} onPress={() => { tap(); session.pause(); }} />
           <Pressable
             accessibilityRole="button"
-            onPress={() => { session.pause(); setEnding(true); }}
-            onLongPress={() => { session.pause(); setEnding(true); }}
+            onPress={end}
+            onLongPress={end}
             style={[styles.stop, { backgroundColor: c.acc }]}>
             <T w="bold" size={16} color={c.onAcc}>끝내기</T>
           </Pressable>
         </View>
       </SafeAreaView>
+      {s.status === 'paused' && <PauseScreen s={s} unit={unit} voice={voice} onResume={() => { tap(); session.resume(); }} onEnd={end} />}
     </View>
   );
 }
