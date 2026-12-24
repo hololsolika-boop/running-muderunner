@@ -1,7 +1,7 @@
 import { createAudioPlayer, setAudioModeAsync, setIsAudioActiveAsync, type AudioPlayer } from 'expo-audio';
 import * as Speech from 'expo-speech';
 import { Platform } from 'react-native';
-import type { Cue, CueMood, CueTone } from '@mirun/pace-engine';
+import type { Cue, CueMood, CueTone, Voice } from '@mirun/pace-engine';
 
 /**
  * 코치 목소리.
@@ -37,6 +37,12 @@ const PROSODY: Record<CueMood, { rate: number; pitch: number }> = {
   chill: { rate: 0.94, pitch: 0.98 },
   proud: { rate: 1.0, pitch: 1.06 },
   neutral: { rate: 1.0, pitch: 1.0 },
+};
+
+/** 전 애인은 신나거나 뿌듯해하지 않는다: 전남친은 낮고 느긋하게, 전여친은 높낮이 없이 */
+const EX_PROSODY: Partial<Record<Voice, { rate: number; pitch: number }>> = {
+  exm: { rate: 0.96, pitch: 0.8 },
+  exf: { rate: 0.95, pitch: 0.95 },
 };
 
 /** TTS가 이상하게 읽는 것 정리: 이모지 빼기, 6'05" → 6분 5초, /km 빼기 */
@@ -101,7 +107,7 @@ export class TtsSpeaker implements Speaker {
   private voiceId?: string;
 
   /** onTalk: 말하기 시작(true)·끝(false). 기어별 비트를 줄였다 올리는 데 쓴다 */
-  constructor(private opts: { earcons: boolean; voiceId?: string; muted?: boolean; onTalk?: (talking: boolean) => void }) {}
+  constructor(private opts: { earcons: boolean; voiceId?: string; voice?: Voice; muted?: boolean; onTalk?: (talking: boolean) => void }) {}
 
   /** 코치 소리 끄기·켜기. 끄면 하던 말도 바로 멈춘다 */
   setMuted(muted: boolean): void {
@@ -185,7 +191,8 @@ export class TtsSpeaker implements Speaker {
   private speak(cue: Cue, gen: number, appSession: boolean) {
     if (gen !== this.gen) return;
     const text = toSpeech(cue.text);
-    const p = PROSODY[cue.mood ?? 'neutral'];
+    // 심박 경고(urgent)는 어느 말투든 연기 없이
+    const p = (cue.mood !== 'urgent' && this.opts.voice && EX_PROSODY[this.opts.voice]) || PROSODY[cue.mood ?? 'neutral'];
     let over = false;
     const done = () => {
       if (over || gen !== this.gen) return;

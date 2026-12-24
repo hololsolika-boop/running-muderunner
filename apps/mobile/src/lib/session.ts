@@ -129,7 +129,7 @@ export class RunSession {
     this.muted = !!settings.muted;
     this.engine = createPaceEngine(settings.profile, history);
     this.coach = this.engine.coach(plan, {
-      voice: settings.voice === 'spicy' && !settings.adultConfirmed ? 'roast' : settings.voice,
+      voice: (settings.voice === 'spicy' && !settings.adultConfirmed) || ((settings.voice === 'exm' || settings.voice === 'exf') && !settings.exConfirmed) ? 'roast' : settings.voice,
       corrector: { intervals: settings.intervals },
       startHour: this.startHour,
       hills: settings.hills,
@@ -177,7 +177,7 @@ export class RunSession {
       }
       // 비트·효과음이 하나라도 울리기 전에 '다른 앱 음악과 섞기' 모드를 먼저 건다 (안 그러면 음악이 멈춤)
       await configureAudio();
-      const tts = new TtsSpeaker({ earcons: this.settings.earcons, voiceId: this.settings.voiceId, muted: this.muted, onTalk: (on) => this.beats?.duck(on) });
+      const tts = new TtsSpeaker({ earcons: this.settings.earcons, voiceId: this.settings.voiceId, voice: this.settings.voice, muted: this.muted, onTalk: (on) => this.beats?.duck(on) });
       await tts.init();
       if (this.is('finished')) { tts.stop(); return; }
       this.speaker = tts;
@@ -246,7 +246,7 @@ export class RunSession {
     }, this.logNext);
     if (this.restored) {
       this.breakTrack();
-      this.announce(this.settings.voice === 'calm' ? '이어서 달릴게요.' : '어디까지 했더라. 아, 여기. 다시 간다!');
+      this.announce(this.say3('이어서 달릴게요.', '어디까지 했더라. 아, 여기. 다시 간다!', '중간에 껐네. 너답다.'));
     } else this.handle(this.coach.start());
     // 앱이 뒤로 가면 언제 꺼질지 모르니 바로 저장
     this.appState = AppState.addEventListener('change', (s) => { if (s !== 'active') this.log?.flush(); });
@@ -300,6 +300,12 @@ export class RunSession {
   }
 
   /** 코치 플랜과 상관없는 짧은 안내 */
+  /** 말투별 안내: 친절 / 그 밖 / 전 애인 */
+  private say3(calm: string, roasting: string, ex: string): string {
+    const v = this.settings.voice;
+    return v === 'calm' ? calm : v === 'exm' || v === 'exf' ? ex : roasting;
+  }
+
   private announce(text: string) {
     this.speaker?.say({ type: 'countdown', t: 0, text, speak: true, mood: 'neutral', interrupt: true });
   }
@@ -447,11 +453,11 @@ export class RunSession {
       if (this.is('paused')) {
         if (!this.autoPaused || this.stopper.push(f) !== 'go') continue;
         this.unhalt(f.ts);
-        this.announce(this.settings.voice === 'calm' ? '다시 출발할게요.' : '다시 간다!');
+        this.announce(this.say3('다시 출발할게요.', '다시 간다!', '이제 가?'));
       } else if (this.settings.autoPause && this.stopper.push(f) === 'stop') {
         this.halt(f.ts);
         this.autoPaused = true;
-        this.announce(this.settings.voice === 'calm' ? '멈췄네요. 시간도 멈춰 둘게요.' : '멈췄네? 시계도 세워 둘게.');
+        this.announce(this.say3('멈췄네요. 시간도 멈춰 둘게요.', '멈췄네? 시계도 세워 둘게.', '벌써 멈췄어?'));
         continue;
       }
       const t = this.elapsedAt(f.ts);

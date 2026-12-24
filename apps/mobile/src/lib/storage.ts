@@ -41,6 +41,8 @@ export interface Settings {
   voice: Voice;
   /** 19+ 욕 모드를 켜도 된다고 사용자가 직접 확인했는지 */
   adultConfirmed: boolean;
+  /** 전 애인 모드 안내를 보고 직접 켰는지 */
+  exConfirmed?: boolean;
   /** 말 앞 효과음 */
   earcons: boolean;
   /** 코치 말·효과음 끄기 (심박 경고는 그래도 말한다) */
@@ -94,6 +96,7 @@ export async function loadSettings(): Promise<Settings> {
   const s = { ...DEFAULT_SETTINGS, ...(JSON.parse(raw) as Partial<Settings>) };
   // 욕 모드는 확인을 거쳐야만 켜져 있을 수 있다
   if (s.voice === 'spicy' && !s.adultConfirmed) s.voice = 'roast';
+  if ((s.voice === 'exm' || s.voice === 'exf') && !s.exConfirmed) s.voice = 'roast';
   return s;
 }
 

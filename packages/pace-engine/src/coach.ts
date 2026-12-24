@@ -1,7 +1,7 @@
 import { GEAR_INFO, makeRng } from './chaos';
 import { PaceCorrector, type Correction, type CorrectorOptions } from './corrector';
 import { estimateMaxHr } from './fitness';
-import { activePacks, helloMoment, LinePicker, MOMENTS, type LinePack, type Moment, type MomentInfo, type VoiceClip } from './lines';
+import { activePacks, helloMoment, LinePicker, MOMENTS, type LinePack, type Moment, type MomentInfo, type VoiceClip, isExVoice } from './lines';
 import { bandTarget, GradeMeter, paceBand, paceFactor, type PaceBand } from './grade';
 import { FRIEND_PACES, friendPace, segmentTitle } from './friend-pace';
 import { INFO, type Info } from './lines/info';
@@ -172,7 +172,8 @@ export class LiveCoach {
     const s = this.plan.segments[0];
     if (!s) return [];
     let said = this.startLine(s, 0);
-    if (this.o.startHour >= 0) {
+    // 전 애인은 인사하지 않는다. 첫마디가 곧 비웃음
+    if (this.o.startHour >= 0 && !isExVoice(this.o.voice)) {
       const hi = this.say(helloMoment(this.o.startHour));
       said = { ...said, text: `${hi.text} ${said.text}`, clips: hi.clips && said.clips && [...hi.clips, ...said.clips] };
     }
@@ -415,14 +416,20 @@ export class LiveCoach {
 
   /** 대사를 하나 뽑고 앞뒤에 숫자 안내를 붙인다 */
   private say(moment: Moment, info: { before?: Info | null; after?: Info | null } = {}): Said {
-    const line = this.lines.pick(moment);
+    const ex = isExVoice(this.o.voice);
+    const seg = this.plan.segments[this.seg];
+    const line = this.lines.pick(moment, ex ? {
+      stage: Math.min(2, Math.floor(this.progress(this.lastT(), this.samples[this.samples.length - 1]?.d ?? 0) * 3)),
+      gear: this.plan.mode === 'chaos' && seg && seg.kind !== 'warmup' && seg.kind !== 'cooldown' ? seg.gear : undefined,
+    } : {});
     // 마일이면 '킬로' 대사를 바꿔 읽는다. 녹음에는 '킬로'라고 돼 있어서 기기 음성으로
     const text = this.o.unit === 'mi' ? toMiles(line.text) : line.text;
     const parts: Info[] = [{ text, clips: text === line.text ? [{ id: line.id }] : null }];
     if (info.before) parts.unshift(info.before);
     if (info.after) parts.push(info.after);
     const clips = parts.flatMap((p) => p.clips ?? []);
-    return { moment, text: parts.map((p) => p.text).join(' '), clips: parts.every((p) => p.clips) ? clips : undefined };
+    // 전 애인 대사는 아직 녹음 대본에 없어서 통째로 기기 음성
+    return { moment, text: parts.map((p) => p.text).join(' '), clips: !ex && parts.every((p) => p.clips) ? clips : undefined };
   }
 
   private splitLine(split: number): Said {

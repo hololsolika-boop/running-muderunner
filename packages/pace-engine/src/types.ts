@@ -19,7 +19,7 @@ export type SessionType =
 export type Gear = 'crawl' | 'easy' | 'cruise' | 'tempo' | 'fast' | 'sprint';
 
 /** 코치 말투. calm = 친절한 코치, roast = 바이럴용 놀리는 코치 */
-export type Voice = 'calm' | 'roast' | 'spicy';
+export type Voice = 'calm' | 'roast' | 'spicy' | 'exm' | 'exf';
 
 /** 페이스 교정 방식. adaptive = 벗어난 정도에 따라 5/7/9초 간격으로 계속 교정 (기본), classic = 예전 방식(45초 쿨다운) */
 export type FeedbackMode = 'adaptive' | 'classic';

@@ -58,6 +58,7 @@ export async function hydrate(): Promise<void> {
 export async function updateSettings(patch: Partial<Settings>): Promise<void> {
   const settings = { ...state.settings, ...patch };
   if (settings.voice === 'spicy' && !settings.adultConfirmed) settings.voice = 'roast';
+  if ((settings.voice === 'exm' || settings.voice === 'exf') && !settings.exConfirmed) settings.voice = 'roast';
   set({ settings });
   await saveSettings(settings);
   if (patch.cloudBackup) void cloudSync();

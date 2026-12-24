@@ -1,4 +1,4 @@
-import type { Cue, Goal, Voice } from '@mirun/pace-engine';
+import { isExVoice, type Cue, type Goal, type Voice } from '@mirun/pace-engine';
 import type * as Speech from 'expo-speech';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, Switch, View } from 'react-native';
@@ -14,6 +14,8 @@ const SAMPLE: Record<Voice, Cue> = {
   calm: { type: 'too_fast', t: 0, text: '조금 빨라요. 숨 고르면서 천천히.', speak: true, tone: 'slow_down', mood: 'chill' },
   roast: { type: 'too_fast', t: 0, text: '야 너무 빠른데? 누가 쫓아와?', speak: true, tone: 'slow_down', mood: 'annoyed' },
   spicy: { type: 'too_fast', t: 0, text: '야 시발 너무 빠른데? 브레이크 좀 밟아.', speak: true, tone: 'slow_down', mood: 'annoyed' },
+  exm: { type: 'too_fast', t: 0, text: '그 속도로 끝까지? 너 그런 거 못 해. 늦춰.', speak: true, tone: 'slow_down', mood: 'chill' },
+  exf: { type: 'too_fast', t: 0, text: '급하게 굴지 마. 그러다 망친 거 기억 안 나?', speak: true, tone: 'slow_down', mood: 'chill' },
 };
 
 const INTERVALS = {
@@ -34,7 +36,7 @@ export default function Me() {
 
   const listen = async (voice: Voice, voiceId = settings.voiceId) => {
     preview.current?.stop();
-    const s = new TtsSpeaker({ earcons: settings.earcons, voiceId });
+    const s = new TtsSpeaker({ earcons: settings.earcons, voiceId, voice });
     preview.current = s;
     await s.init();
     s.say(SAMPLE[voice]);
@@ -45,6 +47,13 @@ export default function Me() {
       Alert.alert('욕 모드 (19+)', '코치가 욕을 섞어서 말해요. 사람을 깎아내리는 욕은 안 하고, 상황에 대한 감탄사만 써요. 만 19세 이상이고 켜는 데 동의해요?', [
         { text: '취소', style: 'cancel' },
         { text: '19세 이상, 켤게요', onPress: () => void updateSettings({ adultConfirmed: true, voice: 'spicy' }) },
+      ]);
+      return;
+    }
+    if (isExVoice(v) && !settings.exConfirmed) {
+      Alert.alert('전 애인 모드', '처음부터 끝까지 비웃고 옛날 일을 들춰요. 칭찬은 없고, 듣기 힘든 말이 있어요. 언제든 다른 말투로 바꿀 수 있어요.', [
+        { text: '취소', style: 'cancel' },
+        { text: '그래도 켤게요', onPress: () => void updateSettings({ exConfirmed: true, voice: v }) },
       ]);
       return;
     }
@@ -64,8 +73,13 @@ export default function Me() {
             onChange={pickVoice}
             options={[{ value: 'calm', label: '친절' }, { value: 'roast', label: '놀림' }, { value: 'spicy', label: '욕 (19+)' }]}
           />
+          <Segmented<Voice>
+            value={settings.voice}
+            onChange={pickVoice}
+            options={[{ value: 'exm', label: '전남친' }, { value: 'exf', label: '전여친' }]}
+          />
           <Muted>
-            {settings.voice === 'calm' ? '차분한 코치처럼 말해요.' : settings.voice === 'roast' ? '친구처럼 놀리면서 말해요. 페이스만 놀리고 외모·나이·성별은 안 건드려요.' : '욕을 섞어요. 심박 경고는 욕 없이 진지하게 말해요.'}
+            {isExVoice(settings.voice) ? '헤어진 사람이 끝까지 비웃어요. 뛸수록 더 심해져요. 심박 경고는 진지하게 말해요.' : settings.voice === 'calm' ? '차분한 코치처럼 말해요.' : settings.voice === 'roast' ? '친구처럼 놀리면서 말해요. 페이스만 놀리고 외모·나이·성별은 안 건드려요.' : '욕을 섞어요. 심박 경고는 욕 없이 진지하게 말해요.'}
           </Muted>
           <Button title="▶ 미리 듣기" onPress={() => void listen(settings.voice)} />
           {settings.adultConfirmed && (

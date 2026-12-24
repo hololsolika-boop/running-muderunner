@@ -115,3 +115,39 @@ describe('녹음', () => {
     expect(saved.map((s) => [s.no, s.lines.map((l) => [l.id, l.text])])).toEqual(sheets.map((s) => [s.no, s.lines.map((l) => [l.id, l.text])]));
   });
 });
+
+describe('전 애인 모드', () => {
+  const EX: Voice[] = ['exm', 'exf'];
+
+  it('모든 순간에 자기 대사가 있고, 친절한 기본 대사가 섞이지 않는다', () => {
+    for (const v of EX) for (const m of moments) {
+      const lines = linesFor(CORE_PACKS, v, m);
+      expect(lines.length, `${v}.${m}`).toBeGreaterThanOrEqual(1);
+      expect(lines.every((l) => l.id.startsWith(`ex.${v}.`)), `${v}.${m}`).toBe(true);
+    }
+  });
+
+  it('외모·나이로 안 놀리고 욕이 없고, 반복되는 말은 짧고, 심박 경고는 진지하다', () => {
+    for (const v of EX) for (const m of moments) for (const l of linesFor(CORE_PACKS, v, m)) {
+      expect(l.text).not.toMatch(/뚱|살쪄|살 빼|못생|늙|대머리|돼지|병신|새끼|장애|시발|존나|\(피식\)/);
+      const info = MOMENTS[m];
+      if (info.priority === 1 && 'short' in info && info.short) expect(l.text.length, l.text).toBeLessThanOrEqual(17);
+      if (m === 'hr_high') expect(l.text).toMatch(/줄이|멈추/);
+    }
+  });
+
+  it('뛴 만큼 단계가 올라간다', () => {
+    const picker = new LinePicker(CORE_PACKS, 'exm', rng(3));
+    expect([0, 1, 2].map((stage) => picker.pick('slow_warn', { stage }).id.split('.')[3])).toEqual(['1', '2', '3']);
+  });
+
+  it('룰렛을 끝까지 돌려도 대사가 비지 않고, 녹음 조각 없이 기기 음성으로 말한다', () => {
+    for (const voice of EX) {
+      const plan = planChaos([2, 4, 6].map((d) => run(d, 'easy', 5, 380, 3)), { goal: '10k', daysPerWeek: 4 }, { now: NOW, seed: 42 });
+      const coach = new LiveCoach(plan, { voice, startHour: 8 });
+      const cues = [...coach.start(), ...simulate(plan, (i, _t, target) => target + [0, 40, -40][i % 3]!).flatMap((s) => coach.push(s))];
+      expect(cues.length).toBeGreaterThan(30);
+      for (const c of cues) { expect(c.text.length).toBeGreaterThan(0); expect(c.clips).toBeUndefined(); }
+    }
+  });
+});
