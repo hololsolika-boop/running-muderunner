@@ -1,7 +1,7 @@
 import * as Haptics from 'expo-haptics';
 import { AppState } from 'react-native';
 import {
-  AltitudeTrack, beatFor, climb, createPaceEngine, GEAR_INFO, hillPace, replay, roast, StopDetector,
+  AltitudeTrack, beatFor, climb, createPaceEngine, GEAR_INFO, hillPace, QuickPace, replay, roast, StopDetector,
   type BeatChoice, type Cue, type Effort, type FriendMove, type LiveCoach, type LiveState, type PaceEngine, type Plan, type RunRecord, type RunReport,
 } from '@mirun/pace-engine';
 
@@ -38,6 +38,8 @@ export interface RunSnapshot {
   elapsedS: number;
   distanceM: number;
   live: LiveState;
+  /** 막 출발해서 페이스를 빠르게 어림한 값인지. 아직 맞다 틀리다 하지 않는다 */
+  paceSettling: boolean;
   track: TrackPoint[][];
   lastCue: Cue | null;
   trackingMode: TrackingMode | null;
@@ -60,6 +62,8 @@ export interface RunSnapshot {
 const MAX_ACCURACY_M = 35;
 const MAX_SPEED = 11; // m/s
 const COUNTDOWN_S = 3;
+/** 출발하거나 다시 뛴 뒤 이만큼은 기기 속도로 바로 페이스를 보여 준다(초). 그 뒤엔 60m 평균이라 덜 흔들린다 */
+const QUICK_PACE_S = 30;
 /** 이보다 오래된 위치는 폰이 기억하던 것이라 GPS를 잡았다고 보지 않는다 */
 const FRESH_FIX_MS = 5000;
 
@@ -77,6 +81,9 @@ export class RunSession {
   private restored = false;
   private autoPaused = false;
   private stopper = new StopDetector();
+  private quick = new QuickPace();
+  /** 마지막으로 출발하거나 다시 뛴 시각 (경과 초) */
+  private paceFromT = 0;
   private locatedTs = 0;
   private countEndsAt = 0;
   private countdown: number | null = null;
@@ -224,6 +231,7 @@ export class RunSession {
     this.countdown = null;
     this.status = 'running';
     this.resumedAt = Date.now();
+    this.paceFromT = this.activeMs / 1000;
     if (!this.restored) this.startedAt = this.resumedAt;
     const { profile, voice, intervals, hills } = this.settings;
     this.log = new RunLog({
@@ -279,6 +287,7 @@ export class RunSession {
     this.autoPaused = false;
     this.resumedAt = ts;
     this.status = 'running';
+    this.paceFromT = this.activeMs / 1000;
     this.breakTrack();
     this.beats?.resume();
   }
@@ -420,6 +429,7 @@ export class RunSession {
       this.here = { lat: f.lat, lng: f.lng, acc: f.acc ?? null };
       if (f.acc != null && f.acc > MAX_ACCURACY_M) continue;
       this.lastFixAt = Date.now();
+      this.quick.push(f); // 멈춰 있을 때도 넣어서, 다시 누르자마자 페이스가 나오게 한다
       if (this.is('locating')) {
         // 폰 시계가 어긋나 있어도, 새 위치가 이어서 들어오면 잡힌 것이다
         if (Date.now() - f.ts < FRESH_FIX_MS || (this.locatedTs > 0 && f.ts > this.locatedTs)) this.beginCountdown();
@@ -526,15 +536,24 @@ export class RunSession {
     this.room.sendState(state);
   }
 
+  /** 화면에 보여 줄 페이스. 출발 직후에는 기기 속도로 바로, 그 뒤에는 코치가 잰 값으로 */
+  private withPace(live: LiveState): { live: LiveState; paceSettling: boolean } {
+    if (this.status !== 'running') return { live, paceSettling: false };
+    const early = this.elapsedAt(Date.now()) - this.paceFromT < QUICK_PACE_S;
+    if (!early && live.currentPace !== null) return { live, paceSettling: false };
+    const quick = Date.now() - this.lastFixAt < 4000 ? this.quick.pace() : null;
+    return { live: { ...live, currentPace: quick ?? live.currentPace }, paceSettling: quick !== null && this.coach.segmentPace() === null };
+  }
+
   private makeSnapshot(): RunSnapshot {
     return {
+      ...this.withPace(this.coach.state()),
       status: this.status,
       countdown: this.countdown,
       autoPaused: this.autoPaused,
       restored: this.restored,
       elapsedS: this.elapsedAt(Date.now()),
       distanceM: this.dist,
-      live: this.coach.state(),
       track: this.track,
       lastCue: this.lastCue,
       trackingMode: this.mode,

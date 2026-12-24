@@ -184,7 +184,7 @@ function Live({ session }: { session: RunSession }) {
     } finally { setOpening(false); }
   };
   const { currentPace: pace, paceBand: band, grade } = s.live;
-  const off = pace != null && (pace < band.fast - seg.tolerance || pace > band.slow + seg.tolerance);
+  const off = pace != null && !s.paceSettling && (pace < band.fast - seg.tolerance || pace > band.slow + seg.tolerance);
   const pct = Math.round(Math.abs(grade) * 100);
   const hill = pct >= 2 ? (grade > 0 ? 'up' : 'down') : null;
 

@@ -3,7 +3,7 @@ import Constants, { ExecutionEnvironment } from 'expo-constants';
 import { Asset, requestPermissionsAsync } from 'expo-media-library';
 import * as Sharing from 'expo-sharing';
 import type { ComponentRef } from 'react';
-import { Linking, Platform, type View } from 'react-native';
+import { Linking, PixelRatio, Platform, type View } from 'react-native';
 import { captureRef } from 'react-native-view-shot';
 
 /**
@@ -41,6 +41,13 @@ export async function captureSticker(view: ComponentRef<typeof View>, size: { wi
   const width = STICKER_PX;
   const height = Math.round((STICKER_PX * size.height) / size.width);
   return captureRef(view, { format: 'png', result, width, height });
+}
+
+/** 배경 사진 위에 스티커를 올린 화면을 통째로 한 장(1080x1920 JPG)으로. 사진은 투명할 필요가 없어서 JPG가 훨씬 가볍다 */
+export async function captureStory(view: ComponentRef<typeof View>, result: 'tmpfile' | 'base64' = 'tmpfile'): Promise<string> {
+  // view-shot의 width/height는 화면 배율이 곱해져 나온다
+  const k = PixelRatio.get();
+  return captureRef(view, { format: 'jpg', quality: 0.95, result, width: STICKER_PX / k, height: (STICKER_PX * 16) / 9 / k });
 }
 
 export function instagramAppId(): string {
@@ -82,11 +89,11 @@ export async function saveStickerToPhotos(uri: string): Promise<boolean> {
   return true;
 }
 
-export async function shareStickerSheet(uri: string): Promise<void> {
-  await Sharing.shareAsync(uri, { mimeType: 'image/png', UTI: 'public.png', dialogTitle: '러닝 스티커 공유' });
+export async function shareStickerSheet(uri: string, photo = false): Promise<void> {
+  await Sharing.shareAsync(uri, { ...(photo ? { mimeType: 'image/jpeg', UTI: 'public.jpeg' } : { mimeType: 'image/png', UTI: 'public.png' }), dialogTitle: '러닝 스티커 공유' });
 }
 
-/** 투명 PNG를 클립보드에. 인스타 스토리 편집 화면에서 붙여넣으면 스티커로 들어간다 */
+/** 이미지를 클립보드에. 투명 PNG면 인스타 스토리 편집 화면에서 붙여넣을 때 스티커로 들어간다 */
 export async function copySticker(base64: string): Promise<void> {
   await Clipboard.setImageAsync(base64);
 }
