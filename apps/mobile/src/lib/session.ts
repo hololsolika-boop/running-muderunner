@@ -1,7 +1,7 @@
 import * as Haptics from 'expo-haptics';
 import {
   AltitudeTrack, beatFor, climb, createPaceEngine, GEAR_INFO, hillPace, roast,
-  type BeatChoice, type Cue, type Effort, type FriendMove, type LiveCoach, type LiveState, type PaceEngine, type Plan, type RunRecord, type RunReport,
+  type BeatChoice, type CrowdMove, type Cue, type Effort, type LiveCoach, type LiveState, type PaceEngine, type Plan, type RunRecord, type RunReport,
 } from '@mirun/pace-engine';
 
 import { watchAltitude } from './barometer';
@@ -39,10 +39,14 @@ export interface RunSnapshot {
   beat: BeatChoice | null;
   /** 친구 조종 방 (안 열었으면 null) */
   friend: FriendRoomInfo | null;
+  /** 인스타 링크 (이번 러닝에서 안 열었으면 null) */
+  crowd: FriendRoomInfo | null;
+  /** 인스타 링크를 만들어 둬서 열 수 있는지 */
+  crowdAvailable: boolean;
   /** 친구 조종을 열 수 있는지 (미친 페이스 룰렛 + 서버 주소 설정됨) */
   friendAvailable: boolean;
   /** 마지막 친구 조종 (화면 표시용) */
-  lastFriend: { name: string; move: FriendMove; text: string } | null;
+  lastFriend: { name: string; move: CrowdMove; text: string } | null;
 }
 
 const MAX_ACCURACY_M = 35;
@@ -74,6 +78,7 @@ export class RunSession {
   private planDone = false;
   private beats: BeatPlayer | null = null;
   private room: FriendRoom | null = null;
+  private crowd: FriendRoom | null = null;
   private lastFriend: RunSnapshot['lastFriend'] = null;
   private error?: string;
   private ticker: ReturnType<typeof setInterval> | null = null;
@@ -128,6 +133,7 @@ export class RunSession {
     this.resumedAt = Date.now();
     this.handle(this.coach.start());
     this.ticker = setInterval(() => this.push(this.elapsedAt(Date.now())), 1000);
+    if (this.settings.crowdAuto) this.openCrowd();
     this.changed();
   }
 
@@ -161,11 +167,29 @@ export class RunSession {
     return this.room.info.link;
   }
 
+  /** 인스타에 걸어 둔 링크를 이번 러닝 동안 연다. 열기 전엔 들어온 사람에게 '안 뛰는 중'으로 보인다 */
+  openCrowd(): void {
+    if (this.crowd || this.status === 'finished' || !this.crowdAvailable()) return;
+    this.crowd = new FriendRoom((move, name) => this.onFriendPress(move, name), () => this.changed(), this.settings.crowd);
+    this.crowd.open();
+    this.changed();
+  }
+
+  closeCrowd(): void {
+    this.crowd?.end();
+    this.crowd = null;
+    this.changed();
+  }
+
+  private crowdAvailable() {
+    return this.friendAvailable() && !!this.settings.crowd;
+  }
+
   private friendAvailable() {
     return this.plan.mode === 'chaos' && friendEnabled();
   }
 
-  private onFriendPress(move: FriendMove, name: string): { ok: boolean; text: string } {
+  private onFriendPress(move: CrowdMove, name: string): { ok: boolean; text: string } {
     if (this.status !== 'running') return { ok: false, text: roast.FRIEND_REFUSAL.paused };
     const res = this.coach.friend(move, name);
     if (res.ok) {
@@ -215,6 +239,8 @@ export class RunSession {
   private teardown() {
     this.room?.end();
     this.room = null;
+    this.crowd?.end();
+    this.crowd = null;
     this.beats?.stop();
     this.beats = null;
     if (this.ticker) clearInterval(this.ticker);
@@ -298,7 +324,7 @@ export class RunSession {
   }
 
   private syncFriend() {
-    if (!this.room) return;
+    if (!this.room && !this.crowd) return;
     const live = this.snap.live;
     const st = this.coach.friendStatus();
     const why = (r: typeof st.attack) => (r ? roast.fill(roast.FRIEND_REFUSAL[r], { s: st.waitS }) : null);
@@ -315,12 +341,15 @@ export class RunSession {
       elapsedS: Math.round(this.snap.elapsedS),
       attack: why(st.attack),
       mercy: why(st.mercy),
+      faster: why(st.faster),
+      slower: why(st.slower),
       attacksLeft: st.attacksLeft,
       mercyLeft: st.mercyLeft,
       waitS: st.waitS,
       bpm: this.beats?.choice?.bpm,
     };
-    this.room.sendState(state);
+    this.room?.sendState(state);
+    this.crowd?.sendState(state);
   }
 
   private makeSnapshot(): RunSnapshot {
@@ -338,6 +367,8 @@ export class RunSession {
       error: this.error,
       beat: this.beats?.choice ?? null,
       friend: this.room ? { ...this.room.info } : null,
+      crowd: this.crowd ? { ...this.crowd.info } : null,
+      crowdAvailable: this.crowdAvailable(),
       friendAvailable: this.friendAvailable(),
       lastFriend: this.lastFriend,
     };

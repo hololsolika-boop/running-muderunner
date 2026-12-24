@@ -85,6 +85,8 @@ export const MOMENTS = {
   friend_boar: m('친구가 멧돼지를 풀었을 때', 'hype', 3, 'alert'),
   friend_police: m('친구가 경찰을 불렀을 때', 'hype', 3, 'alert'),
   friend_mercy: m('친구가 봐줬을 때', 'chill', 3, 'good'),
+  crowd_faster: m('인스타 구경꾼 투표로 목표가 10초 빨라졌을 때', 'hype', 3, 'speed_up'),
+  crowd_slower: m('인스타 구경꾼 투표로 목표가 10초 느려졌을 때', 'chill', 3, 'good'),
 } as const satisfies Record<string, MomentInfo>;
 
 export type Moment = keyof typeof MOMENTS;

@@ -48,4 +48,5 @@ export const INFO = {
     const text = `${name}의 ${mercy ? '선물' : '공격'}!`;
     return { text, clips: [{ tts: text }] };
   },
+  vote: (name: string): Info => ({ text: `${name}의 선택!`, clips: [{ tts: `${name}의 선택!` }] }),
 };

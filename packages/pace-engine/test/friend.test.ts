@@ -164,4 +164,57 @@ describe('친구 조종 모드', () => {
     expect(cleanFriendName(undefined)).toBe('익명의 친구');
   });
 
+
+  /** 페이스를 바꿀 수 있는 때까지 */
+  const toNudge = (coach: LiveCoach, r: ReturnType<typeof runner>, move: 'faster' | 'slower') => {
+    for (let k = 0; k < 1500 && coach.friendStatus()[move] !== null; k++) r.step(1);
+    expect(coach.friendStatus()[move]).toBeNull();
+  };
+
+  it('구경꾼 투표: 지금 기어의 목표만 10초 옮기고, 다음 기어는 그대로다', () => {
+    for (const [move, by] of [['faster', -10], ['slower', 10]] as const) {
+      const coach = new LiveCoach(plan(), { profile: mid });
+      const r = runner(coach);
+      r.step(200);
+      toNudge(coach, r, move);
+      const before = coach.state();
+      const next = coach.plan.segments[before.segmentIndex + 1]!;
+      const total = coach.plan.totalDistanceM;
+      const res = coach.friend(move, '구경꾼 123명', r.t);
+      expect(res.ok).toBe(true);
+      expect(res.text).toContain('구경꾼 123명의 선택!');
+      const after = coach.state();
+      expect(after.targetPace - before.targetPace).toBe(by);
+      expect(after.segment.gear).toBe(before.segment.gear);
+      expect(coach.plan.segments[after.segmentIndex + 1]).toEqual(next);
+      expect(Math.abs(coach.plan.totalDistanceM - total)).toBeLessThanOrEqual(1);
+      // 바로 또는 안 되고, 공격도 잠깐 쉰다
+      expect(coach.friend(move, 'a', r.t + 1).reason).toBe('too_soon');
+      expect(coach.friendStatus(r.t + 1).attack).not.toBeNull();
+      r.step(5000);
+      expect(coach.state().finished).toBe(true);
+    }
+  });
+
+  it('계속 빠르게를 눌러도 한 기어에서 20초, 막차 기어 페이스를 넘지 않고, 쉬는 기어·빠른 기어·워밍업은 못 건드린다', () => {
+    const base = plan();
+    const tempo = base.segments.find((s) => s.gear === 'tempo')?.pace ?? 0;
+    const coach = new LiveCoach(plan(), { profile: mid });
+    const r = runner(coach);
+    r.step(30);
+    expect(coach.friend('faster', 'a', r.t).reason).toBe('warmup');
+    let hits = 0;
+    while (!coach.state().finished) {
+      const gear = coach.state().segment.gear;
+      if (coach.friend('faster', '구경꾼 9명', r.t).ok) {
+        hits++;
+        const s = coach.state().segment;
+        expect(['easy', 'cruise']).toContain(gear);
+        expect(s.nudgeS!).toBeGreaterThanOrEqual(-FRIEND_RULES.nudgeMaxS);
+        expect(s.pace).toBeGreaterThanOrEqual(tempo);
+      }
+      r.step(1);
+    }
+    expect(hits).toBeGreaterThan(2);
+  });
 });
