@@ -7,7 +7,6 @@ import struct
 import wave
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parent.parent
 SR = 44100
@@ -47,26 +46,6 @@ write('good', tone(C5, 0.08, 0.4) + tone(E5, 0.08, 0.4) + tone(C6, 0.22, 0.45))
 write('alert', tone(A4, 0.12, 0.6) + silence(0.06) + tone(A4, 0.16, 0.6))
 write('info', tone(F5, 0.12, 0.35))
 
-# 아이콘: 주황 바탕에 굵은 기울임 "미런"
-ORANGE = (255, 90, 31)
-font_path = ROOT / 'assets' / 'fonts' / 'Pretendard-ExtraBold.otf'
+# 아이콘 PNG(assets/images)는 직접 받은 그림에서 만든 것이라 여기서 만들지 않아요.
 
-
-def icon(size, bg, text_color, scale=0.42, fname='icon.png', transparent=False):
-    img = Image.new('RGBA', (size, size), (0, 0, 0, 0) if transparent else bg + (255,))
-    d = ImageDraw.Draw(img)
-    f = ImageFont.truetype(str(font_path), int(size * scale))
-    box = d.textbbox((0, 0), '미런', font=f)
-    w, h = box[2] - box[0], box[3] - box[1]
-    d.text(((size - w) / 2 - box[0], (size - h) / 2 - box[1]), '미런', font=f, fill=text_color)
-    img.save(ROOT / 'assets' / 'images' / fname)
-
-
-icon(1024, ORANGE, (255, 255, 255))
-icon(1024, ORANGE, (255, 255, 255), 0.30, 'android-icon-foreground.png', transparent=True)
-icon(1024, ORANGE, (255, 255, 255), 0.30, 'android-icon-monochrome.png', transparent=True)
-Image.new('RGBA', (1024, 1024), ORANGE + (255,)).save(ROOT / 'assets' / 'images' / 'android-icon-background.png')
-icon(512, ORANGE, ORANGE, 0.36, 'splash-icon.png', transparent=True)
-icon(48, ORANGE, (255, 255, 255), 0.40, 'favicon.png')
-icon(96, ORANGE, (255, 255, 255), 0.36, 'notification-icon.png', transparent=True)
 print('done')
