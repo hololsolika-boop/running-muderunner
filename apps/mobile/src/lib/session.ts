@@ -101,6 +101,8 @@ export class RunSession {
   private lastFixAt = 0;
   private here: RunSnapshot['here'] = null;
   private lastPushT = -1;
+  /** 1초 시계가 GPS 점보다 먼저 코치에게 가서 못 넘긴 고도. 다음에 같이 넘긴다 */
+  private heldAlt: ReturnType<AltitudeTrack['at']> = null;
   private track: TrackPoint[][] = [[]];
   private altitude = new AltitudeTrack();
   private stopBaro: (() => void) | null = null;
@@ -256,6 +258,7 @@ export class RunSession {
   /** 멈췄다 다시 갈 때: 경로를 끊고, 멈춘 동안의 고도·페이스를 이어 붙이지 않는다 */
   private breakTrack() {
     this.track.push([]);
+    this.heldAlt = null;
     this.altitude.breakTrack();
     this.coach.breakTrack();
     this.log?.add(['b']);
@@ -479,8 +482,10 @@ export class RunSession {
 
   private push(t: number, alt: ReturnType<AltitudeTrack['at']> = null) {
     if (this.status !== 'running') return;
-    if (t <= this.lastPushT) return;
+    if (t <= this.lastPushT) { this.heldAlt = alt ?? this.heldAlt; return; }
     this.lastPushT = t;
+    alt ??= this.heldAlt;
+    this.heldAlt = null;
     const d = Math.round(this.dist * 100) / 100;
     this.log?.add(alt ? ['s', t, d, alt.alt, alt.source] : ['s', t, d]);
     this.handle(this.coach.push({ t, d, ...(alt ? { alt: alt.alt, altSource: alt.source } : {}) }));
@@ -574,7 +579,7 @@ export class RunSession {
       restored: this.restored,
       elapsedS: this.elapsedAt(Date.now()),
       distanceM: this.dist,
-      track: this.track,
+      track: [...this.track], // 새 배열이라야 화면이 경로가 늘어난 걸 안다
       lastCue: this.lastCue,
       trackingMode: this.mode,
       gpsWeak: this.status === 'running' && Date.now() - this.lastFixAt > 6000,

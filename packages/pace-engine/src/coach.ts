@@ -56,6 +56,9 @@ interface SegStat {
 }
 const newStat = (): SegStat => ({ t: 0, d: 0, inRangeT: 0, hrSum: 0, hrT: 0, slowT: 0, adjusted: 0, fastK: 0, slowK: 0, flatD: 0 });
 
+/** 룰렛 워밍업에서 느리다고 말하는 최소 간격(초) */
+const LAZY_GAP_S = 30;
+
 /** 언덕 안내: 이만큼 가파르면 시작, 이 아래면 끝. 안내 사이 최소 간격(초), 이만큼은 올라야 '다 올라왔다' */
 const HILL = { enter: 0.03, exit: 0.01, gapS: 60, topM: 5 } as const;
 
@@ -135,6 +138,7 @@ export class LiveCoach {
   private paceFrom = 0;
   private friendAttacks = 0;
   private lastFriendT = -Infinity;
+  private lastLazyT = -Infinity;
   /** 마지막 빠른 기어가 끝난 시각과 길이 (친구 공격 전 회복 확인용) */
   private lastHardEnd: { t: number; dur: number; gear: Gear } | null = null;
 
@@ -350,8 +354,12 @@ export class LiveCoach {
     if (this.o.feedback === 'adaptive') {
       // 워밍업·쿨다운·쉬는 기어는 느린 건 괜찮다
       const chill = seg.kind === 'warmup' || seg.kind === 'cooldown' || seg.gear === 'crawl' || allOut(seg);
-      const c = this.corr.update(t, cur, target, seg.tolerance, { slow: !chill });
-      if (c) out.push(this.correctionCue(c, seg, target, t));
+      // 룰렛 워밍업은 5분이나 돼서, 많이 느리면 가끔은 말을 건다
+      const lazy = this.plan.mode === 'chaos' && seg.kind === 'warmup';
+      const c = this.corr.update(t, cur, target, seg.tolerance, { slow: !chill || lazy });
+      const wait = lazy && c && c.dir === 'slow' && c.kind !== 'back' && t - this.lastLazyT < LAZY_GAP_S;
+      if (lazy && c?.dir === 'slow' && !wait) this.lastLazyT = t;
+      if (c && !wait) out.push(this.correctionCue(c, seg, target, t));
     } else if (dir && held >= this.o.sustainS) {
       const type = dir === 'fast' ? 'too_fast' : 'too_slow';
       if (this.ready(type, t)) {

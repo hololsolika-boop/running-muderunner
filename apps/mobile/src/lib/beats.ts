@@ -35,7 +35,7 @@ export class BeatPlayer {
   init(): void {
     for (const [style, src] of Object.entries(LOOPS) as [BeatStyle, number][]) {
       try {
-        const p = createAudioPlayer(src);
+        const p = createAudioPlayer(src, { keepAudioSessionActive: true }); // 이유는 voice.ts
         p.loop = true;
         p.volume = 0;
         // 드럼은 음높이 보정을 끄는 편이 박이 또렷하다
