@@ -89,14 +89,14 @@ describe('페이스 점수', () => {
     expect(play(plan, all.slice(0, 150)).score()).toBeNull();
   });
 
-  it('구경꾼이 페이스를 바꾸면 바뀐 목표로 채점한다', () => {
+  it('친구이 페이스를 바꾸면 바뀐 목표로 채점한다', () => {
     const ride = (follow: boolean) => {
       const plan = chaos();
       const c = new LiveCoach(plan);
       let d = 0, moved = 0;
       for (let t = 0; t < 3600 && !c.state().finished; t++) {
         c.push({ t, d });
-        if (c.friend(moved % 2 ? 'faster' : 'slower', '구경꾼', t).ok) moved++;
+        if (c.friend(moved % 2 ? 'faster' : 'slower', '친구', t).ok) moved++;
         const seg = c.state().segment;
         d += 1000 / (seg.pace - (follow ? 0 : 3 * (seg.nudgeS ?? 0)));
       }

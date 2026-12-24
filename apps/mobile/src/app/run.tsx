@@ -2,7 +2,7 @@ import { formatDuration, formatPace, GEAR_INFO, hillPace, type Effort, type RunR
 import { useKeepAwake } from 'expo-keep-awake';
 import { Redirect, router } from 'expo-router';
 import { useEffect, useState, useSyncExternalStore } from 'react';
-import { Alert, Pressable, ScrollView, Share, StyleSheet, View } from 'react-native';
+import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { PaceScoreCard } from '@/components/pace-score';
@@ -99,16 +99,11 @@ function Live({ session }: { session: RunSession }) {
   const cue = s.lastCue;
   const warn = cue?.type === 'too_fast' || cue?.type === 'too_slow' || cue?.type === 'hr_high' || cue?.type === 'friend';
 
-  const inviteFriends = async () => {
-    const link = session.openFriendRoom();
-    if (!link) return;
-    await Share.share({ message: `나 지금 뛰는 중. 멧돼지 풀어줄래? 🐗 버튼 누르면 내가 전력질주함 ${link}`, url: link }).catch(() => undefined);
-  };
-  const toggleCrowd = () => {
-    if (!s.crowd) { session.openCrowd(); return; }
-    Alert.alert('인스타 링크를 닫을까요?', '들어온 사람에게 러닝이 끝난 걸로 보여요. 다시 열 수 있어요.', [
+  const toggleFriends = () => {
+    if (!s.crew) { session.openToFriends(); return; }
+    Alert.alert('친구에게 그만 보여 줄까요?', '친구 화면에는 러닝이 끝난 걸로 보여요. 다시 열 수 있어요.', [
       { text: '계속 열어 두기', style: 'cancel' },
-      { text: '닫기', onPress: () => session.closeCrowd() },
+      { text: '닫기', onPress: () => session.closeToFriends() },
     ]);
   };
   const { currentPace: pace, paceBand: band, grade } = s.live;
@@ -118,7 +113,22 @@ function Live({ session }: { session: RunSession }) {
 
   return (
     <View style={[styles.fill, { backgroundColor: c.bg }]}>
-      <RouteMap track={s.track} live here={s.here} style={styles.map} />
+      <View style={styles.map}>
+        <RouteMap track={s.track} live here={s.here} style={styles.fill} />
+        {/* 아래 버튼이 화면 밖으로 밀리지 않게 지도 위에 띄운다 */}
+        {s.crew?.asks[0] ? (
+          <View style={[styles.crew, { backgroundColor: c.bg }]}>
+            <T w="bold" size={15} style={{ flex: 1 }} numberOfLines={1}>{s.crew.asks[0].name} · 조종하고 싶대요</T>
+            <Small title="안 돼" onPress={() => session.answerAsk(s.crew!.asks[0]!.code, false)} />
+            <Small title="이번만 허락" go onPress={() => session.answerAsk(s.crew!.asks[0]!.code, true)} />
+          </View>
+        ) : s.crew?.driver ? (
+          <View style={[styles.crew, { backgroundColor: c.bg }]}>
+            <T w="bold" size={15} style={{ flex: 1 }} numberOfLines={1}>🛞 {s.crew.driver} 운전 중{s.crew.waiting ? ` · 대기 ${s.crew.waiting}명` : ''}</T>
+            <Small title="뺏기" onPress={() => session.kickDriver()} />
+          </View>
+        ) : null}
+      </View>
       <SafeAreaView edges={['bottom']} style={styles.panel}>
         <View style={styles.segHead}>
           <T w="bold" size={17} numberOfLines={1} style={{ flex: 1 }}>
@@ -136,20 +146,13 @@ function Live({ session }: { session: RunSession }) {
             {s.beat && <Muted size={13}>🥁 {s.beat.bpm} BPM · 발을 비트에 맞춰요</Muted>}
             <View style={{ flex: 1 }} />
             {s.friendAvailable && (
-              <Pressable accessibilityRole="button" onPress={() => void inviteFriends()} style={[styles.chip, { borderColor: c.acc }]}>
+              <Pressable accessibilityRole="button" onPress={toggleFriends} style={[styles.chip, { borderColor: c.acc }]}>
                 <T w="bold" size={13} color={c.acc}>
-                  {s.friend ? `🐗 구경꾼 ${s.friend.count}명${s.friend.online ? '' : ' · 연결 중'} · 링크` : '🐗 친구한테 조종 맡기기'}
+                  {!s.crew ? '👀 친구에게 열기' : s.crew.online ? `👀 친구 ${s.crew.watching}명 보는 중` : '👀 친구 연결 중'}
                 </T>
               </Pressable>
             )}
           </View>
-        )}
-        {s.crowdAvailable && (
-          <Pressable accessibilityRole="button" onPress={toggleCrowd} style={[styles.chip, { borderColor: c.acc, alignSelf: 'flex-end', backgroundColor: s.crowd ? c.acc : undefined }]}>
-            <T w="bold" size={13} color={s.crowd ? c.onAcc : c.acc}>
-              {!s.crowd ? '📣 인스타 링크 열기' : s.crowd.online ? `📣 인스타에서 ${s.crowd.count}명 보는 중` : '📣 인스타 링크 연결 중'}
-            </T>
-          </Pressable>
         )}
         <View style={[styles.bar, { backgroundColor: c.card }]}>
           <View style={{ width: `${Math.round(s.live.segmentProgress * 100)}%`, backgroundColor: c.acc, borderRadius: 99 }} />
@@ -197,6 +200,16 @@ function Live({ session }: { session: RunSession }) {
   );
 }
 
+/** 뛰면서 누르는 작은 버튼 */
+function Small({ title, onPress, go }: { title: string; onPress: () => void; go?: boolean }) {
+  const c = usePalette();
+  return (
+    <Pressable accessibilityRole="button" onPress={onPress} style={[styles.small, { backgroundColor: go ? c.acc : c.card }]}>
+      <T w="bold" size={14} color={go ? c.onAcc : c.ink}>{title}</T>
+    </Pressable>
+  );
+}
+
 function Stat({ label, value, unit }: { label: string; value: string; unit?: string }) {
   return (
     <View style={{ flex: 1 }}>
@@ -219,5 +232,7 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', gap: 10, alignItems: 'center' },
   cue: { borderRadius: 18, paddingHorizontal: 16, paddingVertical: 14, minHeight: 58, justifyContent: 'center' },
   chip: { borderWidth: 1.5, borderRadius: 99, paddingHorizontal: 10, paddingVertical: 5 },
+  crew: { position: 'absolute', left: 12, right: 12, bottom: 10, flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: 14, paddingLeft: 14, paddingRight: 6, paddingVertical: 6 },
+  small: { minHeight: 44, borderRadius: 10, paddingHorizontal: 14, justifyContent: 'center' },
   stop: { flex: 1, minHeight: 48, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
 });

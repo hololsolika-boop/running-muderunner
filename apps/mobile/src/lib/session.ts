@@ -1,12 +1,12 @@
 import * as Haptics from 'expo-haptics';
 import {
   AltitudeTrack, beatFor, climb, createPaceEngine, GEAR_INFO, hillPace, roast,
-  type BeatChoice, type CrowdMove, type Cue, type Effort, type LiveCoach, type LiveState, type PaceEngine, type Plan, type RunRecord, type RunReport,
+  type BeatChoice, type Cue, type Effort, type FriendMove, type LiveCoach, type LiveState, type PaceEngine, type Plan, type RunRecord, type RunReport,
 } from '@mirun/pace-engine';
 
 import { watchAltitude } from './barometer';
 import { BeatPlayer } from './beats';
-import { FriendRoom, friendEnabled, type FriendRoomInfo, type RunnerState } from './friend';
+import { friendEnabled, RunRoom, type CrewInfo, type RunnerState } from './friend';
 
 import { distanceM, onFixes, requestPermissions, startTracking, stopTracking, type Fix, type TrackingMode } from './location';
 import { saveRun, type SavedRun, type Settings, type SpokenLine, type TrackPoint } from './storage';
@@ -37,16 +37,12 @@ export interface RunSnapshot {
   error?: string;
   /** 기어별 비트 (꺼져 있으면 null) */
   beat: BeatChoice | null;
-  /** 친구 조종 방 (안 열었으면 null) */
-  friend: FriendRoomInfo | null;
-  /** 인스타 링크 (이번 러닝에서 안 열었으면 null) */
-  crowd: FriendRoomInfo | null;
-  /** 인스타 링크를 만들어 둬서 열 수 있는지 */
-  crowdAvailable: boolean;
-  /** 친구 조종을 열 수 있는지 (미친 페이스 룰렛 + 서버 주소 설정됨) */
+  /** 이 러닝을 보는 친구들 (친구에게 안 열었으면 null) */
+  crew: CrewInfo | null;
+  /** 친구 조종을 열 수 있는지 (미친 페이스 룰렛 + 친구 기능을 시작함) */
   friendAvailable: boolean;
   /** 마지막 친구 조종 (화면 표시용) */
-  lastFriend: { name: string; move: CrowdMove; text: string } | null;
+  lastFriend: { name: string; move: FriendMove; text: string } | null;
 }
 
 const MAX_ACCURACY_M = 35;
@@ -77,8 +73,7 @@ export class RunSession {
   private mode: TrackingMode | null = null;
   private planDone = false;
   private beats: BeatPlayer | null = null;
-  private room: FriendRoom | null = null;
-  private crowd: FriendRoom | null = null;
+  private room: RunRoom | null = null;
   private lastFriend: RunSnapshot['lastFriend'] = null;
   private error?: string;
   private ticker: ReturnType<typeof setInterval> | null = null;
@@ -133,7 +128,7 @@ export class RunSession {
     this.resumedAt = Date.now();
     this.handle(this.coach.start());
     this.ticker = setInterval(() => this.push(this.elapsedAt(Date.now())), 1000);
-    if (this.settings.crowdAuto) this.openCrowd();
+    if (this.settings.friendLive) this.openToFriends();
     this.changed();
   }
 
@@ -157,39 +152,31 @@ export class RunSession {
     this.changed();
   }
 
-  /** 친구 조종 방을 열고 친구한테 보낼 링크를 돌려준다 */
-  openFriendRoom(): string | null {
-    if (!this.friendAvailable()) return null;
-    if (!this.room) {
-      this.room = new FriendRoom((move, name) => this.onFriendPress(move, name), () => this.changed());
-      this.room.open();
-    }
-    return this.room.info.link;
-  }
-
-  /** 인스타에 걸어 둔 링크를 이번 러닝 동안 연다. 열기 전엔 들어온 사람에게 '안 뛰는 중'으로 보인다 */
-  openCrowd(): void {
-    if (this.crowd || this.status === 'finished' || !this.crowdAvailable()) return;
-    this.crowd = new FriendRoom((move, name) => this.onFriendPress(move, name), () => this.changed(), this.settings.crowd);
-    this.crowd.open();
+  /** 이번 러닝을 친구들에게 연다. 열기 전에는 친구에게 안 뛰는 중으로 보인다 */
+  openToFriends(): void {
+    const id = this.settings.friendId;
+    if (this.room || this.status === 'finished' || !id || !this.friendAvailable()) return;
+    this.room = new RunRoom(id, this.id, (move, name) => this.onFriendPress(move, name), () => this.changed());
     this.changed();
   }
 
-  closeCrowd(): void {
-    this.crowd?.end();
-    this.crowd = null;
+  closeToFriends(): void {
+    this.room?.end();
+    this.room = null;
     this.changed();
   }
 
-  private crowdAvailable() {
-    return this.friendAvailable() && !!this.settings.crowd;
-  }
+  /** 운전대 뺏기. 그 친구는 이번 러닝에서 다시 못 잡는다 */
+  kickDriver(): void { this.room?.kick(); }
+
+  /** 조르는 친구에게 이번 러닝만 허락하거나 넘긴다 */
+  answerAsk(code: string, allow: boolean): void { this.room?.answer(code, allow); }
 
   private friendAvailable() {
-    return this.plan.mode === 'chaos' && friendEnabled();
+    return this.plan.mode === 'chaos' && friendEnabled() && !!this.settings.friendId;
   }
 
-  private onFriendPress(move: CrowdMove, name: string): { ok: boolean; text: string } {
+  private onFriendPress(move: FriendMove, name: string): { ok: boolean; text: string } {
     if (this.status !== 'running') return { ok: false, text: roast.FRIEND_REFUSAL.paused };
     const res = this.coach.friend(move, name);
     if (res.ok) {
@@ -239,8 +226,6 @@ export class RunSession {
   private teardown() {
     this.room?.end();
     this.room = null;
-    this.crowd?.end();
-    this.crowd = null;
     this.beats?.stop();
     this.beats = null;
     if (this.ticker) clearInterval(this.ticker);
@@ -324,32 +309,22 @@ export class RunSession {
   }
 
   private syncFriend() {
-    if (!this.room && !this.crowd) return;
+    if (!this.room || this.status === 'finished') return;
     const live = this.snap.live;
     const st = this.coach.friendStatus();
     const why = (r: typeof st.attack) => (r ? roast.fill(roast.FRIEND_REFUSAL[r], { s: st.waitS }) : null);
     const seg = live.segment;
     const state: RunnerState = {
-      runner: this.settings.nickname.trim().slice(0, 12) || '러너',
       status: this.status === 'ready' ? 'running' : this.status,
-      gear: seg.gear,
       gearName: seg.gear ? GEAR_INFO[seg.gear].name : seg.label,
       emoji: seg.gear ? GEAR_INFO[seg.gear].emoji : '',
       targetPace: live.grade > 0 ? hillPace(live.paceBand) : Math.round(live.targetPace),
       currentPace: live.currentPace == null ? null : Math.round(live.currentPace),
       distanceM: Math.round(this.dist),
       elapsedS: Math.round(this.snap.elapsedS),
-      attack: why(st.attack),
-      mercy: why(st.mercy),
-      faster: why(st.faster),
-      slower: why(st.slower),
-      attacksLeft: st.attacksLeft,
-      mercyLeft: st.mercyLeft,
-      waitS: st.waitS,
-      bpm: this.beats?.choice?.bpm,
+      no: { boar: why(st.attack), police: why(st.attack), mercy: why(st.mercy), faster: why(st.faster), slower: why(st.slower) },
     };
-    this.room?.sendState(state);
-    this.crowd?.sendState(state);
+    this.room.sendState(state);
   }
 
   private makeSnapshot(): RunSnapshot {
@@ -366,9 +341,7 @@ export class RunSession {
       planDone: this.planDone,
       error: this.error,
       beat: this.beats?.choice ?? null,
-      friend: this.room ? { ...this.room.info } : null,
-      crowd: this.crowd ? { ...this.crowd.info } : null,
-      crowdAvailable: this.crowdAvailable(),
+      crew: this.room?.info ?? null,
       friendAvailable: this.friendAvailable(),
       lastFriend: this.lastFriend,
     };

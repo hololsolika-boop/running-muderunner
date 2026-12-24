@@ -1,10 +1,10 @@
 import type { Voice } from '../types';
 import { CALM } from './calm';
-import { CROWD_PACK } from './crowd';
 import { HILL_PACK } from './hill';
 import { ROAST } from './roast';
 import { SEASON_PACKS } from './seasons';
 import { SPICY } from './spicy';
+import { WHEEL_PACK } from './wheel';
 import type { LinePack, Moment } from './types';
 
 export * from './types';
@@ -12,7 +12,7 @@ export { SEASON_PACKS } from './seasons';
 
 export const BASE_PACK: LinePack = { id: 'base', name: '기본 세트', lines: { roast: ROAST, calm: CALM, spicy: SPICY } };
 /** 늘 켜져 있는 팩. 시즌 대사처럼 먼저 뽑지 않는다 */
-export const CORE_PACKS: LinePack[] = [BASE_PACK, HILL_PACK, CROWD_PACK];
+export const CORE_PACKS: LinePack[] = [BASE_PACK, HILL_PACK, WHEEL_PACK];
 export const ALL_PACKS: LinePack[] = [...CORE_PACKS, ...SEASON_PACKS];
 
 /** 그날 켜져 있는 팩 (기기 날짜 기준). 기본 세트는 항상 들어간다 */

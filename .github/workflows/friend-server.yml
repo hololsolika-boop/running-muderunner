@@ -154,7 +154,6 @@ jobs:
             echo ""
             if [ -n "$URL" ]; then
               echo "- 서버 주소: $URL"
-              echo "- 친구 페이지 예시(아무 방): $URL/r/test12345a"
             fi
             if [ "${{ steps.expo.outputs.done }}" = "true" ]; then
               echo "- 앱 설정: expo.dev preview 환경의 EXPO_PUBLIC_FRIEND_URL 에 넣었어요"

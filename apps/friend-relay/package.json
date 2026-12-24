@@ -2,7 +2,7 @@
   "name": "@mirun/friend-relay",
   "version": "0.1.0",
   "private": true,
-  "description": "친구 조종 모드 중계 서버 (Cloudflare Workers + Durable Objects, 무료 플랜). 친구용 웹 페이지도 여기서 나간다.",
+  "description": "친구 서버: 친구 추가, 조종 권한, 러닝 중 조종 중계 (Cloudflare Workers + Durable Objects, 무료 플랜)",
   "scripts": {
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",

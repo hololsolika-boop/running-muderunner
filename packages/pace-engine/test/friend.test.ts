@@ -171,7 +171,7 @@ describe('친구 조종 모드', () => {
     expect(coach.friendStatus()[move]).toBeNull();
   };
 
-  it('구경꾼 투표: 지금 기어의 목표만 10초 옮기고, 다음 기어는 그대로다', () => {
+  it('빠르게/느리게: 지금 기어의 목표만 10초 옮기고, 다음 기어는 그대로다', () => {
     for (const [move, by] of [['faster', -10], ['slower', 10]] as const) {
       const coach = new LiveCoach(plan(), { profile: mid });
       const r = runner(coach);
@@ -180,9 +180,9 @@ describe('친구 조종 모드', () => {
       const before = coach.state();
       const next = coach.plan.segments[before.segmentIndex + 1]!;
       const total = coach.plan.totalDistanceM;
-      const res = coach.friend(move, '구경꾼 123명', r.t);
+      const res = coach.friend(move, '민수', r.t);
       expect(res.ok).toBe(true);
-      expect(res.text).toContain('구경꾼 123명의 선택!');
+      expect(res.text).toContain('민수의 선택!');
       const after = coach.state();
       expect(after.targetPace - before.targetPace).toBe(by);
       expect(after.segment.gear).toBe(before.segment.gear);
@@ -206,7 +206,7 @@ describe('친구 조종 모드', () => {
     let hits = 0;
     while (!coach.state().finished) {
       const gear = coach.state().segment.gear;
-      if (coach.friend('faster', '구경꾼 9명', r.t).ok) {
+      if (coach.friend('faster', '민수', r.t).ok) {
         hits++;
         const s = coach.state().segment;
         expect(['easy', 'cruise']).toContain(gear);
