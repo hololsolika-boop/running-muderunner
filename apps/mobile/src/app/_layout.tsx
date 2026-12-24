@@ -4,9 +4,10 @@ import { useFonts } from 'expo-font';
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider, type ErrorBoundaryProps } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
-import { ScrollView, Text, useColorScheme } from 'react-native';
+import { useCallback, useEffect, useState } from 'react';
+import { ScrollView, Text, useColorScheme, View } from 'react-native';
 
+import { Intro } from '@/components/intro';
 import { hydrate, useApp } from '@/lib/store';
 import { FONT_FILES } from '@/lib/theme';
 import { configureAudio } from '@/lib/voice';
@@ -19,11 +20,23 @@ export default function RootLayout() {
   const { ready } = useApp();
 
   useEffect(() => { void stopStaleTracking(); void configureAudio(); void hydrate(); }, []);
-  useEffect(() => { if (fontsLoaded && ready) void SplashScreen.hideAsync(); }, [fontsLoaded, ready]);
+  const loaded = fontsLoaded && ready;
+  const [introDone, setIntroDone] = useState(false);
+  const hideNative = useCallback(() => { void SplashScreen.hideAsync(); }, []);
+  const endIntro = useCallback(() => setIntroDone(true), []);
+  useEffect(() => { if (loaded) hideNative(); }, [loaded, hideNative]); // 로딩 그림을 못 읽어도 앱은 열리게
 
-  if (!fontsLoaded || !ready) return null;
   return (
-    <ThemeProvider value={scheme === 'dark' ? DarkTheme : DefaultTheme}>
+    <View style={{ flex: 1 }}>
+      {loaded && <Screens dark={scheme === 'dark'} />}
+      {!(loaded && introDone) && <Intro onShown={hideNative} onDone={endIntro} />}
+    </View>
+  );
+}
+
+function Screens({ dark }: { dark: boolean }) {
+  return (
+    <ThemeProvider value={dark ? DarkTheme : DefaultTheme}>
       <StatusBar style="auto" />
       <Stack screenOptions={{ headerShown: false }}>
         <Stack.Screen name="(tabs)" />
