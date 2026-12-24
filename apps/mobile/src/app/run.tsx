@@ -2,7 +2,7 @@ import { formatDuration, formatPace, GEAR_INFO, hillPace, type Effort, type Frie
 import { useKeepAwake } from 'expo-keep-awake';
 import { Redirect, router } from 'expo-router';
 import { useEffect, useState, useSyncExternalStore } from 'react';
-import { Alert, Pressable, ScrollView, Share, StyleSheet, View } from 'react-native';
+import { Alert, BackHandler, Linking, Pressable, ScrollView, Share, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { PaceScoreCard } from '@/components/pace-score';
@@ -10,7 +10,7 @@ import { RouteMap } from '@/components/route-map';
 import { Button, Card, Muted, Num, T } from '@/components/ui';
 import { liveUrl, register } from '@/lib/friend';
 import { clearSession, getSession, type RunSession } from '@/lib/session';
-import { getApp, refreshRecords, updateSettings, useApp } from '@/lib/store';
+import { getApp, refreshRecords, refreshUnfinished, updateSettings, useApp } from '@/lib/store';
 import { usePalette } from '@/lib/theme';
 
 export default function RunScreen() {
@@ -39,18 +39,40 @@ function Live({ session }: { session: RunSession }) {
   const [result, setResult] = useState<{ report: RunReport; id: string } | null | 'short'>(null);
 
   useEffect(() => { void session.start(); }, [session]);
+  // 안드로이드 뒤로 가기로 달리는 화면이 닫혀 버리지 않게
+  useEffect(() => {
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => true);
+    return () => sub.remove();
+  }, []);
 
   const close = async (goTo?: string) => {
     clearSession();
     await refreshRecords();
+    await refreshUnfinished();
     router.back();
     if (goTo) router.push(goTo as '/history/[id]' | '/sticker/[id]');
   };
 
   const finish = async (effort?: Effort) => {
-    const out = await session.finish(effort);
-    setResult(out ? { report: out.report, id: out.saved.record.id } : 'short');
+    try {
+      const out = await session.finish(effort);
+      setResult(out ? { report: out.report, id: out.saved.record.id } : 'short');
+    } catch {
+      Alert.alert('저장하지 못했어요', '기록은 아직 남아 있어요. 폰 저장 공간을 확인하고 다시 눌러 주세요.', [
+        { text: '나중에', style: 'cancel', onPress: () => void close() },
+        { text: '다시 저장', onPress: () => void finish(effort) },
+      ]);
+    }
   };
+
+  const discard = () => Alert.alert(
+    '정말 버릴까요?',
+    `${formatDistance(s.distanceM, unit)}${unit} · ${formatDuration(s.elapsedS)} 기록이 사라지고 되돌릴 수 없어요.`,
+    [
+      { text: '취소', style: 'cancel' },
+      { text: '버리기', style: 'destructive', onPress: () => { session.discard(); void close(); } },
+    ],
+  );
 
   if (result) {
     return (
@@ -83,6 +105,34 @@ function Live({ session }: { session: RunSession }) {
     );
   }
 
+  if (s.status === 'ready' || s.status === 'locating' || s.status === 'countdown') {
+    // 되살린 러닝은 여기서 그만둬도 저장해 둔 기록이 남는다
+    const cancel = () => { if (s.restored) session.leave(); else session.discard(); void close(); };
+    return (
+      <SafeAreaView style={[styles.fill, { backgroundColor: c.bg }]}>
+        {s.countdown !== null ? (
+          <View style={styles.center}>
+            <Num size={220} color={c.acc}>{s.countdown}</Num>
+            <Muted>{s.restored ? '이어서 출발!' : '곧 출발!'}</Muted>
+          </View>
+        ) : (
+          <View style={styles.center}>
+            <T w="heavy" size={28} style={{ textAlign: 'center' }}>{s.error ? '출발을 못 했어요' : 'GPS 잡는 중'}</T>
+            <Muted style={{ textAlign: 'center' }}>
+              {s.error ?? (s.here?.acc != null ? `지금 오차 ±${Math.round(s.here.acc)}m. 35m 안으로 들어오면 바로 출발해요.` : '하늘이 보이는 곳이면 더 빨라요. 시간은 아직 안 가요.')}
+            </Muted>
+          </View>
+        )}
+        <View style={styles.pad}>
+          {s.error && <Button kind="go" title="다시 시도" onPress={() => void session.start()} />}
+          {s.error && <Button title="설정 열기" onPress={() => void Linking.openSettings()} />}
+          {s.status === 'locating' && <Button title="기다리지 않고 출발" onPress={() => session.skipLocating()} />}
+          <Button title="취소" onPress={cancel} />
+        </View>
+      </SafeAreaView>
+    );
+  }
+
   if (ending) {
     return (
       <SafeAreaView style={[styles.fill, { backgroundColor: c.bg }]}>
@@ -93,7 +143,7 @@ function Live({ session }: { session: RunSession }) {
           <Button title="모르겠어요 (AI가 추정)" onPress={() => void finish()} />
           <View style={styles.row}>
             <Button style={{ flex: 1 }} title="계속 뛸래" onPress={() => { setEnding(false); session.resume(); }} />
-            <Button style={{ flex: 1 }} kind="danger" title="저장 안 하고 버리기" onPress={() => { session.discard(); void close(); }} />
+            <Button style={{ flex: 1 }} kind="danger" title="저장 안 하고 버리기" onPress={discard} />
           </View>
         </View>
       </SafeAreaView>
@@ -200,7 +250,7 @@ function Live({ session }: { session: RunSession }) {
 
         <View style={[styles.cue, { backgroundColor: warn ? c.acc : c.ink }]}>
           <T w="bold" size={18} color={warn ? c.onAcc : c.bg}>
-            {s.error ?? cue?.text ?? 'GPS 잡는 중…'}
+            {s.autoPaused ? '멈춰서 시간도 멈췄어요. 움직이면 다시 가요.' : cue?.text ?? '출발!'}
           </T>
         </View>
         {s.gpsWeak && (
@@ -245,6 +295,7 @@ function Stat({ label, value, unit }: { label: string; value: string; unit?: str
 const styles = StyleSheet.create({
   fill: { flex: 1 },
   pad: { padding: 18, gap: 12 },
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 12 },
   map: { height: '34%' },
   panel: { flex: 1, paddingHorizontal: 18, paddingTop: 12, gap: 10 },
   segHead: { flexDirection: 'row', alignItems: 'baseline', gap: 8 },

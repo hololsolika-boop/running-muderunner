@@ -1,0 +1,32 @@
+# PR마다 테스트, 타입 검사, 린트, 앱 묶기까지 돌려 본다. 비밀 키는 안 쓴다.
+name: 검사
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      # SHA-256 형식 저장소라 actions/checkout 대신 git clone (phone-build.yml 참고)
+      - name: 코드 받기
+        env:
+          BRANCH: ${{ github.head_ref }}
+        run: git clone --depth 1 --branch "$BRANCH" "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" .
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run typecheck
+      - run: npx expo lint
+        working-directory: apps/mobile
+      - name: 앱 묶기
+        working-directory: apps/mobile
+        run: npx expo export --platform android --platform ios

@@ -137,6 +137,8 @@ export class LiveCoach {
   private scorer = new PaceScorer();
   /** 거리가 마지막으로 늘어난 시각 (GPS가 끊겼다 돌아온 것과 튄 것을 가르는 데 쓴다) */
   private movedT = 0;
+  /** 이 시각 전 샘플은 지금 페이스 계산에 안 넣는다 (멈춰 서 있던 몇 초 때문에 다시 뛰자마자 느리다고 하지 않게) */
+  private paceFrom = 0;
   private friendAttacks = 0;
   private friendMercies = 0;
   private lastFriendT = -Infinity;
@@ -299,7 +301,15 @@ export class LiveCoach {
   }
 
   /** 일시정지했다가 다시 뛸 때: 그 사이 고도가 달라졌을 수 있으니 경사를 처음부터 잰다 */
-  breakTrack(): void { this.meter.reset(); this.hill = null; this.movedT = this.lastT(); this.scorer.resume(this.lastT()); }
+  breakTrack(): void {
+    this.meter.reset();
+    this.hill = null;
+    this.movedT = this.lastT();
+    this.paceFrom = this.lastT();
+    this.corr.reset();
+    this.offSince = { dir: null, t: this.lastT() };
+    this.scorer.resume(this.lastT());
+  }
 
   /** 언덕이 시작되거나 오르막이 끝나면 한 번씩만 말한다 */
   private hillCues(t: number, dd: number): Cue[] {
@@ -488,7 +498,7 @@ export class LiveCoach {
     const s = this.samples;
     const last = s[s.length - 1];
     if (!last) return null;
-    const from = this.segStartT + 3;
+    const from = Math.max(this.segStartT + 3, this.paceFrom);
     for (let i = s.length - 2; i >= 0; i--) {
       const p = s[i]!;
       if (p.t < from) break;
@@ -509,6 +519,7 @@ export class LiveCoach {
     if (!last) return null;
     for (let i = s.length - 2; i >= 0; i--) {
       const p = s[i]!;
+      if (p.t < this.paceFrom) break;
       const dt = last.t - p.t, dd = last.d - p.d;
       if (dt >= this.o.windowS && dd >= 60) return dt / (dd / 1000);
       if (dd >= 250) return dt / (dd / 1000);
@@ -748,7 +759,7 @@ export class LiveCoach {
     if (this.plan.mode === 'chaos') {
       const gears = rows.filter((x) => x.seg.gear && x.seg.kind !== 'warmup' && x.seg.kind !== 'cooldown');
       const nailed = gears.filter((x) => x.r.inRange >= 0.5 || Math.abs(x.r.deltaS) <= x.seg.tolerance).length;
-      if (gears.length) highlights.unshift(`기어 체인지 ${gears.length}번 중 ${nailed}번 성공. ${nailed / gears.length >= 0.75 ? 'W 확정 🏆' : nailed / gears.length >= 0.45 ? '반타작 ⚖️' : '엘 가져가 🫴L'}`);
+      if (gears.length) highlights.unshift(`기어 체인지 ${gears.length}번 중 ${nailed}번 성공. ${nailed / gears.length >= 0.75 ? 'W 확정 🏆' : nailed / gears.length >= 0.45 ? '반타작 ⚖️' : '오늘은 기어가 이겼네. 다음에 복수하자 🔥'}`);
       const sprints = gears.filter((x) => x.seg.gear === 'sprint' || x.seg.gear === 'fast');
       if (sprints.length) {
         const best = Math.min(...sprints.map((x) => x.r.actualPace));

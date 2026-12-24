@@ -6,6 +6,7 @@ import type { RunRecord } from '@mirun/pace-engine';
 import { getSession, onSessionChange } from './cloud/auth';
 import { cloudEnabled } from './cloud/supabase';
 import { syncNow, syncStatus, type SyncStatus } from './cloud/sync';
+import { clearLive, loadLive, type LiveRun } from './run-log';
 import { DEFAULT_SETTINGS, loadRecords, loadSettings, saveSettings, type Settings } from './storage';
 
 /** 설정과 기록 목록, 로그인 상태를 화면들이 같이 보는 아주 작은 저장소 */
@@ -16,9 +17,11 @@ interface AppData {
   session: Session | null;
   syncing: boolean;
   sync: SyncStatus;
+  /** 앱이 꺼져서 못 끝낸 러닝 */
+  unfinished: LiveRun | null;
 }
 
-let state: AppData = { ready: false, settings: DEFAULT_SETTINGS, records: [], session: null, syncing: false, sync: { pending: 0 } };
+let state: AppData = { ready: false, settings: DEFAULT_SETTINGS, records: [], session: null, syncing: false, sync: { pending: 0 }, unfinished: null };
 const listeners = new Set<() => void>();
 
 function set(patch: Partial<AppData>) {
@@ -39,6 +42,7 @@ export function getApp(): AppData {
 
 export async function hydrate(): Promise<void> {
   const [settings, records, session, sync] = await Promise.all([loadSettings(), loadRecords(), getSession(), syncStatus()]);
+  await refreshUnfinished(); // 새 러닝을 시작할 수 있게 되기 전에 확인한다 (못 끝낸 기록을 덮어쓰지 않게)
   set({ ready: true, settings, records, session, sync });
   if (cloudEnabled) {
     onSessionChange((s) => {
@@ -62,6 +66,27 @@ export async function updateSettings(patch: Partial<Settings>): Promise<void> {
 export async function refreshRecords(): Promise<void> {
   set({ records: await loadRecords(), sync: await syncStatus() });
   void cloudSync();
+}
+
+/** 못 끝낸 러닝이 남아 있는지 다시 본다. 이미 저장된 것이나 거의 안 뛴 것은 치운다 */
+export async function refreshUnfinished(): Promise<void> {
+  const live = await loadLive().catch(() => null);
+  const useful = !!live && liveSummary(live).distanceM >= 50 && !(await loadRecords()).some((r) => r.id === live.meta.id);
+  if (live && !useful) await clearLive().catch(() => undefined);
+  set({ unfinished: useful ? live : null });
+}
+
+export function liveSummary(live: LiveRun): { distanceM: number; elapsedS: number } {
+  for (let i = live.events.length - 1; i >= 0; i--) {
+    const e = live.events[i]!;
+    if (e[0] === 's') return { distanceM: e[2], elapsedS: e[1] };
+  }
+  return { distanceM: 0, elapsedS: 0 };
+}
+
+export async function dropUnfinished(): Promise<void> {
+  await clearLive();
+  set({ unfinished: null });
 }
 
 /** 로그인돼 있고 백업이 켜져 있으면 보내고 받기. 실패해도 앱은 그대로 (다음에 다시) */

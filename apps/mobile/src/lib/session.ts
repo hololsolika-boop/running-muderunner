@@ -1,6 +1,7 @@
 import * as Haptics from 'expo-haptics';
+import { AppState } from 'react-native';
 import {
-  AltitudeTrack, beatFor, climb, createPaceEngine, GEAR_INFO, hillPace, roast,
+  AltitudeTrack, beatFor, climb, createPaceEngine, GEAR_INFO, hillPace, replay, roast, StopDetector,
   type BeatChoice, type Cue, type Effort, type FriendMove, type LiveCoach, type LiveState, type PaceEngine, type Plan, type RunRecord, type RunReport,
 } from '@mirun/pace-engine';
 
@@ -9,6 +10,7 @@ import { BeatPlayer } from './beats';
 import { friendEnabled, RunRoom, type CrewInfo, type FriendId, type RunnerState } from './friend';
 
 import { distanceM, onFixes, requestPermissions, startTracking, stopTracking, type Fix, type TrackingMode } from './location';
+import { clearLive, RunLog, type LiveRun } from './run-log';
 import { saveRun, type SavedRun, type Settings, type SpokenLine, type TrackPoint } from './storage';
 import { TtsSpeaker, configureAudio } from './voice';
 
@@ -17,14 +19,22 @@ import { TtsSpeaker, configureAudio } from './voice';
  * 러닝 한 번. 화면과 상관없이 살아 있어야 해서(화면 꺼짐·백그라운드) 모듈 싱글턴으로 둔다.
  *
  * GPS 점 → 거리 누적(튐·제자리 흔들림 거르기) → coach.push({t, d}) → 음성/진동.
+ * 시작을 누르면 GPS를 잡을 때까지 기다렸다가(locating) 3, 2, 1(countdown) 뒤에 시계가 간다.
+ * 일어난 일은 RunLog에 계속 저장해서, 앱이 꺼져도 RunSession.restore로 이어 갈 수 있다.
  * t는 일시정지를 뺀 경과 초. 백그라운드에서는 타이머가 안 돌기 때문에 GPS 점의 시각으로 t를 계산한다.
  */
-export type RunStatus = 'ready' | 'running' | 'paused' | 'finished';
+export type RunStatus = 'ready' | 'locating' | 'countdown' | 'running' | 'paused' | 'finished';
 
 export interface RunSnapshot {
   /** 코치 소리를 껐는지 */
   muted: boolean;
   status: RunStatus;
+  /** 출발까지 남은 초 (3, 2, 1). 세는 중이 아니면 null */
+  countdown: number | null;
+  /** 멈춰 서서 저절로 일시정지된 상태인지. 다시 움직이면 저절로 이어진다 */
+  autoPaused: boolean;
+  /** 앱이 꺼졌던 러닝을 되살린 것인지 */
+  restored: boolean;
   elapsedS: number;
   distanceM: number;
   live: LiveState;
@@ -49,16 +59,32 @@ export interface RunSnapshot {
 
 const MAX_ACCURACY_M = 35;
 const MAX_SPEED = 11; // m/s
+const COUNTDOWN_S = 3;
+/** 이보다 오래된 위치는 폰이 기억하던 것이라 GPS를 잡았다고 보지 않는다 */
+const FRESH_FIX_MS = 5000;
 
 export class RunSession {
   readonly plan: Plan;
   readonly coach: LiveCoach;
-  readonly startedAt = Date.now();
-  readonly id = `${this.startedAt.toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+  startedAt = Date.now();
+  id = `${this.startedAt.toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+  private startHour = new Date().getHours();
   private engine: PaceEngine;
   private speaker: TtsSpeaker | null = null;
   private muted = false;
   private status: RunStatus = 'ready';
+  private starting = false;
+  private restored = false;
+  private autoPaused = false;
+  private stopper = new StopDetector();
+  private locatedTs = 0;
+  private countEndsAt = 0;
+  private countdown: number | null = null;
+  private log: RunLog | null = null;
+  private logNext = 0;
+  private appState: { remove(): void } | null = null;
+  private result: { saved: SavedRun; report: RunReport } | null = null;
+  private finishing: Promise<{ saved: SavedRun; report: RunReport } | null> | null = null;
   private activeMs = 0;
   private resumedAt = 0;
   private dist = 0;
@@ -84,17 +110,36 @@ export class RunSession {
   private listeners = new Set<() => void>();
   private snap: RunSnapshot;
 
-  constructor(plan: Plan, private settings: Settings, history: RunRecord[]) {
+  constructor(plan: Plan, private settings: Settings, history: RunRecord[], live?: LiveRun) {
+    if (live) { this.id = live.meta.id; this.startedAt = live.meta.startedAt; this.startHour = live.meta.startHour; }
     this.plan = plan;
     this.muted = !!settings.muted;
     this.engine = createPaceEngine(settings.profile, history);
     this.coach = this.engine.coach(plan, {
       voice: settings.voice === 'spicy' && !settings.adultConfirmed ? 'roast' : settings.voice,
       corrector: { intervals: settings.intervals },
-      startHour: new Date().getHours(),
+      startHour: this.startHour,
       hills: settings.hills,
     });
+    if (live) this.replayLog(live);
     this.snap = this.makeSnapshot();
+  }
+
+  /** 앱이 꺼져서 못 끝낸 러닝을 꺼지기 직전 상태로 되살린다. 꺼져 있던 시간은 안 센다 */
+  static restore(live: LiveRun, settings: Settings, history: RunRecord[]): RunSession {
+    return new RunSession(live.meta.plan, { ...settings, ...live.meta.settings }, history, live);
+  }
+
+  private replayLog(live: LiveRun) {
+    const r = replay(this.coach, live.events);
+    this.restored = true;
+    this.logNext = live.next;
+    this.dist = r.d;
+    this.activeMs = r.t * 1000;
+    this.lastPushT = r.t;
+    this.track = r.track;
+    this.altPoints = r.altPoints;
+    for (const c of r.cues) this.note(c);
   }
 
   subscribe = (fn: () => void) => {
@@ -104,56 +149,141 @@ export class RunSession {
 
   getSnapshot = () => this.snap;
 
+  /** 위치 권한 → 소리 준비 → GPS 잡기. 잡히면 저절로 3, 2, 1 하고 출발한다 */
   async start(): Promise<void> {
-    if (this.status !== 'ready') return;
-    const perm = await requestPermissions();
-    if (!perm.ok) {
-      this.error = '위치 권한이 있어야 기록할 수 있어요. 설정에서 위치를 허용해 주세요.';
+    if (this.starting || this.status !== 'ready') return;
+    this.starting = true;
+    this.error = undefined;
+    this.changed();
+    try {
+      const perm = await requestPermissions();
+      if (this.is('finished')) return;
+      if (!perm.ok) {
+        this.error = '위치 권한이 있어야 기록할 수 있어요. 설정에서 위치를 허용해 주세요.';
+        return;
+      }
+      // 비트·효과음이 하나라도 울리기 전에 '다른 앱 음악과 섞기' 모드를 먼저 건다 (안 그러면 음악이 멈춤)
+      await configureAudio();
+      const tts = new TtsSpeaker({ earcons: this.settings.earcons, voiceId: this.settings.voiceId, muted: this.muted, onTalk: (on) => this.beats?.duck(on) });
+      await tts.init();
+      if (this.is('finished')) { tts.stop(); return; }
+      this.speaker = tts;
+      if (this.settings.beats) {
+        this.beats = new BeatPlayer();
+        this.beats.init();
+      }
+      // 기압계 권한 창이나 응답을 기다리느라 러닝 시작이 늦어지지 않게 따로 켠다
+      void watchAltitude((alt) => this.altitude.onBaro(alt, Date.now())).then((stop) => {
+        if (this.is('finished')) stop();
+        else this.stopBaro = stop;
+      });
+      this.status = 'locating';
+      this.unsub = onFixes((fixes) => this.onFixes(fixes));
+      const mode = await startTracking(perm.background);
+      if (this.is('finished')) { void stopTracking(); return; }
+      this.mode = mode;
+    } catch (e) {
+      if (this.is('finished')) return;
+      this.teardown();
+      this.status = 'ready';
+      this.error = `시작하지 못했어요. 다시 눌러 주세요. (${e instanceof Error ? e.message : String(e)})`;
+    } finally {
+      this.starting = false;
       this.changed();
-      return;
     }
-    // 비트·효과음이 하나라도 울리기 전에 '다른 앱 음악과 섞기' 모드를 먼저 건다 (안 그러면 음악이 멈춤)
-    await configureAudio();
-    if (this.settings.beats) {
-      this.beats = new BeatPlayer();
-      this.beats.init();
-    }
-    const tts = new TtsSpeaker({ earcons: this.settings.earcons, voiceId: this.settings.voiceId, muted: this.muted, onTalk: (on) => this.beats?.duck(on) });
-    this.speaker = tts;
-    await tts.init();
-    // 기압계 권한 창이나 응답을 기다리느라 러닝 시작이 늦어지지 않게 따로 켠다
-    void watchAltitude((alt) => this.altitude.onBaro(alt, Date.now())).then((stop) => {
-      if (this.status === 'finished') stop();
-      else this.stopBaro = stop;
-    });
-    this.unsub = onFixes((fixes) => this.onFixes(fixes));
-    this.mode = await startTracking(perm.background);
+  }
+
+  /** GPS를 기다리지 않고 출발 (실내이거나 신호가 약한 곳) */
+  skipLocating(): void {
+    if (this.status === 'locating') this.beginCountdown();
+  }
+
+  private is(s: RunStatus): boolean { return this.status === s; }
+
+  private beginCountdown() {
+    this.status = 'countdown';
+    this.countEndsAt = Date.now() + COUNTDOWN_S * 1000;
+    this.ticker = setInterval(() => this.countTick(), 100);
+    this.countTick();
+  }
+
+  private countTick() {
+    if (this.status !== 'countdown') return;
+    const left = Math.ceil((this.countEndsAt - Date.now()) / 1000);
+    if (left <= 0) { this.go(); return; }
+    if (left === this.countdown) return;
+    this.countdown = left;
+    this.announce(['', '하나', '둘', '셋'][left] ?? '');
+    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy).catch(() => undefined);
+    this.changed();
+  }
+
+  /** 여기서부터 시계가 간다 */
+  private go() {
+    if (this.ticker) clearInterval(this.ticker);
+    this.countdown = null;
     this.status = 'running';
     this.resumedAt = Date.now();
-    this.handle(this.coach.start());
+    if (!this.restored) this.startedAt = this.resumedAt;
+    const { profile, voice, intervals, hills } = this.settings;
+    this.log = new RunLog({
+      v: 1, id: this.id, startedAt: this.startedAt, startHour: this.startHour, plan: this.plan,
+      settings: { profile, voice, intervals, hills },
+    }, this.logNext);
+    if (this.restored) {
+      this.breakTrack();
+      this.announce(this.settings.voice === 'calm' ? '이어서 달릴게요.' : '어디까지 했더라. 아, 여기. 다시 간다!');
+    } else this.handle(this.coach.start());
+    // 앱이 뒤로 가면 언제 꺼질지 모르니 바로 저장
+    this.appState = AppState.addEventListener('change', (s) => { if (s !== 'active') this.log?.flush(); });
     this.ticker = setInterval(() => this.push(this.elapsedAt(Date.now())), 1000);
     if (this.settings.friendLive && this.settings.friendId) this.openLink(this.settings.friendId);
     this.changed();
   }
 
-  pause(): void {
-    if (this.status !== 'running') return;
-    this.activeMs += Date.now() - this.resumedAt;
-    this.status = 'paused';
-    this.beats?.pause();
-    this.lastFix = null;
+  /** 멈췄다 다시 갈 때: 경로를 끊고, 멈춘 동안의 고도·페이스를 이어 붙이지 않는다 */
+  private breakTrack() {
     this.track.push([]);
+    this.altitude.breakTrack();
+    this.coach.breakTrack();
+    this.log?.add(['b']);
+  }
+
+  pause(): void {
+    // 저절로 멈춘 중에 직접 누르면, 움직여도 다시 시작하지 않게 한다
+    this.autoPaused = false;
+    this.halt(Date.now());
     this.changed();
   }
 
   resume(): void {
-    if (this.status !== 'paused') return;
-    this.resumedAt = Date.now();
-    this.status = 'running';
-    this.altitude.breakTrack();
-    this.coach.breakTrack();
-    this.beats?.resume();
+    this.stopper.reset();
+    this.unhalt(Date.now());
     this.changed();
+  }
+
+  private halt(ts: number) {
+    if (this.status !== 'running') return;
+    // GPS 점이 늦게 몰려와도 코치에게 이미 알려 준 시간보다 앞으로 돌아가지 않는다
+    this.activeMs = Math.max(this.elapsedAt(ts), this.lastPushT, 0) * 1000;
+    this.status = 'paused';
+    this.beats?.pause();
+    this.lastFix = null;
+    this.log?.flush();
+  }
+
+  private unhalt(ts: number) {
+    if (this.status !== 'paused') return;
+    this.autoPaused = false;
+    this.resumedAt = ts;
+    this.status = 'running';
+    this.breakTrack();
+    this.beats?.resume();
+  }
+
+  /** 코치 플랜과 상관없는 짧은 안내 */
+  private announce(text: string) {
+    this.speaker?.say({ type: 'countdown', t: 0, text, speak: true, mood: 'neutral', interrupt: true });
   }
 
   setMuted(muted: boolean): void {
@@ -186,6 +316,7 @@ export class RunSession {
     if (this.status !== 'running') return { ok: false, text: roast.FRIEND_REFUSAL.paused };
     const res = this.coach.friend(move, name);
     if (res.ok) {
+      this.log?.add(['f', move, name]);
       this.lastFriend = { name, move, text: res.text };
       this.handle(res.cues);
     }
@@ -193,13 +324,30 @@ export class RunSession {
     return { ok: res.ok, text: res.text };
   }
 
-  /** 러닝 끝. 저장하고 결과를 돌려준다 */
-  async finish(effort?: Effort): Promise<{ saved: SavedRun; report: RunReport } | null> {
-    if (this.status === 'running') this.pause();
-    this.status = 'finished';
-    this.teardown();
-    this.changed();
-    if (this.dist < 50) return null; // 50m도 안 뛰었으면 저장 안 함
+  /** 러닝 끝. 저장하고 결과를 돌려준다. 저장에 실패하면 던지고, 다시 부르면 저장부터 다시 한다 */
+  finish(effort?: Effort): Promise<{ saved: SavedRun; report: RunReport } | null> {
+    this.finishing ??= this.doFinish(effort).catch((e: unknown) => { this.finishing = null; throw e; });
+    return this.finishing;
+  }
+
+  private async doFinish(effort?: Effort): Promise<{ saved: SavedRun; report: RunReport } | null> {
+    if (this.status !== 'finished') {
+      this.pause();
+      this.status = 'finished';
+      this.teardown();
+      this.changed();
+    }
+    if (this.dist < 50) { // 50m도 안 뛰었으면 저장 안 함
+      await this.clearLog();
+      return null;
+    }
+    this.result ??= this.complete(effort);
+    await saveRun(this.result.saved);
+    await this.clearLog(); // 저장이 끝난 뒤에만 지운다
+    return this.result;
+  }
+
+  private complete(effort?: Effort): { saved: SavedRun; report: RunReport } {
     const minStepM = this.altPoints.baro > this.altPoints.all * 0.9 ? 1.5 : 3; // GPS 고도는 많이 흔들린다
     const climbs = this.track.map((seg) => climb(seg.map((p) => p.alt), minStepM));
     const { record, report } = this.engine.complete(this.coach, {
@@ -218,12 +366,22 @@ export class RunSession {
       voice: this.settings.voice,
       lines: this.lines,
     };
-    await saveRun(saved);
     return { saved, report };
+  }
+
+  private async clearLog(): Promise<void> {
+    await (this.log ? this.log.clear() : clearLive()).catch(() => undefined);
   }
 
   /** 저장 안 하고 버리기 */
   discard(): void {
+    this.leave();
+    void this.clearLog();
+  }
+
+  /** 지금은 그만두지만 저장해 둔 기록은 남긴다 (되살리려다 만 러닝) */
+  leave(): void {
+    this.log?.flush();
     this.status = 'finished';
     this.teardown();
     this.changed();
@@ -240,6 +398,9 @@ export class RunSession {
     this.unsub = null;
     this.stopBaro?.();
     this.stopBaro = null;
+    this.appState?.remove();
+    this.appState = null;
+    this.countdown = null;
     void stopTracking();
     this.speaker?.stop();
     this.speaker = null;
@@ -251,12 +412,29 @@ export class RunSession {
   }
 
   private onFixes(fixes: Fix[]) {
-    if (this.status !== 'running') return;
     for (const f of fixes) {
+      if (this.is('ready') || this.is('finished')) return;
       if (f.ts < this.resumedAt) continue;
       this.here = { lat: f.lat, lng: f.lng, acc: f.acc ?? null };
       if (f.acc != null && f.acc > MAX_ACCURACY_M) continue;
       this.lastFixAt = Date.now();
+      if (this.is('locating')) {
+        // 폰 시계가 어긋나 있어도, 새 위치가 이어서 들어오면 잡힌 것이다
+        if (Date.now() - f.ts < FRESH_FIX_MS || (this.locatedTs > 0 && f.ts > this.locatedTs)) this.beginCountdown();
+        this.locatedTs = f.ts;
+        continue;
+      }
+      if (this.is('countdown')) { this.countTick(); continue; }
+      if (this.is('paused')) {
+        if (!this.autoPaused || this.stopper.push(f) !== 'go') continue;
+        this.unhalt(f.ts);
+        this.announce(this.settings.voice === 'calm' ? '다시 출발할게요.' : '다시 간다!');
+      } else if (this.settings.autoPause && this.stopper.push(f) === 'stop') {
+        this.halt(f.ts);
+        this.autoPaused = true;
+        this.announce(this.settings.voice === 'calm' ? '멈췄네요. 시간도 멈춰 둘게요.' : '멈췄네? 시계도 세워 둘게.');
+        continue;
+      }
       const t = this.elapsedAt(f.ts);
       const prev = this.lastFix;
       if (prev) {
@@ -269,12 +447,15 @@ export class RunSession {
         this.dist += dd;
       }
       this.lastFix = f;
-      const alt = this.altitude.at(f.alt, f.ts);
+      const at = this.altitude.at(f.alt, f.ts);
+      const alt = at && { alt: Math.round(at.alt * 100) / 100, source: at.source };
       if (alt) { this.altPoints.all++; if (alt.source === 'baro') this.altPoints.baro++; }
-      this.track[this.track.length - 1]!.push({
+      const pt = {
         lat: f.lat, lng: f.lng, t: Math.round(t * 10) / 10,
         alt: alt ? Math.round(alt.alt * 10) / 10 : undefined, acc: f.acc != null ? Math.round(f.acc) : undefined,
-      });
+      };
+      this.track[this.track.length - 1]!.push(pt);
+      this.log?.add(alt ? ['p', pt.lat, pt.lng, pt.t, pt.acc ?? null, pt.alt, alt.source] : ['p', pt.lat, pt.lng, pt.t, pt.acc ?? null]);
       this.push(t, alt);
     }
     this.changed();
@@ -284,20 +465,28 @@ export class RunSession {
     if (this.status !== 'running') return;
     if (t <= this.lastPushT) return;
     this.lastPushT = t;
-    this.handle(this.coach.push({ t, d: this.dist, ...(alt ? { alt: alt.alt, altSource: alt.source } : {}) }));
+    const d = Math.round(this.dist * 100) / 100;
+    this.log?.add(alt ? ['s', t, d, alt.alt, alt.source] : ['s', t, d]);
+    this.handle(this.coach.push({ t, d, ...(alt ? { alt: alt.alt, altSource: alt.source } : {}) }));
     this.changed();
   }
 
   private handle(cues: Cue[]) {
     for (const c of cues) {
-      this.lastCue = c;
-      if (c.speak) this.lines.push({ t: Math.round(c.t), text: c.text, type: c.type, mood: c.mood });
-      if (c.type === 'finish') this.planDone = true;
+      // 신호등 앞에 막 섰을 때는 느리다고 하지 않는다 (곧 저절로 일시정지된다)
+      if (this.settings.autoPause && this.stopper.still && (c.type === 'too_slow' || c.type === 'closing')) continue;
+      this.note(c);
       if (c.type === 'too_fast' || c.type === 'too_slow') void Haptics.impactAsync(c.type === 'too_fast' ? Haptics.ImpactFeedbackStyle.Heavy : Haptics.ImpactFeedbackStyle.Medium).catch(() => undefined);
       else if (c.type === 'friend') void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning).catch(() => undefined);
       else if (c.type === 'segment_start' || c.type === 'finish') void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => undefined);
       this.speaker?.say(c);
     }
+  }
+
+  private note(c: Cue) {
+    this.lastCue = c;
+    if (c.speak) this.lines.push({ t: Math.round(c.t), text: c.text, type: c.type, mood: c.mood });
+    if (c.type === 'finish') this.planDone = true;
   }
 
   private changed() {
@@ -321,7 +510,7 @@ export class RunSession {
     const why = (r: typeof st.attack) => (r ? roast.fill(roast.FRIEND_REFUSAL[r], { s: st.waitS }) : null);
     const seg = live.segment;
     const state: RunnerState = {
-      status: this.status === 'ready' ? 'running' : this.status,
+      status: this.status === 'paused' || this.status === 'finished' ? this.status : 'running',
       unit: this.settings.profile.unit ?? 'km',
       gearName: seg.gear ? GEAR_INFO[seg.gear].name : seg.label,
       emoji: seg.gear ? GEAR_INFO[seg.gear].emoji : '',
@@ -338,6 +527,9 @@ export class RunSession {
   private makeSnapshot(): RunSnapshot {
     return {
       status: this.status,
+      countdown: this.countdown,
+      autoPaused: this.autoPaused,
+      restored: this.restored,
       elapsedS: this.elapsedAt(Date.now()),
       distanceM: this.dist,
       live: this.coach.state(),
@@ -362,6 +554,13 @@ let current: RunSession | null = null;
 export function beginSession(plan: Plan, settings: Settings, history: RunRecord[]): RunSession {
   current?.discard();
   current = new RunSession(plan, settings, history);
+  return current;
+}
+
+/** 앱이 꺼져서 못 끝낸 러닝 이어받기 */
+export function restoreSession(live: LiveRun, settings: Settings, history: RunRecord[]): RunSession {
+  current?.leave();
+  current = RunSession.restore(live, settings, history);
   return current;
 }
 

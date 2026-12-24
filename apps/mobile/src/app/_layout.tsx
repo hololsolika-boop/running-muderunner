@@ -1,4 +1,4 @@
-import '@/lib/location'; // 백그라운드 위치 작업을 앱 시작 때 등록
+import { stopStaleTracking } from '@/lib/location'; // 백그라운드 위치 작업을 앱 시작 때 등록
 
 import { useFonts } from 'expo-font';
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider, type ErrorBoundaryProps } from 'expo-router';
@@ -18,7 +18,7 @@ export default function RootLayout() {
   const [fontsLoaded] = useFonts(FONT_FILES);
   const { ready } = useApp();
 
-  useEffect(() => { void configureAudio(); void hydrate(); }, []);
+  useEffect(() => { void stopStaleTracking(); void configureAudio(); void hydrate(); }, []);
   useEffect(() => { if (fontsLoaded && ready) void SplashScreen.hideAsync(); }, [fontsLoaded, ready]);
 
   if (!fontsLoaded || !ready) return null;

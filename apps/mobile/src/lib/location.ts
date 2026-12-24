@@ -119,6 +119,15 @@ export async function stopTracking(): Promise<void> {
   mode = null;
 }
 
+/** 앱이 꺼졌을 때 남은 위치 추적 끄기. 달리는 중이 아닌데 배터리를 쓰지 않게 앱을 켤 때 부른다 */
+export async function stopStaleTracking(): Promise<void> {
+  try {
+    if (mode === null && await Location.hasStartedLocationUpdatesAsync(LOCATION_TASK)) await Location.stopLocationUpdatesAsync(LOCATION_TASK);
+  } catch {
+    /* 남은 게 없음 */
+  }
+}
+
 /** 시작 화면 지도 중심용 */
 export async function currentPosition(): Promise<Fix | null> {
   try {

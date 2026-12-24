@@ -102,6 +102,14 @@ export default function Me() {
           <Muted>오르막에선 같은 힘으로 뛸 수 있게 목표를 늦추고, 내리막에선 조금 빨라져도 봐줘요. 폰의 기압계로 재고, 없으면 GPS 고도를 써요.</Muted>
         </Section>
 
+        <Section title="자동 일시정지">
+          <View style={styles.switchRow}>
+            <T style={{ flex: 1 }}>멈춰 서면 시간도 멈추기</T>
+            <Switch value={settings.autoPause} onValueChange={(autoPause) => void updateSettings({ autoPause })} trackColor={{ true: c.acc }} />
+          </View>
+          <Muted>신호등처럼 6~10초쯤 서 있으면 저절로 멈추고, 다시 움직이면 저절로 이어져요.</Muted>
+        </Section>
+
         <Section title="기어별 비트">
           <View style={styles.switchRow}>
             <T style={{ flex: 1 }}>기어가 바뀌면 비트(BPM)도 바뀌기</T>
