@@ -68,6 +68,8 @@ export interface RunRecord {
   maxHr?: number;
   elevationGainM?: number;
   elevationLossM?: number;
+  /** 페이스 점수 0.00~100.00 */
+  paceScore?: number;
   temperatureC?: number;
   /** 'race' 같은 전력 질주 기록이면 true. 체력 추정에 가장 강하게 쓰인다. */
   isRace?: boolean;
@@ -259,8 +261,24 @@ export interface SegmentReport {
   inRange: number;
 }
 
+/** 페이스 점수의 다섯 항목: 정확도, 흔들림, 전환, 고비(최악의 10%), 쏠림 */
+export type ScorePart = 'accuracy' | 'steady' | 'switching' | 'worst' | 'drift';
+
+export interface PaceScore {
+  /** 0.00 ~ 100.00 */
+  total: number;
+  /** 항목별 0~100 */
+  parts: Record<ScorePart, number>;
+  /** 점수로 바꾸기 전 값. 0이면 완벽. 나중에 실제 기록으로 곡선을 다시 맞출 때 쓴다 */
+  miss: number;
+  /** 플랜을 채운 비율 */
+  completion: number;
+}
+
 export interface RunReport {
   segments: SegmentReport[];
+  /** 페이스 점수. 채점할 만큼(3분) 안 뛰었으면 null, 예전 기록엔 없음 */
+  score?: PaceScore | null;
   /** 0~100 페이스 준수 점수 */
   compliance: number;
   /** 사용자가 고르지 않았을 때 엔진이 추정한 힘듦 */

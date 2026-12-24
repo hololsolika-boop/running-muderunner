@@ -5,8 +5,9 @@ import { activePacks, helloMoment, LinePicker, MOMENTS, type LinePack, type Mome
 import { bandTarget, GradeMeter, paceBand, paceFactor, type PaceBand } from './grade';
 import { INFO, type Info } from './lines/info';
 import * as R from './roast';
+import { PaceScorer } from './score';
 import type {
-  Cue, CueType, Effort, FeedbackMode, FriendMove, FriendRefusal, FriendResult, FriendStatus, Gear, Voice, LiveState, Plan, PlanSegment, Profile, RunRecord, RunReport, Sample, SegmentReport, SegmentResult,
+  Cue, CueType, Effort, FeedbackMode, FriendMove, FriendRefusal, FriendResult, FriendStatus, Gear, Voice, LiveState, PaceScore, Plan, PlanSegment, Profile, RunRecord, RunReport, Sample, SegmentReport, SegmentResult,
 } from './types';
 import { clamp, formatPace } from './util';
 import { intensityOfPace } from './vdot';
@@ -118,6 +119,9 @@ export class LiveCoach {
   private meter = new GradeMeter();
   private hill: { dir: 'up' | 'down'; rise: number; said: boolean } | null = null;
   private lastHillT = -Infinity;
+  private scorer = new PaceScorer();
+  /** 거리가 마지막으로 늘어난 시각 (GPS가 끊겼다 돌아온 것과 튄 것을 가르는 데 쓴다) */
+  private movedT = 0;
   private friendAttacks = 0;
   private friendMercies = 0;
   private lastFriendT = -Infinity;
@@ -169,8 +173,10 @@ export class LiveCoach {
       if (raw.t <= prev.t) return [];
       const dd = raw.d - prev.d;
       // GPS 튐: 거리가 줄거나 말도 안 되게 빠르면 이전 거리로 유지
-      if (dd < 0 || dd / (raw.t - prev.t) > MAX_SPEED) sample = { ...raw, d: prev.d };
+      // 신호가 끊겼다 돌아오면 거리가 한꺼번에 늘므로, 마지막으로 움직인 때부터의 속도로 본다
+      if (dd < 0 || dd / (raw.t - this.movedT) > MAX_SPEED) sample = { ...raw, d: prev.d };
     }
+    if (!prev || sample.d > prev.d) this.movedT = sample.t;
     this.samples.push(sample);
     if (this.samples.length > 2000) this.samples.splice(0, 1000);
 
@@ -190,6 +196,10 @@ export class LiveCoach {
     const cur = this.currentPace();
     const seg = this.plan.segments[this.seg]!;
     if (cur !== null && Math.abs(cur - this.aim(cur)) <= seg.tolerance) st.inRangeT += dt;
+    this.scorer.push({
+      t, d, seg: this.seg, pace: this.targets[this.seg]!, band: this.okBand(), tolerance: seg.tolerance, free: seg.kind === 'jog',
+      lax: seg.kind === 'warmup' || seg.kind === 'cooldown' || seg.gear === 'crawl',
+    });
 
     // km 스플릿
     while (d >= (this.splitsDone + 1) * 1000) {
@@ -255,12 +265,15 @@ export class LiveCoach {
   private get grade(): number { return this.o.hills ? this.meter.grade : 0; }
 
   /** 지금 구간에서 cur와 견줄 목표. 평지면 목표 그대로 */
-  private aim(cur: number): number {
+  private aim(cur: number): number { return bandTarget(cur, this.okBand()); }
+
+  /** 지금 맞다고 볼 페이스 범위 */
+  private okBand(): PaceBand {
     const target = this.targets[this.seg]!;
     const a = paceBand(target, this.grade);
     // 경사가 바뀌는 순간엔 방금 20m의 경사로도 맞으면 봐준다 (언덕 첫머리에서 느리다고 하지 않게)
     const b = this.o.hills ? paceBand(target, this.meter.near) : a;
-    return bandTarget(cur, { fast: Math.min(a.fast, b.fast), slow: Math.max(a.slow, b.slow) });
+    return { fast: Math.min(a.fast, b.fast), slow: Math.max(a.slow, b.slow) };
   }
 
   /** 끝난 구간 전체에서 견줄 목표: 달린 길의 경사를 거리로 평균한 범위 */
@@ -270,7 +283,7 @@ export class LiveCoach {
   }
 
   /** 일시정지했다가 다시 뛸 때: 그 사이 고도가 달라졌을 수 있으니 경사를 처음부터 잰다 */
-  breakTrack(): void { this.meter.reset(); this.hill = null; }
+  breakTrack(): void { this.meter.reset(); this.hill = null; this.movedT = this.lastT(); this.scorer.resume(this.lastT()); }
 
   /** 언덕이 시작되거나 오르막이 끝나면 한 번씩만 말한다 */
   private hillCues(t: number, dd: number): Cue[] {
@@ -683,9 +696,16 @@ export class LiveCoach {
     return {
       segments: segs,
       compliance: Math.round(compliance * 100),
+      score: this.score(),
       estimatedEffort: this.estimateEffort(),
       highlights,
     };
+  }
+
+  /** 지금까지의 페이스 점수. 채점할 만큼 안 뛰었으면 null */
+  score(): PaceScore | null {
+    const d = this.samples[this.samples.length - 1]?.d ?? 0;
+    return this.scorer.result(this.done ? 1 : d / this.plan.totalDistanceM);
   }
 
   private estimateEffort(): Effort {
@@ -731,6 +751,7 @@ export class LiveCoach {
       temperatureC: meta.temperatureC,
       elevationGainM: meta.elevationGainM,
       elevationLossM: meta.elevationLossM,
+      paceScore: this.score()?.total,
     };
   }
 }

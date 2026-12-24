@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { Alert, ScrollView, StyleSheet, View } from 'react-native';
 
 import { ElevationChart } from '@/components/elevation-chart';
+import { PaceScoreCard } from '@/components/pace-score';
 import { RouteMap } from '@/components/route-map';
 import { Button, Card, Muted, Num, T } from '@/components/ui';
 import { deleteRun, loadRun, type SavedRun } from '@/lib/storage';
@@ -39,8 +40,10 @@ export default function RunDetail() {
           <Stat label="시간" value={formatDuration(r.durationS)} />
           <Stat label="평균" value={formatPace(r.durationS / (r.distanceM / 1000))} />
         </View>
+        {run.report.score && <PaceScoreCard score={run.report.score} />}
         <View style={styles.row}>
-          <Stat label="페이스 지킴" value={`${run.report.compliance}`} unit="점" />
+          {/* 페이스 점수가 생기기 전 기록 */}
+          {run.report.score === undefined && <Stat label="페이스 지킴" value={`${run.report.compliance}`} unit="점" />}
           <Stat label="힘듦" value={`${r.effort ?? '-'}`} unit="/5" />
         </View>
         <View style={styles.row}>

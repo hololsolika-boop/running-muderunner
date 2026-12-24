@@ -1,4 +1,4 @@
-import { formatDuration, formatPace, SESSION_LABEL } from '@mirun/pace-engine';
+import { formatDuration, formatPace, formatScore, SESSION_LABEL } from '@mirun/pace-engine';
 import { router } from 'expo-router';
 import { FlatList, Pressable, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -36,7 +36,7 @@ export default function History() {
             style={({ pressed }) => [styles.item, { borderTopColor: c.line, opacity: pressed ? 0.7 : 1 }]}>
             <View style={{ flex: 1 }}>
               <T w="bold">{SESSION_LABEL[r.type]}</T>
-              <Muted>{new Date(r.startedAt).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })} · {formatDuration(r.durationS)}</Muted>
+              <Muted>{new Date(r.startedAt).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })} · {formatDuration(r.durationS)}{r.paceScore === undefined ? '' : ` · ${formatScore(r.paceScore)}점`}</Muted>
             </View>
             <View style={{ alignItems: 'flex-end' }}>
               <Num size={28}>{(r.distanceM / 1000).toFixed(2)}km</Num>

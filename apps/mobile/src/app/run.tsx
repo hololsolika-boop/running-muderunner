@@ -2,9 +2,10 @@ import { formatDuration, formatPace, GEAR_INFO, hillPace, type Effort, type RunR
 import { useKeepAwake } from 'expo-keep-awake';
 import { Redirect, router } from 'expo-router';
 import { useEffect, useState, useSyncExternalStore } from 'react';
-import { Pressable, Share, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, Share, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { PaceScoreCard } from '@/components/pace-score';
 import { RouteMap } from '@/components/route-map';
 import { Button, Card, Muted, Num, T } from '@/components/ui';
 import { clearSession, getSession, type RunSession } from '@/lib/session';
@@ -49,7 +50,7 @@ function Live({ session }: { session: RunSession }) {
   if (result) {
     return (
       <SafeAreaView style={[styles.fill, { backgroundColor: c.bg }]}>
-        <View style={styles.pad}>
+        <ScrollView contentContainerStyle={styles.pad}>
           {result === 'short' ? (
             <>
               <T w="heavy" size={28}>너무 짧아서 저장 안 했어요</T>
@@ -62,8 +63,8 @@ function Live({ session }: { session: RunSession }) {
               <View style={styles.row}>
                 <Stat label="거리" value={`${(s.distanceM / 1000).toFixed(2)}`} unit="km" />
                 <Stat label="시간" value={formatDuration(s.elapsedS)} />
-                <Stat label="페이스 지킴" value={`${result.report.compliance}`} unit="점" />
               </View>
+              {result.report.score ? <PaceScoreCard score={result.report.score} /> : <Muted>페이스 점수는 3분 넘게 뛰어야 나와요.</Muted>}
               <Card style={{ gap: 6 }}>
                 {result.report.highlights.map((h, i) => <T key={i}>· {h}</T>)}
               </Card>
@@ -72,7 +73,7 @@ function Live({ session }: { session: RunSession }) {
               <Button title="닫기" onPress={() => void close()} />
             </>
           )}
-        </View>
+        </ScrollView>
       </SafeAreaView>
     );
   }
