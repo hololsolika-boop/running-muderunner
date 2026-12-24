@@ -3,8 +3,8 @@ import { useCallback, useState } from 'react';
 import { Alert, Pressable, RefreshControl, ScrollView, StyleSheet, Switch, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Button, Card, Muted, Segmented, T, Tag } from '@/components/ui';
-import { addFriend, deleteMe, loadMe, parseCode, register, removeFriend, rename, setGrant, type FriendId, type FriendInfo, type Grant, type MeInfo } from '@/lib/friend';
+import { Button, Card, Muted, T, Tag } from '@/components/ui';
+import { addFriend, deleteMe, loadMe, parseCode, register, removeFriend, rename, type FriendId, type FriendInfo, type MeInfo } from '@/lib/friend';
 import { updateSettings, useApp } from '@/lib/store';
 import { usePalette } from '@/lib/theme';
 
@@ -41,9 +41,9 @@ function Start() {
     <ScrollView contentContainerStyle={styles.wrap} keyboardShouldPersistTaps="handled">
       <T w="heavy" size={22}>친구</T>
       <Card style={{ gap: 12 }}>
-        <T w="bold" size={20}>달리는 동안 친구가 내 페이스를 조종해요</T>
-        <Muted>수락한 친구만 볼 수 있고, 권한을 준 친구만 조종할 수 있어요.</Muted>
-        <Input value={name} onChangeText={setName} placeholder="친구에게 보일 이름 (8글자까지)" maxLength={8} />
+        <T w="bold" size={20}>링크 하나로 누구나 내 페이스를 바꿔요</T>
+        <Muted>인스타에 링크를 올리면 앱이 없는 사람도 들어와서 바꿔요. 친구를 추가하면 서로 뛰는 걸 앱에서 볼 수 있어요.</Muted>
+        <Input value={name} onChangeText={setName} placeholder="사람들에게 보일 이름 (8글자까지)" maxLength={8} />
         <Button kind="go" title={busy ? '만드는 중…' : '시작하기'} onPress={() => void start()} disabled={busy || !name.trim()} />
       </Card>
     </ScrollView>
@@ -83,14 +83,14 @@ function List({ id, add = '' }: { id: FriendId; add?: string }) {
     void act(async () => {
       const r = await addFriend(id, parsed);
       setCode('');
-      Alert.alert(r.status === 'ok' ? `${r.name} · 친구가 됐어요` : `${r.name}에게 신청했어요`, r.status === 'ok' ? '아래에서 조종 권한을 줄 수 있어요.' : '상대방이 수락하면 친구가 돼요.');
+      Alert.alert(r.status === 'ok' ? `${r.name} · 친구가 됐어요` : `${r.name}에게 신청했어요`, r.status === 'ok' ? '뛰는 중이면 여기서 바로 페이스를 바꿀 수 있어요.' : '상대방이 수락하면 친구가 돼요.');
     });
   };
-  const unfriend = (f: FriendInfo) => Alert.alert(`${f.name} · 친구를 끊을까요?`, '서로 러닝을 볼 수 없고, 준 권한도 사라져요.', [
+  const unfriend = (f: FriendInfo) => Alert.alert(`${f.name} · 친구를 끊을까요?`, '서로 목록에서 사라져요. 링크를 아는 사람은 계속 들어올 수 있어요.', [
     { text: '취소', style: 'cancel' },
     { text: '끊기', style: 'destructive', onPress: () => void act(() => removeFriend(id, f.code)) },
   ]);
-  const quit = () => Alert.alert('친구 기능을 끌까요?', '내 코드와 친구 목록이 서버에서 지워지고 되돌릴 수 없어요.', [
+  const quit = () => Alert.alert('내 링크를 없앨까요?', '내 링크와 친구 목록이 서버에서 지워지고 되돌릴 수 없어요.', [
     { text: '취소', style: 'cancel' },
     { text: '지우기', style: 'destructive', onPress: () => void act(async () => { await deleteMe(id); await updateSettings({ friendId: undefined, friendLive: false }); }) },
   ]);
@@ -103,6 +103,12 @@ function List({ id, add = '' }: { id: FriendId; add?: string }) {
     <ScrollView contentContainerStyle={styles.wrap} keyboardShouldPersistTaps="handled" refreshControl={<RefreshControl refreshing={false} onRefresh={() => void load()} />}>
       <T w="heavy" size={22}>친구</T>
       {error && <Muted>{error}</Muted>}
+
+      <Card style={{ gap: 10 }}>
+        <T w="bold" size={17}>내 링크</T>
+        <Muted>들어온 누구나 앱 없이 내 페이스를 바꿔요. 한 번 바뀌면 1분 동안은 아무도 못 바꿔요.</Muted>
+        <Button kind="go" title="링크 보내기 · 인스타에 올리기" onPress={() => router.push('/invite')} />
+      </Card>
 
       {got.map((f) => (
         <Card key={f.code} style={{ gap: 10 }}>
@@ -120,18 +126,7 @@ function List({ id, add = '' }: { id: FriendId; add?: string }) {
             <T w="bold" size={18} style={{ flex: 1 }}>{f.name}</T>
             {f.running && <Tag>뛰는 중</Tag>}
           </View>
-          {f.running && (
-            <Button kind="go" title={f.theirGrant === 'watch' ? '구경하기' : '페이스 조종하기'} onPress={() => router.push({ pathname: '/control/[code]', params: { code: f.code } })} />
-          )}
-          <Muted>이 친구가 내 페이스를</Muted>
-          <View style={{ marginHorizontal: -4 }}>
-            <Segmented<Grant>
-              value={f.grant}
-              onChange={(g) => void act(() => setGrant(id, f.code, g))}
-              options={[{ value: 'watch', label: '구경만' }, { value: 'once', label: '한 번만 조종' }, { value: 'always', label: '항상 조종' }]}
-            />
-          </View>
-          {f.grant === 'once' && <Muted size={13}>러닝이 한 번 끝나면 저절로 구경만으로 돌아가요.</Muted>}
+          {f.running && <Button kind="go" title="페이스 바꾸기" onPress={() => router.push({ pathname: '/control/[code]', params: { code: f.code } })} />}
           <Pressable accessibilityRole="button" hitSlop={8} onPress={() => unfriend(f)}><Muted size={13} style={{ textDecorationLine: 'underline' }}>친구 끊기</Muted></Pressable>
         </Card>
       ))}
@@ -139,9 +134,8 @@ function List({ id, add = '' }: { id: FriendId; add?: string }) {
 
       <Card style={{ gap: 10 }}>
         <T w="bold" size={17}>친구 추가</T>
-        <Input value={code} onChangeText={setCode} placeholder="친구 코드 또는 초대 링크" autoCapitalize="none" autoCorrect={false} />
+        <Input value={code} onChangeText={setCode} placeholder="친구 코드 또는 링크" autoCapitalize="none" autoCorrect={false} />
         <Button style={{ backgroundColor: c.bg }} title="친구 신청" onPress={submit} disabled={busy || !code.trim()} />
-        <Button kind="go" title="내 코드 보내기 · 인스타에 올리기" onPress={() => router.push('/invite')} />
         {sent.map((f) => (
           <View key={f.code} style={styles.row}>
             <Muted style={{ flex: 1 }}>{f.name} · 수락 기다리는 중</Muted>
@@ -152,10 +146,10 @@ function List({ id, add = '' }: { id: FriendId; add?: string }) {
 
       <Card style={{ gap: 10 }}>
         <View style={styles.row}>
-          <T style={{ flex: 1 }}>룰렛 시작하면 친구에게 열기</T>
+          <T style={{ flex: 1 }}>룰렛 시작하면 링크 저절로 열기</T>
           <Switch value={settings.friendLive} onValueChange={(friendLive) => void updateSettings({ friendLive })} trackColor={{ true: c.acc }} />
         </View>
-        <Muted>꺼 두면 러닝 화면의 ‘친구에게 열기’를 누를 때만 보여요. 친구에게는 이름, 기어, 페이스, 거리, 시간만 보이고 위치는 안 보여요.</Muted>
+        <Muted>꺼 두면 러닝 화면에서 누를 때만 열려요. 들어온 사람에게는 이름, 기어, 페이스, 거리, 시간이 보여요. 위치는 안 보이지만, 지금 밖에서 뛰는 중이라는 건 링크를 아는 누구나 알 수 있어요.</Muted>
         <T>내 이름</T>
         <Input
           value={name}
@@ -167,7 +161,7 @@ function List({ id, add = '' }: { id: FriendId; add?: string }) {
             else if (nickname !== settings.nickname) void act(async () => { await rename(id, nickname); await updateSettings({ nickname }); });
           }}
         />
-        <Pressable accessibilityRole="button" hitSlop={8} onPress={quit}><Muted size={13} style={{ textDecorationLine: 'underline' }}>친구 기능 끄고 내 정보 지우기</Muted></Pressable>
+        <Pressable accessibilityRole="button" hitSlop={8} onPress={quit}><Muted size={13} style={{ textDecorationLine: 'underline' }}>내 링크 없애고 정보 지우기</Muted></Pressable>
       </Card>
     </ScrollView>
   );

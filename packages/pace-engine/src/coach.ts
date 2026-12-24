@@ -62,19 +62,20 @@ interface Said { text: string; clips?: VoiceClip[]; moment: Moment }
 const MAX_SPEED = 11; // m/s. 이보다 빠르면 GPS 튐으로 보고 무시
 
 /**
- * 친구 조종 모드 안전 규칙. 친구가 눌러도 엔진의 안전 규칙이 먼저다.
+ * 링크로 들어온 사람이 페이스를 바꿀 때의 안전 규칙. 누가 눌러도 이 규칙이 먼저다.
+ * - 누가 한 번 바꾸면 60초 동안 아무도 못 바꾼다 (제한시간은 모두가 같이 쓴다)
  * - 워밍업(최소 3분)·쿨다운 중엔 못 건드림
- * - 공격(멧돼지·경찰)은 러닝당 3번, 봐주기는 2번, 누른 뒤 90초는 다시 못 누름
+ * - 공격(멧돼지·경찰)은 러닝당 8번, 봐주기는 5번까지. 누를 때마다 러닝이 길어져서 끝없이 늘어나지 않게 막는다
  * - 이미 빠른 기어거나, 빠른 기어 직후 회복 중이거나, 심박이 높으면 공격 무시
  * - 빠른 기어 시간이 전체 계획의 40%를 넘게 만들면 공격 무시
  * - 공격 뒤엔 반드시 1분 회복 기어가 붙는다
- * - 빠르게/느리게(목표 10초 옮기기)는 한 기어에서 ±20초까지, 30초에 한 번. 빠르게는 공격과 같은 몸 상태 규칙을 지키고,
+ * - 빠르게/느리게(목표 10초 옮기기)는 한 기어에서 ±20초까지. 빠르게는 공격과 같은 몸 상태 규칙을 지키고,
  *   쉬는 기어에선 안 되며, 막차(tempo) 기어 페이스보다 빨라지지 않는다
  */
 export const FRIEND_RULES = {
-  attacks: 3,
-  mercies: 2,
-  gapS: 90,
+  attacks: 8,
+  mercies: 5,
+  gapS: 60,
   minWarmupS: 180,
   hardShareMax: 0.4,
   /** 공격 구간 길이(초). 초보는 전력질주가 더 짧다 */
@@ -83,7 +84,6 @@ export const FRIEND_RULES = {
   mercyS: 60,
   nudgeS: 10,
   nudgeMaxS: 20,
-  nudgeGapS: 30,
   /** 기어가 이만큼도 안 남았으면 페이스를 안 바꾼다 (목표를 듣자마자 또 바뀜) */
   nudgeMinLeftS: 15,
 } as const;
@@ -132,7 +132,6 @@ export class LiveCoach {
   private friendAttacks = 0;
   private friendMercies = 0;
   private lastFriendT = -Infinity;
-  private lastNudgeT = -Infinity;
   /** 마지막 빠른 기어가 끝난 시각과 길이 (친구 공격 전 회복 확인용) */
   private lastHardEnd: { t: number; dur: number; gear: Gear } | null = null;
 
@@ -525,6 +524,7 @@ export class LiveCoach {
       attacksLeft: Math.max(0, FRIEND_RULES.attacks - this.friendAttacks),
       mercyLeft: Math.max(0, FRIEND_RULES.mercies - this.friendMercies),
       waitS: Math.max(a.waitS, 0),
+      gapS: this.done ? 0 : Math.max(0, Math.ceil(this.lastFriendT + FRIEND_RULES.gapS - t)),
     };
   }
 
@@ -559,7 +559,7 @@ export class LiveCoach {
       // 실시간으로 늦춰 준 목표가 있으면 그것도 같이 옮긴다
       const target = this.targets[i]! + by;
       this.insertNow([{ ...cur, distanceM: Math.round(remain), pace: p, nudgeS: (cur.nudgeS ?? 0) + by, durationS: Math.round((remain / 1000) * p) }], [target], covered, d, t);
-      this.lastNudgeT = t;
+      this.lastFriendT = t;
       const said = this.say(`friend_${move}`, { before: INFO.choice(name), after: INFO.target(target) });
       return { ok: true, text: said.text, cues: [this.cue('friend', t, said, { move, friend: name, index: this.seg, ...gearData(segs[this.seg]!), target })] };
     }
@@ -628,10 +628,9 @@ export class LiveCoach {
     if (seg.kind === 'warmup' || t < FRIEND_RULES.minWarmupS) return no('warmup');
     if (seg.kind === 'cooldown') return no('cooldown');
     const nudge = move === 'faster' || move === 'slower';
-    const nudgeGap = this.lastNudgeT + FRIEND_RULES.nudgeGapS - t;
+    const gap = this.lastFriendT + FRIEND_RULES.gapS - t;
+    if (gap > 0) return no('too_soon', gap);
     if (nudge) {
-      const wait = Math.max(nudgeGap, this.lastFriendT + FRIEND_RULES.nudgeGapS - t);
-      if (wait > 0) return no('too_soon', wait);
       if (seg.gear && GEAR_INFO[seg.gear].hard) return no('hard_now');
       if (move === 'faster' && seg.gear === 'crawl') return no('rest_gear');
       const d = this.samples[this.samples.length - 1]?.d ?? 0;
@@ -644,8 +643,6 @@ export class LiveCoach {
     }
     const used = move === 'mercy' ? this.friendMercies >= FRIEND_RULES.mercies : this.friendAttacks >= FRIEND_RULES.attacks;
     if (used) return no('limit');
-    const gap = Math.max(this.lastFriendT + FRIEND_RULES.gapS - t, move === 'mercy' ? 0 : nudgeGap);
-    if (gap > 0) return no('too_soon', gap);
     if (move === 'mercy') return { reason: null, waitS: 0 };
     if (this.hrHighSince !== null) return no('hr_high');
     if (seg.gear && GEAR_INFO[seg.gear].hard) return no('hard_now');

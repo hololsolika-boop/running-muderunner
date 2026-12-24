@@ -77,7 +77,7 @@ describe('친구 조종 모드', () => {
     expect(coach.state().segment.gear).toBe('fast');
   });
 
-  it('워밍업 중, 연속 누르기, 횟수 초과는 막는다', () => {
+  it('워밍업 중, 연속 누르기는 막는다', () => {
     const coach = new LiveCoach(plan(), { profile: mid });
     const r = runner(coach);
     r.step(30);
@@ -90,17 +90,33 @@ describe('친구 조종 모드', () => {
     expect(again.ok).toBe(false);
     expect(again.reason).toBe('too_soon');
     expect(again.text).toMatch(/\d+초 뒤/);
-    let ok = 1;
-    for (let k = 0; k < 6 && ok < 3; k++) {
-      r.toEasy();
-      if (coach.friend('boar', '민수', r.t).ok) ok++;
+  });
+
+  it('사람들이 쉬지 않고 눌러도: 60초에 하나, 횟수 안에서만 먹히고, 러닝은 끝난다', () => {
+    for (const moves of [['boar', 'police', 'mercy', 'faster', 'slower'], ['mercy'], ['boar']] as const) {
+      const coach = new LiveCoach(plan(), { profile: mid });
+      const r = runner(coach);
+      const at: number[] = [];
+      const n = { attack: 0, mercy: 0 };
+      let k = 0;
+      while (!coach.state().finished && r.t < 7200) {
+        const move = moves[k++ % moves.length]!;
+        const free = coach.friendStatus().gapS === 0;
+        if (coach.friend(move, '민수', r.t).ok) {
+          expect(free).toBe(true);
+          at.push(r.t);
+          if (move === 'mercy') n.mercy++;
+          if (move === 'boar' || move === 'police') n.attack++;
+          expect(coach.friendStatus(r.t).gapS).toBe(FRIEND_RULES.gapS);
+        }
+        r.step(1);
+      }
+      expect(coach.state().finished).toBe(true);
+      expect(at.length).toBeGreaterThan(2);
+      expect(Math.min(...at.slice(1).map((t, i) => t - at[i]!))).toBeGreaterThanOrEqual(FRIEND_RULES.gapS);
+      expect(n.attack).toBeLessThanOrEqual(FRIEND_RULES.attacks);
+      expect(n.mercy).toBeLessThanOrEqual(FRIEND_RULES.mercies);
     }
-    expect(ok).toBe(3);
-    // 4번째는 횟수 초과 (앞 규칙에 먼저 걸리지 않을 때까지 기다림)
-    let res = coach.friend('boar', '민수', r.t);
-    for (let k = 0; k < 200 && res.reason !== 'limit'; k++) { r.step(1); res = coach.friend('boar', '민수', r.t); }
-    expect(res.reason).toBe('limit');
-    expect(coach.friendStatus().attacksLeft).toBe(0);
   });
 
   it('빠른 기어 중이거나 직후 회복 중이면 공격은 무시하고, 봐주기는 된다', () => {

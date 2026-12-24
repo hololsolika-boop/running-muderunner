@@ -6,7 +6,7 @@ import {
 
 import { watchAltitude } from './barometer';
 import { BeatPlayer } from './beats';
-import { friendEnabled, RunRoom, type CrewInfo, type RunnerState } from './friend';
+import { friendEnabled, RunRoom, type CrewInfo, type FriendId, type RunnerState } from './friend';
 
 import { distanceM, onFixes, requestPermissions, startTracking, stopTracking, type Fix, type TrackingMode } from './location';
 import { saveRun, type SavedRun, type Settings, type SpokenLine, type TrackPoint } from './storage';
@@ -37,9 +37,9 @@ export interface RunSnapshot {
   error?: string;
   /** 기어별 비트 (꺼져 있으면 null) */
   beat: BeatChoice | null;
-  /** 이 러닝을 보는 친구들 (친구에게 안 열었으면 null) */
+  /** 링크로 들어온 사람들 (링크를 안 열었으면 null) */
   crew: CrewInfo | null;
-  /** 친구 조종을 열 수 있는지 (미친 페이스 룰렛 + 친구 기능을 시작함) */
+  /** 친구 조종을 열 수 있는지 (미친 페이스 룰렛 + 서버 주소 설정됨) */
   friendAvailable: boolean;
   /** 마지막 친구 조종 (화면 표시용) */
   lastFriend: { name: string; move: FriendMove; text: string } | null;
@@ -128,7 +128,7 @@ export class RunSession {
     this.resumedAt = Date.now();
     this.handle(this.coach.start());
     this.ticker = setInterval(() => this.push(this.elapsedAt(Date.now())), 1000);
-    if (this.settings.friendLive) this.openToFriends();
+    if (this.settings.friendLive && this.settings.friendId) this.openLink(this.settings.friendId);
     this.changed();
   }
 
@@ -152,28 +152,24 @@ export class RunSession {
     this.changed();
   }
 
-  /** 이번 러닝을 친구들에게 연다. 열기 전에는 친구에게 안 뛰는 중으로 보인다 */
-  openToFriends(): void {
-    const id = this.settings.friendId;
-    if (this.room || this.status === 'finished' || !id || !this.friendAvailable()) return;
+  /** 이번 러닝 동안 내 링크를 연다. 열기 전에는 들어온 사람에게 안 뛰는 중으로 보인다 */
+  openLink(id: FriendId): void {
+    if (this.room || this.status === 'finished' || !this.friendAvailable()) return;
     this.room = new RunRoom(id, this.id, (move, name) => this.onFriendPress(move, name), () => this.changed());
     this.changed();
   }
 
-  closeToFriends(): void {
+  closeLink(): void {
     this.room?.end();
     this.room = null;
     this.changed();
   }
 
-  /** 운전대 뺏기. 그 친구는 이번 러닝에서 다시 못 잡는다 */
-  kickDriver(): void { this.room?.kick(); }
-
-  /** 조르는 친구에게 이번 러닝만 허락하거나 넘긴다 */
-  answerAsk(code: string, allow: boolean): void { this.room?.answer(code, allow); }
+  /** 마지막으로 바꾼 사람을 이번 러닝 동안 막는다 */
+  blockLast(): void { this.room?.blockLast(); }
 
   private friendAvailable() {
-    return this.plan.mode === 'chaos' && friendEnabled() && !!this.settings.friendId;
+    return this.plan.mode === 'chaos' && friendEnabled();
   }
 
   private onFriendPress(move: FriendMove, name: string): { ok: boolean; text: string } {
@@ -323,6 +319,7 @@ export class RunSession {
       distanceM: Math.round(this.dist),
       elapsedS: Math.round(this.snap.elapsedS),
       no: { boar: why(st.attack), police: why(st.attack), mercy: why(st.mercy), faster: why(st.faster), slower: why(st.slower) },
+      gapS: st.gapS,
     };
     this.room.sendState(state);
   }

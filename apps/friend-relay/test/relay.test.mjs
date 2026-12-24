@@ -1,4 +1,4 @@
-// 로컬 wrangler dev로 친구 서버를 띄우고, 친구 추가부터 러닝 중 조종까지 앱이 하는 요청을 그대로 해 본다.
+// 로컬 wrangler dev로 친구 서버를 띄우고, 링크로 들어온 사람의 조종과 친구 추가까지 앱이 하는 요청을 그대로 해 본다.
 // npm --workspace apps/friend-relay test
 import { spawn } from 'node:child_process';
 import { after, before, test } from 'node:test';
@@ -9,7 +9,7 @@ const BASE = `127.0.0.1:${PORT}`;
 let dev;
 
 before(async () => {
-  dev = spawn('npx', ['wrangler', 'dev', '--port', String(PORT), '--ip', '127.0.0.1', '--var', 'TURN_MS:1500', '--persist-to', `/tmp/mirun-relay-${PORT}`], { cwd: new URL('..', import.meta.url).pathname, stdio: ['ignore', 'pipe', 'pipe'], detached: true, env: { ...process.env, WRANGLER_SEND_METRICS: 'false' } });
+  dev = spawn('npx', ['wrangler', 'dev', '--port', String(PORT), '--ip', '127.0.0.1', '--persist-to', `/tmp/mirun-relay-${PORT}`], { cwd: new URL('..', import.meta.url).pathname, stdio: ['ignore', 'pipe', 'pipe'], detached: true, env: { ...process.env, WRANGLER_SEND_METRICS: 'false' } });
   await new Promise((ok, fail) => {
     const timer = setTimeout(() => fail(new Error('wrangler dev가 안 뜸')), 60_000);
     const on = (b) => { if (String(b).includes('Ready on')) { clearTimeout(timer); ok(); } };
@@ -46,8 +46,7 @@ function client(path) {
 }
 
 const free = { boar: null, police: null, mercy: null, faster: null, slower: null };
-const state = { status: 'running', gearName: '썸 타며 수다 모드', emoji: '💬', targetPace: 380, currentPace: 377, distanceM: 1234, elapsedS: 400, no: free };
-const sleep = (ms) => new Promise((ok) => setTimeout(ok, ms));
+const state = { status: 'running', gearName: '썸 타며 수다 모드', emoji: '💬', targetPace: 380, currentPace: 377, distanceM: 1234, elapsedS: 400, no: free, gapS: 0 };
 const refused = (path) => new Promise((ok) => { const w = new WebSocket(`ws://${BASE}${path}`); w.onopen = () => { w.close(); ok(false); }; w.onerror = () => ok(true); });
 const rand = (n) => Array.from({ length: n }, () => 'abcdefghijkmnpqrstuvwxyz23456789'[Math.floor(Math.random() * 32)]).join('');
 
@@ -63,6 +62,7 @@ async function person(name) {
     code, key, api,
     friend: async (other) => (await api('GET', '/me')).friends.find((f) => f.code === other.code),
     run: (id = 'run1') => client(`/api/run?run=${id}&me=${code}&key=${key}`),
+    visit: async (v, name = '') => { const w = client(`/api/live/${code}?v=${v.padEnd(12, '0')}&name=${encodeURIComponent(name)}`); await w.opened; return w; },
     watchPath: (other) => `/api/watch/${other.code}?me=${code}&key=${key}`,
     watch: async (other) => { const w = client(`/api/watch/${other.code}?me=${code}&key=${key}`); await w.opened; return w; },
   };
@@ -83,14 +83,14 @@ test('등록: 남의 코드를 못 차지하고, 비밀 키가 틀리면 아무�
   assert.equal((await a.api('GET', '/me')).name, '아주아주긴이름입');
 });
 
-test('초대 페이지: 이름과 코드가 보이고, 이름으로 태그를 못 넣는다', async () => {
+test('링크 페이지: 이름과 코드가 보이고, 이름으로 태그를 못 넣는다', async () => {
   const a = await person('<b>"&');
-  const res = await fetch(`http://${BASE}/add/${a.code}`);
+  const res = await fetch(`http://${BASE}/live/${a.code}`);
   const html = await res.text();
   assert.equal(res.status, 200);
   assert.match(html, new RegExp(`mirun://add/${a.code}`));
   assert.doesNotMatch(html, /b"&의/);
-  assert.equal((await fetch(`http://${BASE}/add/${rand(8)}`)).status, 404);
+  assert.equal((await fetch(`http://${BASE}/live/${rand(8)}`)).status, 404);
 });
 
 test('친구: 서로 신청해야 친구가 되고, 거절하면 다시 안 보이고, 끊으면 양쪽에서 사라진다', async () => {
@@ -100,9 +100,6 @@ test('친구: 서로 신청해야 친구가 되고, 거절하면 다시 안 보�
   await a.api('POST', `/friends/${b.code}`);
   assert.equal((await a.friend(b)).status, 'sent');
   assert.equal((await b.friend(a)).status, 'got');
-  // 수락 전에는 권한도 못 주고 못 본다
-  assert.equal((await a.api('PUT', `/friends/${b.code}/grant`, { grant: 'always' })).status, 404);
-  assert.equal(await refused(b.watchPath(a)), true);
 
   await b.api('DELETE', `/friends/${a.code}`);
   assert.equal(await a.friend(b), undefined);
@@ -112,86 +109,72 @@ test('친구: 서로 신청해야 친구가 되고, 거절하면 다시 안 보�
   assert.equal((await b.api('POST', `/friends/${a.code}`)).status, 'ok');
   assert.equal((await a.friend(b)).status, 'ok');
   assert.equal((await b.friend(a)).status, 'ok');
-  assert.equal((await b.friend(a)).theirGrant, 'watch');
 
   await a.api('DELETE', '/me');
   assert.equal(await b.friend(a), undefined);
-  assert.equal((await fetch(`http://${BASE}/add/${a.code}`)).status, 404);
+  assert.equal((await fetch(`http://${BASE}/live/${a.code}`)).status, 404);
 });
 
-test('운전대: 권한 받은 한 명만 조종하고, 시간이 되면 다음 사람에게, 뺏으면 그 러닝은 끝', async () => {
-  const [a, b, c, stranger] = await Promise.all(['지훈', '민수', '지민', '남남'].map(person));
-  await befriend(a, b);
-  await befriend(a, c);
-  assert.equal(await refused(stranger.watchPath(a)), true);
+test('링크: 앱 없이 들어온 누구나 바꾸고, 제한시간엔 막히고, 막은 사람은 못 누르고, 끝나면 흔적이 없다', async () => {
+  const [a, b] = [await person('지훈'), await person('민수')];
+  assert.equal(await refused(`/api/live/${rand(8)}?v=${rand(16)}`), true);
+  assert.equal(await refused(`/api/live/${a.code}?v=x`), true);
+
+  // 안 뛸 때 들어와도 기다릴 수 있다
+  const web = await a.visit('visitora', '수지'), bad = await a.visit('visitorb', '시 발');
+  assert.equal((await web.next((m) => m.t === 'live')).state, null);
+  const app = await b.watch(a); // 앱에서는 이름이 확인된 채로
 
   const runner = a.run();
   await runner.opened;
-  const tick = (n = 400) => runner.send({ t: 'state', state: { ...state, elapsedS: n } });
-  tick();
-  const wb = await b.watch(a), wc = await c.watch(a);
-  const first = await wb.next((m) => m.t === 'live' && m.state);
-  assert.deepEqual([first.name, first.online, first.grant, first.driver], ['지훈', true, 'watch', null]);
-  assert.equal((await b.friend(a)).running, true);
+  runner.send({ t: 'state', state });
+  const first = await web.next((m) => m.t === 'live' && m.state && m.watching === 3);
+  assert.deepEqual([first.name, first.online, first.last, first.blocked], ['지훈', true, null, false]);
+  assert.equal((await runner.next((m) => m.t === 'crew' && m.watching === 3)).watching, 3);
 
-  // 구경만: 잡을 수도 누를 수도 없고, 조를 수 있다
-  wb.send({ t: 'take' });
-  assert.match((await wb.next((m) => m.t === 'say')).text, /권한/);
-  wb.send({ t: 'press', move: 'boar' });
-  assert.match((await wb.next((m) => m.t === 'say')).text, /운전대/);
-  wb.send({ t: 'ask' });
-  assert.deepEqual(await runner.next((m) => m.t === 'ask'), { t: 'ask', code: b.code, name: '민수' });
-  runner.send({ t: 'allow', code: b.code });
-  await wb.next((m) => m.t === 'live' && m.grant === 'once');
-  await a.api('PUT', `/friends/${c.code}/grant`, { grant: 'always' });
+  web.send({ t: 'press', move: 'boar' });
+  const p1 = await runner.next((m) => m.t === 'press');
+  assert.deepEqual([p1.move, p1.name], ['boar', '수지']);
+  runner.send({ t: 'result', reqId: p1.reqId, ok: true, text: '수지의 공격!' });
+  assert.equal((await app.next((m) => m.t === 'event')).text, '수지의 공격!');
 
-  wb.send({ t: 'take' });
-  await wb.next((m) => m.t === 'live' && m.driver?.me);
-  await runner.next((m) => m.t === 'crew' && m.driver === '민수');
-  wc.send({ t: 'take' });
-  await wc.next((m) => m.t === 'live' && m.turn === 1 && m.driver.name === '민수');
-  wc.send({ t: 'press', move: 'boar' });
-  assert.match((await wc.next((m) => m.t === 'say')).text, /운전대/);
+  // 제한시간: 누구든 이유가 돌아오고 러너에게 안 간다
+  const wait = '방금 누가 바꿨어요. 59초 뒤에 바꿀 수 있어요.';
+  runner.send({ t: 'state', state: { ...state, elapsedS: 401, gapS: 59, no: Object.fromEntries(Object.keys(free).map((k) => [k, wait])) } });
+  const locked = await web.next((m) => m.t === 'live' && m.state?.gapS === 59);
+  assert.deepEqual(locked.last, { name: '수지', move: 'boar', me: true });
+  assert.equal((await app.next((m) => m.t === 'live' && m.state?.gapS === 59)).last.me, false);
+  app.send({ t: 'press', move: 'mercy' });
+  assert.equal((await app.next((m) => m.t === 'say')).text, wait);
 
-  wb.send({ t: 'press', move: 'faster' });
-  const press = await runner.next((m) => m.t === 'press');
-  assert.deepEqual([press.move, press.name], ['faster', '민수']);
-  runner.send({ t: 'result', reqId: press.reqId, ok: true, text: '민수의 선택!' });
-  assert.equal((await wc.next((m) => m.t === 'event')).name, '민수');
+  // 욕은 이름으로 안 불린다. 앱 이용자는 앱에서 정한 이름으로
+  runner.send({ t: 'state', state: { ...state, elapsedS: 460 } });
+  await app.next((m) => m.t === 'live' && m.state?.elapsedS === 460);
+  bad.send({ t: 'press', move: 'faster' });
+  assert.equal((await runner.next((m) => m.t === 'press')).name, '익명');
+  app.send({ t: 'press', move: 'slower' });
+  assert.equal((await runner.next((m) => m.t === 'press')).name, '민수');
 
-  // 보장 시간이 지나면 기다리던 사람에게
-  await sleep(1600);
-  tick(402);
-  await wc.next((m) => m.t === 'live' && m.driver?.me);
-  // 앱이 끊겼다 같은 러닝으로 다시 붙어도 그대로
+  // 막기는 앱이 끊겼다 다시 붙어도 그대로고, 다른 사람은 상관없다
+  const id = p1.reqId.split(':')[0];
+  runner.send({ t: 'block', id });
+  await web.next((m) => m.t === 'live' && m.blocked);
   runner.ws.close();
-  await wc.next((m) => m.t === 'live' && !m.online);
+  await web.next((m) => m.t === 'live' && !m.online);
   const again = a.run();
   await again.opened;
-  assert.equal((await again.next((m) => m.t === 'crew')).driver, '지민');
+  assert.equal((await again.next((m) => m.t === 'crew')).watching, 3);
+  await web.next((m) => m.t === 'live' && m.online && m.blocked);
+  web.send({ t: 'press', move: 'boar' });
+  // 2초에 한 번만 받으므로 그 사이 누른 건 조용히 버려질 수 있다. 어느 쪽이든 러너에게는 안 간다
+  await assert.rejects(again.next((m) => m.t === 'press', 400));
 
-  again.send({ t: 'kick' });
-  await wc.next((m) => m.t === 'live' && m.kicked && !m.driver);
-  wc.send({ t: 'take' });
-  assert.match((await wc.next((m) => m.t === 'say')).text, /뺏었/);
-
-  // 끝나면 상태가 지워지고, 한 번만 준 권한은 사라지고 계속 준 권한은 남는다
   again.send({ t: 'end' });
-  await wb.next((m) => m.t === 'live' && !m.state && m.grant === 'watch');
-  assert.equal((await b.friend(a)).running, false);
-  assert.equal((await c.friend(a)).theirGrant, 'always');
-
-  // 끝난 뒤에 준 '한 번만'은 다음 러닝에서 쓸 수 있다
-  await a.api('PUT', `/friends/${b.code}/grant`, { grant: 'once' });
+  assert.equal((await bad.next((m) => m.t === 'live' && !m.state)).last, null);
   const next = a.run('run2');
   await next.opened;
-  next.send({ t: 'state', state });
-  wb.send({ t: 'take' });
-  await wb.next((m) => m.t === 'live' && m.driver?.me && m.state);
-
-  // 친구를 끊으면 보던 화면도 바로 끊긴다
-  const closed = new Promise((ok) => { wb.ws.onclose = ok; });
-  await a.api('DELETE', `/friends/${b.code}`);
-  await closed;
-  for (const x of [wc, next]) x.ws.close();
+  next.send({ t: 'state', state: { ...state, elapsedS: 5 } });
+  const fresh = await web.next((m) => m.t === 'live' && m.state?.elapsedS === 5);
+  assert.deepEqual([fresh.last, fresh.blocked], [null, false]);
+  for (const x of [web, bad, app, next]) x.ws.close();
 });

@@ -1,15 +1,16 @@
-import { formatDuration, formatPace, GEAR_INFO, hillPace, type Effort, type RunReport } from '@mirun/pace-engine';
+import { formatDuration, formatPace, GEAR_INFO, hillPace, type Effort, type FriendMove, type RunReport } from '@mirun/pace-engine';
 import { useKeepAwake } from 'expo-keep-awake';
 import { Redirect, router } from 'expo-router';
 import { useEffect, useState, useSyncExternalStore } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Alert, Pressable, ScrollView, Share, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { PaceScoreCard } from '@/components/pace-score';
 import { RouteMap } from '@/components/route-map';
 import { Button, Card, Muted, Num, T } from '@/components/ui';
+import { liveUrl, register } from '@/lib/friend';
 import { clearSession, getSession, type RunSession } from '@/lib/session';
-import { refreshRecords } from '@/lib/store';
+import { getApp, refreshRecords, updateSettings } from '@/lib/store';
 import { usePalette } from '@/lib/theme';
 
 export default function RunScreen() {
@@ -17,6 +18,8 @@ export default function RunScreen() {
   if (!session) return <Redirect href="/" />;
   return <Live session={session} />;
 }
+
+const MOVE_NAME: Record<FriendMove, string> = { slower: '🐢 느리게', faster: '⚡ 빠르게', boar: '🐗 멧돼지', police: '🚓 경찰', mercy: '🩴 봐주기' };
 
 const EFFORTS: { v: Effort; label: string }[] = [
   { v: 1, label: '😌 아주 쉬움' },
@@ -30,6 +33,7 @@ function Live({ session }: { session: RunSession }) {
   useKeepAwake();
   const c = usePalette();
   const s = useSyncExternalStore(session.subscribe, session.getSnapshot);
+  const [opening, setOpening] = useState(false);
   const [ending, setEnding] = useState(false);
   const [result, setResult] = useState<{ report: RunReport; id: string } | null | 'short'>(null);
 
@@ -99,12 +103,34 @@ function Live({ session }: { session: RunSession }) {
   const cue = s.lastCue;
   const warn = cue?.type === 'too_fast' || cue?.type === 'too_slow' || cue?.type === 'hr_high' || cue?.type === 'friend';
 
-  const toggleFriends = () => {
-    if (!s.crew) { session.openToFriends(); return; }
-    Alert.alert('친구에게 그만 보여 줄까요?', '친구 화면에는 러닝이 끝난 걸로 보여요. 다시 열 수 있어요.', [
-      { text: '계속 열어 두기', style: 'cancel' },
-      { text: '닫기', onPress: () => session.closeToFriends() },
-    ]);
+  const shareLink = async (code: string) => {
+    await Share.share({ message: `나 지금 뛰는 중. 내 페이스 네가 바꿔 봐 🐗 앱 없이 바로 돼\n${liveUrl(code)}` }).catch(() => undefined);
+  };
+  const linkPressed = async () => {
+    const { settings } = getApp();
+    let id = settings.friendId;
+    if (s.crew && id) {
+      const { code } = id;
+      Alert.alert('링크가 열려 있어요', '링크로 들어온 누구나 페이스를 바꿀 수 있어요.', [
+        { text: '링크 보내기', onPress: () => void shareLink(code) },
+        { text: '이번 러닝은 닫기', style: 'destructive', onPress: () => session.closeLink() },
+        { text: '취소', style: 'cancel' },
+      ]);
+      return;
+    }
+    if (opening) return;
+    setOpening(true);
+    try {
+      if (!id) {
+        const nickname = settings.nickname.trim().slice(0, 8) || '러너';
+        id = await register(nickname);
+        await updateSettings({ friendId: id, nickname });
+      }
+      session.openLink(id);
+      await shareLink(id.code);
+    } catch (e) {
+      Alert.alert('링크를 못 열었어요', e instanceof Error ? e.message : String(e));
+    } finally { setOpening(false); }
   };
   const { currentPace: pace, paceBand: band, grade } = s.live;
   const off = pace != null && (pace < band.fast - seg.tolerance || pace > band.slow + seg.tolerance);
@@ -116,18 +142,14 @@ function Live({ session }: { session: RunSession }) {
       <View style={styles.map}>
         <RouteMap track={s.track} live here={s.here} style={styles.fill} />
         {/* 아래 버튼이 화면 밖으로 밀리지 않게 지도 위에 띄운다 */}
-        {s.crew?.asks[0] ? (
+        {s.crew?.last && (
           <View style={[styles.crew, { backgroundColor: c.bg }]}>
-            <T w="bold" size={15} style={{ flex: 1 }} numberOfLines={1}>{s.crew.asks[0].name} · 조종하고 싶대요</T>
-            <Small title="안 돼" onPress={() => session.answerAsk(s.crew!.asks[0]!.code, false)} />
-            <Small title="이번만 허락" go onPress={() => session.answerAsk(s.crew!.asks[0]!.code, true)} />
+            <T w="bold" size={15} style={{ flex: 1 }} numberOfLines={1}>{MOVE_NAME[s.crew.last.move]} · {s.crew.last.name}</T>
+            <Pressable accessibilityRole="button" onPress={() => session.blockLast()} style={[styles.small, { backgroundColor: c.card }]}>
+              <T w="bold" size={14}>이 사람 막기</T>
+            </Pressable>
           </View>
-        ) : s.crew?.driver ? (
-          <View style={[styles.crew, { backgroundColor: c.bg }]}>
-            <T w="bold" size={15} style={{ flex: 1 }} numberOfLines={1}>🛞 {s.crew.driver} 운전 중{s.crew.waiting ? ` · 대기 ${s.crew.waiting}명` : ''}</T>
-            <Small title="뺏기" onPress={() => session.kickDriver()} />
-          </View>
-        ) : null}
+        )}
       </View>
       <SafeAreaView edges={['bottom']} style={styles.panel}>
         <View style={styles.segHead}>
@@ -146,9 +168,9 @@ function Live({ session }: { session: RunSession }) {
             {s.beat && <Muted size={13}>🥁 {s.beat.bpm} BPM · 발을 비트에 맞춰요</Muted>}
             <View style={{ flex: 1 }} />
             {s.friendAvailable && (
-              <Pressable accessibilityRole="button" onPress={toggleFriends} style={[styles.chip, { borderColor: c.acc }]}>
+              <Pressable accessibilityRole="button" onPress={() => void linkPressed()} style={[styles.chip, { borderColor: c.acc }]}>
                 <T w="bold" size={13} color={c.acc}>
-                  {!s.crew ? '👀 친구에게 열기' : s.crew.online ? `👀 친구 ${s.crew.watching}명 보는 중` : '👀 친구 연결 중'}
+                  {!s.crew ? (opening ? '여는 중…' : '🐗 링크로 페이스 맡기기') : s.crew.online ? `🐗 ${s.crew.watching}명 보는 중 · 링크` : '🐗 링크 연결 중'}
                 </T>
               </Pressable>
             )}
@@ -197,16 +219,6 @@ function Live({ session }: { session: RunSession }) {
         </View>
       </SafeAreaView>
     </View>
-  );
-}
-
-/** 뛰면서 누르는 작은 버튼 */
-function Small({ title, onPress, go }: { title: string; onPress: () => void; go?: boolean }) {
-  const c = usePalette();
-  return (
-    <Pressable accessibilityRole="button" onPress={onPress} style={[styles.small, { backgroundColor: go ? c.acc : c.card }]}>
-      <T w="bold" size={14} color={go ? c.onAcc : c.ink}>{title}</T>
-    </Pressable>
   );
 }
 

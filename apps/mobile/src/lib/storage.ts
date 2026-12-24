@@ -53,11 +53,11 @@ export interface Settings {
   cloudBackup: boolean;
   /** 기어별 비트: 기어마다 BPM이 다른 드럼 비트를 깐다 */
   beats: boolean;
-  /** 친구에게 보일 내 이름. 코치가 소리 내어 읽으므로 8글자까지 */
+  /** 링크로 들어온 사람과 친구에게 보일 내 이름. 코치가 소리 내어 읽으므로 8글자까지 */
   nickname: string;
   /** 친구 기능을 시작했으면 내 코드와 비밀 키 */
   friendId?: FriendId;
-  /** 룰렛을 시작하면 친구에게 저절로 열지. 끄면 러닝 화면에서 직접 연다 */
+  /** 룰렛을 시작하면 링크를 저절로 열지. 끄면 러닝 화면에서 직접 연다 */
   friendLive: boolean;
 }
 

@@ -8066,7 +8066,7 @@
  },
  {
   "no": "wheel-01",
-  "pack": "친구 운전대",
+  "pack": "페이스 바꾸기",
   "voice": "roast",
   "voiceName": "기본(놀림)",
   "priority": 3,
@@ -8094,14 +8094,14 @@
    },
    {
     "id": "wheel.roast.friend_faster.04",
-    "text": "친구가 누워서 눌렀대. 그래도 가자!",
+    "text": "누워서 눌렀대. 그래도 가자!",
     "when": "친구가 목표를 10초 빠르게 했을 때",
     "mood": "신나게",
     "short": false
    },
    {
     "id": "wheel.roast.friend_faster.05",
-    "text": "운전대 넘긴 죄다, 올려!",
+    "text": "링크 뿌린 죄다, 올려!",
     "when": "친구가 목표를 10초 빠르게 했을 때",
     "mood": "신나게",
     "short": false
@@ -8129,7 +8129,7 @@
    },
    {
     "id": "wheel.roast.friend_slower.04",
-    "text": "친구 잘 뒀다. 천천히.",
+    "text": "사람 잘 만났다. 천천히.",
     "when": "친구가 목표를 10초 느리게 했을 때",
     "mood": "느긋하게",
     "short": false
@@ -8145,7 +8145,7 @@
  },
  {
   "no": "wheel-02",
-  "pack": "친구 운전대",
+  "pack": "페이스 바꾸기",
   "voice": "calm",
   "voiceName": "친절",
   "priority": 3,
@@ -8196,7 +8196,7 @@
  },
  {
   "no": "wheel-03",
-  "pack": "친구 운전대",
+  "pack": "페이스 바꾸기",
   "voice": "spicy",
   "voiceName": "욕 모드 (19+)",
   "priority": 3,

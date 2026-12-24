@@ -1,11 +1,10 @@
 /**
- * 친구 추가 링크 페이지. 인스타 프로필·스토리·카톡에 올린 링크로 들어온다.
- * 조종은 앱에서만 하므로 여기서는 앱으로 보내거나 코드를 복사하게만 한다.
- * 외부 파일을 하나도 안 부르고, 이름은 escape해서 넣는다.
+ * 페이스 바꾸기 페이지. 인스타 프로필·스토리·카톡 링크로 들어온다. 앱도 로그인도 없이 첫 화면에서 바로 누른다.
+ * 외부 파일(폰트·스크립트·이미지)을 하나도 안 부르고, 서버에서 온 글은 textContent로만, 이름은 escape해서 넣는다.
  */
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
-export function invitePage(code: string, name: string | null): string {
+export function livePage(code: string, name: string | null): string {
   const who = esc(name ?? '');
   return `<!DOCTYPE html>
 <html lang="ko">
@@ -14,38 +13,204 @@ export function invitePage(code: string, name: string | null): string {
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#111111">
 <meta name="robots" content="noindex">
-<meta property="og:title" content="${name === null ? '미친런닝 친구 추가' : `${who}의 페이스, 네가 조종해 볼래?`}">
-<meta property="og:description" content="친구가 되면 달리는 동안 페이스를 바꿀 수 있어요. 미친런닝">
-<title>친구 추가 · 미친런닝</title>
+<meta property="og:title" content="${name === null ? '미친런닝' : `${who}의 페이스, 네가 바꿔 봐`}">
+<meta property="og:description" content="버튼 하나로 지금 뛰는 사람을 전력질주시킬 수 있어요. 앱 없이 바로.">
+<title>페이스 바꾸기 · 미친런닝</title>
 <style>
-  :root { --bg:#111; --card:#1d1d1f; --ink:#f5f5f5; --mut:#a3a3a8; --acc:#ff5a1f; }
+  :root { --bg:#111; --card:#1d1d1f; --line:#333336; --ink:#f5f5f5; --mut:#a3a3a8; --acc:#ff5a1f; --ok:#33d17a; }
   * { box-sizing:border-box; }
   body { margin:0; background:var(--bg); color:var(--ink); font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif; word-break:keep-all; }
-  main { max-width:480px; min-height:100vh; margin:0 auto; padding:24px 20px calc(28px + env(safe-area-inset-bottom)); display:flex; flex-direction:column; justify-content:center; gap:14px; }
-  h1 { font-size:30px; line-height:1.25; margin:0; letter-spacing:-0.02em; overflow-wrap:anywhere; }
-  p { margin:0; color:var(--mut); font-size:16px; line-height:1.5; }
-  .card { background:var(--card); border-radius:20px; padding:18px; text-align:center; }
-  .code { font-size:36px; font-weight:800; letter-spacing:.08em; font-variant-numeric:tabular-nums; user-select:all; -webkit-user-select:all; }
-  a, button { font:inherit; font-size:18px; font-weight:800; display:block; width:100%; border:0; border-radius:18px; padding:18px; text-align:center; text-decoration:none; cursor:pointer; color:#fff; background:var(--card); }
-  a { background:var(--acc); color:#111; }
+  main { max-width:480px; margin:0 auto; padding:18px 16px calc(28px + env(safe-area-inset-bottom)); }
+  section { display:flex; flex-direction:column; gap:12px; }
+  h1 { font-size:26px; line-height:1.25; margin:0; letter-spacing:-0.02em; overflow-wrap:anywhere; }
+  .mut { color:var(--mut); font-size:14px; margin:0; }
+  .card { background:var(--card); border-radius:20px; padding:16px; }
+  .row { display:flex; gap:10px; align-items:flex-end; }
+  .stat { flex:1; }
+  .stat b { display:block; font-size:22px; font-variant-numeric:tabular-nums; }
+  .stat.now { flex:1.7; }
+  .stat.now b { font-size:44px; line-height:1.1; letter-spacing:-0.03em; }
+  .gear { font-size:17px; font-weight:700; margin-bottom:10px; }
+  #status { font-weight:700; font-size:17px; min-height:24px; font-variant-numeric:tabular-nums; }
+  .bar { height:6px; border-radius:6px; background:var(--line); overflow:hidden; margin-top:8px; }
+  .bar i { display:block; height:100%; background:var(--acc); transform-origin:left; transform:scaleX(0); }
+  .grid { display:grid; gap:10px; grid-template-columns:1fr 1fr; }
+  .grid.three { grid-template-columns:1fr 1fr 1fr; }
+  button { font:inherit; border:0; border-radius:20px; padding:14px 8px; color:var(--ink); background:var(--card); text-align:center; cursor:pointer; -webkit-tap-highlight-color:transparent; touch-action:manipulation; }
+  button > * { display:block; }
+  button:active { background:var(--acc); }
+  button .e { font-size:28px; }
+  button b { font-size:16px; }
+  button small { color:var(--mut); font-size:13px; }
+  .grid.two button { min-height:124px; }
+  .grid.two .e { font-size:40px; }
+  .grid.two b { font-size:22px; }
+  button:disabled { opacity:.38; cursor:not-allowed; background:var(--card); }
+  button:focus-visible, input:focus-visible, a:focus-visible { outline:3px solid var(--ink); outline-offset:2px; }
+  label { display:flex; align-items:center; gap:10px; color:var(--mut); font-size:14px; }
+  input { font:inherit; font-size:16px; flex:1; min-width:0; padding:10px 12px; border-radius:12px; border:1px solid var(--line); background:#000; color:var(--ink); }
+  #feed { list-style:none; padding:0; margin:0; display:flex; flex-direction:column; gap:8px; }
+  #feed li { background:var(--card); border-radius:14px; padding:10px 12px; font-size:15px; }
+  .dot { display:inline-block; width:9px; height:9px; border-radius:9px; background:var(--mut); margin-right:6px; vertical-align:middle; }
+  .dot.on { background:var(--ok); }
+  #off { min-height:64vh; justify-content:center; text-align:center; }
+  #off .e { font-size:64px; }
+  footer { margin-top:24px; text-align:center; color:var(--mut); font-size:14px; }
+  footer a { color:var(--ink); }
+  footer b { color:var(--ink); letter-spacing:.06em; user-select:all; -webkit-user-select:all; }
+  [hidden] { display:none !important; }
 </style>
 </head>
 <body>
 <main>
-${name === null ? `  <h1>없는 친구 코드예요</h1>
-  <p>친구가 코드를 새로 만들었을 수 있어요. 링크를 다시 받아 주세요.</p>` : `  <h1>${who}의 페이스,<br>네가 조종해 볼래?</h1>
-  <p>미친런닝 앱에서 친구가 되고 ${who}에게 권한을 받으면, 달리는 동안 페이스를 바꿀 수 있어요.</p>
-  <a href="mirun://add/${code}">앱에서 친구 신청</a>
-  <div class="card"><p>안 열리면 앱의 친구 탭에 이 코드를 넣어요</p><div class="code" id="code">${code}</div></div>
-  <button id="copy" type="button">코드 복사</button>
-  <script>
-    document.getElementById('copy').onclick = function () {
-      var b = this, done = function () { b.textContent = '복사했어요'; };
-      var pick = function () { getSelection().selectAllChildren(document.getElementById('code')); b.textContent = '코드를 길게 눌러 복사해 주세요'; };
-      if (navigator.clipboard) navigator.clipboard.writeText('${code}').then(done, pick); else pick();
+${name === null ? `  <section id="off"><h1>없는 링크예요</h1><p class="mut">링크를 새로 만들었을 수 있어요. 다시 받아 주세요.</p></section>
+` : `  <section id="off">
+    <div class="e" id="offEmoji">👟</div>
+    <h1 id="offTitle">연결 중…</h1>
+    <p class="mut" id="offText"></p>
+  </section>
+
+  <section id="live" hidden>
+    <div>
+      <h1>${who}의 페이스, 네가 바꿔 봐</h1>
+      <p class="mut" style="margin-top:4px"><span id="dot" class="dot"></span><span id="online"></span> · <span id="watching">0</span>명 보는 중</p>
+    </div>
+    <div class="card">
+      <div class="gear" id="gear"></div>
+      <div class="row">
+        <div class="stat now"><span class="mut">지금 페이스</span><b id="pace">-</b></div>
+        <div class="stat"><span class="mut">목표</span><b id="target">-</b></div>
+        <div class="stat"><span class="mut">거리</span><b id="dist">-</b></div>
+      </div>
+    </div>
+    <div><div id="status" aria-live="polite"></div><div class="bar" id="bar"><i id="fill"></i></div></div>
+    <div class="grid two">
+      <button data-move="slower"><span class="e">🐢</span><b>느리게</b><small>약 10초</small></button>
+      <button data-move="faster"><span class="e">⚡</span><b>빠르게</b><small>약 10초</small></button>
+    </div>
+    <div class="grid three">
+      <button data-move="boar"><span class="e">🐗</span><b>멧돼지</b><small>20초 전력질주</small></button>
+      <button data-move="police"><span class="e">🚓</span><b>경찰</b><small>40초 빠르게</small></button>
+      <button data-move="mercy"><span class="e">🩴</span><b>봐주기</b><small>1분 휴식</small></button>
+    </div>
+    <p class="mut" id="why"></p>
+    <label>내 이름<input id="name" maxlength="8" autocomplete="nickname" placeholder="안 쓰면 익명"></label>
+    <p class="mut">누르면 러너 이어폰에서 코치가 이름을 불러요. 한 번 바뀌면 1분 동안은 아무도 못 바꿔요.</p>
+    <ul id="feed"></ul>
+  </section>
+  <footer>미친런닝 앱이 있으면 <a href="mirun://add/${code}">친구 추가</a> · 코드 <b>${code}</b></footer>
+<script>
+(function () {
+  var CODE = '${code}', GAP = 60;
+  var $ = function (id) { return document.getElementById(id); };
+  var DID = { faster: '⚡ 빠르게', slower: '🐢 느리게', boar: '🐗 멧돼지', police: '🚓 경찰', mercy: '🩴 봐주기' };
+  var buttons = Array.prototype.slice.call(document.querySelectorAll('button[data-move]'));
+  var ws = null, live = null, freeAt = 0, retry = 0, timer = null, note = '', noteUntil = 0, idle = '';
+
+  function store(k, v) { try { if (v === undefined) return localStorage.getItem(k) || ''; localStorage.setItem(k, v); } catch (e) {} return ''; }
+  // 한 사람을 한 화면으로 세기 위한 무작위 값. 계정과 상관없다
+  var me = store('mirun:guest');
+  if (!/^[a-z0-9]{12,40}$/.test(me)) {
+    me = Array.prototype.map.call(crypto.getRandomValues(new Uint8Array(12)), function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+    store('mirun:guest', me);
+  }
+  var name = store('mirun:name');
+  $('name').value = name;
+
+  function pace(s) {
+    if (!s || !isFinite(s) || s <= 0 || s > 1800) return "-'--\\"";
+    s = Math.round(s);
+    return Math.floor(s / 60) + "'" + ('0' + (s % 60)).slice(-2) + '"';
+  }
+  function say(text) { note = text; noteUntil = Date.now() + 4000; tick(); }
+  function off(emoji, title, text) {
+    $('off').hidden = false; $('live').hidden = true;
+    $('offEmoji').textContent = emoji; $('offTitle').textContent = title; $('offText').textContent = text;
+  }
+
+  function render() {
+    if (!live) return;
+    var s = live.state;
+    if (!s) return off('👟', '지금은 안 뛰는 중이에요', '뛰기 시작하면 이 화면이 저절로 바뀌어요.');
+    $('off').hidden = true; $('live').hidden = false;
+    $('dot').className = live.online ? 'dot on' : 'dot';
+    $('online').textContent = !live.online ? '연결 끊김' : s.status === 'running' ? '지금 뛰는 중' : '잠깐 멈춤';
+    $('watching').textContent = live.watching;
+    $('gear').textContent = (s.emoji ? s.emoji + ' ' : '') + s.gearName;
+    $('pace').textContent = pace(s.currentPace);
+    $('target').textContent = pace(s.targetPace);
+    $('dist').textContent = (s.distanceM / 1000).toFixed(2) + 'km';
+    var all = live.blocked ? '러너가 막았어요. 이번 러닝은 구경만 해요.'
+      : !live.online ? '러너 폰 연결이 잠깐 끊겼어요.' : s.status !== 'running' ? '러너가 잠깐 멈췄어요.' : '';
+    var reasons = [], open = 0;
+    buttons.forEach(function (b) {
+      var no = all || s.no[b.getAttribute('data-move')];
+      b.disabled = !!no;
+      if (!no) open++; else if (reasons.indexOf(no) < 0) reasons.push(no);
+    });
+    // 제한시간은 위에서 세어 주므로 아래에는 다른 이유만
+    idle = open ? '지금 바꿀 수 있어요' : reasons[0];
+    $('why').textContent = open && reasons.length ? reasons[0] : '';
+    tick();
+  }
+
+  function tick() {
+    if (!live || !live.state || $('live').hidden) return;
+    var left = live.online && !live.blocked && live.state.status === 'running' ? Math.max(0, freeAt - Date.now()) / 1000 : 0;
+    $('bar').style.visibility = left > 0 ? 'visible' : 'hidden';
+    $('fill').style.transform = 'scaleX(' + Math.min(1, left / GAP) + ')';
+    var by = live.last ? (live.last.me ? '내가' : live.last.name + '님이') + ' ' + DID[live.last.move] + '!' : '방금 누가 바꿨어요.';
+    $('status').textContent = Date.now() < noteUntil ? note : left > 0 ? by + ' ' + Math.ceil(left) + '초 뒤에 바꿀 수 있어요' : idle;
+  }
+  setInterval(tick, 250);
+
+  function feed(text) {
+    var li = document.createElement('li'); li.textContent = text;
+    var f = $('feed'); f.insertBefore(li, f.firstChild);
+    while (f.children.length > 10) f.removeChild(f.lastChild);
+  }
+
+  function connect() {
+    clearTimeout(timer);
+    var proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
+    var sock = ws = new WebSocket(proto + '//' + location.host + '/api/live/' + CODE + '?v=' + me + '&name=' + encodeURIComponent(name));
+    sock.onmessage = function (ev) {
+      if (ws !== sock) return;
+      var m; try { m = JSON.parse(ev.data); } catch (e) { return; }
+      if (m.t === 'live') { retry = 0; live = m; freeAt = m.state && m.state.gapS ? Date.now() + m.state.gapS * 1000 : 0; render(); }
+      else if (m.t === 'event') { if (m.ok) { noteUntil = 0; feed(m.text); } else say(m.text); }
+      else if (m.t === 'say') say(m.text);
     };
-  </script>`}
-</main>
+    sock.onclose = function (ev) {
+      if (ws !== sock) return;
+      ws = null;
+      if (ev.code === 4000) { live = null; return off('🪟', '다른 창에서 열려 있어요', '여기서 하려면 새로고침하세요.'); }
+      retry = Math.min(retry + 1, 6);
+      if (retry > 2) { live = null; off('📡', '지금 들어갈 수 없어요', '사람이 꽉 찼거나 인터넷이 불안해요. 계속 다시 시도하고 있어요.'); }
+      timer = setTimeout(connect, 500 * Math.pow(2, retry) * (0.7 + Math.random() * 0.6));
+    };
+  }
+  // 다른 앱에 갔다 오면 연결이 끊겨 있을 때가 많다
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && !ws && live) { retry = 0; connect(); } });
+
+  $('name').onchange = function () {
+    name = this.value.trim(); store('mirun:name', name);
+    var old = ws; ws = null; if (old) old.close(); connect(); // 새 이름으로 다시 들어간다
+  };
+  buttons.forEach(function (b) {
+    b.onclick = function () {
+      if (!ws || ws.readyState > 1) return;
+      var sock = ws, go = function () { sock.send(JSON.stringify({ t: 'press', move: b.getAttribute('data-move') })); };
+      // 이름을 쓰다가 바로 누르면 새 이름으로 다시 붙는 중이다
+      if (sock.readyState === 0) sock.addEventListener('open', go); else go();
+      say('보냈어요…');
+      if (navigator.vibrate) navigator.vibrate(20);
+    };
+  });
+  connect();
+})();
+</script>
+`}</main>
 </body>
 </html>`;
 }

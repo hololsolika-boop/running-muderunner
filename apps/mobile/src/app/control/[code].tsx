@@ -1,11 +1,11 @@
 import { formatPace, type FriendMove } from '@mirun/pace-engine';
 import * as Haptics from 'expo-haptics';
 import { Redirect, useLocalSearchParams } from 'expo-router';
-import { useEffect, useRef, useState, type RefObject } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AppState, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Button, Card, Muted, Num, T } from '@/components/ui';
+import { Card, Muted, Num, T } from '@/components/ui';
 import { watchFriend, type LiveInfo } from '@/lib/friend';
 import { useApp } from '@/lib/store';
 import { usePalette } from '@/lib/theme';
@@ -18,7 +18,7 @@ const MOVES: { v: FriendMove; emoji: string; name: string; sub: string; big?: bo
   { v: 'mercy', emoji: '🩴', name: '봐주기', sub: '1분 휴식' },
 ];
 
-/** 달리는 친구 보기와 조종. 운전대를 잡은 한 명만 버튼을 누를 수 있다 */
+/** 앱에서 달리는 친구의 페이스 바꾸기. 웹 링크 페이지와 같은 규칙이다 */
 export default function Control() {
   const c = usePalette();
   const { code } = useLocalSearchParams<{ code: string }>();
@@ -29,15 +29,12 @@ export default function Control() {
   const [feed, setFeed] = useState<{ key: number; text: string }[]>([]);
   const conn = useRef<ReturnType<typeof watchFriend> | null>(null);
 
-  /** 운전대를 막 잡은 순간을 알아채서 지난 안내를 지운다 */
-  const driving = useRef(false);
-
   useEffect(() => {
     if (!id) return;
     let n = 0;
     const open = () => {
       conn.current ??= watchFriend(id, code, {
-        live: (l) => { setLive(l); if (l.driver?.me && !driving.current) setSaid(''); driving.current = !!l.driver?.me; },
+        live: setLive,
         status: setLinked,
         say: setSaid,
         event: (e) => {
@@ -48,7 +45,7 @@ export default function Control() {
     };
     const close = () => { conn.current?.close(); conn.current = null; };
     open();
-    // 앱을 나가면 운전대를 붙잡고 있지 않게 끊는다 (서버가 20초 뒤 다음 사람에게 넘긴다)
+    // 안 보는 동안 구경꾼으로 세지 않게 끊는다
     const sub = AppState.addEventListener('change', (s) => { if (s === 'active') open(); else if (s === 'background') close(); });
     return () => { sub.remove(); close(); };
   }, [id, code]);
@@ -66,6 +63,9 @@ export default function Control() {
 
   const down = !linked || !live.online;
   const status = down ? '연결이 잠깐 끊겼어요' : s.status === 'paused' ? '잠깐 멈췄어요' : '지금 뛰는 중';
+  const all = live.blocked ? '러너가 막았어요. 이번 러닝은 구경만 해요.' : down ? '러너 폰 연결이 잠깐 끊겼어요.' : s.status !== 'running' ? '러너가 잠깐 멈췄어요.' : null;
+  const by = live.last ? `${live.last.me ? '내가' : `${live.last.name}님이`} ${MOVES.find((m) => m.v === live.last!.move)?.name}!` : '방금 누가 바꿨어요.';
+  const open = !all && MOVES.some((m) => !s.no[m.v]);
   const reasons = [...new Set(MOVES.map((m) => s.no[m.v]).filter((x): x is string => !!x))];
 
   return (
@@ -73,7 +73,7 @@ export default function Control() {
       <ScrollView contentContainerStyle={styles.wrap}>
         <View>
           <T w="heavy" size={26}>{live.name}의 러닝</T>
-          <Muted>{status} · 친구 {live.watching}명 보는 중</Muted>
+          <Muted>{status} · {live.watching}명 보는 중</Muted>
         </View>
 
         <Card style={{ gap: 8 }}>
@@ -85,76 +85,35 @@ export default function Control() {
           </View>
         </Card>
 
-        <Wheel live={live} conn={conn} />
+        <T w="bold" size={17}>{all ?? (s.gapS > 0 ? `${by} ${s.gapS}초 뒤에 바꿀 수 있어요` : open ? '지금 바꿀 수 있어요' : reasons[0])}</T>
         {!!said && <T w="bold" accessibilityLiveRegion="polite">{said}</T>}
 
-        {live.driver?.me && (
-          <>
-            {[MOVES.filter((m) => m.big), MOVES.filter((m) => !m.big)].map((row, i) => (
-              <View key={i} style={styles.row}>
-                {row.map((m) => {
-                  const off = down || s.status !== 'running' || !!s.no[m.v];
-                  return (
-                    <Pressable
-                      key={m.v}
-                      accessibilityRole="button"
-                      accessibilityLabel={`${m.name}, ${m.sub}`}
-                      accessibilityState={{ disabled: off }}
-                      disabled={off}
-                      onPress={() => { setSaid(''); void Haptics.selectionAsync().catch(() => undefined); conn.current?.press(m.v); }}
-                      style={({ pressed }) => [styles.move, { backgroundColor: pressed ? c.acc : c.card, opacity: off ? 0.4 : 1, minHeight: m.big ? 132 : 108 }]}>
-                      <T size={m.big ? 40 : 26}>{m.emoji}</T>
-                      <T w="bold" size={m.big ? 22 : 16}>{m.name}</T>
-                      <Muted size={13}>{m.sub}</Muted>
-                    </Pressable>
-                  );
-                })}
-              </View>
-            ))}
-            {reasons.map((r) => <Muted key={r}>{r}</Muted>)}
-          </>
-        )}
+        {[MOVES.filter((m) => m.big), MOVES.filter((m) => !m.big)].map((row, i) => (
+          <View key={i} style={styles.row}>
+            {row.map((m) => {
+              const off = !!all || !!s.no[m.v];
+              return (
+                <Pressable
+                  key={m.v}
+                  accessibilityRole="button"
+                  accessibilityLabel={`${m.name}, ${m.sub}`}
+                  accessibilityState={{ disabled: off }}
+                  disabled={off}
+                  onPress={() => { setSaid(''); void Haptics.selectionAsync().catch(() => undefined); conn.current?.press(m.v); }}
+                  style={({ pressed }) => [styles.move, { backgroundColor: pressed ? c.acc : c.card, opacity: off ? 0.4 : 1, minHeight: m.big ? 132 : 108 }]}>
+                  <T size={m.big ? 40 : 26}>{m.emoji}</T>
+                  <T w="bold" size={m.big ? 22 : 16}>{m.name}</T>
+                  <Muted size={13}>{m.sub}</Muted>
+                </Pressable>
+              );
+            })}
+          </View>
+        ))}
+        {open && s.gapS === 0 && reasons.map((r) => <Muted key={r}>{r}</Muted>)}
 
         {feed.map((f) => <Card key={f.key} style={{ paddingVertical: 12 }}><T size={15}>{f.text}</T></Card>)}
       </ScrollView>
     </SafeAreaView>
-  );
-}
-
-function Wheel({ live, conn }: { live: LiveInfo; conn: RefObject<ReturnType<typeof watchFriend> | null> }) {
-  const c = usePalette();
-  const d = live.driver;
-  if (live.kicked) return <Card><T w="bold">러너가 운전대를 뺏었어요. 이번 러닝은 구경만 해요.</T></Card>;
-  if (live.grant === 'watch') {
-    return (
-      <Card style={{ gap: 10 }}>
-        <T w="bold">아직 구경만 할 수 있어요</T>
-        <Button kind="go" title="조종하게 해 달라고 조르기" onPress={() => conn.current?.ask()} />
-      </Card>
-    );
-  }
-  if (d?.me) {
-    const m = Math.floor(d.leftS / 60), s = String(d.leftS % 60).padStart(2, '0');
-    return (
-      <View style={styles.row}>
-        <T w="bold" style={{ flex: 1 }}>🛞 내가 운전 중{d.leftS > 0 ? ` · ${m}:${s} 보장` : ' · 다음 사람 오기 전까지'}</T>
-        <Button title="놓기" onPress={() => conn.current?.drop()} />
-      </View>
-    );
-  }
-  if (live.turn > 0) {
-    return (
-      <Card style={{ gap: 10 }}>
-        <T w="bold">{d ? `🛞 ${d.name} 운전 중 · ` : ''}{live.turn === 1 ? '다음이 내 차례예요' : `앞에 ${live.turn - 1}명 있어요`}</T>
-        <Button style={{ backgroundColor: c.bg }} title="줄에서 나가기" onPress={() => conn.current?.drop()} />
-      </Card>
-    );
-  }
-  return (
-    <Card style={{ gap: 10 }}>
-      <T w="bold">{d ? `🛞 ${d.name} 운전 중` : '🛞 운전대가 비었어요'}</T>
-      <Button kind="go" title={d ? '다음 차례로 줄 서기' : '운전대 잡기'} onPress={() => conn.current?.take()} />
-    </Card>
   );
 }
 

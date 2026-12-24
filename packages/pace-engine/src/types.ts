@@ -314,6 +314,8 @@ export interface FriendStatus {
   mercyLeft: number;
   faster: FriendRefusal | null;
   slower: FriendRefusal | null;
+  /** 방금 누가 바꿔서 아무도 못 바꾸는 남은 초. 바로 바꿀 수 있으면 0 */
+  gapS: number;
   /** too_soon, recovering이면 다시 누를 수 있기까지 남은 초 */
   waitS: number;
 }
