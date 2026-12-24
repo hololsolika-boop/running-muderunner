@@ -1,7 +1,8 @@
 import { DurableObject } from 'cloudflare:workers';
 
-import { addPage, livePage } from './page';
+import { addPage, getPage, livePage } from './page';
 import type { FriendInfo, FriendMove, FriendStatus, GuestMsg, MeInfo, RunnerMsg, RunnerState, Suggestion, ToGuest, ToRunner } from './protocol';
+import { storeFor } from './store';
 
 /**
  * 페이스 바꾸기 서버: 링크로 들어온 사람의 버튼을 러너에게 전하고, 친구 목록을 보관한다.
@@ -17,6 +18,7 @@ import type { FriendInfo, FriendMove, FriendStatus, GuestMsg, MeInfo, RunnerMsg,
  * GET    /live/:code                인스타 등에 올리는 링크 (웹 페이지, 주소가 안 바뀜)
  * GET    /api/live/:code?v=ID&name= 링크로 들어온 사람의 WebSocket. v = 브라우저가 만든 무작위 값
  * GET    /add/:code/:invite         친구 링크. QR에도 이 주소가 들어간다 (웹 페이지)
+ * GET    /get                       앱 받기. 폰에 맞는 스토어로 보낸다 (출시 전엔 안내 화면)
  * 아래는 전부 Authorization: Bearer <코드>.<비밀 키>
  * PUT    /api/me                    {name} 등록 또는 이름 바꾸기
  * GET    /api/me                    내 정보와 친구 목록
@@ -73,6 +75,10 @@ export default {
     const room = (code: string) => env.ROOMS.get(env.ROOMS.idFromName(code));
 
     if (path === '/') return new Response('미친런닝 친구 서버', { headers: { 'content-type': 'text/plain; charset=utf-8' } });
+    if (path === '/get') {
+      const store = storeFor(req.headers.get('user-agent') ?? '');
+      return store ? new Response(null, { status: 302, headers: { location: store, 'cache-control': 'no-store' } }) : html(getPage(), 200);
+    }
     const live = path.match(new RegExp(`^/live/(${CODE})$`));
     if (live) {
       const who = await room(live[1]!).card();

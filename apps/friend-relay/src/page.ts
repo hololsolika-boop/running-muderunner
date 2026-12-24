@@ -1,3 +1,5 @@
+import { STORE } from './store';
+
 /**
  * 페이스 바꾸기 페이지. 인스타 프로필·스토리·카톡 링크로 들어온다. 앱도 로그인도 없이 첫 화면에서 바로 누른다.
  * 외부 파일(폰트·스크립트·이미지)을 하나도 안 부르고, 서버에서 온 글은 textContent로만, 이름은 escape해서 넣는다.
@@ -49,12 +51,15 @@ export function livePage(code: string, name: string | null): string {
   button:focus-visible, input:focus-visible, a:focus-visible { outline:3px solid var(--ink); outline-offset:2px; }
   label { display:flex; align-items:center; gap:10px; color:var(--mut); font-size:14px; }
   input { font:inherit; font-size:16px; flex:1; min-width:0; padding:10px 12px; border-radius:12px; border:1px solid var(--line); background:#000; color:var(--ink); }
-  #feed { list-style:none; padding:0; margin:0; display:flex; flex-direction:column; gap:8px; }
+  #feed { list-style:none; padding:0; margin:12px 0 0; display:flex; flex-direction:column; gap:8px; }
   #feed li { background:var(--card); border-radius:14px; padding:10px 12px; font-size:15px; }
   .dot { display:inline-block; width:9px; height:9px; border-radius:9px; background:var(--mut); margin-right:6px; vertical-align:middle; }
   .dot.on { background:var(--ok); }
   #off { min-height:64vh; justify-content:center; text-align:center; }
   #off .e { font-size:64px; }
+  .get { display:block; margin-top:20px; padding:16px; border-radius:20px; background:var(--acc); color:#111; text-align:center; text-decoration:none; }
+  .get b { display:block; font-size:20px; }
+  .get small { font-size:14px; }
   footer { margin-top:24px; text-align:center; color:var(--mut); font-size:14px; }
   footer a { color:var(--ink); }
   footer b { color:var(--ink); letter-spacing:.06em; user-select:all; -webkit-user-select:all; }
@@ -96,8 +101,9 @@ ${name === null ? `  <section id="off"><h1>없는 링크예요</h1><p class="mut
     <p class="mut" id="why"></p>
     <label>내 이름<input id="name" maxlength="8" autocomplete="nickname" placeholder="안 쓰면 익명"></label>
     <p class="mut">누르면 러너 이어폰에서 코치가 이름을 불러요. 한 번 바뀌면 1분 동안은 아무도 못 바꿔요.</p>
-    <ul id="feed"></ul>
   </section>
+  <a class="get" href="/get" target="_blank" rel="noopener"><b>나도 당해 보기</b><small>미친런닝 앱 받기</small></a>
+  <ul id="feed"></ul>
   <footer>미친런닝 앱이 있으면 <a href="mirun://add/${code}">친구 추가</a> · 코드 <b>${code}</b></footer>
 <script>
 (function () {
@@ -242,7 +248,7 @@ export function addPage(code: string, invite: string, name: string | null): stri
   a.btn, button { display:block; width:100%; font:inherit; font-size:17px; font-weight:700; text-align:center; text-decoration:none; border:0; border-radius:16px; padding:17px; color:#f5f5f5; background:#1d1d1f; cursor:pointer; }
   a.go { background:#ff5a1f; color:#111; font-size:19px; }
   a:focus-visible, button:focus-visible { outline:3px solid #f5f5f5; outline-offset:2px; }
-  .live { margin-top:20px; text-align:center; }
+  .live { margin-top:20px; text-align:center; line-height:2.2; }
   .live a { color:#f5f5f5; }
 </style>
 </head>
@@ -254,7 +260,7 @@ ${name === null ? `  <h1>없는 링크예요</h1><p>링크를 새로 만들었�
   <a class="btn go" href="mirun://add/${code}?t=${invite}">앱에서 친구 하기</a>
   <button id="copy">링크 복사</button>
   <p id="said" aria-live="polite">앱이 안 열리면 링크를 복사한 뒤, 앱 친구 탭에서 ‘링크 붙여넣기’를 누르세요.</p>
-  <p class="live">앱이 없으면 <a href="/live/${code}">${who}님 페이스 바꾸러 가기</a></p>
+  <p class="live">앱이 없으면 <a href="/live/${code}">${who}님 페이스 바꾸러 가기</a><br><a href="/get">미친런닝 앱 받기</a></p>
 <script>
 document.getElementById('copy').onclick = function () {
   var url = location.origin + '/add/${code}/${invite}', said = document.getElementById('said');
@@ -265,6 +271,37 @@ document.getElementById('copy').onclick = function () {
 };
 </script>
 `}</main>
+</body>
+</html>`;
+}
+
+/** 앱 받기. 스토어 주소가 있으면 고르게 하고, 아직 없으면 곧 나온다고 알린다 */
+export function getPage(store = STORE): string {
+  const links = [store.ios && `<a href="${esc(store.ios)}">아이폰</a>`, store.android && `<a href="${esc(store.android)}">안드로이드</a>`].filter(Boolean).join('\n  ');
+  return `<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111111">
+<title>앱 받기 · 미친런닝</title>
+<style>
+  * { box-sizing:border-box; }
+  body { margin:0; background:#111; color:#f5f5f5; font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif; word-break:keep-all; }
+  main { max-width:420px; min-height:100vh; min-height:100dvh; margin:0 auto; padding:24px 20px; display:flex; flex-direction:column; justify-content:center; gap:12px; text-align:center; }
+  h1 { font-size:30px; line-height:1.25; margin:0; letter-spacing:-0.02em; }
+  p { color:#a3a3a8; font-size:16px; line-height:1.5; margin:0; }
+  a { display:block; background:#ff5a1f; color:#111; font-size:19px; font-weight:700; text-decoration:none; border-radius:16px; padding:17px; }
+  a:focus-visible { outline:3px solid #f5f5f5; outline-offset:2px; }
+</style>
+</head>
+<body>
+<main>
+  ${links ? `<h1>이제 네 차례야</h1>
+  <p>뛰는 동안 친구들이 네 페이스를 바꿀 수 있어요.</p>
+  ${links}` : `<h1>곧 나와요</h1>
+  <p>미친런닝은 아직 출시 준비 중이에요. 나오면 이 링크에서 바로 받을 수 있어요.</p>`}
+</main>
 </body>
 </html>`;
 }
