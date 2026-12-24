@@ -2,7 +2,7 @@ import { formatDuration, formatPace, GEAR_INFO, hillPace, type Effort, type RunR
 import { useKeepAwake } from 'expo-keep-awake';
 import { Redirect, router } from 'expo-router';
 import { useEffect, useState, useSyncExternalStore } from 'react';
-import { Pressable, Share, StyleSheet, View } from 'react-native';
+import { Alert, Pressable, Share, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { RouteMap } from '@/components/route-map';
@@ -103,6 +103,13 @@ function Live({ session }: { session: RunSession }) {
     if (!link) return;
     await Share.share({ message: `나 지금 뛰는 중. 멧돼지 풀어줄래? 🐗 버튼 누르면 내가 전력질주함 ${link}`, url: link }).catch(() => undefined);
   };
+  const toggleCrowd = () => {
+    if (!s.crowd) { session.openCrowd(); return; }
+    Alert.alert('인스타 링크를 닫을까요?', '들어온 사람에게 러닝이 끝난 걸로 보여요. 다시 열 수 있어요.', [
+      { text: '계속 열어 두기', style: 'cancel' },
+      { text: '닫기', onPress: () => session.closeCrowd() },
+    ]);
+  };
   const { currentPace: pace, paceBand: band, grade } = s.live;
   const off = pace != null && (pace < band.fast - seg.tolerance || pace > band.slow + seg.tolerance);
   const pct = Math.round(Math.abs(grade) * 100);
@@ -135,6 +142,13 @@ function Live({ session }: { session: RunSession }) {
               </Pressable>
             )}
           </View>
+        )}
+        {s.crowdAvailable && (
+          <Pressable accessibilityRole="button" onPress={toggleCrowd} style={[styles.chip, { borderColor: c.acc, alignSelf: 'flex-end', backgroundColor: s.crowd ? c.acc : undefined }]}>
+            <T w="bold" size={13} color={s.crowd ? c.onAcc : c.acc}>
+              {!s.crowd ? '📣 인스타 링크 열기' : s.crowd.online ? `📣 인스타에서 ${s.crowd.count}명 보는 중` : '📣 인스타 링크 연결 중'}
+            </T>
+          </Pressable>
         )}
         <View style={[styles.bar, { backgroundColor: c.card }]}>
           <View style={{ width: `${Math.round(s.live.segmentProgress * 100)}%`, backgroundColor: c.acc, borderRadius: 99 }} />

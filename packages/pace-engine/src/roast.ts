@@ -14,8 +14,11 @@ export const FRIEND_REFUSAL = {
   hr_high: '심박이 높아서 지금은 안 돼요. 친구 살려.',
   hard_cap: '오늘 빡센 구간은 이미 충분해요. 봐주기는 돼요.',
   limit: '이번 러닝에서 쓸 수 있는 횟수를 다 썼어요.',
-  too_soon: '너무 자주 눌렀어요. {s}초 뒤에 다시.',
+  too_soon: '방금 한 번 바뀌었어요. {s}초 뒤에 다시.',
   paused: '지금 잠깐 쉬는 중이에요.',
+  rest_gear: '지금은 쉬는 기어예요. 숨 좀 쉬게 해줘요.',
+  nudge_max: '이번 기어에선 여기까지가 한계예요. 다음 기어에서 또 바꿔요.',
+  gear_soon: '곧 기어가 바뀌어요. 바뀐 다음에 눌러요.',
 } as const;
 
 export function fill(tpl: string, v: Record<string, string | number>): string {

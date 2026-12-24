@@ -1,5 +1,5 @@
 import { getRandomBytes } from 'expo-crypto';
-import type { FriendMove } from '@mirun/pace-engine';
+import type { CrowdMove } from '@mirun/pace-engine';
 
 /**
  * 친구 조종 모드: 중계 서버(apps/friend-relay)에 러너로 붙는다.
@@ -7,6 +7,8 @@ import type { FriendMove } from '@mirun/pace-engine';
  *
  * 서버 주소는 빌드할 때 EXPO_PUBLIC_FRIEND_URL로 넣는다 (예: https://mirun-friend.<계정>.workers.dev).
  * 없으면 친구 조종 버튼을 숨긴다.
+ *
+ * 방은 두 종류: 러닝마다 새로 만드는 친구 방(/r/…)과, 인스타에 걸어 두는 안 바뀌는 구경꾼 방(/live/…, 투표로 하나만 온다).
  */
 export const FRIEND_URL = (process.env.EXPO_PUBLIC_FRIEND_URL ?? '').replace(/\/+$/, '');
 export const friendEnabled = () => /^https?:\/\//.test(FRIEND_URL);
@@ -24,6 +26,8 @@ export interface RunnerState {
   elapsedS: number;
   attack: string | null;
   mercy: string | null;
+  faster: string | null;
+  slower: string | null;
   attacksLeft: number;
   mercyLeft: number;
   waitS: number;
@@ -31,7 +35,7 @@ export interface RunnerState {
 }
 
 type Incoming =
-  | { t: 'press'; reqId: string; move: FriendMove; name: string }
+  | { t: 'press'; reqId: string; move: CrowdMove; name: string }
   | { t: 'friends'; count: number; names: string[] };
 
 export interface FriendRoomInfo {
@@ -47,9 +51,22 @@ function randomId(len: number): string {
   return Array.from(bytes, (b) => ALPHABET[b % ALPHABET.length]).join('');
 }
 
+/** 인스타에 걸어 두는 내 링크. key가 있어야 러너로 붙을 수 있어서 이 폰에만 저장한다 */
+export interface CrowdLink { room: string; key: string }
+
+export const crowdUrl = (link: CrowdLink) => `${FRIEND_URL}/live/${link.room}`;
+
+/** 새 링크를 만들고 서버에 내 것으로 등록한다. 등록 안 된 링크를 올리면 남이 가로챌 수 있어서, 실패하면 링크를 안 준다 */
+export async function createCrowdLink(): Promise<CrowdLink> {
+  const link = { room: randomId(12), key: randomId(32) };
+  const res = await fetch(`${FRIEND_URL}/api/rooms/${link.room}/claim`, { method: 'POST', body: link.key });
+  if (!res.ok) throw new Error(`서버가 링크를 못 만들었어요 (${res.status})`);
+  return link;
+}
+
 export class FriendRoom {
-  readonly room = randomId(10);
-  private readonly key = randomId(32);
+  private readonly room: string;
+  private readonly key: string;
   private ws: WebSocket | null = null;
   private retry = 0;
   private closed = false;
@@ -59,10 +76,13 @@ export class FriendRoom {
   info: FriendRoomInfo;
 
   constructor(
-    private onPress: (move: FriendMove, name: string) => { ok: boolean; text: string },
+    private onPress: (move: CrowdMove, name: string) => { ok: boolean; text: string },
     private onChange: () => void,
+    private crowd?: CrowdLink,
   ) {
-    this.info = { link: `${FRIEND_URL}/r/${this.room}`, online: false, count: 0, names: [] };
+    this.room = crowd?.room ?? randomId(10);
+    this.key = crowd?.key ?? randomId(32);
+    this.info = { link: crowd ? crowdUrl(crowd) : `${FRIEND_URL}/r/${this.room}`, online: false, count: 0, names: [] };
   }
 
   open(): void {
@@ -93,7 +113,7 @@ export class FriendRoom {
 
   private connect() {
     if (this.closed) return;
-    const url = `${FRIEND_URL.replace(/^http/, 'ws')}/api/rooms/${this.room}/runner?key=${this.key}`;
+    const url = `${FRIEND_URL.replace(/^http/, 'ws')}/api/rooms/${this.room}/runner?key=${this.key}${this.crowd ? '&mode=crowd' : ''}`;
     const ws = new WebSocket(url);
     this.ws = ws;
     ws.onopen = () => {

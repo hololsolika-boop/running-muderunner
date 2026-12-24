@@ -9,7 +9,7 @@ const BASE = `127.0.0.1:${PORT}`;
 let dev;
 
 before(async () => {
-  dev = spawn('npx', ['wrangler', 'dev', '--port', String(PORT), '--ip', '127.0.0.1', '--persist-to', `/tmp/mirun-relay-${PORT}`], { cwd: new URL('..', import.meta.url).pathname, stdio: ['ignore', 'pipe', 'pipe'], detached: true, env: { ...process.env, WRANGLER_SEND_METRICS: 'false' } });
+  dev = spawn('npx', ['wrangler', 'dev', '--port', String(PORT), '--ip', '127.0.0.1', '--var', 'VOTE_MS:3000', '--persist-to', `/tmp/mirun-relay-${PORT}`], { cwd: new URL('..', import.meta.url).pathname, stdio: ['ignore', 'pipe', 'pipe'], detached: true, env: { ...process.env, WRANGLER_SEND_METRICS: 'false' } });
   await new Promise((ok, fail) => {
     const timer = setTimeout(() => fail(new Error('wrangler dev가 안 뜸')), 60_000);
     const on = (b) => { if (String(b).includes('Ready on')) { clearTimeout(timer); ok(); } };
@@ -109,4 +109,72 @@ test('러너 상태가 친구에게 가고, 친구 버튼이 러너에게 가고
   again.send({ t: 'end' });
   await a.next((m) => m.t === 'end');
   for (const c of [a, b, again]) c.ws.close();
+});
+
+const sleep = (ms) => new Promise((ok) => setTimeout(ok, ms));
+const refused = (path) => new Promise((ok) => { const w = new WebSocket(`ws://${BASE}${path}`); w.onopen = () => { w.close(); ok(false); }; w.onerror = () => ok(true); });
+
+test('인스타 링크: 투표로 하나만 러너에게 가고, 끝나면 달린 내용이 남지 않는다', async () => {
+  const room = `c${Date.now().toString(36)}`.slice(0, 12);
+  const key = 'crowd-key-1234567890';
+  const claim = (k) => fetch(`http://${BASE}/api/rooms/${room}/claim`, { method: 'POST', body: k });
+
+  // 등록 전엔 못 들어가고, 등록하면 다른 사람이 못 가져간다
+  assert.equal(await refused(`/api/rooms/${room}/crowd?v=voter0000000a`), true);
+  assert.equal((await claim(key)).status, 200);
+  assert.equal((await claim(key)).status, 200);
+  assert.equal((await claim('someone-else-1234567890')).status, 403);
+  assert.equal(await refused(`/api/rooms/${room}/runner?mode=crowd&key=someone-else-1234567890`), true);
+  // 투표 방 주소로 친구 모드에 들어가 투표를 건너뛸 수 없다
+  assert.equal(await refused(`/api/rooms/${room}/friend?name=a`), true);
+  const page = await fetch(`http://${BASE}/live/${room}`);
+  assert.match(await page.text(), /페이스 조종하기/);
+
+  // 안 뛸 때 들어온 구경꾼
+  const [a, b, c] = ['a', 'b', 'c'].map((x) => client(`/api/rooms/${room}/crowd?v=voter0000000${x}`));
+  await Promise.all([a, b, c].map((x) => x.opened));
+  const idle = await a.next((m) => m.t === 'live');
+  assert.equal(idle.state, null);
+  assert.equal(idle.online, false);
+
+  const runner = client(`/api/rooms/${room}/runner?mode=crowd&key=${key}`);
+  await runner.opened;
+  const live = { ...state, faster: null, slower: null, attack: '심박이 높아요' };
+  runner.send({ t: 'state', state: live });
+  await a.next((m) => m.t === 'live' && m.online && m.state?.runner === '지훈');
+  assert.equal((await runner.next((m) => m.t === 'friends' && m.count === 3)).names.length, 0);
+
+  // 막힌 것은 이유가 돌아오고, 마음을 바꾸면 표가 옮겨 간다
+  a.send({ t: 'vote', move: 'boar' });
+  assert.equal((await a.next((m) => m.t === 'no')).text, '심박이 높아요');
+  await sleep(600);
+  a.send({ t: 'vote', move: 'faster' });
+  await a.next((m) => m.t === 'live' && m.mine === 'faster');
+  await sleep(600);
+  a.send({ t: 'vote', move: 'slower' });
+  b.send({ t: 'vote', move: 'slower' });
+  c.send({ t: 'vote', move: 'faster' });
+  // 같은 사람이 창을 하나 더 열어도 한 표
+  const a2 = client(`/api/rooms/${room}/crowd?v=voter0000000a`);
+  await a2.opened;
+  a2.send({ t: 'vote', move: 'slower' });
+  await sleep(300);
+  runner.send({ t: 'state', state: { ...live, elapsedS: 401 } });
+  const tally = await b.next((m) => m.t === 'live' && m.state?.elapsedS === 401);
+  assert.deepEqual(tally.round.counts, { slower: 2, faster: 1 });
+  assert.equal(tally.mine, 'slower');
+
+  await sleep(tally.round.leftMs + 100);
+  runner.send({ t: 'state', state: { ...live, elapsedS: 421 } });
+  const press = await runner.next((m) => m.t === 'press');
+  assert.equal(press.move, 'slower');
+  assert.equal(press.name, '구경꾼 2명');
+  runner.send({ t: 'result', reqId: press.reqId, ok: true, text: '구경꾼 2명의 선택!' });
+  const done = await c.next((m) => m.t === 'decided');
+  assert.deepEqual([done.move, done.votes, done.total, done.ok], ['slower', 2, 3, true]);
+
+  runner.send({ t: 'end' });
+  const end = await c.next((m) => m.t === 'live' && m.ended);
+  assert.equal(end.state, null);
+  for (const x of [a, a2, b, c, runner]) x.ws.close();
 });

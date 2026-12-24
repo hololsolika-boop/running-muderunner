@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { markDeleted, markDirty } from './cloud/sync';
+import type { CrowdLink } from './friend';
 import type { Profile, RunRecord, RunReport, SessionType, Voice } from '@mirun/pace-engine';
 
 /** GPS 한 점. 2단계(트랙 모양 인스타 스티커)에서 그대로 쓴다 */
@@ -54,6 +55,10 @@ export interface Settings {
   beats: boolean;
   /** 친구 조종 모드에서 친구 화면에 보일 내 이름 */
   nickname: string;
+  /** 인스타에 걸어 두는 내 구경꾼 링크 (안 만들었으면 없음) */
+  crowd?: CrowdLink;
+  /** 룰렛을 시작하면 인스타 링크를 저절로 열지. 끄면 러닝 화면에서 직접 연다 */
+  crowdAuto: boolean;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -68,6 +73,7 @@ export const DEFAULT_SETTINGS: Settings = {
   // 자기 음악 들으면서 뛰는 사람이 많아서 기본은 끔 (나 탭에서 켬)
   beats: false,
   nickname: '',
+  crowdAuto: false,
 };
 
 const K_SETTINGS = 'mirun:settings:v1';

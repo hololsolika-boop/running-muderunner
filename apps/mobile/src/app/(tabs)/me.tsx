@@ -1,5 +1,6 @@
 import type { Cue, Goal, Level, Voice } from '@mirun/pace-engine';
 import type * as Speech from 'expo-speech';
+import { router } from 'expo-router';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, Switch, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -118,6 +119,11 @@ export default function Me() {
             style={[styles.input, { color: c.ink, borderColor: c.line }]}
           />
           <Muted>친구가 눌러도 워밍업·빠른 구간·심박이 높을 땐 안 먹혀요. 공격은 러닝당 3번, 봐주기는 2번까지예요.</Muted>
+        </Section>}
+
+        {!!FRIEND_URL && <Section title="인스타 링크로 페이스 맡기기">
+          <Muted>인스타 프로필이나 스토리에 링크를 걸면, 들어온 사람들이 투표로 내 페이스를 바꿔요. 친구 링크와 달리 주소가 안 바뀌어요.</Muted>
+          <Button title={settings.crowd ? '내 링크 보기' : '내 링크 만들기'} onPress={() => router.push('/insta-link')} />
         </Section>}
 
         {voices.length > 1 && (
