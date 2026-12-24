@@ -41,7 +41,7 @@ export default function InviteScreen() {
     <SafeAreaView edges={['bottom']} style={{ flex: 1, backgroundColor: c.bg }}>
       <ScrollView contentContainerStyle={styles.wrap}>
         <Card style={{ gap: 10 }}>
-          <T w="bold" size={17}>내 링크</T>
+          <T w="bold" size={17}>페이스 바꾸기 링크</T>
           <T selectable>{url.replace(/^https?:\/\//, '')}</T>
           <Button kind="go" title="링크 보내기" onPress={share} disabled={busy} />
           <Button style={{ backgroundColor: c.bg }} title="링크 복사" onPress={copy} disabled={busy} />

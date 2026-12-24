@@ -1,7 +1,7 @@
 import { DurableObject } from 'cloudflare:workers';
 
-import { livePage } from './page';
-import type { FriendInfo, FriendMove, FriendStatus, GuestMsg, MeInfo, RunnerMsg, RunnerState, ToGuest, ToRunner } from './protocol';
+import { addPage, livePage } from './page';
+import type { FriendInfo, FriendMove, FriendStatus, GuestMsg, MeInfo, RunnerMsg, RunnerState, Suggestion, ToGuest, ToRunner } from './protocol';
 
 /**
  * 페이스 바꾸기 서버: 링크로 들어온 사람의 버튼을 러너에게 전하고, 친구 목록을 보관한다.
@@ -16,12 +16,18 @@ import type { FriendInfo, FriendMove, FriendStatus, GuestMsg, MeInfo, RunnerMsg,
  *
  * GET    /live/:code                인스타 등에 올리는 링크 (웹 페이지, 주소가 안 바뀜)
  * GET    /api/live/:code?v=ID&name= 링크로 들어온 사람의 WebSocket. v = 브라우저가 만든 무작위 값
+ * GET    /add/:code/:invite         친구 링크. QR에도 이 주소가 들어간다 (웹 페이지)
  * 아래는 전부 Authorization: Bearer <코드>.<비밀 키>
  * PUT    /api/me                    {name} 등록 또는 이름 바꾸기
  * GET    /api/me                    내 정보와 친구 목록
  * DELETE /api/me                    전부 지우기
- * POST   /api/friends/:code         친구 신청. 상대가 이미 신청했으면 바로 친구
+ * PUT    /api/me/suggest            {on} 친구의 친구에게 나를 추천할지
+ * POST   /api/me/invite             친구 링크를 새로 만든다. 예전 링크와 QR로는 바로 친구가 못 된다
+ * GET    /api/friends/:code         이름과 지금 사이 (친구 링크를 열었을 때 확인용)
+ * POST   /api/friends/:code         {invite?} 친구 신청. 친구 링크로 왔거나 상대가 이미 신청했으면 바로 친구
  * DELETE /api/friends/:code         거절·취소·끊기. 그 사람이 다시 신청해도 나에겐 안 보인다 (내가 신청하면 풀림)
+ * GET    /api/suggest               친구의 친구, 같이 아는 친구가 많은 순
+ * DELETE /api/suggest/:code         추천에서 숨기기
  * 아래 둘은 WebSocket이라 ?me=<코드>&key=<비밀 키>
  * GET    /api/run?run=ID            러너
  * GET    /api/watch/:code           앱에서 들어온 사람 (이름이 확인됨)
@@ -33,17 +39,31 @@ export interface Env {
 const CODE = '[a-z2-9]{8}';
 const CODE_RE = new RegExp(`^${CODE}$`);
 const KEY_RE = /^[a-z0-9]{32,64}$/;
-const MAX_FRIENDS = 50;
+const INVITE = '[a-f0-9]{12}';
+const MAX_FRIENDS = 200;
 /** 코드가 공개돼 있어서, 모르는 사람의 신청이 친구 자리를 채우지 못하게 따로 센다 */
 const MAX_PENDING = 30;
 const MAX_GUESTS = 300;
 const MAX_REFUSED = 300;
+/** 추천을 만들 때 살펴볼 친구 수와 보여 줄 사람 수 */
+const SUGGEST_FROM = 50;
+const MAX_SUGGEST = 10;
 const PRESS_GAP_MS = 2000;
 /** '끝내기' 없이 사라진 러닝(앱 꺼짐)은 이만큼 뒤에 끝난 걸로 본다 */
 const STALE_MS = 10 * 60_000;
 const MOVES: FriendMove[] = ['boar', 'police', 'mercy', 'faster', 'slower'];
 
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
+const html = (body: string, status: number) => new Response(body, {
+  status,
+  headers: {
+    'content-type': 'text/html; charset=utf-8',
+    'cache-control': 'no-store',
+    'content-security-policy': "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; img-src data:",
+    'x-content-type-options': 'nosniff',
+    'referrer-policy': 'no-referrer',
+  },
+});
 const fail = (status: number, error: string) => json({ error }, status);
 
 export default {
@@ -56,16 +76,12 @@ export default {
     const live = path.match(new RegExp(`^/live/(${CODE})$`));
     if (live) {
       const who = await room(live[1]!).card();
-      return new Response(livePage(live[1]!, who), {
-        status: who === null ? 404 : 200,
-        headers: {
-          'content-type': 'text/html; charset=utf-8',
-          'cache-control': 'no-store',
-          'content-security-policy': "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; img-src data:",
-          'x-content-type-options': 'nosniff',
-          'referrer-policy': 'no-referrer',
-        },
-      });
+      return html(livePage(live[1]!, who), who === null ? 404 : 200);
+    }
+    const add = path.match(new RegExp(`^/add/(${CODE})/(${INVITE})$`));
+    if (add) {
+      const who = await room(add[1]!).card();
+      return html(addPage(add[1]!, add[2]!, who), who === null ? 404 : 200);
     }
     if (!path.startsWith('/api/')) return new Response('not found', { status: 404 });
 
@@ -98,11 +114,24 @@ export default {
         const p = await room(f.code).peek(code);
         return { code: f.code, status: f.status, name: p?.name ?? f.name, running: f.status === 'ok' && !!p?.running };
       }));
-      return json({ code, name: mine, friends } satisfies MeInfo);
+      return json({ code, name: mine, friends, ...(await me.sharing()) } satisfies MeInfo);
     }
     if (path === '/api/me' && req.method === 'DELETE') {
       await Promise.all((await me.friendRows()).map((f) => room(f.code).forget(code)));
       await me.wipe();
+      return json({ ok: true });
+    }
+
+    if (path === '/api/me/suggest' && req.method === 'PUT') {
+      await me.setSuggest((await body(req)).on === true);
+      return json({ ok: true });
+    }
+    if (path === '/api/me/invite' && req.method === 'POST') return json({ invite: await me.newInvite() });
+
+    if (path === '/api/suggest' && req.method === 'GET') return json({ people: await suggest(env, code) });
+    const hide = path.match(new RegExp(`^/api/suggest/(${CODE})$`));
+    if (hide && req.method === 'DELETE') {
+      await me.skip(hide[1]!);
       return json({ ok: true });
     }
 
@@ -113,13 +142,15 @@ export default {
         await Promise.all([me.refuse(other), room(other).forget(code)]);
         return json({ ok: true });
       }
-      if (req.method !== 'POST') return fail(405, 'POST or DELETE');
-      if (other === code) return fail(400, '내 코드예요. 친구 코드를 넣어 주세요.');
+      if (req.method !== 'POST' && req.method !== 'GET') return fail(405, 'GET, POST or DELETE');
+      if (other === code) return fail(400, '내 링크예요. 친구 링크나 코드를 넣어 주세요.');
       const name = await room(other).card();
-      if (name === null) return fail(404, '없는 친구 코드예요.');
+      if (name === null) return fail(404, '없는 친구예요. 링크를 다시 받아 주세요.');
+      if (req.method === 'GET') return json({ name, status: (await me.friendRows()).find((f) => f.code === other)?.status ?? null });
+      const invite = str((await body(req)).invite, 20);
       const mineNow = await me.outgoing(other, name);
       if (mineNow === 'full') return fail(409, `친구는 ${MAX_FRIENDS}명까지예요.`);
-      const theirs = await room(other).incoming(code, mine);
+      const theirs = await room(other).incoming(code, mine, invite);
       if (theirs === 'full') { await me.forget(other); return fail(409, '상대방의 친구 목록이 꽉 찼어요.'); }
       if (theirs === 'ok') await me.accepted(other);
       return json({ status: theirs === 'ok' ? 'ok' : 'sent', name });
@@ -131,6 +162,20 @@ export default {
     return fail(404, 'not found');
   },
 } satisfies ExportedHandler<Env>;
+
+/** 내 친구들의 친구 중에서, 아직 나와 아무 사이도 아니고 추천을 꺼 두지 않은 사람 */
+async function suggest(env: Env, code: string): Promise<Suggestion[]> {
+  const room = (c: string) => env.ROOMS.get(env.ROOMS.idFromName(c));
+  const [rows, skipped] = await Promise.all([room(code).friendRows(), room(code).skipped()]);
+  const known = new Set([code, ...rows.map((f) => f.code), ...skipped]);
+  const lists = await Promise.all(rows.filter((f) => f.status === 'ok').slice(0, SUGGEST_FROM).map((f) => room(f.code).friendsFor(code)));
+  const via = new Map<string, string[]>();
+  for (const l of lists) for (const c of l?.codes ?? []) if (!known.has(c)) via.set(c, [...(via.get(c) ?? []), l!.name]);
+  // 추천을 꺼 둔 사람이 섞여 있을 수 있어 넉넉히 물어본다
+  const top = [...via].sort((a, b) => b[1].length - a[1].length).slice(0, MAX_SUGGEST * 3);
+  const names = await Promise.all(top.map(([c]) => room(c).suggestable(code)));
+  return top.flatMap(([c, v], i) => (names[i] ? [{ code: c, name: names[i]!, via: v.slice(0, 2), mutual: v.length }] : [])).slice(0, MAX_SUGGEST);
+}
 
 /** 확인이 끝난 사람만 러너 방으로 넘긴다. 밖에서 같은 이름의 헤더를 넣어도 덮어쓴다 */
 function join(room: DurableObjectStub<Room>, req: Request, id: string, name: string): Promise<Response> {
@@ -178,6 +223,45 @@ export class Room extends DurableObject<Env> {
     return { name, running: f.status === 'ok' && (await this.liveState()) !== null };
   }
 
+  /** 친구 링크 값과 추천 설정 */
+  async sharing(): Promise<{ invite: string; suggest: boolean }> {
+    return { invite: (await this.kv.get<string>('invite')) ?? await this.newInvite(), suggest: (await this.kv.get<boolean>('suggest')) ?? true };
+  }
+
+  async newInvite(): Promise<string> {
+    const invite = hex(crypto.getRandomValues(new Uint8Array(6)));
+    await this.kv.put('invite', invite);
+    return invite;
+  }
+
+  async setSuggest(on: boolean): Promise<void> {
+    await this.kv.put('suggest', on);
+  }
+
+  /** 내 친구에게만 내 친구들을 알려 준다 (추천용) */
+  async friendsFor(by: string): Promise<{ name: string; codes: string[] } | null> {
+    const [name, all] = [await this.card(), await this.friends()];
+    if (name === null || all[by]?.status !== 'ok') return null;
+    return { name, codes: Object.keys(all).filter((c) => all[c]!.status === 'ok') };
+  }
+
+  /** by에게 추천해도 되면 이름 */
+  async suggestable(by: string): Promise<string | null> {
+    if ((await this.kv.get<boolean>('suggest')) === false) return null;
+    if (((await this.kv.get<string[]>('refused')) ?? []).includes(by)) return null;
+    return this.card();
+  }
+
+  async skip(code: string): Promise<void> {
+    const old = ((await this.kv.get<string[]>('skipped')) ?? []).filter((c) => c !== code);
+    await this.kv.put('skipped', [...old, code].slice(-MAX_REFUSED));
+  }
+
+  /** 추천에서 빼야 하는 사람: 숨겼거나, 거절했거나, 친구를 끊었거나 */
+  async skipped(): Promise<string[]> {
+    return [...((await this.kv.get<string[]>('skipped')) ?? []), ...((await this.kv.get<string[]>('refused')) ?? [])];
+  }
+
   async outgoing(code: string, name: string): Promise<'ok' | 'sent' | 'full'> {
     const all = await this.friends();
     if (all[code]?.status === 'ok') return 'ok';
@@ -189,7 +273,8 @@ export class Room extends DurableObject<Env> {
     return 'sent';
   }
 
-  async incoming(code: string, name: string): Promise<'ok' | 'got' | 'full'> {
+  /** invite = 친구 링크에 들어 있던 값. 맞으면 링크를 준 게 수락이므로 바로 친구 */
+  async incoming(code: string, name: string, invite = ''): Promise<'ok' | 'got' | 'full'> {
     const all = await this.friends();
     const f = all[code];
     if (f && f.status !== 'got') {
@@ -198,6 +283,11 @@ export class Room extends DurableObject<Env> {
     }
     // 거절한 사람이 또 신청하면 조용히 무시한다 (거절당했다는 것도 알리지 않는다)
     if (((await this.kv.get<string[]>('refused')) ?? []).includes(code)) return 'got';
+    if (invite && invite === (await this.kv.get<string>('invite'))) {
+      if (Object.values(all).filter((x) => x.status === 'ok').length >= MAX_FRIENDS) return 'full';
+      await this.saveFriend(code, { name, status: 'ok' });
+      return 'ok';
+    }
     if (!f && Object.values(all).filter((x) => x.status === 'got').length >= MAX_PENDING) return 'full';
     await this.saveFriend(code, { name, status: 'got' });
     return 'got';
@@ -421,5 +511,9 @@ function sanitizeState(s: RunnerState): RunnerState {
 
 async function sha256(s: string): Promise<string> {
   const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
-  return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
+  return hex(new Uint8Array(buf));
+}
+
+function hex(bytes: Uint8Array): string {
+  return [...bytes].map((b) => b.toString(16).padStart(2, '0')).join('');
 }

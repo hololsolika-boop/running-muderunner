@@ -20,7 +20,17 @@ export interface FriendInfo {
   status: 'sent' | 'got' | 'ok';
   running: boolean;
 }
-export interface MeInfo { code: string; name: string; friends: FriendInfo[] }
+export interface MeInfo {
+  code: string;
+  name: string;
+  friends: FriendInfo[];
+  /** 내 친구 링크·QR에 들어가는 값. 이걸 가져온 사람은 수락 없이 바로 친구 */
+  invite: string;
+  /** 친구의 친구에게 나를 추천할지 */
+  suggest: boolean;
+}
+/** 친구의 친구 */
+export interface Suggestion { code: string; name: string; via: string[]; mutual: number }
 
 export interface RunnerState {
   status: 'running' | 'paused' | 'finished';
@@ -60,10 +70,19 @@ const randomId = (len: number) => Array.from(getRandomBytes(len), (b) => ALPHABE
 /** 누구나 들어와서 내 페이스를 바꾸는 링크. 주소가 안 바뀐다 */
 export const liveUrl = (code: string) => `${FRIEND_URL}/live/${code}`;
 
-/** 붙여넣은 링크나 코드에서 코드만 꺼낸다 */
-export function parseCode(text: string): string | null {
+/** 친구 링크. QR에도 이 주소가 들어간다. 연 사람은 수락 없이 바로 친구가 된다 */
+export const addUrl = (code: string, invite: string) => `${FRIEND_URL}/add/${code}/${invite}`;
+
+/** 친구로 추가할 사람. invite가 있으면 바로 친구, 없으면 신청 */
+export interface FriendLink { code: string; invite?: string }
+
+/** QR, 붙여넣은 글(카톡 메시지째로도), 직접 쓴 코드에서 친구를 찾는다 */
+export function parseFriendLink(text: string): FriendLink | null {
   const s = text.trim().toLowerCase();
-  return s.match(/\/live\/([a-z2-9]{8})(?![a-z0-9])/)?.[1] ?? s.replace(/[\s-]/g, '').match(/^[a-z2-9]{8}$/)?.[0] ?? null;
+  const add = s.match(/\/add\/([a-z2-9]{8})(?:\/|\?t=)([a-f0-9]{12})(?![a-z0-9])/);
+  if (add) return { code: add[1]!, invite: add[2]! };
+  const code = s.match(/\/(?:live|add)\/([a-z2-9]{8})(?![a-z0-9])/)?.[1] ?? s.replace(/[\s-]/g, '').match(/^[a-z2-9]{8}$/)?.[0];
+  return code ? { code } : null;
 }
 
 class ApiError extends Error {
@@ -99,7 +118,12 @@ export async function register(name: string): Promise<FriendId> {
 export const rename = (id: FriendId, name: string) => call(id, 'PUT', '/me', { name });
 export const loadMe = (id: FriendId) => call<MeInfo>(id, 'GET', '/me');
 export const deleteMe = (id: FriendId) => call(id, 'DELETE', '/me');
-export const addFriend = (id: FriendId, code: string) => call<{ status: 'ok' | 'sent'; name: string }>(id, 'POST', `/friends/${code}`);
+export const addFriend = (id: FriendId, to: FriendLink) => call<{ status: 'ok' | 'sent'; name: string }>(id, 'POST', `/friends/${to.code}`, { invite: to.invite });
+export const lookUp = (id: FriendId, code: string) => call<{ name: string; status: FriendInfo['status'] | null }>(id, 'GET', `/friends/${code}`);
+export const loadSuggestions = async (id: FriendId) => (await call<{ people: Suggestion[] }>(id, 'GET', '/suggest')).people;
+export const hideSuggestion = (id: FriendId, code: string) => call(id, 'DELETE', `/suggest/${code}`);
+export const setSuggest = (id: FriendId, on: boolean) => call(id, 'PUT', '/me/suggest', { on });
+export const newInvite = (id: FriendId) => call<{ invite: string }>(id, 'POST', '/me/invite');
 export const removeFriend = (id: FriendId, code: string) => call(id, 'DELETE', `/friends/${code}`);
 
 // ── 러닝 중 연결

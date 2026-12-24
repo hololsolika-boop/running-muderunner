@@ -29,7 +29,8 @@ export default function RootLayout() {
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="run" options={{ presentation: 'fullScreenModal', gestureEnabled: false }} />
         <Stack.Screen name="history/[id]" options={{ headerShown: true, title: '기록', headerBackTitle: '뒤로' }} />
-        <Stack.Screen name="invite" options={{ headerShown: true, title: '내 링크', headerBackTitle: '뒤로' }} />
+        <Stack.Screen name="invite" options={{ headerShown: true, title: '페이스 바꾸기 링크', headerBackTitle: '뒤로' }} />
+        <Stack.Screen name="qr" options={{ headerShown: true, title: 'QR로 친구 추가', headerBackTitle: '뒤로' }} />
         <Stack.Screen name="control/[code]" options={{ headerShown: true, title: '페이스 바꾸기', headerBackTitle: '뒤로' }} />
         <Stack.Screen name="sticker/[id]" options={{ headerShown: true, title: '인스타 스티커', headerBackTitle: '뒤로' }} />
       </Stack>

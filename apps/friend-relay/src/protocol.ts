@@ -15,7 +15,25 @@ export interface FriendInfo {
   running: boolean;
 }
 
-export interface MeInfo { code: string; name: string; friends: FriendInfo[] }
+export interface MeInfo {
+  code: string;
+  name: string;
+  friends: FriendInfo[];
+  /** 내 친구 링크·QR에 들어가는 값. 이걸 가져온 사람은 수락 없이 바로 친구 */
+  invite: string;
+  /** 친구의 친구에게 나를 추천할지 */
+  suggest: boolean;
+}
+
+/** 친구의 친구 */
+export interface Suggestion {
+  code: string;
+  name: string;
+  /** 같이 아는 친구 이름 (최대 2명) */
+  via: string[];
+  /** 같이 아는 친구 수 */
+  mutual: number;
+}
 
 /** 러너가 보내는 지금 상태 (친구 화면에 그대로 보여줌). 위치는 없다 */
 export interface RunnerState {

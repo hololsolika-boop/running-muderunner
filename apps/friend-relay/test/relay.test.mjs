@@ -115,6 +115,52 @@ test('친구: 서로 신청해야 친구가 되고, 거절하면 다시 안 보�
   assert.equal((await fetch(`http://${BASE}/live/${a.code}`)).status, 404);
 });
 
+test('친구 링크: 수락 없이 바로 친구, 틀리거나 예전 링크면 신청, 거절한 사람은 링크로도 못 들어온다', async () => {
+  const [a, b, d, e] = await Promise.all(['지훈', '민수', '수지', '영호'].map(person));
+  const { invite } = await a.api('GET', '/me');
+  assert.match(invite, /^[a-f0-9]{12}$/);
+  assert.equal((await a.api('GET', '/me')).invite, invite);
+  const page = await fetch(`http://${BASE}/add/${a.code}/${invite}`);
+  assert.equal(page.status, 200);
+  assert.ok((await page.text()).includes(`mirun://add/${a.code}?t=${invite}`));
+  assert.equal((await fetch(`http://${BASE}/add/${rand(8)}/${invite}`)).status, 404);
+
+  assert.deepEqual(await b.api('GET', `/friends/${a.code}`), { status: null, name: '지훈' });
+  assert.equal((await b.api('POST', `/friends/${a.code}`, { invite })).status, 'ok');
+  assert.deepEqual([(await a.friend(b)).status, (await b.friend(a)).status], ['ok', 'ok']);
+
+  // 먼저 신청해 둔 사람도 링크를 열면 바로 친구
+  assert.equal((await d.api('POST', `/friends/${a.code}`, { invite: '000000000000' })).status, 'sent');
+  assert.equal((await d.api('POST', `/friends/${a.code}`, { invite })).status, 'ok');
+
+  const fresh = (await a.api('POST', '/me/invite')).invite;
+  assert.notEqual(fresh, invite);
+  assert.equal((await e.api('POST', `/friends/${a.code}`, { invite })).status, 'sent');
+  await a.api('DELETE', `/friends/${e.code}`);
+  assert.equal((await e.api('POST', `/friends/${a.code}`, { invite: fresh })).status, 'sent');
+  assert.equal(await a.friend(e), undefined);
+});
+
+test('추천: 친구의 친구가 같이 아는 친구 순으로 나오고, 숨기거나 꺼 두면 안 나온다', async () => {
+  const [me, b, d, x, y] = await Promise.all(['나', '민수', '수지', '영호', '하나'].map(person));
+  for (const [p, q] of [[me, b], [me, d], [b, x], [d, x], [d, y]]) await befriend(p, q);
+  const names = async () => (await me.api('GET', '/suggest')).people.map((p) => p.name);
+  const { people } = await me.api('GET', '/suggest');
+  assert.deepEqual(people.map((p) => [p.name, p.mutual, [...p.via].sort()]), [['영호', 2, ['민수', '수지']], ['하나', 1, ['수지']]]);
+  assert.deepEqual((await x.api('GET', '/suggest')).people.map((p) => p.name).sort(), ['나', '하나']);
+
+  await y.api('PUT', '/me/suggest', { on: false });
+  assert.deepEqual(await names(), ['영호']);
+  await y.api('PUT', '/me/suggest', { on: true });
+  await me.api('DELETE', `/suggest/${y.code}`);
+  assert.deepEqual(await names(), ['영호']);
+  // 신청한 사람은 추천에서 빠지고, 나를 거절한 사람도 다시 안 나온다
+  await me.api('POST', `/friends/${x.code}`);
+  assert.deepEqual(await names(), []);
+  await x.api('DELETE', `/friends/${me.code}`);
+  assert.deepEqual(await names(), []);
+});
+
 test('링크: 앱 없이 들어온 누구나 바꾸고, 제한시간엔 막히고, 막은 사람은 못 누르고, 끝나면 흔적이 없다', async () => {
   const [a, b] = [await person('지훈'), await person('민수')];
   assert.equal(await refused(`/api/live/${rand(8)}?v=${rand(16)}`), true);

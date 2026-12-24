@@ -214,3 +214,55 @@ ${name === null ? `  <section id="off"><h1>없는 링크예요</h1><p class="mut
 </body>
 </html>`;
 }
+
+/**
+ * 친구 링크와 QR로 들어오는 페이지. 폰 기본 카메라로 찍어도 여기로 온다.
+ * 앱을 여는 주소(mirun://)는 설치된 앱에서만 되고 Expo Go에서는 안 열려서, 링크 복사도 같이 둔다.
+ */
+export function addPage(code: string, invite: string, name: string | null): string {
+  const who = esc(name ?? '');
+  return `<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111111">
+<meta name="robots" content="noindex">
+<meta property="og:title" content="${name === null ? '미친런닝' : `${who} · 미친런닝 친구 하기`}">
+<meta property="og:description" content="링크를 열면 수락 없이 바로 친구가 돼요.">
+<title>친구 하기 · 미친런닝</title>
+<style>
+  * { box-sizing:border-box; }
+  body { margin:0; background:#111; color:#f5f5f5; font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif; word-break:keep-all; }
+  main { max-width:420px; min-height:100vh; min-height:100dvh; margin:0 auto; padding:24px 20px calc(24px + env(safe-area-inset-bottom)); display:flex; flex-direction:column; justify-content:center; gap:12px; }
+  h1 { font-size:30px; line-height:1.25; margin:0 0 4px; letter-spacing:-0.02em; overflow-wrap:anywhere; }
+  p { color:#a3a3a8; font-size:15px; line-height:1.5; margin:0; }
+  a.btn, button { display:block; width:100%; font:inherit; font-size:17px; font-weight:700; text-align:center; text-decoration:none; border:0; border-radius:16px; padding:17px; color:#f5f5f5; background:#1d1d1f; cursor:pointer; }
+  a.go { background:#ff5a1f; color:#111; font-size:19px; }
+  a:focus-visible, button:focus-visible { outline:3px solid #f5f5f5; outline-offset:2px; }
+  .live { margin-top:20px; text-align:center; }
+  .live a { color:#f5f5f5; }
+</style>
+</head>
+<body>
+<main>
+${name === null ? `  <h1>없는 링크예요</h1><p>링크를 새로 만들었을 수 있어요. 다시 받아 주세요.</p>
+` : `  <h1>${who}님과<br>친구 할까요?</h1>
+  <p>친구가 되면 서로 뛰는 걸 앱에서 바로 볼 수 있어요.</p>
+  <a class="btn go" href="mirun://add/${code}?t=${invite}">앱에서 친구 하기</a>
+  <button id="copy">링크 복사</button>
+  <p id="said" aria-live="polite">앱이 안 열리면 링크를 복사한 뒤, 앱 친구 탭에서 ‘링크 붙여넣기’를 누르세요.</p>
+  <p class="live">앱이 없으면 <a href="/live/${code}">${who}님 페이스 바꾸러 가기</a></p>
+<script>
+document.getElementById('copy').onclick = function () {
+  var url = location.origin + '/add/${code}/${invite}', said = document.getElementById('said');
+  var ok = function () { said.textContent = '복사했어요. 앱 친구 탭에서 ‘링크 붙여넣기’를 누르세요.'; };
+  // 인스타·카톡 안 브라우저는 복사를 막기도 한다. 그럴 땐 길게 눌러 복사하게 주소를 보여 준다
+  var no = function () { said.textContent = '길게 눌러 복사하세요: ' + url; };
+  if (navigator.clipboard) navigator.clipboard.writeText(url).then(ok, no); else no();
+};
+</script>
+`}</main>
+</body>
+</html>`;
+}
