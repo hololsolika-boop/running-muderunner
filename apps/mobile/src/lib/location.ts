@@ -1,3 +1,4 @@
+import { areaName, type AreaLevel } from '@mirun/pace-engine';
 import * as Location from 'expo-location';
 import * as TaskManager from 'expo-task-manager';
 
@@ -137,6 +138,17 @@ export async function currentPosition(): Promise<Fix | null> {
   } catch {
     return null;
   }
+}
+
+/**
+ * 지금 있는 동네 이름. 주소는 폰의 지도 서비스(애플·구글)가 찾아 주므로 좌표를 100m쯤으로 뭉개서 묻는다.
+ * 우리 서버로는 여기서 나온 이름만 간다.
+ */
+export async function areaAt(at: { lat: number; lng: number }, level: AreaLevel): Promise<string | null> {
+  if (level === 'off') return null;
+  const near = (x: number) => Math.round(x * 1000) / 1000;
+  const [a] = await Location.reverseGeocodeAsync({ latitude: near(at.lat), longitude: near(at.lng) });
+  return a ? areaName(a, level) : null;
 }
 
 /** 두 점 사이 거리(m), 하버사인 */
