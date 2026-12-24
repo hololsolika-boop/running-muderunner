@@ -19,6 +19,9 @@
       "usesAppleSignIn": true,
       "config": {
         "usesNonExemptEncryption": false
+      },
+      "runtimeVersion": {
+        "policy": "sdkVersion"
       }
     },
     "android": {
@@ -35,7 +38,10 @@
         "android.permission.READ_EXTERNAL_STORAGE",
         "android.permission.WRITE_EXTERNAL_STORAGE",
         "android.permission.SYSTEM_ALERT_WINDOW"
-      ]
+      ],
+      "runtimeVersion": {
+        "policy": "appVersion"
+      }
     },
     "web": {
       "output": "single",
@@ -109,6 +115,15 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
+    },
+    "owner": "honaldo",
+    "extra": {
+      "eas": {
+        "projectId": "1395a99d-d821-43fc-95f8-6b92e28a2d17"
+      }
+    },
+    "updates": {
+      "url": "https://u.expo.dev/1395a99d-d821-43fc-95f8-6b92e28a2d17"
     }
   }
 }

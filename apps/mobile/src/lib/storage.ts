@@ -62,7 +62,8 @@ export const DEFAULT_SETTINGS: Settings = {
   intervals: { mild: 9, medium: 7, severe: 5 },
   onboarded: false,
   cloudBackup: false,
-  beats: true,
+  // 자기 음악 들으면서 뛰는 사람이 많아서 기본은 끔 (나 탭에서 켬)
+  beats: false,
   nickname: '',
 };
 

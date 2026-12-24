@@ -15,7 +15,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
-      - uses: actions/checkout@v4
+      # 이 저장소는 SHA-256 형식 git 저장소라 actions/checkout이 커밋을 못 찾는다 (SHA-1만 지원).
+      # git clone은 형식을 스스로 알아내므로 직접 받는다. 공개 저장소라 토큰 필요 없음.
+      - name: 코드 받기
+        run: |
+          git clone --depth 1 --branch "$GITHUB_REF_NAME" "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" .
+          git log --oneline -1
 
       - uses: actions/setup-node@v4
         with:
@@ -50,11 +55,15 @@ jobs:
 
       - name: 안드로이드 앱 만들기 (15~25분)
         working-directory: apps/mobile
+        env:
+          # EAS 서버가 40자(SHA-1) 커밋 ID만 받아서, git 정보를 빼고 폴더 그대로 올린다 (.gitignore는 그대로 지킴)
+          EAS_NO_VCS: '1'
+          EAS_PROJECT_ROOT: ${{ github.workspace }}
         run: |
           eas build --platform android --profile preview --non-interactive --json > /tmp/build.json
           cat /tmp/build.json
           URL=$(node -e "const b=require('/tmp/build.json')[0]; console.log(b.artifacts?.applicationArchiveUrl || b.artifacts?.buildUrl || '')")
-          PAGE=$(node -e "const b=require('/tmp/build.json')[0]; console.log('https://expo.dev/accounts/'+b.project.ownerAccount.name+'/projects/'+b.project.slug+'/builds/'+b.id)")
+          PAGE=$(node -e "const b=require('/tmp/build.json')[0]; console.log('https://expo.dev/accounts/'+(b.app||b.project).ownerAccount.name+'/projects/'+(b.app||b.project).slug+'/builds/'+b.id)")
           {
             echo "## 📱 안드로이드 설치 파일 완성"
             echo ""

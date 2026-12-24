@@ -9,7 +9,7 @@ import { FriendRoom, friendEnabled, type FriendRoomInfo, type RunnerState } from
 
 import { distanceM, onFixes, requestPermissions, startTracking, stopTracking, type Fix, type TrackingMode } from './location';
 import { saveRun, type SavedRun, type Settings, type SpokenLine, type TrackPoint } from './storage';
-import { TtsSpeaker, type Speaker } from './voice';
+import { TtsSpeaker, type Speaker, configureAudio } from './voice';
 
 
 /**
@@ -28,8 +28,10 @@ export interface RunSnapshot {
   track: TrackPoint[][];
   lastCue: Cue | null;
   trackingMode: TrackingMode | null;
-  /** GPS 신호가 약하거나 아직 못 잡음 */
+  /** GPS 신호가 약하거나 아직 못 잡음 (실내 등: 정확한 점이 6초 넘게 없음) */
   gpsWeak: boolean;
+  /** 정확도와 상관없이 가장 최근 위치. 실내에서도 지도에 대략적인 내 위치를 보여 주는 데 쓴다 (거리 계산엔 안 씀) */
+  here: { lat: number; lng: number; acc: number | null } | null;
   planDone: boolean;
   error?: string;
   /** 기어별 비트 (꺼져 있으면 null) */
@@ -58,6 +60,7 @@ export class RunSession {
   private dist = 0;
   private lastFix: Fix | null = null;
   private lastFixAt = 0;
+  private here: RunSnapshot['here'] = null;
   private lastPushT = -1;
   private track: TrackPoint[][] = [[]];
   private lines: SpokenLine[] = [];
@@ -99,6 +102,8 @@ export class RunSession {
       this.changed();
       return;
     }
+    // 비트·효과음이 하나라도 울리기 전에 '다른 앱 음악과 섞기' 모드를 먼저 건다 (안 그러면 음악이 멈춤)
+    await configureAudio();
     if (this.settings.beats) {
       this.beats = new BeatPlayer();
       this.beats.init();
@@ -214,8 +219,9 @@ export class RunSession {
     if (this.status !== 'running') return;
     for (const f of fixes) {
       if (f.ts < this.resumedAt) continue;
-      this.lastFixAt = Date.now();
+      this.here = { lat: f.lat, lng: f.lng, acc: f.acc ?? null };
       if (f.acc != null && f.acc > MAX_ACCURACY_M) continue;
+      this.lastFixAt = Date.now();
       const t = this.elapsedAt(f.ts);
       const prev = this.lastFix;
       if (prev) {
@@ -307,6 +313,7 @@ export class RunSession {
       lastCue: this.lastCue,
       trackingMode: this.mode,
       gpsWeak: this.status === 'running' && Date.now() - this.lastFixAt > 6000,
+      here: this.here,
       planDone: this.planDone,
       error: this.error,
       beat: this.beats?.choice ?? null,
