@@ -82,11 +82,12 @@ export const MOMENTS = {
   hello_evening: m('시작 인사 (저녁 5시~9시)', 'chill', 3),
   hello_night: m('시작 인사 (밤 9시~12시)', 'chill', 3),
   hello_late: m('시작 인사 (밤 12시~새벽 4시)', 'chill', 3),
-  friend_boar: m('친구가 멧돼지를 풀었을 때', 'hype', 3, 'alert'),
-  friend_police: m('친구가 경찰을 불렀을 때', 'hype', 3, 'alert'),
-  friend_mercy: m('친구가 봐줬을 때', 'chill', 3, 'good'),
-  friend_faster: m('친구가 목표를 10초 빠르게 했을 때', 'hype', 3, 'speed_up'),
-  friend_slower: m('친구가 목표를 10초 느리게 했을 때', 'chill', 3, 'good'),
+  friend_p3: m('링크로 3분 페이스(인간 포기)를 눌렀을 때', 'hype', 3, 'alert'),
+  friend_p4: m('링크로 4분 페이스(눈 돌아감)를 눌렀을 때', 'hype', 3, 'alert'),
+  friend_p5: m('링크로 5분 페이스(진심 모드)를 눌렀을 때', 'hype', 3, 'alert'),
+  friend_p6: m('링크로 6분 페이스(정신 차림)를 눌렀을 때', 'chill', 3, 'info'),
+  friend_p7: m('링크로 7분 페이스(아직 멀쩡)를 눌렀을 때', 'chill', 3, 'info'),
+  friend_p12: m('링크로 12분 페이스(영혼 가출)를 눌렀을 때', 'chill', 3, 'good'),
 } as const satisfies Record<string, MomentInfo>;
 
 export type Moment = keyof typeof MOMENTS;

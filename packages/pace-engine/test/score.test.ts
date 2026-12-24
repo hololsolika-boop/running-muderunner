@@ -96,9 +96,9 @@ describe('페이스 점수', () => {
       let d = 0, moved = 0;
       for (let t = 0; t < 3600 && !c.state().finished; t++) {
         c.push({ t, d });
-        if (c.friend(moved % 2 ? 'faster' : 'slower', '친구', t).ok) moved++;
+        if (c.friend(moved % 2 ? 'p6' : 'p7', '친구', t).ok) moved++;
         const seg = c.state().segment;
-        d += 1000 / (seg.pace - (follow ? 0 : 3 * (seg.nudgeS ?? 0)));
+        d += 1000 / (follow || !seg.move ? seg.pace : 330);
       }
       expect(moved).toBeGreaterThan(5);
       return c.score()!.total;
