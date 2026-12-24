@@ -148,6 +148,13 @@ describe('미친 페이스 실시간 코치 (놀리는 말투)', () => {
     expect(cues.some((c) => c.type === 'too_slow')).toBe(false);
   });
 
+  it('워밍업에서 느려도 아무 말 없이 두지 않는다. 대신 30초에 한 번까지만', () => {
+    const p = chaos();
+    const at = drive(new LiveCoach(p), p, () => 600).filter((c) => c.type === 'too_slow' && c.t < 300).map((c) => c.t);
+    expect(at.length).toBeGreaterThanOrEqual(5);
+    expect(Math.min(...at.slice(1).map((t, i) => t - at[i]!))).toBeGreaterThanOrEqual(30);
+  });
+
   it('심박 경고는 웃겨도 진짜로 늦추라고 말한다', () => {
     const p = chaos();
     const cues = drive(new LiveCoach(p, { profile: mid }), p, (_i, _t, target) => target);

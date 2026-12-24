@@ -1,5 +1,6 @@
-import { createAudioPlayer, setAudioModeAsync, type AudioPlayer } from 'expo-audio';
+import { createAudioPlayer, setAudioModeAsync, setIsAudioActiveAsync, type AudioPlayer } from 'expo-audio';
 import * as Speech from 'expo-speech';
+import { Platform } from 'react-native';
 import type { Cue, CueMood, CueTone } from '@mirun/pace-engine';
 
 /**
@@ -49,7 +50,9 @@ export function toSpeech(text: string): string {
     .trim();
 }
 
-/** 한국어 음성 중 제일 자연스러운 것 (고품질 > 기본) */
+/** 이만큼 지나도 말이 시작되지 않으면 소리가 막힌 것으로 본다 (아이폰) */
+const START_LIMIT_MS = 1500;
+
 /**
  * 사용자가 듣는 음악(스포티파이·유튜브 뮤직 등)을 절대 멈추거나 줄이지 않는다.
  * - 'mixWithOthers': iOS는 다른 앱 소리와 섞어 재생, 안드로이드는 오디오 포커스를 아예 요청하지 않는다.
@@ -64,8 +67,10 @@ export async function configureAudio(): Promise<void> {
     shouldPlayInBackground: true,
     allowsRecording: false,
   }).catch(() => undefined);
+  await setIsAudioActiveAsync(true).catch(() => undefined);
 }
 
+/** 한국어 음성 중 제일 자연스러운 것 (고품질 > 기본) */
 export async function pickKoreanVoice(): Promise<Speech.Voice | undefined> {
   try {
     const voices = (await Speech.getAvailableVoicesAsync()).filter((v) => v.language?.toLowerCase().startsWith('ko'));
@@ -91,7 +96,7 @@ export class TtsSpeaker implements Speaker {
   private players = new Map<CueTone, AudioPlayer>();
   private queue: Pending[] = [];
   private busy = false;
-  private timer: ReturnType<typeof setTimeout> | null = null;
+  private timers: ReturnType<typeof setTimeout>[] = [];
   private gen = 0;
   private voiceId?: string;
 
@@ -115,7 +120,8 @@ export class TtsSpeaker implements Speaker {
     await configureAudio();
     if (this.opts.earcons) {
       for (const [tone, src] of Object.entries(TONES) as [CueTone, number][]) {
-        try { this.players.set(tone, createAudioPlayer(src)); } catch { /* 효과음 없이 */ }
+        // keepAudioSessionActive가 없으면 아이폰에서 효과음이 끝나고 0.1초 뒤 앱 소리가 통째로 꺼져서, 막 시작한 코치 말이 안 들린다
+        try { this.players.set(tone, createAudioPlayer(src, { keepAudioSessionActive: true })); } catch { /* 효과음 없이 */ }
       }
     }
     this.voiceId = this.opts.voiceId ?? (await pickKoreanVoice())?.identifier;
@@ -146,13 +152,18 @@ export class TtsSpeaker implements Speaker {
 
   private cancel() {
     this.gen++;
-    if (this.timer) clearTimeout(this.timer);
-    this.timer = null;
+    this.clearTimers();
     this.busy = false;
     void Speech.stop();
   }
 
+  private clearTimers() {
+    this.timers.forEach(clearTimeout);
+    this.timers = [];
+  }
+
   private next() {
+    this.clearTimers();
     const item = this.queue.shift();
     if (!item) { this.busy = false; this.opts.onTalk?.(false); return; }
     if (Date.now() - item.at > 8000) { this.next(); return; }
@@ -167,21 +178,45 @@ export class TtsSpeaker implements Speaker {
       player.play();
       lead = TONE_LEAD_MS[cue.tone];
     }
+    this.timers.push(setTimeout(() => this.speak(cue, gen, true), lead));
+  }
+
+  /** 앱 소리 통로로 말하고, 아이폰에서 말이 시작되지 않으면 시스템 통로로 한 번 더 해 본다 */
+  private speak(cue: Cue, gen: number, appSession: boolean) {
+    if (gen !== this.gen) return;
+    const text = toSpeech(cue.text);
     const p = PROSODY[cue.mood ?? 'neutral'];
-    const done = () => { if (gen === this.gen) this.next(); };
-    this.timer = setTimeout(() => {
-      if (gen !== this.gen) return;
-      Speech.speak(toSpeech(cue.text), {
-        language: 'ko-KR',
-        voice: this.voiceId,
-        // iOS: 앱 오디오 세션(mixWithOthers)을 그대로 써서 음악을 끊지 않는다
-        useApplicationAudioSession: true,
-        rate: p.rate,
-        pitch: p.pitch,
-        onDone: done,
-        onStopped: done,
-        onError: done,
-      });
-    }, lead);
+    let over = false;
+    const done = () => {
+      if (over || gen !== this.gen) return;
+      over = true;
+      this.next();
+    };
+    Speech.speak(text, {
+      language: 'ko-KR',
+      voice: this.voiceId,
+      // iOS: 앱 오디오 세션(mixWithOthers)을 그대로 써서 음악을 끊지 않는다
+      useApplicationAudioSession: appSession,
+      rate: p.rate,
+      pitch: p.pitch,
+      onStart: () => { if (!over && gen === this.gen) { this.clearTimers(); this.limit(text, done); } },
+      onDone: done,
+      onStopped: done,
+      onError: done,
+    });
+    if (appSession && Platform.OS === 'ios') {
+      this.timers.push(setTimeout(() => {
+        if (over || gen !== this.gen) return;
+        over = true; // 멈추면서 오는 onStopped가 다음 말로 넘기지 않게
+        void Speech.stop();
+        this.clearTimers();
+        this.speak(cue, gen, false);
+      }, START_LIMIT_MS));
+    } else this.limit(text, done);
+  }
+
+  /** 끝났다는 신호가 안 와도 다음 말이 막히지 않게 */
+  private limit(text: string, done: () => void) {
+    this.timers.push(setTimeout(done, 4000 + text.length * 250));
   }
 }
