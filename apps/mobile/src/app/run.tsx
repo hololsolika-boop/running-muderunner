@@ -162,7 +162,7 @@ function Live({ session }: { session: RunSession }) {
     let id = settings.friendId;
     if (s.crew && id) {
       const { code } = id;
-      Alert.alert('링크가 열려 있어요', '링크로 들어온 누구나 페이스를 바꿀 수 있어요.', [
+      Alert.alert('링크가 열려 있어요', '링크로 들어온 누구나 페이스를 바꿀 수 있고, 지금 뛰는 동네 이름을 볼 수 있어요.', [
         { text: '링크 보내기', onPress: () => void shareLink(code) },
         { text: '이번 러닝은 닫기', style: 'destructive', onPress: () => session.closeLink() },
         { text: '취소', style: 'cancel' },

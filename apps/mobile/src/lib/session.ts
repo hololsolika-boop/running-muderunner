@@ -64,8 +64,8 @@ const MAX_SPEED = 11; // m/s
 const COUNTDOWN_S = 3;
 /** 출발하거나 다시 뛴 뒤 이만큼은 기기 속도로 바로 페이스를 보여 준다(초). 그 뒤엔 60m 평균이라 덜 흔들린다 */
 const QUICK_PACE_S = 30;
-/** 링크에 보일 동네 이름은 이만큼 지나고 이만큼 움직였을 때만 다시 찾는다. 못 찾았으면 1분 뒤에 다시 */
-const AREA_RULES = { everyMs: 3 * 60_000, movedM: 300, retryMs: 60_000 };
+/** 링크에 보일 동네 이름은 이만큼 지나고 이만큼 움직였을 때만 다시 찾는다 (폰의 주소 찾기는 자주 부르면 막힌다) */
+const AREA_RULES = { everyMs: 60_000, movedM: 100 };
 /** 이보다 오래된 위치는 폰이 기억하던 것이라 GPS를 잡았다고 보지 않는다 */
 const FRESH_FIX_MS = 5000;
 
@@ -519,17 +519,14 @@ export class RunSession {
     this.snap.beat = this.beats.choice;
   }
 
-  /** 링크가 열려 있고 내가 켰을 때만, 지금 있는 동네 이름을 찾아 둔다 */
+  /** 링크가 열려 있는 동안만, 지금 있는 동네 이름을 찾아 둔다 */
   private findArea() {
-    const { linkArea } = this.settings;
-    if (!this.room || !this.here || linkArea === 'off' || this.status !== 'running') return;
+    if (!this.room || !this.here || this.status !== 'running') return;
     if ((this.here.acc ?? 0) > 200) return;
     const now = Date.now(), from = this.areaFrom;
-    if (from && (this.area === null
-      ? now - from.at < AREA_RULES.retryMs
-      : now - from.at < AREA_RULES.everyMs || distanceM(from, this.here) < AREA_RULES.movedM)) return;
+    if (from && (now - from.at < AREA_RULES.everyMs || (this.area !== null && distanceM(from, this.here) < AREA_RULES.movedM))) return;
     this.areaFrom = { lat: this.here.lat, lng: this.here.lng, at: now };
-    void areaAt(this.here, linkArea).then((name) => {
+    void areaAt(this.here).then((name) => {
       if (!name || name === this.area) return;
       this.area = name;
       this.changed();

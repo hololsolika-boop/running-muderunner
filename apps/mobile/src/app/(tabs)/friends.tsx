@@ -1,11 +1,10 @@
-import type { AreaLevel } from '@mirun/pace-engine';
 import * as Clipboard from 'expo-clipboard';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { Alert, Pressable, RefreshControl, ScrollView, Share, StyleSheet, Switch, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Button, Card, Muted, Segmented, T, Tag } from '@/components/ui';
+import { Button, Card, Muted, T, Tag } from '@/components/ui';
 import {
   addFriend, addUrl, deleteMe, hideSuggestion, loadMe, loadSuggestions, lookUp, parseFriendLink, register, removeFriend, rename, setSuggest,
   type FriendId, type FriendInfo, type FriendLink, type MeInfo, type Suggestion,
@@ -107,15 +106,6 @@ function List({ id, link }: { id: FriendId; link: FriendLink | null }) {
     { text: '지우기', style: 'destructive', onPress: () => void act(async () => { await deleteMe(id); await updateSettings({ friendId: undefined, friendLive: false }); }) },
   ]);
 
-  const pickArea = (linkArea: AreaLevel) => {
-    if (linkArea === 'off' || linkArea === settings.linkArea) { void updateSettings({ linkArea }); return; }
-    Alert.alert(
-      linkArea === 'dong' ? '동 이름까지 보여 줄까요?' : '구 이름까지 보여 줄까요?',
-      `링크를 연 동안 들어온 누구에게나 "${linkArea === 'dong' ? '강남구 역삼동' : '서울 강남구'}에서 뛰는 중"처럼 보여요. ${linkArea === 'dong' ? '늘 집 앞에서 출발하면 사는 동네를 알 수 있어요. ' : ''}정확한 위치와 경로는 안 보이고, 러닝이 끝나면 사라져요. 언제든 다시 끌 수 있어요.`,
-      [{ text: '취소', style: 'cancel' }, { text: '보여 주기', onPress: () => void updateSettings({ linkArea }) }],
-    );
-  };
-
   const by = (s: FriendInfo['status']) => me?.friends.filter((f) => f.status === s) ?? [];
   const got = by('got'), sent = by('sent');
   const friends = by('ok').sort((a, b) => Number(b.running) - Number(a.running));
@@ -196,12 +186,7 @@ function List({ id, link }: { id: FriendId; link: FriendLink | null }) {
           <T style={{ flex: 1 }}>룰렛 시작하면 링크 저절로 열기</T>
           <Switch value={settings.friendLive} onValueChange={(friendLive) => void updateSettings({ friendLive })} trackColor={{ true: c.acc }} />
         </View>
-        <Muted>꺼 두면 러닝 화면에서 누를 때만 열려요. 들어온 사람에게는 이름, 기어, 페이스, 거리, 시간이 보여요. 정확한 위치와 경로는 안 보이지만, 지금 밖에서 뛰는 중이라는 건 링크를 아는 누구나 알 수 있어요.</Muted>
-        <T>링크에 동네 이름 보이기</T>
-        <Segmented value={settings.linkArea} onChange={pickArea} options={[
-          { value: 'off', label: '안 보임' }, { value: 'gu', label: '구까지' }, { value: 'dong', label: '동까지' },
-        ]} />
-        <Muted>{settings.linkArea === 'off' ? '어디서 뛰는지 안 보여요.' : `"${settings.linkArea === 'dong' ? '강남구 역삼동' : '서울 강남구'}에서 뛰는 중"처럼 보여요. 다음 러닝부터 적용돼요.`}</Muted>
+        <Muted>꺼 두면 러닝 화면에서 누를 때만 열려요. 들어온 사람에게는 이름, 기어, 페이스, 거리, 시간과 지금 뛰는 동네(예: 강남구 역삼동)가 보여요. 정확한 위치와 경로는 안 보이지만, 지금 밖에서 뛰는 중이라는 건 링크를 아는 누구나 알 수 있어요.</Muted>
         {me && (
           <>
             <View style={styles.row}>

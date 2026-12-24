@@ -189,7 +189,7 @@ test('링크: 앱 없이 들어온 누구나 바꾸고, 제한시간엔 막히�
 
   // 제한시간: 누구든 이유가 돌아오고 러너에게 안 간다
   const wait = '방금 누가 바꿨어요. 59초 뒤에 바꿀 수 있어요.';
-  // 동네 이름은 러너가 켰을 때만 온다. 좌표를 같이 보내도 버린다
+  // 동네 이름은 찾았을 때만 온다. 좌표를 같이 보내도 버린다
   runner.send({ t: 'state', state: { ...state, elapsedS: 400.5, area: '강남구 역삼동', lat: 37.5, lng: 127 } });
   const where = (await web.next((m) => m.t === 'live' && m.state?.elapsedS === 400.5)).state;
   assert.equal(where.area, '강남구 역삼동');

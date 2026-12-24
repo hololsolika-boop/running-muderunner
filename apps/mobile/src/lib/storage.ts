@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { markDeleted, markDirty } from './cloud/sync';
 import type { FriendId } from './friend';
 import { clearLive } from './run-log';
-import type { AreaLevel, Profile, RunRecord, RunReport, SessionType, Voice } from '@mirun/pace-engine';
+import type { Profile, RunRecord, RunReport, SessionType, Voice } from '@mirun/pace-engine';
 
 /** GPS 한 점. 2단계(트랙 모양 인스타 스티커)에서 그대로 쓴다 */
 export interface TrackPoint {
@@ -64,8 +64,6 @@ export interface Settings {
   friendId?: FriendId;
   /** 룰렛을 시작하면 링크를 저절로 열지. 끄면 러닝 화면에서 직접 연다 */
   friendLive: boolean;
-  /** 링크를 연 동안 들어온 사람에게 동네 이름을 보여 줄지. 기본은 안 보임 */
-  linkArea: AreaLevel;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -82,7 +80,6 @@ export const DEFAULT_SETTINGS: Settings = {
   beats: false,
   nickname: '',
   friendLive: false,
-  linkArea: 'off',
 };
 
 const K_SETTINGS = 'mirun:settings:v1';
