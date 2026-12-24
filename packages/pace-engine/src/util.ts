@@ -18,16 +18,26 @@ export function weightedMean(pairs: Array<[value: number, weight: number]>): num
   return sw > 0 ? s / sw : NaN;
 }
 
-/** 4'05" 형식 */
-export function formatPace(sec: number): string {
+/** 화면·음성에 쓰는 거리 단위. 엔진 안의 계산은 늘 미터, 초/km */
+export type Unit = 'km' | 'mi';
+export const unitM = (unit: Unit = 'km'): number => (unit === 'mi' ? 1609.344 : 1000);
+/** 초/km(또는 km당 초 차이)를 고른 단위 기준으로 */
+export const perUnit = (secPerKm: number, unit: Unit = 'km'): number => (secPerKm * unitM(unit)) / 1000;
+/** 거리(m) → "3.11" (단위 글자는 안 붙인다) */
+export const formatDistance = (m: number, unit: Unit = 'km', digits = 2): string => (m / unitM(unit)).toFixed(digits);
+/** 높이: 마일을 쓰면 피트 */
+export const formatHeight = (m: number, unit: Unit = 'km'): string => `${Math.round(unit === 'mi' ? m * 3.28084 : m)}${unit === 'mi' ? 'ft' : 'm'}`;
+
+/** 4'05" 형식. 입력은 초/km, unit에 맞춰 바꿔서 보여 준다 */
+export function formatPace(sec: number, unit: Unit = 'km'): string {
   if (!Number.isFinite(sec) || sec <= 0) return `-'--"`;
-  const s = Math.round(sec);
+  const s = Math.round(perUnit(sec, unit));
   return `${Math.floor(s / 60)}'${String(s % 60).padStart(2, '0')}"`;
 }
 
 /** 음성용: "6분 5초" */
-export function spokenPace(sec: number): string {
-  const s = Math.round(sec);
+export function spokenPace(sec: number, unit: Unit = 'km'): string {
+  const s = Math.round(perUnit(sec, unit));
   const m = Math.floor(s / 60), r = s % 60;
   return r ? `${m}분 ${r}초` : `${m}분`;
 }

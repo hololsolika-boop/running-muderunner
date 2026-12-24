@@ -9,10 +9,12 @@ import { PaceScorer } from './score';
 import type {
   Cue, CueType, Effort, FeedbackMode, FriendMove, FriendRefusal, FriendResult, FriendStatus, Gear, Voice, LiveState, PaceScore, Plan, PlanSegment, Profile, RunRecord, RunReport, Sample, SegmentReport, SegmentResult,
 } from './types';
-import { clamp, formatPace } from './util';
+import { clamp, formatPace, perUnit, unitM, type Unit } from './util';
 import { intensityOfPace } from './vdot';
 
 export interface CoachOptions {
+  /** 말하고 끊는 거리 단위. 안 주면 프로필의 것, 없으면 km */
+  unit?: Unit;
   profile?: Profile;
   /** 같은 종류의 경고를 다시 말하기까지 최소 간격(초) */
   cueCooldownS?: number;
@@ -58,6 +60,12 @@ const HILL = { enter: 0.03, exit: 0.01, gapS: 60, topM: 5 } as const;
 
 /** 코치가 할 말 하나: 화면·TTS용 글과 녹음 클립 순서 */
 interface Said { text: string; clips?: VoiceClip[]; moment: Moment }
+
+/** 대사의 '킬로'를 '마일'로 (받침에 맞게 조사도) */
+export function toMiles(text: string): string {
+  const josa: Record<string, string> = { 가: '이', 를: '을', 는: '은', 야: '이야', 라고: '이라고', '': '' };
+  return text.replace(/킬로(라고|가|를|는|야|)/g, (_, j: string) => `마일${josa[j]}`);
+}
 
 const MAX_SPEED = 11; // m/s. 이보다 빠르면 GPS 튐으로 보고 무시
 
@@ -149,7 +157,7 @@ export class LiveCoach {
         : { cueCooldownS: 30, graceS: 10, graceM: 40, sustainS: 3, windowS: 12 };
     this.o = {
       ...base, voice: chaos ? 'roast' : 'calm', countdownS: chaos ? 10 : 0, feedback, corrector: {},
-      autoAdjust: true, hills: true, seed: plan.seed ?? 1, startHour: -1, packs: opts.packs ?? activePacks(new Date()), ...opts,
+      unit: opts.profile?.unit ?? 'km', autoAdjust: true, hills: true, seed: plan.seed ?? 1, startHour: -1, packs: opts.packs ?? activePacks(new Date()), ...opts,
     };
     this.corr = new PaceCorrector({ firstDelayS: this.o.sustainS, ...this.o.corrector });
     this.lines = new LinePicker(this.o.packs, this.o.voice, makeRng(this.o.seed + 7));
@@ -208,10 +216,11 @@ export class LiveCoach {
       lax: seg.kind === 'warmup' || seg.kind === 'cooldown' || seg.gear === 'crawl',
     });
 
-    // km 스플릿
-    while (d >= (this.splitsDone + 1) * 1000) {
+    // km(마일) 스플릿
+    const step = unitM(this.o.unit);
+    while (d >= (this.splitsDone + 1) * step) {
       this.splitsDone++;
-      const split = this.interpTime((this.splitsDone) * 1000) - this.lastSplitT;
+      const split = this.interpTime(this.splitsDone * step) - this.lastSplitT;
       this.lastSplitT += split;
       this.splits.push(Math.round(split));
       cues.push(this.cue('split', t, this.splitLine(split), { km: this.splitsDone, split: Math.round(split) }));
@@ -236,14 +245,14 @@ export class LiveCoach {
         this.done = true;
         const avg = t / (d / 1000);
         const c = this.report().compliance;
-        const said = this.say(c >= 75 ? 'finish_good' : c >= 45 ? 'finish_mid' : 'finish_hard', { before: INFO.finish(avg) });
+        const said = this.say(c >= 75 ? 'finish_good' : c >= 45 ? 'finish_mid' : 'finish_hard', { before: INFO.finish(avg, this.o.unit) });
         cues.push(this.cue('finish', t, said, { avg: Math.round(avg) }));
         return cues;
       }
       const n = this.plan.segments[this.seg]!;
       const eased = this.maybeCarryAdjust();
       cues.push(this.cue('segment_start', t, this.startLine(n, this.seg), { index: this.seg, ...gearData(n), target: this.targets[this.seg]! }));
-      if (eased) cues.push(this.cue('adjusted', t, this.say('adjusted', { after: INFO.target(this.targets[this.seg]!) }), { from: n.pace, to: this.targets[this.seg]! }));
+      if (eased) cues.push(this.cue('adjusted', t, this.say('adjusted', { after: INFO.target(this.targets[this.seg]!, this.o.unit) }), { from: n.pace, to: this.targets[this.seg]! }));
     }
     if (this.done) return cues;
 
@@ -415,7 +424,9 @@ export class LiveCoach {
   /** 대사를 하나 뽑고 앞뒤에 숫자 안내를 붙인다 */
   private say(moment: Moment, info: { before?: Info | null; after?: Info | null } = {}): Said {
     const line = this.lines.pick(moment);
-    const parts: Info[] = [{ text: line.text, clips: [{ id: line.id }] }];
+    // 마일이면 '킬로' 대사를 바꿔 읽는다. 녹음에는 '킬로'라고 돼 있어서 기기 음성으로
+    const text = this.o.unit === 'mi' ? toMiles(line.text) : line.text;
+    const parts: Info[] = [{ text, clips: text === line.text ? [{ id: line.id }] : null }];
     if (info.before) parts.unshift(info.before);
     if (info.after) parts.push(info.after);
     const clips = parts.flatMap((p) => p.clips ?? []);
@@ -425,8 +436,8 @@ export class LiveCoach {
   private splitLine(split: number): Said {
     const prev = this.splits[this.splits.length - 2];
     const diff = prev === undefined ? 0 : Math.round(split - prev);
-    const moment: Moment = prev === undefined ? 'split_first' : Math.abs(diff) <= 3 ? 'split_even' : diff < 0 ? 'split_faster' : 'split_slower';
-    return this.say(moment, { before: INFO.split(this.splitsDone, split) });
+    const moment: Moment = prev === undefined ? 'split_first' : Math.abs(diff) <= perUnit(3, this.o.unit) ? 'split_even' : diff < 0 ? 'split_faster' : 'split_slower';
+    return this.say(moment, { before: INFO.split(this.splitsDone, split, this.o.unit) });
   }
 
   private startLine(s: PlanSegment, i: number): Said {
@@ -442,7 +453,7 @@ export class LiveCoach {
   private warnLine(s: PlanSegment, dir: 'fast' | 'slow', diff: number): Said {
     if (dir === 'slow') return this.say(this.slowCount >= 3 ? 'slow_warn_again' : 'slow_warn');
     const chill = s.kind === 'cooldown' || s.gear === 'crawl' || s.gear === 'easy';
-    return this.say(s.kind === 'warmup' ? 'fast_warn_warmup' : chill ? 'fast_warn_easy' : 'fast_warn', { before: INFO.faster(Math.round(diff)) });
+    return this.say(s.kind === 'warmup' ? 'fast_warn_warmup' : chill ? 'fast_warn_easy' : 'fast_warn', { before: INFO.faster(diff, this.o.unit) });
   }
 
   private hrCues(t: number, hr?: number): Cue[] {
@@ -560,7 +571,7 @@ export class LiveCoach {
       const target = this.targets[i]! + by;
       this.insertNow([{ ...cur, distanceM: Math.round(remain), pace: p, nudgeS: (cur.nudgeS ?? 0) + by, durationS: Math.round((remain / 1000) * p) }], [target], covered, d, t);
       this.lastFriendT = t;
-      const said = this.say(`friend_${move}`, { before: INFO.choice(name), after: INFO.target(target) });
+      const said = this.say(`friend_${move}`, { before: INFO.choice(name), after: INFO.target(target, this.o.unit) });
       return { ok: true, text: said.text, cues: [this.cue('friend', t, said, { move, friend: name, index: this.seg, ...gearData(segs[this.seg]!), target })] };
     }
     const ins: PlanSegment[] = [];
@@ -586,7 +597,7 @@ export class LiveCoach {
     this.lastFriendT = t;
 
     const target = this.targets[this.seg]!;
-    const said = this.say(`friend_${move}`, { before: INFO.friend(name, move === 'mercy'), after: INFO.target(target) });
+    const said = this.say(`friend_${move}`, { before: INFO.friend(name, move === 'mercy'), after: INFO.target(target, this.o.unit) });
     const cue = this.cue('friend', t, said, { move, friend: name, index: this.seg, ...gearData(segs[this.seg]!), target });
     return { ok: true, text: said.text, cues: [cue] };
   }
@@ -720,19 +731,19 @@ export class LiveCoach {
     }
     const highlights: string[] = [];
     const warm = segs.find((s) => s.kind === 'warmup');
-    if (warm && warm.deltaS < -15) highlights.push(`워밍업을 목표보다 ${-warm.deltaS}초 빠르게 달렸어요. 다음엔 처음을 더 천천히!`);
+    if (warm && warm.deltaS < -15) highlights.push(`워밍업을 목표보다 ${Math.round(perUnit(-warm.deltaS, this.o.unit))}초 빠르게 달렸어요. 다음엔 처음을 더 천천히!`);
     const works = segs.filter((s) => s.kind === 'work');
     if (works.length >= 3 && this.plan.mode !== 'chaos') {
       // 언덕에서 뛴 구간은 경사만큼 빼고 견준다
       const paces = works.map((w) => w.actualPace - ((w.hillTargetPace ?? w.targetPace) - w.targetPace));
-      const spread = Math.max(...paces) - Math.min(...paces);
-      highlights.push(spread <= 8 ? `빠른 구간 ${works.length}개를 ${spread}초 차이로 고르게 달렸어요.` : `빠른 구간끼리 ${spread}초 차이가 났어요. 첫 구간을 아끼면 더 고르게 갈 수 있어요.`);
+      const spread = Math.round(perUnit(Math.max(...paces) - Math.min(...paces), this.o.unit));
+      highlights.push(spread <= perUnit(8, this.o.unit) ? `빠른 구간 ${works.length}개를 ${spread}초 차이로 고르게 달렸어요.` : `빠른 구간끼리 ${spread}초 차이가 났어요. 첫 구간을 아끼면 더 고르게 갈 수 있어요.`);
     }
     if (this.splits.length >= 3) {
       const h = Math.floor(this.splits.length / 2);
       const a = avg(this.splits.slice(0, h)), b = avg(this.splits.slice(h));
-      if (b < a - 3) highlights.push('후반이 더 빨랐어요 (네거티브 스플릿). 아주 좋아요.');
-      if (b > a + 20) highlights.push('후반에 많이 느려졌어요. 초반을 조금 아껴봐요.');
+      if (b < a - perUnit(3, this.o.unit)) highlights.push('후반이 더 빨랐어요 (네거티브 스플릿). 아주 좋아요.');
+      if (b > a + perUnit(20, this.o.unit)) highlights.push('후반에 많이 느려졌어요. 초반을 조금 아껴봐요.');
     }
     if (this.plan.mode === 'chaos') {
       const gears = rows.filter((x) => x.seg.gear && x.seg.kind !== 'warmup' && x.seg.kind !== 'cooldown');
@@ -741,7 +752,7 @@ export class LiveCoach {
       const sprints = gears.filter((x) => x.seg.gear === 'sprint' || x.seg.gear === 'fast');
       if (sprints.length) {
         const best = Math.min(...sprints.map((x) => x.r.actualPace));
-        highlights.push(`오늘 최고 속도 구간 ${formatPace(best)}/km.`);
+        highlights.push(`오늘 최고 속도 구간 ${formatPace(best, this.o.unit)}/${this.o.unit}.`);
       }
     }
     return {
@@ -775,7 +786,7 @@ export class LiveCoach {
     if (totalMin > 75) e += 1;
     if (this.splits.length >= 3) {
       const h = Math.floor(this.splits.length / 2);
-      if (avg(this.splits.slice(h)) > avg(this.splits.slice(0, h)) + 20) e += 1; // 후반에 무너짐
+      if (avg(this.splits.slice(h)) > avg(this.splits.slice(0, h)) + perUnit(20, this.o.unit)) e += 1; // 후반에 무너짐
     }
     return clamp(e, 1, 5) as Effort;
   }
@@ -797,6 +808,7 @@ export class LiveCoach {
       effort: meta.effort ?? this.estimateEffort(),
       segments,
       splits: [...this.splits],
+      ...(this.o.unit === 'mi' ? { splitUnit: 'mi' as const } : {}),
       avgHr: hrs.length ? Math.round(avg(hrs)) : undefined,
       maxHr: hrs.length ? Math.max(...hrs) : undefined,
       temperatureC: meta.temperatureC,

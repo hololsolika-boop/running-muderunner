@@ -1,4 +1,4 @@
-import { createPaceEngine, formatDuration, formatPace, GEAR_INFO, SESSION_LABEL, type Goal, type Level, type Plan, type SessionType } from '@mirun/pace-engine';
+import { createPaceEngine, formatDuration, formatPace, GEAR_INFO, SESSION_LABEL, type Goal, type Level, type Plan, type SessionType, formatDistance, perUnit } from '@mirun/pace-engine';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
@@ -61,10 +61,10 @@ export default function Today() {
           ) : (
             <>
               <T w="heavy" size={32} style={{ letterSpacing: -0.8 }}>
-                {(plan.totalDistanceM / 1000).toFixed(1)}km · 약 {Math.round(plan.estDurationS / 60)}분
+                {formatDistance(plan.totalDistanceM, settings.profile.unit, 1)}{settings.profile.unit ?? 'km'} · 약 {Math.round(plan.estDurationS / 60)}분
               </T>
               <Muted>
-                {mode === 'chaos' ? '기어가 랜덤으로 바뀌어요. 다 버티면 다음엔 더 세져요.' : `편한 페이스 ${formatPace(plan.fitness.easyPace)}/km 기준`}
+                {mode === 'chaos' ? '기어가 랜덤으로 바뀌어요. 다 버티면 다음엔 더 세져요.' : `편한 페이스 ${formatPace(plan.fitness.easyPace, settings.profile.unit)}/${settings.profile.unit ?? 'km'} 기준`}
               </Muted>
             </>
           )}
@@ -76,9 +76,9 @@ export default function Today() {
               <View key={i} style={[styles.seg, { borderTopColor: c.line }]}>
                 <View style={{ flex: 1 }}>
                   <T w="bold">{s.gear ? `${GEAR_INFO[s.gear].emoji} ${GEAR_INFO[s.gear].name}` : s.label}</T>
-                  <Muted>{s.durationS ? formatDuration(s.durationS) : `${(s.distanceM / 1000).toFixed(2)}km`} · ±{s.tolerance}초</Muted>
+                  <Muted>{s.durationS ? formatDuration(s.durationS) : `${formatDistance(s.distanceM, settings.profile.unit)}${settings.profile.unit ?? 'km'}`} · ±{Math.round(perUnit(s.tolerance, settings.profile.unit))}초</Muted>
                 </View>
-                <Num size={26}>{formatPace(s.pace)}</Num>
+                <Num size={26}>{formatPace(s.pace, settings.profile.unit)}</Num>
               </View>
             ))}
           </View>

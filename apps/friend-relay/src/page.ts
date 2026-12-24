@@ -117,9 +117,9 @@ ${name === null ? `  <section id="off"><h1>없는 링크예요</h1><p class="mut
   var name = store('mirun:name');
   $('name').value = name;
 
-  function pace(s) {
+  function pace(s, k) {
     if (!s || !isFinite(s) || s <= 0 || s > 1800) return "-'--\\"";
-    s = Math.round(s);
+    s = Math.round(s * (k || 1));
     return Math.floor(s / 60) + "'" + ('0' + (s % 60)).slice(-2) + '"';
   }
   function say(text) { note = text; noteUntil = Date.now() + 4000; tick(); }
@@ -137,9 +137,11 @@ ${name === null ? `  <section id="off"><h1>없는 링크예요</h1><p class="mut
     $('online').textContent = !live.online ? '연결 끊김' : s.status === 'running' ? '지금 뛰는 중' : '잠깐 멈춤';
     $('watching').textContent = live.watching;
     $('gear').textContent = (s.emoji ? s.emoji + ' ' : '') + s.gearName;
-    $('pace').textContent = pace(s.currentPace);
-    $('target').textContent = pace(s.targetPace);
-    $('dist').textContent = (s.distanceM / 1000).toFixed(2) + 'km';
+    var mi = s.unit === 'mi', k = mi ? 1.609344 : 1;
+    $('pace').textContent = pace(s.currentPace, k);
+    $('target').textContent = pace(s.targetPace, k);
+    $('dist').textContent = (s.distanceM / 1000 / k).toFixed(2) + (mi ? 'mi' : 'km');
+    ['slower', 'faster'].forEach(function (m) { document.querySelector('[data-move="' + m + '"] small').textContent = mi ? '약 16초' : '약 10초'; });
     var all = live.blocked ? '러너가 막았어요. 이번 러닝은 구경만 해요.'
       : !live.online ? '러너 폰 연결이 잠깐 끊겼어요.' : s.status !== 'running' ? '러너가 잠깐 멈췄어요.' : '';
     var reasons = [], open = 0;

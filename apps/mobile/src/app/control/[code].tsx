@@ -1,4 +1,4 @@
-import { formatPace, type FriendMove } from '@mirun/pace-engine';
+import { formatPace, type FriendMove, formatDistance } from '@mirun/pace-engine';
 import * as Haptics from 'expo-haptics';
 import { Redirect, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
@@ -61,6 +61,7 @@ export default function Control() {
     );
   }
 
+  const unit = s.unit ?? 'km';
   const down = !linked || !live.online;
   const status = down ? '연결이 잠깐 끊겼어요' : s.status === 'paused' ? '잠깐 멈췄어요' : '지금 뛰는 중';
   const all = live.blocked ? '러너가 막았어요. 이번 러닝은 구경만 해요.' : down ? '러너 폰 연결이 잠깐 끊겼어요.' : s.status !== 'running' ? '러너가 잠깐 멈췄어요.' : null;
@@ -79,9 +80,9 @@ export default function Control() {
         <Card style={{ gap: 8 }}>
           <T w="bold" size={17}>{s.emoji} {s.gearName}</T>
           <View style={styles.stats}>
-            <View style={{ flex: 1.5 }}><Muted size={13}>지금 페이스</Muted><Num size={64}>{formatPace(s.currentPace ?? NaN)}</Num></View>
-            <View style={{ flex: 1 }}><Muted size={13}>목표</Muted><Num size={36} color={c.acc}>{formatPace(s.targetPace)}</Num></View>
-            <View style={{ flex: 1 }}><Muted size={13}>거리 km</Muted><Num size={36}>{(s.distanceM / 1000).toFixed(2)}</Num></View>
+            <View style={{ flex: 1.5 }}><Muted size={13}>지금 페이스</Muted><Num size={64}>{formatPace(s.currentPace ?? NaN, unit)}</Num></View>
+            <View style={{ flex: 1 }}><Muted size={13}>목표</Muted><Num size={36} color={c.acc}>{formatPace(s.targetPace, unit)}</Num></View>
+            <View style={{ flex: 1 }}><Muted size={13}>거리 {unit}</Muted><Num size={36}>{formatDistance(s.distanceM, unit)}</Num></View>
           </View>
         </Card>
 
@@ -96,14 +97,14 @@ export default function Control() {
                 <Pressable
                   key={m.v}
                   accessibilityRole="button"
-                  accessibilityLabel={`${m.name}, ${m.sub}`}
+                  accessibilityLabel={`${m.name}, ${unit === 'mi' && m.sub === '약 10초' ? '약 16초' : m.sub}`}
                   accessibilityState={{ disabled: off }}
                   disabled={off}
                   onPress={() => { setSaid(''); void Haptics.selectionAsync().catch(() => undefined); conn.current?.press(m.v); }}
                   style={({ pressed }) => [styles.move, { backgroundColor: pressed ? c.acc : c.card, opacity: off ? 0.4 : 1, minHeight: m.big ? 132 : 108 }]}>
                   <T size={m.big ? 40 : 26}>{m.emoji}</T>
                   <T w="bold" size={m.big ? 22 : 16}>{m.name}</T>
-                  <Muted size={13}>{m.sub}</Muted>
+                  <Muted size={13}>{unit === 'mi' && m.sub === '약 10초' ? '약 16초' : m.sub}</Muted>
                 </Pressable>
               );
             })}

@@ -43,7 +43,7 @@ export function toSpeech(text: string): string {
   return text
     .replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu, '')
     .replace(/(\d+)'(\d{2})"/g, (_, m: string, s: string) => (Number(s) ? `${Number(m)}분 ${Number(s)}초` : `${Number(m)}분`))
-    .replace(/\/km/g, '')
+    .replace(/\/(km|mi)\b/g, '')
     .replace(/~+/g, '')
     .replace(/\s+/g, ' ')
     .trim();

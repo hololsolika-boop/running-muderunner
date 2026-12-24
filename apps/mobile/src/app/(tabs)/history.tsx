@@ -1,4 +1,4 @@
-import { formatDuration, formatPace, formatScore, SESSION_LABEL } from '@mirun/pace-engine';
+import { formatDuration, formatPace, formatScore, SESSION_LABEL, formatDistance } from '@mirun/pace-engine';
 import { router } from 'expo-router';
 import { FlatList, Pressable, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -9,9 +9,10 @@ import { usePalette } from '@/lib/theme';
 
 export default function History() {
   const c = usePalette();
-  const { records } = useApp();
+  const { records, settings } = useApp();
+  const unit = settings.profile.unit ?? 'km';
   const list = [...records].reverse();
-  const totalKm = records.reduce((a, r) => a + r.distanceM, 0) / 1000;
+  const totalM = records.reduce((a, r) => a + r.distanceM, 0);
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: c.bg }} edges={['top']}>
@@ -23,8 +24,8 @@ export default function History() {
           <View style={{ marginBottom: 10 }}>
             <T w="heavy" size={22}>기록</T>
             <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 4, marginTop: 8 }}>
-              <Num size={56}>{totalKm.toFixed(1)}</Num>
-              <Muted>km · {records.length}번</Muted>
+              <Num size={56}>{formatDistance(totalM, unit, 1)}</Num>
+              <Muted>{unit} · {records.length}번</Muted>
             </View>
           </View>
         }
@@ -39,8 +40,8 @@ export default function History() {
               <Muted>{new Date(r.startedAt).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })} · {formatDuration(r.durationS)}{r.paceScore === undefined ? '' : ` · ${formatScore(r.paceScore)}점`}</Muted>
             </View>
             <View style={{ alignItems: 'flex-end' }}>
-              <Num size={28}>{(r.distanceM / 1000).toFixed(2)}km</Num>
-              <Muted>{formatPace(r.durationS / (r.distanceM / 1000))}/km</Muted>
+              <Num size={28}>{formatDistance(r.distanceM, unit)}{unit}</Num>
+              <Muted>{formatPace(r.durationS / (r.distanceM / 1000), unit)}/{unit}</Muted>
             </View>
           </Pressable>
         )}

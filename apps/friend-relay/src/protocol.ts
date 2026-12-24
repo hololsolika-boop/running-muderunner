@@ -48,6 +48,8 @@ export interface RunnerState {
   no: Record<FriendMove, string | null>;
   /** 방금 누가 바꿔서 아무도 못 바꾸는 남은 초 */
   gapS: number;
+  /** 러너가 쓰는 거리 단위 (없으면 km) */
+  unit?: 'km' | 'mi';
 }
 
 export type RunnerMsg =

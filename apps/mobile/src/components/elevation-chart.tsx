@@ -1,3 +1,4 @@
+import { formatDistance, formatHeight } from '@mirun/pace-engine';
 import { elevationProfile } from '@mirun/track-art';
 import { useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -5,6 +6,7 @@ import Svg, { Circle, Line, Path } from 'react-native-svg';
 
 import { Card, Muted, T } from '@/components/ui';
 import type { TrackPoint } from '@/lib/storage';
+import { useApp } from '@/lib/store';
 import { usePalette } from '@/lib/theme';
 
 const H = 110;
@@ -14,6 +16,7 @@ const MIN_SPAN_M = 20;
 /** 거리별 고도. 손가락을 대면 그 지점의 높이를 보여 준다. 고도 기록이 없으면 안 그린다 */
 export function ElevationChart({ track }: { track: TrackPoint[][] }) {
   const c = usePalette();
+  const unit = useApp().settings.profile.unit ?? 'km';
   const [w, setW] = useState(0);
   const [touch, setTouch] = useState<number | null>(null);
   const pts = useMemo(() => elevationProfile(track), [track]);
@@ -32,11 +35,11 @@ export function ElevationChart({ track }: { track: TrackPoint[][] }) {
     <Card style={{ gap: 6 }}>
       <View style={styles.row}>
         <T w="bold" size={15}>고도</T>
-        <Muted size={13}>{at ? `${(at.d / 1000).toFixed(2)}km 지점 ${Math.round(at.alt)}m` : `최저 ${Math.round(lo)}m · 최고 ${Math.round(hi)}m`}</Muted>
+        <Muted size={13}>{at ? `${formatDistance(at.d, unit)}${unit} 지점 ${formatHeight(at.alt, unit)}` : `최저 ${formatHeight(lo, unit)} · 최고 ${formatHeight(hi, unit)}`}</Muted>
       </View>
       <View
         accessible
-        accessibilityLabel={`고도 그래프. 최저 ${Math.round(lo)}미터, 최고 ${Math.round(hi)}미터`}
+        accessibilityLabel={`고도 그래프. 최저 ${formatHeight(lo, unit)}, 최고 ${formatHeight(hi, unit)}`}
         style={{ height: H }}
         onLayout={(e) => setW(e.nativeEvent.layout.width)}
         onStartShouldSetResponder={() => true}
@@ -61,7 +64,7 @@ export function ElevationChart({ track }: { track: TrackPoint[][] }) {
       </View>
       <View style={styles.row}>
         <Muted size={12}>출발</Muted>
-        <Muted size={12}>{(total / 1000).toFixed(1)}km</Muted>
+        <Muted size={12}>{formatDistance(total, unit, 1)}{unit}</Muted>
       </View>
     </Card>
   );

@@ -13,4 +13,4 @@ export * as roast from './roast';
 export * from './lines';
 export * from './voice-script';
 export * from './engine';
-export { formatPace, formatDuration, spokenPace } from './util';
+export { formatPace, formatDuration, spokenPace, formatDistance, formatHeight, perUnit, unitM, type Unit } from './util';

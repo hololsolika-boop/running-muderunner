@@ -2,7 +2,7 @@ import { estimateFitness } from './fitness';
 import { computeLoad } from './load';
 import { heatFactor, reason } from './planner';
 import type { FitnessEstimate, Gear, Level, Plan, PlanContext, PlanSegment, Profile, Reason, RunRecord, SegmentKind } from './types';
-import { clamp, formatPace } from './util';
+import { clamp, formatPace, perUnit } from './util';
 
 /**
  * 미친 페이스 룰렛: 한 번의 러닝 안에서 기어(페이스)가 계속 바뀐다.
@@ -104,7 +104,7 @@ export function planChaos(runs: RunRecord[], profile: Profile, ctx: ChaosContext
   const { miss, n } = chaosMiss(runs, ctx.now);
   if (n && miss > 8) {
     ratio *= 0.75;
-    reasons.push(reason('chaos_down', { s: Math.round(miss) }));
+    reasons.push(reason('chaos_down', { s: Math.round(perUnit(miss, profile.unit)) }));
   } else if (n >= 2 && miss < 2) {
     ratio *= 1.15;
     reasons.push(reason('chaos_up', {}));
@@ -165,12 +165,12 @@ export function planChaos(runs: RunRecord[], profile: Profile, ctx: ChaosContext
   const changes = segs.length - 1;
   reasons.unshift(reason('chaos_intro', {
     m: minutes, n: changes,
-    slow: formatPace(Math.max(...segs.map((s) => s.pace))),
-    fast: formatPace(Math.min(...segs.map((s) => s.pace))),
+    slow: formatPace(Math.max(...segs.map((s) => s.pace)), profile.unit),
+    fast: formatPace(Math.min(...segs.map((s) => s.pace)), profile.unit),
   }));
-  reasons.push(reason('easy_pace', { e: formatPace(fitness.easyPace), c: Math.round(fitness.confidence * 100) }));
+  reasons.push(reason('easy_pace', { e: formatPace(fitness.easyPace, profile.unit), u: profile.unit ?? 'km', c: Math.round(fitness.confidence * 100) }));
   if (ctx.temperatureC !== undefined && ctx.temperatureC > 22)
-    reasons.push(reason('heat', { t: ctx.temperatureC, s: Math.round(fitness.easyPace * (heatFactor(ctx.temperatureC) - 1)) }));
+    reasons.push(reason('heat', { t: ctx.temperatureC, s: Math.round(perUnit(fitness.easyPace * (heatFactor(ctx.temperatureC) - 1), profile.unit)) }));
 
   const total = segs.reduce((s, x) => s + x.distanceM, 0);
   return {

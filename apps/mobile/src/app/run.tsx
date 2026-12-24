@@ -1,4 +1,4 @@
-import { formatDuration, formatPace, GEAR_INFO, hillPace, type Effort, type FriendMove, type RunReport } from '@mirun/pace-engine';
+import { formatDuration, formatPace, GEAR_INFO, hillPace, type Effort, type FriendMove, type RunReport, formatDistance, perUnit } from '@mirun/pace-engine';
 import { useKeepAwake } from 'expo-keep-awake';
 import { Redirect, router } from 'expo-router';
 import { useEffect, useState, useSyncExternalStore } from 'react';
@@ -10,7 +10,7 @@ import { RouteMap } from '@/components/route-map';
 import { Button, Card, Muted, Num, T } from '@/components/ui';
 import { liveUrl, register } from '@/lib/friend';
 import { clearSession, getSession, type RunSession } from '@/lib/session';
-import { getApp, refreshRecords, updateSettings } from '@/lib/store';
+import { getApp, refreshRecords, updateSettings, useApp } from '@/lib/store';
 import { usePalette } from '@/lib/theme';
 
 export default function RunScreen() {
@@ -32,6 +32,7 @@ const EFFORTS: { v: Effort; label: string }[] = [
 function Live({ session }: { session: RunSession }) {
   useKeepAwake();
   const c = usePalette();
+  const unit = useApp().settings.profile.unit ?? 'km';
   const s = useSyncExternalStore(session.subscribe, session.getSnapshot);
   const [opening, setOpening] = useState(false);
   const [ending, setEnding] = useState(false);
@@ -65,7 +66,7 @@ function Live({ session }: { session: RunSession }) {
             <>
               <T w="heavy" size={28}>수고했어요</T>
               <View style={styles.row}>
-                <Stat label="거리" value={`${(s.distanceM / 1000).toFixed(2)}`} unit="km" />
+                <Stat label="거리" value={formatDistance(s.distanceM, unit)} unit={unit} />
                 <Stat label="시간" value={formatDuration(s.elapsedS)} />
               </View>
               {result.report.score ? <PaceScoreCard score={result.report.score} /> : <Muted>페이스 점수는 3분 넘게 뛰어야 나와요.</Muted>}
@@ -156,11 +157,11 @@ function Live({ session }: { session: RunSession }) {
           <T w="bold" size={17} numberOfLines={1} style={{ flex: 1 }}>
             {seg.gear ? `${GEAR_INFO[seg.gear].emoji} ${GEAR_INFO[seg.gear].name}` : seg.label}
           </T>
-          <Muted>목표 {formatPace(hill === 'up' ? hillPace(band) : s.live.targetPace)} ±{seg.tolerance}초</Muted>
+          <Muted>목표 {formatPace(hill === 'up' ? hillPace(band) : s.live.targetPace, unit)} ±{Math.round(perUnit(seg.tolerance, unit))}초</Muted>
         </View>
         {hill && (
           <T w="bold" size={14} color={c.sup}>
-            {hill === 'up' ? `↗ 오르막 ${pct}% · 평지 목표 ${formatPace(s.live.targetPace)}에서 늦췄어요` : `↘ 내리막 ${pct}% · 조금 빨라져도 괜찮아요`}
+            {hill === 'up' ? `↗ 오르막 ${pct}% · 평지 목표 ${formatPace(s.live.targetPace, unit)}에서 늦췄어요` : `↘ 내리막 ${pct}% · 조금 빨라져도 괜찮아요`}
           </T>
         )}
         {(s.beat || s.friendAvailable) && (
@@ -182,12 +183,12 @@ function Live({ session }: { session: RunSession }) {
 
         <View>
           <Muted>지금 페이스</Muted>
-          <Num size={96} color={off ? c.acc : c.ink}>{formatPace(s.live.currentPace ?? NaN)}</Num>
+          <Num size={96} color={off ? c.acc : c.ink}>{formatPace(s.live.currentPace ?? NaN, unit)}</Num>
         </View>
         <View style={styles.row}>
-          <Stat label="거리" value={(s.distanceM / 1000).toFixed(2)} unit="km" />
+          <Stat label="거리" value={formatDistance(s.distanceM, unit)} unit={unit} />
           <Stat label="시간" value={formatDuration(s.elapsedS)} />
-          <Stat label="평균" value={formatPace(s.live.avgPace ?? NaN)} />
+          <Stat label="평균" value={formatPace(s.live.avgPace ?? NaN, unit)} />
         </View>
 
         <View style={[styles.cue, { backgroundColor: warn ? c.acc : c.ink }]}>
