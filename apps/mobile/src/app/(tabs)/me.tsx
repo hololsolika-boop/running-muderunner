@@ -1,12 +1,10 @@
 import type { Cue, Goal, Level, Voice } from '@mirun/pace-engine';
 import type * as Speech from 'expo-speech';
-import { router } from 'expo-router';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, Switch, TextInput, View } from 'react-native';
+import { Alert, Pressable, ScrollView, StyleSheet, Switch, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AccountSection } from '@/components/account-section';
-import { FRIEND_URL } from '@/lib/friend';
 import { Button, Card, Muted, Segmented, T } from '@/components/ui';
 import { updateSettings, useApp } from '@/lib/store';
 import { usePalette } from '@/lib/theme';
@@ -108,24 +106,6 @@ export default function Me() {
           <Muted>비트 한 번에 발 한 번. 발걸음을 비트에 맞추면 목표 페이스에 저절로 가까워져요. 코치가 말할 땐 비트가 작아져요. 비트는 앱이 직접 만든 소리예요.</Muted>
         </Section>
 
-        {!!FRIEND_URL && <Section title="친구 조종 모드">
-          <Muted>미친 페이스 룰렛 중에 링크를 보내면, 친구가 앱 없이 버튼으로 내 기어를 바꿔요. 친구 화면에 보일 내 이름:</Muted>
-          <TextInput
-            value={settings.nickname}
-            onChangeText={(nickname) => void updateSettings({ nickname: nickname.slice(0, 12) })}
-            placeholder="예: 지훈"
-            placeholderTextColor={c.mute}
-            maxLength={12}
-            style={[styles.input, { color: c.ink, borderColor: c.line }]}
-          />
-          <Muted>친구가 눌러도 워밍업·빠른 구간·심박이 높을 땐 안 먹혀요. 공격은 러닝당 3번, 봐주기는 2번까지예요.</Muted>
-        </Section>}
-
-        {!!FRIEND_URL && <Section title="인스타 링크로 페이스 맡기기">
-          <Muted>인스타 프로필이나 스토리에 링크를 걸면, 들어온 사람들이 투표로 내 페이스를 바꿔요. 친구 링크와 달리 주소가 안 바뀌어요.</Muted>
-          <Button title={settings.crowd ? '내 링크 보기' : '내 링크 만들기'} onPress={() => router.push('/insta-link')} />
-        </Section>}
-
         {voices.length > 1 && (
           <Section title="목소리">
             <Muted>기기에 있는 한국어 목소리예요. ‘고품질’ 목소리를 기기 설정에서 내려받으면 훨씬 자연스러워요.</Muted>
@@ -174,6 +154,5 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 const styles = StyleSheet.create({
   wrap: { padding: 18, gap: 14, paddingBottom: 40 },
   switchRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  input: { borderWidth: 1.5, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12, fontSize: 16 },
   voice: { borderWidth: 1.5, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12 },
 });

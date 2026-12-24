@@ -6,7 +6,7 @@ import { bandTarget, GradeMeter, paceBand, paceFactor, type PaceBand } from './g
 import { INFO, type Info } from './lines/info';
 import * as R from './roast';
 import type {
-  CrowdMove, Cue, CueType, Effort, FeedbackMode, FriendMove, FriendRefusal, FriendResult, FriendStatus, Gear, Voice, LiveState, Plan, PlanSegment, Profile, RunRecord, RunReport, Sample, SegmentReport, SegmentResult,
+  Cue, CueType, Effort, FeedbackMode, FriendMove, FriendRefusal, FriendResult, FriendStatus, Gear, Voice, LiveState, Plan, PlanSegment, Profile, RunRecord, RunReport, Sample, SegmentReport, SegmentResult,
 } from './types';
 import { clamp, formatPace } from './util';
 import { intensityOfPace } from './vdot';
@@ -67,7 +67,7 @@ const MAX_SPEED = 11; // m/s. 이보다 빠르면 GPS 튐으로 보고 무시
  * - 이미 빠른 기어거나, 빠른 기어 직후 회복 중이거나, 심박이 높으면 공격 무시
  * - 빠른 기어 시간이 전체 계획의 40%를 넘게 만들면 공격 무시
  * - 공격 뒤엔 반드시 1분 회복 기어가 붙는다
- * - 페이스 10초 바꾸기(인스타 구경꾼 투표)는 한 기어에서 ±20초까지, 30초에 한 번. 빠르게는 공격과 같은 몸 상태 규칙을 지키고,
+ * - 빠르게/느리게(목표 10초 옮기기)는 한 기어에서 ±20초까지, 30초에 한 번. 빠르게는 공격과 같은 몸 상태 규칙을 지키고,
  *   쉬는 기어에선 안 되며, 막차(tempo) 기어 페이스보다 빨라지지 않는다
  */
 export const FRIEND_RULES = {
@@ -521,7 +521,7 @@ export class LiveCoach {
    * faster/slower면 지금 기어의 남은 부분만 목표를 10초 옮긴다.
    * 안전 규칙에 걸리면 아무것도 안 바꾸고 이유를 돌려준다.
    */
-  friend(move: CrowdMove, rawName: string, t = this.lastT()): FriendResult {
+  friend(move: FriendMove, rawName: string, t = this.lastT()): FriendResult {
     const chk = this.friendCheck(move, t);
     if (chk.reason) return { ok: false, reason: chk.reason, text: R.fill(R.FRIEND_REFUSAL[chk.reason], { s: chk.waitS }), cues: [] };
     const name = cleanFriendName(rawName);
@@ -547,7 +547,7 @@ export class LiveCoach {
       const target = this.targets[i]! + by;
       this.insertNow([{ ...cur, distanceM: Math.round(remain), pace: p, nudgeS: (cur.nudgeS ?? 0) + by, durationS: Math.round((remain / 1000) * p) }], [target], covered, d, t);
       this.lastNudgeT = t;
-      const said = this.say(`crowd_${move}`, { before: INFO.vote(name), after: INFO.target(target) });
+      const said = this.say(`friend_${move}`, { before: INFO.choice(name), after: INFO.target(target) });
       return { ok: true, text: said.text, cues: [this.cue('friend', t, said, { move, friend: name, index: this.seg, ...gearData(segs[this.seg]!), target })] };
     }
     const ins: PlanSegment[] = [];
@@ -599,7 +599,7 @@ export class LiveCoach {
     this.corr.reset();
   }
 
-  /** 투표 한 번 뒤의 총 이동량(초/km). 한도와 막차 기어 페이스에서 멈춘다 */
+  /** 빠르게/느리게 한 번 뒤의 총 이동량(초/km). 한도와 막차 기어 페이스에서 멈춘다 */
   private nudgedBy(move: 'faster' | 'slower', seg: PlanSegment): number {
     const now = seg.nudgeS ?? 0;
     if (move === 'slower') return Math.min(FRIEND_RULES.nudgeMaxS, now + FRIEND_RULES.nudgeS);
@@ -607,7 +607,7 @@ export class LiveCoach {
     return Math.min(now, Math.max(-FRIEND_RULES.nudgeMaxS, floor, now - FRIEND_RULES.nudgeS));
   }
 
-  private friendCheck(move: CrowdMove, t: number): { reason: FriendRefusal | null; waitS: number } {
+  private friendCheck(move: FriendMove, t: number): { reason: FriendRefusal | null; waitS: number } {
     const no = (reason: FriendRefusal, waitS = 0) => ({ reason, waitS: Math.max(0, Math.ceil(waitS)) });
     if (this.done) return no('finished');
     if (this.plan.mode !== 'chaos') return no('not_chaos');

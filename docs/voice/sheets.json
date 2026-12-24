@@ -8065,181 +8065,181 @@
   ]
  },
  {
-  "no": "crowd-01",
-  "pack": "구경꾼 투표",
+  "no": "wheel-01",
+  "pack": "친구 운전대",
   "voice": "roast",
   "voiceName": "기본(놀림)",
   "priority": 3,
   "lines": [
    {
-    "id": "crowd.roast.crowd_faster.01",
+    "id": "wheel.roast.friend_faster.01",
     "text": "조금 더 빨리 가래!",
-    "when": "인스타 구경꾼 투표로 목표가 10초 빨라졌을 때",
+    "when": "친구가 목표를 10초 빠르게 했을 때",
     "mood": "신나게",
     "short": false
    },
    {
-    "id": "crowd.roast.crowd_faster.02",
-    "text": "다들 너무 편해 보인대!",
-    "when": "인스타 구경꾼 투표로 목표가 10초 빨라졌을 때",
+    "id": "wheel.roast.friend_faster.02",
+    "text": "너 너무 편해 보인대!",
+    "when": "친구가 목표를 10초 빠르게 했을 때",
     "mood": "신나게",
     "short": false
    },
    {
-    "id": "crowd.roast.crowd_faster.03",
-    "text": "여론이 무섭다, 조금만 밟자!",
-    "when": "인스타 구경꾼 투표로 목표가 10초 빨라졌을 때",
+    "id": "wheel.roast.friend_faster.03",
+    "text": "엑셀 밟았다, 조금만 올리자!",
+    "when": "친구가 목표를 10초 빠르게 했을 때",
     "mood": "신나게",
     "short": false
    },
    {
-    "id": "crowd.roast.crowd_faster.04",
-    "text": "누워서 투표했대. 그래도 가자!",
-    "when": "인스타 구경꾼 투표로 목표가 10초 빨라졌을 때",
+    "id": "wheel.roast.friend_faster.04",
+    "text": "친구가 누워서 눌렀대. 그래도 가자!",
+    "when": "친구가 목표를 10초 빠르게 했을 때",
     "mood": "신나게",
     "short": false
    },
    {
-    "id": "crowd.roast.crowd_faster.05",
-    "text": "민심은 빠르게다, 올려!",
-    "when": "인스타 구경꾼 투표로 목표가 10초 빨라졌을 때",
+    "id": "wheel.roast.friend_faster.05",
+    "text": "운전대 넘긴 죄다, 올려!",
+    "when": "친구가 목표를 10초 빠르게 했을 때",
     "mood": "신나게",
     "short": false
    },
    {
-    "id": "crowd.roast.crowd_slower.01",
+    "id": "wheel.roast.friend_slower.01",
     "text": "좀 늦춰 준대. 착하다.",
-    "when": "인스타 구경꾼 투표로 목표가 10초 느려졌을 때",
+    "when": "친구가 목표를 10초 느리게 했을 때",
     "mood": "느긋하게",
     "short": false
    },
    {
-    "id": "crowd.roast.crowd_slower.02",
-    "text": "여론이 네 편이야. 살살 가.",
-    "when": "인스타 구경꾼 투표로 목표가 10초 느려졌을 때",
+    "id": "wheel.roast.friend_slower.02",
+    "text": "브레이크 밟아 줬어. 살살 가.",
+    "when": "친구가 목표를 10초 느리게 했을 때",
     "mood": "느긋하게",
     "short": false
    },
    {
-    "id": "crowd.roast.crowd_slower.03",
-    "text": "다들 걱정했나 봐. 숨 돌려.",
-    "when": "인스타 구경꾼 투표로 목표가 10초 느려졌을 때",
+    "id": "wheel.roast.friend_slower.03",
+    "text": "걱정됐나 봐. 숨 돌려.",
+    "when": "친구가 목표를 10초 느리게 했을 때",
     "mood": "느긋하게",
     "short": false
    },
    {
-    "id": "crowd.roast.crowd_slower.04",
-    "text": "민심이 따뜻하다. 천천히.",
-    "when": "인스타 구경꾼 투표로 목표가 10초 느려졌을 때",
+    "id": "wheel.roast.friend_slower.04",
+    "text": "친구 잘 뒀다. 천천히.",
+    "when": "친구가 목표를 10초 느리게 했을 때",
     "mood": "느긋하게",
     "short": false
    },
    {
-    "id": "crowd.roast.crowd_slower.05",
-    "text": "봐주자는 쪽이 이겼어. 풀어.",
-    "when": "인스타 구경꾼 투표로 목표가 10초 느려졌을 때",
+    "id": "wheel.roast.friend_slower.05",
+    "text": "봐주는 거래. 힘 풀어.",
+    "when": "친구가 목표를 10초 느리게 했을 때",
     "mood": "느긋하게",
     "short": false
    }
   ]
  },
  {
-  "no": "crowd-02",
-  "pack": "구경꾼 투표",
+  "no": "wheel-02",
+  "pack": "친구 운전대",
   "voice": "calm",
   "voiceName": "친절",
   "priority": 3,
   "lines": [
    {
-    "id": "crowd.calm.crowd_faster.01",
+    "id": "wheel.calm.friend_faster.01",
     "text": "조금 빠르게 달려 봐요.",
-    "when": "인스타 구경꾼 투표로 목표가 10초 빨라졌을 때",
+    "when": "친구가 목표를 10초 빠르게 했을 때",
     "mood": "차분하게",
     "short": false
    },
    {
-    "id": "crowd.calm.crowd_faster.02",
+    "id": "wheel.calm.friend_faster.02",
     "text": "응원을 받았어요. 조금 올려요.",
-    "when": "인스타 구경꾼 투표로 목표가 10초 빨라졌을 때",
+    "when": "친구가 목표를 10초 빠르게 했을 때",
     "mood": "차분하게",
     "short": false
    },
    {
-    "id": "crowd.calm.crowd_faster.03",
+    "id": "wheel.calm.friend_faster.03",
     "text": "속도를 살짝 높여 볼까요.",
-    "when": "인스타 구경꾼 투표로 목표가 10초 빨라졌을 때",
+    "when": "친구가 목표를 10초 빠르게 했을 때",
     "mood": "차분하게",
     "short": false
    },
    {
-    "id": "crowd.calm.crowd_slower.01",
+    "id": "wheel.calm.friend_slower.01",
     "text": "조금 여유 있게 달려요.",
-    "when": "인스타 구경꾼 투표로 목표가 10초 느려졌을 때",
+    "when": "친구가 목표를 10초 느리게 했을 때",
     "mood": "차분하게",
     "short": false
    },
    {
-    "id": "crowd.calm.crowd_slower.02",
+    "id": "wheel.calm.friend_slower.02",
     "text": "편하게 가라는 응원이에요.",
-    "when": "인스타 구경꾼 투표로 목표가 10초 느려졌을 때",
+    "when": "친구가 목표를 10초 느리게 했을 때",
     "mood": "차분하게",
     "short": false
    },
    {
-    "id": "crowd.calm.crowd_slower.03",
+    "id": "wheel.calm.friend_slower.03",
     "text": "속도를 살짝 낮춰도 좋아요.",
-    "when": "인스타 구경꾼 투표로 목표가 10초 느려졌을 때",
+    "when": "친구가 목표를 10초 느리게 했을 때",
     "mood": "차분하게",
     "short": false
    }
   ]
  },
  {
-  "no": "crowd-03",
-  "pack": "구경꾼 투표",
+  "no": "wheel-03",
+  "pack": "친구 운전대",
   "voice": "spicy",
   "voiceName": "욕 모드 (19+)",
   "priority": 3,
   "lines": [
    {
-    "id": "crowd.spicy.crowd_faster.01",
+    "id": "wheel.spicy.friend_faster.01",
     "text": "더 빨리 가래, 시발!",
-    "when": "인스타 구경꾼 투표로 목표가 10초 빨라졌을 때",
+    "when": "친구가 목표를 10초 빠르게 했을 때",
     "mood": "신나게",
     "short": false
    },
    {
-    "id": "crowd.spicy.crowd_faster.02",
+    "id": "wheel.spicy.friend_faster.02",
     "text": "존나 편해 보인대. 밟아!",
-    "when": "인스타 구경꾼 투표로 목표가 10초 빨라졌을 때",
+    "when": "친구가 목표를 10초 빠르게 했을 때",
     "mood": "신나게",
     "short": false
    },
    {
-    "id": "crowd.spicy.crowd_faster.03",
-    "text": "아 씨, 민심 봐라. 가자!",
-    "when": "인스타 구경꾼 투표로 목표가 10초 빨라졌을 때",
+    "id": "wheel.spicy.friend_faster.03",
+    "text": "아 씨, 엑셀 밟았다. 가자!",
+    "when": "친구가 목표를 10초 빠르게 했을 때",
     "mood": "신나게",
     "short": false
    },
    {
-    "id": "crowd.spicy.crowd_slower.01",
+    "id": "wheel.spicy.friend_slower.01",
     "text": "좀 봐준대. 존나 착하네.",
-    "when": "인스타 구경꾼 투표로 목표가 10초 느려졌을 때",
+    "when": "친구가 목표를 10초 느리게 했을 때",
     "mood": "느긋하게",
     "short": false
    },
    {
-    "id": "crowd.spicy.crowd_slower.02",
+    "id": "wheel.spicy.friend_slower.02",
     "text": "아 씨, 감동이다. 살살 가.",
-    "when": "인스타 구경꾼 투표로 목표가 10초 느려졌을 때",
+    "when": "친구가 목표를 10초 느리게 했을 때",
     "mood": "느긋하게",
     "short": false
    },
    {
-    "id": "crowd.spicy.crowd_slower.03",
+    "id": "wheel.spicy.friend_slower.03",
     "text": "시발 살았다. 천천히 가자.",
-    "when": "인스타 구경꾼 투표로 목표가 10초 느려졌을 때",
+    "when": "친구가 목표를 10초 느리게 했을 때",
     "mood": "느긋하게",
     "short": false
    }

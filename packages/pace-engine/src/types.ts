@@ -126,7 +126,7 @@ export interface PlanSegment {
   gear?: Gear;
   /** 계획한 구간 시간(초). 미친 페이스 모드는 시간 기준으로 만든다 */
   durationS?: number;
-  /** 구경꾼 투표로 바뀐 만큼(초/km, 빠르게면 음수). pace에 이미 더해져 있다 */
+  /** 친구가 빠르게/느리게로 바꾼 만큼(초/km, 빠르게면 음수). pace에 이미 더해져 있다 */
   nudgeS?: number;
 }
 
@@ -270,12 +270,8 @@ export interface RunReport {
   highlights: string[];
 }
 
-/** 친구 조종 모드에서 친구가 누를 수 있는 버튼. boar = 멧돼지 풀기(전력질주), police = 경찰 부르기(빠르게), mercy = 봐주기(1분 휴식) */
-export type FriendMove = 'boar' | 'police' | 'mercy';
-
-/** 인스타 링크로 들어온 구경꾼들이 투표로 고르는 것. faster/slower는 지금 기어의 목표 페이스를 10초씩 옮긴다 */
-export type NudgeMove = 'faster' | 'slower';
-export type CrowdMove = FriendMove | NudgeMove;
+/** 친구 조종 모드에서 친구가 누를 수 있는 버튼. boar = 멧돼지 풀기(전력질주), police = 경찰 부르기(빠르게), mercy = 봐주기(1분 휴식), faster/slower = 지금 기어의 목표를 10초쯤 옮기기 */
+export type FriendMove = 'boar' | 'police' | 'mercy' | 'faster' | 'slower';
 
 export type FriendRefusal =
   | 'not_chaos' | 'warmup' | 'cooldown' | 'finished' | 'hard_now' | 'recovering'
