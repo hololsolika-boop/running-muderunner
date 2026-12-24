@@ -159,6 +159,13 @@ function Live({ session }: { session: RunSession }) {
           </T>
           <Muted>목표 {formatPace(hill === 'up' ? hillPace(band) : s.live.targetPace, unit)} ±{Math.round(perUnit(seg.tolerance, unit))}초</Muted>
         </View>
+        <Pressable
+          accessibilityRole="switch"
+          accessibilityState={{ checked: !s.muted }}
+          onPress={() => { session.setMuted(!s.muted); void updateSettings({ muted: !s.muted }); }}
+          style={[styles.chip, { borderColor: c.acc, alignSelf: 'flex-end' }]}>
+          <T w="bold" size={13} color={c.acc}>{s.muted ? '🔇 코치 소리 꺼짐' : '🔊 코치 소리 켜짐'}</T>
+        </Pressable>
         {hill && (
           <T w="bold" size={14} color={c.sup}>
             {hill === 'up' ? `↗ 오르막 ${pct}% · 평지 목표 ${formatPace(s.live.targetPace, unit)}에서 늦췄어요` : `↘ 내리막 ${pct}% · 조금 빨라져도 괜찮아요`}

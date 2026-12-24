@@ -96,7 +96,16 @@ export class TtsSpeaker implements Speaker {
   private voiceId?: string;
 
   /** onTalk: 말하기 시작(true)·끝(false). 기어별 비트를 줄였다 올리는 데 쓴다 */
-  constructor(private opts: { earcons: boolean; voiceId?: string; onTalk?: (talking: boolean) => void }) {}
+  constructor(private opts: { earcons: boolean; voiceId?: string; muted?: boolean; onTalk?: (talking: boolean) => void }) {}
+
+  /** 코치 소리 끄기·켜기. 끄면 하던 말도 바로 멈춘다 */
+  setMuted(muted: boolean): void {
+    this.opts.muted = muted;
+    if (!muted) return;
+    this.cancel();
+    this.queue = [];
+    this.opts.onTalk?.(false);
+  }
 
   async init(): Promise<void> {
     await configureAudio();
@@ -110,6 +119,8 @@ export class TtsSpeaker implements Speaker {
 
   say(cue: Cue): void {
     if (!cue.speak || !cue.text) return;
+    // 꺼 놔도 심박 경고는 말한다 (안전)
+    if (this.opts.muted && cue.type !== 'hr_high') return;
     if (cue.interrupt) {
       this.cancel();
       this.queue = [{ cue, at: Date.now() }];

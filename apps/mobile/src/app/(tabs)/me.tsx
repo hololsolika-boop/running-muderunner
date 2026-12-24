@@ -88,6 +88,10 @@ export default function Me() {
             <T style={{ flex: 1 }}>말 앞 효과음 (빨리 ↑ / 천천히 ↓)</T>
             <Switch value={settings.earcons} onValueChange={(v) => void updateSettings({ earcons: v })} trackColor={{ true: c.acc }} />
           </View>
+          <View style={styles.switchRow}>
+            <T style={{ flex: 1 }}>코치 소리 끄기 (심박 경고는 그래도 말해요)</T>
+            <Switch value={!!settings.muted} onValueChange={(v) => void updateSettings({ muted: v })} trackColor={{ true: c.acc }} />
+          </View>
         </Section>
 
         <Section title="오르막·내리막">
