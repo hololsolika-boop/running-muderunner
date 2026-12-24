@@ -25,7 +25,7 @@ export function createPaceEngine(profile: Profile, runs: RunRecord[] = []) {
     chaos: (ctx: Partial<ChaosContext> = {}): Plan => planChaos(history, profile, { now: Date.now(), ...ctx }),
     coach: (plan: Plan, opts: Omit<CoachOptions, 'profile'> = {}) => new LiveCoach(plan, { ...opts, profile }),
     /** 러닝을 끝내고 기록에 추가. effort를 안 주면 추정값 사용 */
-    complete(coach: LiveCoach, meta: { id: string; startedAt: number; effort?: Effort; temperatureC?: number; elevationGainM?: number }) {
+    complete(coach: LiveCoach, meta: { id: string; startedAt: number; effort?: Effort; temperatureC?: number; elevationGainM?: number; elevationLossM?: number }) {
       const rec = coach.toRunRecord(meta);
       history = [...history, rec];
       return { record: rec, report: coach.report() };

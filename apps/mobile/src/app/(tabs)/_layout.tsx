@@ -1,5 +1,6 @@
 import { Tabs } from 'expo-router/js-tabs';
 
+import { friendEnabled } from '@/lib/friend';
 import { font, usePalette } from '@/lib/theme';
 
 export default function TabsLayout() {
@@ -17,6 +18,7 @@ export default function TabsLayout() {
       }}>
       <Tabs.Screen name="index" options={{ title: '오늘' }} />
       <Tabs.Screen name="history" options={{ title: '기록' }} />
+      <Tabs.Screen name="friends" options={{ title: '친구', href: friendEnabled() ? undefined : null }} />
       <Tabs.Screen name="me" options={{ title: '나' }} />
     </Tabs>
   );

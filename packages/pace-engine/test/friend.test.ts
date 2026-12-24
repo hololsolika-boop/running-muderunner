@@ -3,7 +3,6 @@ import { GEAR_INFO, planChaos } from '../src/chaos';
 import { cleanFriendName, FRIEND_RULES, LiveCoach } from '../src/coach';
 import { createPaceEngine } from '../src/engine';
 import { planToday } from '../src/planner';
-import * as roast from '../src/roast';
 import type { Cue, Plan, Profile, Sample } from '../src/types';
 import { NOW, run } from './helpers';
 
@@ -49,7 +48,9 @@ describe('친구 조종 모드', () => {
     expect(res.cues).toHaveLength(1);
     const cue = res.cues[0]!;
     expect(cue.type).toBe('friend');
-    expect(cue.text).toContain('민수');
+    expect(cue.text).toContain('민수의 공격!');
+    expect(cue.clips![0]).toEqual({ tts: '민수의 공격!' }); // 이름만 기기 음성, 나머지는 녹음
+    expect(cue.clips!.slice(1).every((x) => 'id' in x)).toBe(true);
     expect(cue.interrupt).toBe(true);
     expect(cue.data?.move).toBe('boar');
     const st = coach.state();
@@ -64,13 +65,6 @@ describe('친구 조종 모드', () => {
     expect(r.cues.some((c) => c.type === 'finish')).toBe(true);
   });
 
-  it('조사를 받침에 맞게 붙인다', () => {
-    expect(roast.josa('민수', '이', '가')).toBe('민수가');
-    expect(roast.josa('지민', '이', '가')).toBe('지민이');
-    expect(roast.josa('지민', '은', '는')).toBe('지민은');
-    expect(roast.josa('Mike', '이', '가')).toBe('Mike가');
-  });
-
   it('원래 플랜은 건드리지 않는다 (코치가 복사본을 씀)', () => {
     const p = plan();
     const n = p.segments.length;
@@ -83,7 +77,7 @@ describe('친구 조종 모드', () => {
     expect(coach.state().segment.gear).toBe('fast');
   });
 
-  it('워밍업 중, 연속 누르기, 횟수 초과는 막는다', () => {
+  it('워밍업 중, 연속 누르기는 막는다', () => {
     const coach = new LiveCoach(plan(), { profile: mid });
     const r = runner(coach);
     r.step(30);
@@ -96,17 +90,33 @@ describe('친구 조종 모드', () => {
     expect(again.ok).toBe(false);
     expect(again.reason).toBe('too_soon');
     expect(again.text).toMatch(/\d+초 뒤/);
-    let ok = 1;
-    for (let k = 0; k < 6 && ok < 3; k++) {
-      r.toEasy();
-      if (coach.friend('boar', '민수', r.t).ok) ok++;
+  });
+
+  it('사람들이 쉬지 않고 눌러도: 60초에 하나, 횟수 안에서만 먹히고, 러닝은 끝난다', () => {
+    for (const moves of [['boar', 'police', 'mercy', 'faster', 'slower'], ['mercy'], ['boar']] as const) {
+      const coach = new LiveCoach(plan(), { profile: mid });
+      const r = runner(coach);
+      const at: number[] = [];
+      const n = { attack: 0, mercy: 0 };
+      let k = 0;
+      while (!coach.state().finished && r.t < 7200) {
+        const move = moves[k++ % moves.length]!;
+        const free = coach.friendStatus().gapS === 0;
+        if (coach.friend(move, '민수', r.t).ok) {
+          expect(free).toBe(true);
+          at.push(r.t);
+          if (move === 'mercy') n.mercy++;
+          if (move === 'boar' || move === 'police') n.attack++;
+          expect(coach.friendStatus(r.t).gapS).toBe(FRIEND_RULES.gapS);
+        }
+        r.step(1);
+      }
+      expect(coach.state().finished).toBe(true);
+      expect(at.length).toBeGreaterThan(2);
+      expect(Math.min(...at.slice(1).map((t, i) => t - at[i]!))).toBeGreaterThanOrEqual(FRIEND_RULES.gapS);
+      expect(n.attack).toBeLessThanOrEqual(FRIEND_RULES.attacks);
+      expect(n.mercy).toBeLessThanOrEqual(FRIEND_RULES.mercies);
     }
-    expect(ok).toBe(3);
-    // 4번째는 횟수 초과 (앞 규칙에 먼저 걸리지 않을 때까지 기다림)
-    let res = coach.friend('boar', '민수', r.t);
-    for (let k = 0; k < 200 && res.reason !== 'limit'; k++) { r.step(1); res = coach.friend('boar', '민수', r.t); }
-    expect(res.reason).toBe('limit');
-    expect(coach.friendStatus().attacksLeft).toBe(0);
   });
 
   it('빠른 기어 중이거나 직후 회복 중이면 공격은 무시하고, 봐주기는 된다', () => {
@@ -159,7 +169,7 @@ describe('친구 조종 모드', () => {
     r.step(200);
     r.toEasy();
     const res = coach.friend('mercy', '하늘', r.t);
-    expect(res.text).toContain('하늘이');
+    expect(res.text).toContain('하늘의 선물!');
   });
 
   it('친구 이름은 짧게 정리하고, 비면 익명', () => {
@@ -170,8 +180,57 @@ describe('친구 조종 모드', () => {
     expect(cleanFriendName(undefined)).toBe('익명의 친구');
   });
 
-  it('친구 멘트도 외모·나이·성별을 건드리지 않는다', () => {
-    const all = [...roast.FRIEND_ATTACK.sprint, ...roast.FRIEND_ATTACK.fast, ...roast.FRIEND_MERCY].join(' ');
-    expect(all).not.toMatch(/뚱|살 빼|못생|늙|아줌마|아저씨|여자가|남자가/);
+
+  /** 페이스를 바꿀 수 있는 때까지 */
+  const toNudge = (coach: LiveCoach, r: ReturnType<typeof runner>, move: 'faster' | 'slower') => {
+    for (let k = 0; k < 1500 && coach.friendStatus()[move] !== null; k++) r.step(1);
+    expect(coach.friendStatus()[move]).toBeNull();
+  };
+
+  it('빠르게/느리게: 지금 기어의 목표만 10초 옮기고, 다음 기어는 그대로다', () => {
+    for (const [move, by] of [['faster', -10], ['slower', 10]] as const) {
+      const coach = new LiveCoach(plan(), { profile: mid });
+      const r = runner(coach);
+      r.step(200);
+      toNudge(coach, r, move);
+      const before = coach.state();
+      const next = coach.plan.segments[before.segmentIndex + 1]!;
+      const total = coach.plan.totalDistanceM;
+      const res = coach.friend(move, '민수', r.t);
+      expect(res.ok).toBe(true);
+      expect(res.text).toContain('민수의 선택!');
+      const after = coach.state();
+      expect(after.targetPace - before.targetPace).toBe(by);
+      expect(after.segment.gear).toBe(before.segment.gear);
+      expect(coach.plan.segments[after.segmentIndex + 1]).toEqual(next);
+      expect(Math.abs(coach.plan.totalDistanceM - total)).toBeLessThanOrEqual(1);
+      // 바로 또는 안 되고, 공격도 잠깐 쉰다
+      expect(coach.friend(move, 'a', r.t + 1).reason).toBe('too_soon');
+      expect(coach.friendStatus(r.t + 1).attack).not.toBeNull();
+      r.step(5000);
+      expect(coach.state().finished).toBe(true);
+    }
+  });
+
+  it('계속 빠르게를 눌러도 한 기어에서 20초, 막차 기어 페이스를 넘지 않고, 쉬는 기어·빠른 기어·워밍업은 못 건드린다', () => {
+    const base = plan();
+    const tempo = base.segments.find((s) => s.gear === 'tempo')?.pace ?? 0;
+    const coach = new LiveCoach(plan(), { profile: mid });
+    const r = runner(coach);
+    r.step(30);
+    expect(coach.friend('faster', 'a', r.t).reason).toBe('warmup');
+    let hits = 0;
+    while (!coach.state().finished) {
+      const gear = coach.state().segment.gear;
+      if (coach.friend('faster', '민수', r.t).ok) {
+        hits++;
+        const s = coach.state().segment;
+        expect(['easy', 'cruise']).toContain(gear);
+        expect(s.nudgeS!).toBeGreaterThanOrEqual(-FRIEND_RULES.nudgeMaxS);
+        expect(s.pace).toBeGreaterThanOrEqual(tempo);
+      }
+      r.step(1);
+    }
+    expect(hits).toBeGreaterThan(2);
   });
 });

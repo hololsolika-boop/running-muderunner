@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { markDeleted, markDirty } from './cloud/sync';
+import type { FriendId } from './friend';
 import type { Profile, RunRecord, RunReport, SessionType, Voice } from '@mirun/pace-engine';
 
 /** GPS 한 점. 2단계(트랙 모양 인스타 스티커)에서 그대로 쓴다 */
@@ -45,13 +46,19 @@ export interface Settings {
   voiceId?: string;
   /** 벗어났을 때 다시 말하는 간격(초) */
   intervals: { mild: number; medium: number; severe: number };
+  /** 오르막·내리막을 목표 페이스에 반영할지 */
+  hills: boolean;
   onboarded: boolean;
   /** 로그인했을 때 러닝 기록(GPS 경로 포함)을 클라우드에 백업할지. 켤 때 따로 동의를 받는다 */
   cloudBackup: boolean;
   /** 기어별 비트: 기어마다 BPM이 다른 드럼 비트를 깐다 */
   beats: boolean;
-  /** 친구 조종 모드에서 친구 화면에 보일 내 이름 */
+  /** 링크로 들어온 사람과 친구에게 보일 내 이름. 코치가 소리 내어 읽으므로 8글자까지 */
   nickname: string;
+  /** 친구 기능을 시작했으면 내 코드와 비밀 키 */
+  friendId?: FriendId;
+  /** 룰렛을 시작하면 링크를 저절로 열지. 끄면 러닝 화면에서 직접 연다 */
+  friendLive: boolean;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -60,10 +67,13 @@ export const DEFAULT_SETTINGS: Settings = {
   adultConfirmed: false,
   earcons: true,
   intervals: { mild: 9, medium: 7, severe: 5 },
+  hills: true,
   onboarded: false,
   cloudBackup: false,
-  beats: true,
+  // 자기 음악 들으면서 뛰는 사람이 많아서 기본은 끔 (나 탭에서 켬)
+  beats: false,
   nickname: '',
+  friendLive: false,
 };
 
 const K_SETTINGS = 'mirun:settings:v1';

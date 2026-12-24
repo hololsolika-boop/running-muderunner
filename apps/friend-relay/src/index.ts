@@ -1,97 +1,351 @@
 import { DurableObject } from 'cloudflare:workers';
 
-import { friendPage } from './page';
-import type { FriendMove, FriendMsg, RunnerMsg, RunnerState, ToFriend, ToRunner } from './protocol';
+import { addPage, livePage } from './page';
+import type { FriendInfo, FriendMove, FriendStatus, GuestMsg, MeInfo, RunnerMsg, RunnerState, Suggestion, ToGuest, ToRunner } from './protocol';
 
 /**
- * 친구 조종 모드 중계 서버.
+ * 페이스 바꾸기 서버: 링크로 들어온 사람의 버튼을 러너에게 전하고, 친구 목록을 보관한다.
  *
- * 방 하나 = 러닝 하나 = Durable Object 하나. 러너 앱과 친구 브라우저가 같은 방에 WebSocket으로 붙는다.
- * 서버는 판단을 안 한다: 친구 버튼은 러너 앱에 전달만 하고, 받아줄지는 앱의 페이스 엔진(안전 규칙)이 정한다.
- * 서버는 남용만 막는다: 친구 한 명당 8초에 한 번, 방당 친구 50명, 이름 8글자.
+ * 사람 하나 = Durable Object 하나. 로그인 대신 앱이 만든 (코드, 비밀 키) 한 쌍이 그 사람이다.
+ * 코드는 링크에 들어가는 공개된 값이고, 비밀 키는 폰 밖으로 안 나온다 (서버에는 해시만 둔다).
  *
- * GET  /r/:room                       친구용 웹 페이지 (앱 없이 링크로 참여)
- * GET  /api/rooms/:room/runner?key=K  러너 WebSocket. 처음 붙은 key가 그 방의 주인
- * GET  /api/rooms/:room/friend?name=N 친구 WebSocket
+ * 조종 규칙
+ * - 러너가 링크를 연 동안에는 앱이 없어도 링크로 들어온 누구나 페이스를 바꿀 수 있다.
+ * - 누가 바꾸면 모두가 같은 제한시간을 기다린다. 제한시간과 안전 규칙은 러너 앱의 페이스 엔진이 정하고 여기서는 보여 주기만 한다.
+ * - 러너는 장난이 심한 사람을 그 러닝 동안 막을 수 있다.
+ *
+ * GET    /live/:code                인스타 등에 올리는 링크 (웹 페이지, 주소가 안 바뀜)
+ * GET    /api/live/:code?v=ID&name= 링크로 들어온 사람의 WebSocket. v = 브라우저가 만든 무작위 값
+ * GET    /add/:code/:invite         친구 링크. QR에도 이 주소가 들어간다 (웹 페이지)
+ * 아래는 전부 Authorization: Bearer <코드>.<비밀 키>
+ * PUT    /api/me                    {name} 등록 또는 이름 바꾸기
+ * GET    /api/me                    내 정보와 친구 목록
+ * DELETE /api/me                    전부 지우기
+ * PUT    /api/me/suggest            {on} 친구의 친구에게 나를 추천할지
+ * POST   /api/me/invite             친구 링크를 새로 만든다. 예전 링크와 QR로는 바로 친구가 못 된다
+ * GET    /api/friends/:code         이름과 지금 사이 (친구 링크를 열었을 때 확인용)
+ * POST   /api/friends/:code         {invite?} 친구 신청. 친구 링크로 왔거나 상대가 이미 신청했으면 바로 친구
+ * DELETE /api/friends/:code         거절·취소·끊기. 그 사람이 다시 신청해도 나에겐 안 보인다 (내가 신청하면 풀림)
+ * GET    /api/suggest               친구의 친구, 같이 아는 친구가 많은 순
+ * DELETE /api/suggest/:code         추천에서 숨기기
+ * 아래 둘은 WebSocket이라 ?me=<코드>&key=<비밀 키>
+ * GET    /api/run?run=ID            러너
+ * GET    /api/watch/:code           앱에서 들어온 사람 (이름이 확인됨)
  */
 export interface Env {
   ROOMS: DurableObjectNamespace<Room>;
 }
 
-const ROOM_RE = /^[a-z0-9]{8,16}$/;
-const PRESS_GAP_MS = 8000;
-const MAX_FRIENDS = 50;
-/** 마지막 활동 뒤 이만큼 지나면 방 데이터 삭제 */
-const ROOM_TTL_MS = 12 * 3600_000;
-const MOVES: FriendMove[] = ['boar', 'police', 'mercy'];
+const CODE = '[a-z2-9]{8}';
+const CODE_RE = new RegExp(`^${CODE}$`);
+const KEY_RE = /^[a-z0-9]{32,64}$/;
+const INVITE = '[a-f0-9]{12}';
+const MAX_FRIENDS = 200;
+/** 코드가 공개돼 있어서, 모르는 사람의 신청이 친구 자리를 채우지 못하게 따로 센다 */
+const MAX_PENDING = 30;
+const MAX_GUESTS = 300;
+const MAX_REFUSED = 300;
+/** 추천을 만들 때 살펴볼 친구 수와 보여 줄 사람 수 */
+const SUGGEST_FROM = 50;
+const MAX_SUGGEST = 10;
+const PRESS_GAP_MS = 2000;
+/** '끝내기' 없이 사라진 러닝(앱 꺼짐)은 이만큼 뒤에 끝난 걸로 본다 */
+const STALE_MS = 10 * 60_000;
+const MOVES: FriendMove[] = ['boar', 'police', 'mercy', 'faster', 'slower'];
+
+const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
+const html = (body: string, status: number) => new Response(body, {
+  status,
+  headers: {
+    'content-type': 'text/html; charset=utf-8',
+    'cache-control': 'no-store',
+    'content-security-policy': "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; img-src data:",
+    'x-content-type-options': 'nosniff',
+    'referrer-policy': 'no-referrer',
+  },
+});
+const fail = (status: number, error: string) => json({ error }, status);
 
 export default {
   async fetch(req: Request, env: Env): Promise<Response> {
     const url = new URL(req.url);
-    const page = url.pathname.match(/^\/r\/([a-z0-9]+)\/?$/);
-    if (page) {
-      if (!ROOM_RE.test(page[1]!)) return new Response('없는 방이에요.', { status: 404 });
-      return new Response(friendPage(page[1]!), {
-        headers: {
-          'content-type': 'text/html; charset=utf-8',
-          'cache-control': 'no-store',
-          'content-security-policy': "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; img-src data:",
-          'x-content-type-options': 'nosniff',
-          'referrer-policy': 'no-referrer',
-        },
-      });
+    const path = url.pathname.replace(/\/$/, '') || '/';
+    const room = (code: string) => env.ROOMS.get(env.ROOMS.idFromName(code));
+
+    if (path === '/') return new Response('미친런닝 친구 서버', { headers: { 'content-type': 'text/plain; charset=utf-8' } });
+    const live = path.match(new RegExp(`^/live/(${CODE})$`));
+    if (live) {
+      const who = await room(live[1]!).card();
+      return html(livePage(live[1]!, who), who === null ? 404 : 200);
     }
-    const api = url.pathname.match(/^\/api\/rooms\/([a-z0-9]+)\/(runner|friend)$/);
-    if (api) {
-      if (!ROOM_RE.test(api[1]!)) return new Response('bad room', { status: 400 });
-      if (req.headers.get('upgrade')?.toLowerCase() !== 'websocket') return new Response('websocket only', { status: 426 });
-      return env.ROOMS.get(env.ROOMS.idFromName(api[1]!)).fetch(req);
+    const add = path.match(new RegExp(`^/add/(${CODE})/(${INVITE})$`));
+    if (add) {
+      const who = await room(add[1]!).card();
+      return html(addPage(add[1]!, add[2]!, who), who === null ? 404 : 200);
     }
-    if (url.pathname === '/') return new Response('미친런닝 친구 조종 서버', { headers: { 'content-type': 'text/plain; charset=utf-8' } });
-    return new Response('not found', { status: 404 });
+    if (!path.startsWith('/api/')) return new Response('not found', { status: 404 });
+
+    const socket = path === '/api/run' || path.startsWith('/api/watch/');
+    if ((socket || path.startsWith('/api/live/')) && req.headers.get('upgrade')?.toLowerCase() !== 'websocket') return fail(426, 'websocket only');
+    const open = path.match(new RegExp(`^/api/live/(${CODE})$`));
+    if (open) {
+      const v = url.searchParams.get('v') ?? '';
+      if (!/^[a-z0-9]{12,40}$/.test(v)) return fail(400, 'bad id');
+      return join(room(open[1]!), req, `web-${v}`, cleanName(url.searchParams.get('name')) || '익명');
+    }
+    const auth = (req.headers.get('authorization') ?? '').match(/^Bearer ([a-z0-9]+)\.([a-z0-9]+)$/);
+    const code = socket ? url.searchParams.get('me') ?? '' : auth?.[1] ?? '';
+    const key = socket ? url.searchParams.get('key') ?? '' : auth?.[2] ?? '';
+    if (!CODE_RE.test(code) || !KEY_RE.test(key)) return fail(401, '다시 등록해 주세요.');
+    const hash = await sha256(key);
+    const me = room(code);
+
+    if (path === '/api/me' && req.method === 'PUT') {
+      const name = cleanName((await body(req)).name);
+      if (!name) return fail(400, '이름을 적어 주세요.');
+      return (await me.register(code, hash, name)) ? json({ ok: true }) : fail(409, '이미 쓰는 코드예요.');
+    }
+    const mine = await me.whoami(hash);
+    if (!mine) return fail(401, '다시 등록해 주세요.');
+
+    if (path === '/api/me' && req.method === 'GET') {
+      const rows = await me.friendRows();
+      const friends = await Promise.all(rows.map(async (f): Promise<FriendInfo> => {
+        const p = await room(f.code).peek(code);
+        return { code: f.code, status: f.status, name: p?.name ?? f.name, running: f.status === 'ok' && !!p?.running };
+      }));
+      return json({ code, name: mine, friends, ...(await me.sharing()) } satisfies MeInfo);
+    }
+    if (path === '/api/me' && req.method === 'DELETE') {
+      await Promise.all((await me.friendRows()).map((f) => room(f.code).forget(code)));
+      await me.wipe();
+      return json({ ok: true });
+    }
+
+    if (path === '/api/me/suggest' && req.method === 'PUT') {
+      await me.setSuggest((await body(req)).on === true);
+      return json({ ok: true });
+    }
+    if (path === '/api/me/invite' && req.method === 'POST') return json({ invite: await me.newInvite() });
+
+    if (path === '/api/suggest' && req.method === 'GET') return json({ people: await suggest(env, code) });
+    const hide = path.match(new RegExp(`^/api/suggest/(${CODE})$`));
+    if (hide && req.method === 'DELETE') {
+      await me.skip(hide[1]!);
+      return json({ ok: true });
+    }
+
+    const friend = path.match(new RegExp(`^/api/friends/(${CODE})$`));
+    if (friend) {
+      const other = friend[1]!;
+      if (req.method === 'DELETE') {
+        await Promise.all([me.refuse(other), room(other).forget(code)]);
+        return json({ ok: true });
+      }
+      if (req.method !== 'POST' && req.method !== 'GET') return fail(405, 'GET, POST or DELETE');
+      if (other === code) return fail(400, '내 링크예요. 친구 링크나 코드를 넣어 주세요.');
+      const name = await room(other).card();
+      if (name === null) return fail(404, '없는 친구예요. 링크를 다시 받아 주세요.');
+      if (req.method === 'GET') return json({ name, status: (await me.friendRows()).find((f) => f.code === other)?.status ?? null });
+      const invite = str((await body(req)).invite, 20);
+      const mineNow = await me.outgoing(other, name);
+      if (mineNow === 'full') return fail(409, `친구는 ${MAX_FRIENDS}명까지예요.`);
+      const theirs = await room(other).incoming(code, mine, invite);
+      if (theirs === 'full') { await me.forget(other); return fail(409, '상대방의 친구 목록이 꽉 찼어요.'); }
+      if (theirs === 'ok') await me.accepted(other);
+      return json({ status: theirs === 'ok' ? 'ok' : 'sent', name });
+    }
+
+    if (path === '/api/run') return me.fetch(req);
+    const watch = path.match(new RegExp(`^/api/watch/(${CODE})$`));
+    if (watch) return join(room(watch[1]!), req, `app-${code}`, mine);
+    return fail(404, 'not found');
   },
 } satisfies ExportedHandler<Env>;
 
-interface Attachment {
-  role: 'runner' | 'friend';
-  id: string;
-  name: string;
-  lastPress: number;
+/** 내 친구들의 친구 중에서, 아직 나와 아무 사이도 아니고 추천을 꺼 두지 않은 사람 */
+async function suggest(env: Env, code: string): Promise<Suggestion[]> {
+  const room = (c: string) => env.ROOMS.get(env.ROOMS.idFromName(c));
+  const [rows, skipped] = await Promise.all([room(code).friendRows(), room(code).skipped()]);
+  const known = new Set([code, ...rows.map((f) => f.code), ...skipped]);
+  const lists = await Promise.all(rows.filter((f) => f.status === 'ok').slice(0, SUGGEST_FROM).map((f) => room(f.code).friendsFor(code)));
+  const via = new Map<string, string[]>();
+  for (const l of lists) for (const c of l?.codes ?? []) if (!known.has(c)) via.set(c, [...(via.get(c) ?? []), l!.name]);
+  // 추천을 꺼 둔 사람이 섞여 있을 수 있어 넉넉히 물어본다
+  const top = [...via].sort((a, b) => b[1].length - a[1].length).slice(0, MAX_SUGGEST * 3);
+  const names = await Promise.all(top.map(([c]) => room(c).suggestable(code)));
+  return top.flatMap(([c, v], i) => (names[i] ? [{ code: c, name: names[i]!, via: v.slice(0, 2), mutual: v.length }] : [])).slice(0, MAX_SUGGEST);
 }
 
+/** 확인이 끝난 사람만 러너 방으로 넘긴다. 밖에서 같은 이름의 헤더를 넣어도 덮어쓴다 */
+function join(room: DurableObjectStub<Room>, req: Request, id: string, name: string): Promise<Response> {
+  const headers = new Headers(req.headers);
+  headers.set('x-mirun-guest', id);
+  headers.set('x-mirun-name', encodeURIComponent(name));
+  return room.fetch(new Request(req, { headers }));
+}
+
+interface Friend { name: string; status: FriendStatus }
+interface Attachment { role: 'runner' | 'guest'; id: string; name: string; lastPress: number }
+interface Last { id: string; name: string; move: FriendMove }
+
 export class Room extends DurableObject<Env> {
+  private get kv() { return this.ctx.storage; }
+
+  // ── 사람과 친구 (Worker가 부르는 함수들)
+
+  /** 등록하거나 이름을 바꾼다. 다른 사람이 쓰는 코드면 false */
+  async register(code: string, hash: string, name: string): Promise<boolean> {
+    const owner = await this.kv.get<string>('owner');
+    if (owner && owner !== hash) return false;
+    await this.kv.put({ owner: hash, code, name });
+    return true;
+  }
+
+  async whoami(hash: string): Promise<string | null> {
+    if ((await this.kv.get<string>('owner')) !== hash) return null;
+    return (await this.kv.get<string>('name')) ?? null;
+  }
+
+  /** 코드를 아는 사람에게 보이는 것: 이름뿐 */
+  async card(): Promise<string | null> {
+    return (await this.kv.get<string>('name')) ?? null;
+  }
+
+  async friendRows(): Promise<Array<{ code: string } & Friend>> {
+    return Object.entries(await this.friends()).map(([code, f]) => ({ code, ...f }));
+  }
+
+  async peek(by: string): Promise<{ name: string; running: boolean } | null> {
+    const name = await this.card();
+    const f = (await this.friends())[by];
+    if (name === null || !f) return null;
+    return { name, running: f.status === 'ok' && (await this.liveState()) !== null };
+  }
+
+  /** 친구 링크 값과 추천 설정 */
+  async sharing(): Promise<{ invite: string; suggest: boolean }> {
+    return { invite: (await this.kv.get<string>('invite')) ?? await this.newInvite(), suggest: (await this.kv.get<boolean>('suggest')) ?? true };
+  }
+
+  async newInvite(): Promise<string> {
+    const invite = hex(crypto.getRandomValues(new Uint8Array(6)));
+    await this.kv.put('invite', invite);
+    return invite;
+  }
+
+  async setSuggest(on: boolean): Promise<void> {
+    await this.kv.put('suggest', on);
+  }
+
+  /** 내 친구에게만 내 친구들을 알려 준다 (추천용) */
+  async friendsFor(by: string): Promise<{ name: string; codes: string[] } | null> {
+    const [name, all] = [await this.card(), await this.friends()];
+    if (name === null || all[by]?.status !== 'ok') return null;
+    return { name, codes: Object.keys(all).filter((c) => all[c]!.status === 'ok') };
+  }
+
+  /** by에게 추천해도 되면 이름 */
+  async suggestable(by: string): Promise<string | null> {
+    if ((await this.kv.get<boolean>('suggest')) === false) return null;
+    if (((await this.kv.get<string[]>('refused')) ?? []).includes(by)) return null;
+    return this.card();
+  }
+
+  async skip(code: string): Promise<void> {
+    const old = ((await this.kv.get<string[]>('skipped')) ?? []).filter((c) => c !== code);
+    await this.kv.put('skipped', [...old, code].slice(-MAX_REFUSED));
+  }
+
+  /** 추천에서 빼야 하는 사람: 숨겼거나, 거절했거나, 친구를 끊었거나 */
+  async skipped(): Promise<string[]> {
+    return [...((await this.kv.get<string[]>('skipped')) ?? []), ...((await this.kv.get<string[]>('refused')) ?? [])];
+  }
+
+  async outgoing(code: string, name: string): Promise<'ok' | 'sent' | 'full'> {
+    const all = await this.friends();
+    if (all[code]?.status === 'ok') return 'ok';
+    if (!all[code] && Object.values(all).filter((f) => f.status !== 'got').length >= MAX_FRIENDS) return 'full';
+    const refused = (await this.kv.get<string[]>('refused')) ?? [];
+    if (refused.includes(code)) await this.kv.put('refused', refused.filter((c) => c !== code));
+    // 상대가 먼저 신청해 둔 상태였으면 got을 지우지 않는다. 상대 쪽 답을 보고 accepted가 바꾼다
+    if (!all[code]) await this.saveFriend(code, { name, status: 'sent' });
+    return 'sent';
+  }
+
+  /** invite = 친구 링크에 들어 있던 값. 맞으면 링크를 준 게 수락이므로 바로 친구 */
+  async incoming(code: string, name: string, invite = ''): Promise<'ok' | 'got' | 'full'> {
+    const all = await this.friends();
+    const f = all[code];
+    if (f && f.status !== 'got') {
+      await this.saveFriend(code, { ...f, name, status: 'ok' });
+      return 'ok';
+    }
+    // 거절한 사람이 또 신청하면 조용히 무시한다 (거절당했다는 것도 알리지 않는다)
+    if (((await this.kv.get<string[]>('refused')) ?? []).includes(code)) return 'got';
+    if (invite && invite === (await this.kv.get<string>('invite'))) {
+      if (Object.values(all).filter((x) => x.status === 'ok').length >= MAX_FRIENDS) return 'full';
+      await this.saveFriend(code, { name, status: 'ok' });
+      return 'ok';
+    }
+    if (!f && Object.values(all).filter((x) => x.status === 'got').length >= MAX_PENDING) return 'full';
+    await this.saveFriend(code, { name, status: 'got' });
+    return 'got';
+  }
+
+  async accepted(code: string): Promise<void> {
+    const f = (await this.friends())[code];
+    if (f) await this.saveFriend(code, { ...f, status: 'ok' });
+  }
+
+  /** 상대가 나를 지웠다 */
+  async forget(code: string): Promise<void> {
+    const all = await this.friends();
+    if (!all[code]) return;
+    delete all[code];
+    await this.kv.put('friends', all);
+  }
+
+  /** 내가 지웠다. 다시 신청해도 안 보이게 기억한다 */
+  async refuse(code: string): Promise<void> {
+    await this.forget(code);
+    const refused = ((await this.kv.get<string[]>('refused')) ?? []).filter((c) => c !== code);
+    await this.kv.put('refused', [...refused, code].slice(-MAX_REFUSED));
+  }
+
+  async wipe(): Promise<void> {
+    for (const w of this.ctx.getWebSockets()) w.close(4001, 'deleted');
+    await this.kv.deleteAll();
+  }
+
+  /** 예전 버전(러닝마다 방 하나)이 걸어 둔 알람. 주인 이름이 없는 방은 지운다 */
+  async alarm(): Promise<void> {
+    if ((await this.card()) === null) await this.kv.deleteAll();
+  }
+
+  // ── 러닝 중계
+
   async fetch(req: Request): Promise<Response> {
     const url = new URL(req.url);
-    const role = url.pathname.endsWith('/runner') ? 'runner' : 'friend';
-    const pair = new WebSocketPair();
-    const [client, server] = [pair[0], pair[1]];
-
-    if (role === 'runner') {
-      const key = url.searchParams.get('key') ?? '';
-      if (key.length < 16 || key.length > 128) return new Response('bad key', { status: 403 });
-      const hash = await sha256(key);
-      const owner = await this.ctx.storage.get<string>('owner');
-      if (owner && owner !== hash) return new Response('not your room', { status: 403 });
-      if (!owner) await this.ctx.storage.put('owner', hash);
+    const [client, server] = Object.values(new WebSocketPair()) as [WebSocket, WebSocket];
+    if (url.pathname === '/api/run') {
+      await this.startRun((url.searchParams.get('run') ?? '').slice(0, 40));
       // 앱이 다시 붙으면 예전 연결은 닫는다
       for (const old of this.ctx.getWebSockets('runner')) old.close(4000, 'replaced');
-      await this.ctx.storage.put('ended', false);
       this.ctx.acceptWebSocket(server, ['runner']);
-      server.serializeAttachment({ role, id: 'runner', name: '', lastPress: 0 } satisfies Attachment);
-      this.toFriends({ t: 'online', online: true });
-      this.sendFriendsToRunner();
+      server.serializeAttachment({ role: 'runner', id: '', name: '', lastPress: 0 } satisfies Attachment);
+      this.toldWatching = -1;
     } else {
-      if (this.ctx.getWebSockets('friend').length >= MAX_FRIENDS) return new Response('room full', { status: 429 });
-      const name = cleanName(url.searchParams.get('name'));
-      this.ctx.acceptWebSocket(server, ['friend']);
-      server.serializeAttachment({ role, id: crypto.randomUUID(), name, lastPress: 0 } satisfies Attachment);
-      const state = (await this.ctx.storage.get<RunnerState>('state')) ?? null;
-      const ended = (await this.ctx.storage.get<boolean>('ended')) ?? false;
-      this.send(server, { t: 'hello', state, online: this.runner() !== null, friends: this.ctx.getWebSockets('friend').length, ended });
-      this.toFriends({ t: 'friends', count: this.ctx.getWebSockets('friend').length });
-      this.sendFriendsToRunner();
+      if ((await this.card()) === null) return fail(404, '없는 링크예요.');
+      const id = req.headers.get('x-mirun-guest') ?? '';
+      // 한 사람은 한 화면만
+      for (const old of this.guests(id)) old.close(4000, 'replaced');
+      if (this.guests().length >= MAX_GUESTS) return fail(429, '사람이 꽉 찼어요.');
+      this.ctx.acceptWebSocket(server, ['guest', id]);
+      server.serializeAttachment({ role: 'guest', id, name: decodeURIComponent(req.headers.get('x-mirun-name') ?? ''), lastPress: 0 } satisfies Attachment);
     }
-    await this.touch();
+    await this.sendLive();
+    this.sendWatching();
     return new Response(null, { status: 101, webSocket: client });
   }
 
@@ -99,133 +353,167 @@ export class Room extends DurableObject<Env> {
     if (typeof raw !== 'string' || raw.length > 4000) return;
     let msg: unknown;
     try { msg = JSON.parse(raw); } catch { return; }
+    if (!msg || typeof msg !== 'object') return;
     const me = ws.deserializeAttachment() as Attachment;
     if (me.role === 'runner') await this.fromRunner(msg as RunnerMsg);
-    else this.fromFriend(ws, me, msg as FriendMsg);
+    else await this.fromGuest(ws, me, msg as GuestMsg);
   }
 
   async webSocketClose(ws: WebSocket): Promise<void> {
-    const me = ws.deserializeAttachment() as Attachment | null;
-    if (me?.role === 'runner') {
-      if (!this.ctx.getWebSockets('runner').some((w) => w !== ws)) this.toFriends({ t: 'online', online: false });
-    } else {
-      const count = this.ctx.getWebSockets('friend').filter((w) => w !== ws).length;
-      this.toFriends({ t: 'friends', count }, ws);
-      this.sendFriendsToRunner(ws);
-    }
+    await this.sendLive(ws);
+    this.sendWatching(ws);
   }
 
   async webSocketError(ws: WebSocket): Promise<void> {
     await this.webSocketClose(ws);
   }
 
-  async alarm(): Promise<void> {
-    const last = (await this.ctx.storage.get<number>('lastActive')) ?? 0;
-    if (Date.now() - last >= ROOM_TTL_MS && this.ctx.getWebSockets().length === 0) {
-      await this.ctx.storage.deleteAll();
-      return;
-    }
-    await this.ctx.storage.setAlarm(Date.now() + ROOM_TTL_MS);
+  /** 새 러닝이면 지난 러닝의 흔적을 치운다. 끊겼다 다시 붙은 거면 그대로 둔다 */
+  private async startRun(id: string) {
+    if ((await this.kv.get<string>('run')) === id) return;
+    await this.clearRun();
+    await this.kv.put('run', id);
+  }
+
+  private async clearRun() {
+    await this.kv.delete(['state', 'stateAt', 'last', 'blocked', 'run']);
   }
 
   private async fromRunner(msg: RunnerMsg) {
-    if (msg?.t === 'state' && msg.state && typeof msg.state === 'object') {
-      const state = sanitizeState(msg.state);
-      await this.ctx.storage.put('state', state);
-      this.toFriends({ t: 'state', state });
-    } else if (msg?.t === 'result' && typeof msg.reqId === 'string') {
-      const text = String(msg.text ?? '').slice(0, 200);
-      for (const w of this.ctx.getWebSockets('friend')) {
-        const a = w.deserializeAttachment() as Attachment;
-        if (msg.reqId.startsWith(`${a.id}:`)) {
-          this.send(w, { t: 'result', ok: !!msg.ok, text });
-          if (msg.ok) {
-            const move = msg.reqId.split(':')[1] as FriendMove;
-            this.toFriends({ t: 'event', name: a.name, move: MOVES.includes(move) ? move : 'boar', text });
-          }
-        }
-      }
-    } else if (msg?.t === 'end') {
-      await this.ctx.storage.put('ended', true);
-      this.toFriends({ t: 'end' });
+    if (msg.t === 'state' && msg.state && typeof msg.state === 'object') {
+      await this.kv.put({ state: sanitizeState(msg.state), stateAt: Date.now() });
+      await this.sendLive();
+    } else if (msg.t === 'result' && typeof msg.reqId === 'string') {
+      const [id, move] = msg.reqId.split(':') as [string, FriendMove];
+      const from = this.guests(id)[0];
+      if (!MOVES.includes(move)) return;
+      const name = from ? (from.deserializeAttachment() as Attachment).name : '익명';
+      const out: ToGuest = { t: 'event', name, move, ok: !!msg.ok, text: str(msg.text, 200) };
+      if (msg.ok) await this.kv.put('last', { id, name, move } satisfies Last);
+      // 성공은 모두에게, 거절은 누른 사람에게만
+      for (const w of msg.ok ? this.guests() : this.guests(id)) this.send(w, out);
+    } else if (msg.t === 'block') {
+      const blocked = (await this.kv.get<string[]>('blocked')) ?? [];
+      await this.kv.put('blocked', [...blocked, str(msg.id, 60)].slice(-100));
+      await this.sendLive();
+    } else if (msg.t === 'end') {
+      // 링크가 계속 걸려 있으므로 언제 얼마나 뛰었는지 남기지 않는다
+      await this.clearRun();
+      await this.sendLive();
     }
-    await this.touch();
   }
 
-  private fromFriend(ws: WebSocket, me: Attachment, msg: FriendMsg) {
-    if (msg?.t !== 'press' || !MOVES.includes(msg.move)) return;
+  private async fromGuest(ws: WebSocket, me: Attachment, msg: GuestMsg) {
+    if (msg.t !== 'press' || !MOVES.includes(msg.move)) return;
+    const say = (text: string) => this.send(ws, { t: 'say', text });
     const now = Date.now();
-    if (now - me.lastPress < PRESS_GAP_MS) {
-      this.send(ws, { t: 'result', ok: false, text: '손가락 좀 쉬어요. 몇 초 뒤에 다시.' });
-      return;
-    }
-    const runner = this.runner();
-    if (!runner) {
-      this.send(ws, { t: 'result', ok: false, text: '러너 폰이 잠깐 연결이 끊겼어요. 조금 뒤에 다시 눌러요.' });
-      return;
-    }
+    if (now - me.lastPress < PRESS_GAP_MS) return;
+    const [runner, state] = [this.runner(), await this.liveState()];
+    if (!runner || !state) return say('러너 폰이 잠깐 연결이 끊겼어요. 조금 뒤에 다시 눌러요.');
+    if (((await this.kv.get<string[]>('blocked')) ?? []).includes(me.id)) return say('러너가 막았어요. 이번 러닝은 구경만 해요.');
+    // 여기서 통과해도 동시에 누른 사람 중 먼저 온 하나만 러너 앱이 받아 준다
+    const no = state.no[msg.move];
+    if (no) return say(no);
     me.lastPress = now;
     ws.serializeAttachment(me);
     this.send(runner, { t: 'press', reqId: `${me.id}:${msg.move}:${now}`, move: msg.move, name: me.name });
   }
 
-  private runner(): WebSocket | null {
-    return this.ctx.getWebSockets('runner')[0] ?? null;
+  // ── 보내기
+
+  private async sendLive(gone?: WebSocket) {
+    const to = this.guests().filter((w) => w !== gone);
+    if (!to.length) return;
+    const [state, last, blocked, name] = [await this.liveState(), await this.kv.get<Last>('last'), (await this.kv.get<string[]>('blocked')) ?? [], (await this.card()) ?? ''];
+    const online = this.runner(gone) !== null;
+    for (const w of to) {
+      const { id } = w.deserializeAttachment() as Attachment;
+      this.send(w, {
+        t: 'live', name, state, online, watching: to.length,
+        last: last ? { name: last.name, move: last.move, me: last.id === id } : null,
+        blocked: blocked.includes(id),
+      });
+    }
   }
 
-  private sendFriendsToRunner(except?: WebSocket) {
-    const runner = this.runner();
-    if (!runner) return;
-    const friends = this.ctx.getWebSockets('friend').filter((w) => w !== except);
-    const names = friends.map((w) => (w.deserializeAttachment() as Attachment).name).slice(0, 20);
-    this.send(runner, { t: 'friends', count: friends.length, names });
+  private toldWatching = -1;
+  private sendWatching(gone?: WebSocket) {
+    const runner = this.runner(gone);
+    const watching = this.guests().filter((w) => w !== gone).length;
+    if (!runner || watching === this.toldWatching) return;
+    this.toldWatching = watching;
+    this.send(runner, { t: 'crew', watching });
   }
 
-  private toFriends(msg: ToFriend, except?: WebSocket) {
-    for (const w of this.ctx.getWebSockets('friend')) if (w !== except) this.send(w, msg);
+  private runner(except?: WebSocket): WebSocket | null {
+    // 앱이 다시 붙은 직후엔 닫히는 중인 예전 연결이 같이 잡힌다
+    return this.ctx.getWebSockets('runner').find((w) => w !== except && w.readyState === WebSocket.OPEN) ?? null;
   }
 
-  private send(ws: WebSocket, msg: ToFriend | ToRunner) {
+  private guests(id?: string): WebSocket[] {
+    return this.ctx.getWebSockets(id ?? 'guest').filter((w) => w.readyState === WebSocket.OPEN);
+  }
+
+  /** 지금 열려 있는 러닝. 러너가 말없이 사라진 지 오래면 없는 걸로 본다 */
+  private async liveState(): Promise<RunnerState | null> {
+    const state = await this.kv.get<RunnerState>('state');
+    if (!state) return null;
+    const at = (await this.kv.get<number>('stateAt')) ?? 0;
+    return this.runner() || Date.now() - at < STALE_MS ? state : null;
+  }
+
+  private async friends(): Promise<Record<string, Friend>> {
+    return (await this.kv.get<Record<string, Friend>>('friends')) ?? {};
+  }
+
+  private async saveFriend(code: string, f: Friend) {
+    await this.kv.put('friends', { ...(await this.friends()), [code]: f });
+  }
+
+  private send(ws: WebSocket, msg: ToGuest | ToRunner) {
     try { ws.send(JSON.stringify(msg)); } catch { /* 이미 닫힘 */ }
-  }
-
-  private async touch() {
-    await this.ctx.storage.put('lastActive', Date.now());
-    if ((await this.ctx.storage.getAlarm()) == null) await this.ctx.storage.setAlarm(Date.now() + ROOM_TTL_MS);
   }
 }
 
-/** 앱의 cleanFriendName과 같은 규칙 */
-export function cleanName(raw: string | null | undefined): string {
-  const s = Array.from(String(raw ?? '').replace(/[\u0000-\u001f{}<>\\]/g, '').replace(/\s+/g, ' ').trim()).slice(0, 8).join('').trim();
-  return s || '익명의 친구';
+/** 이름에 이런 말이 있으면 익명으로 바꾼다. 누구나 넣는 이름을 코치가 소리 내어 읽기 때문. 새는 건 러너가 막을 수 있다 */
+const BAD_NAME = /[시씨]발|ㅅㅂ|병신|ㅂㅅ|새끼|미친년|창녀|걸레|보지|자지|섹스|강간|좆|니애미|느금|장애인|홍어|한남|한녀|fuck|nigg|bitch/i;
+
+/** 앱의 cleanFriendName과 같은 규칙. 코치가 소리 내어 읽으므로 짧게 */
+export function cleanName(raw: unknown): string {
+  const name = Array.from(String(raw ?? '').replace(/[\u0000-\u001f{}<>\\]/g, '').replace(/\s+/g, ' ').trim()).slice(0, 8).join('').trim();
+  return BAD_NAME.test(name.replace(/[^\p{L}]/gu, '')) ? '' : name;
+}
+
+async function body(req: Request): Promise<Record<string, unknown>> {
+  try {
+    const v: unknown = JSON.parse((await req.text()).slice(0, 2000));
+    return v && typeof v === 'object' ? v as Record<string, unknown> : {};
+  } catch { return {}; }
 }
 
 const str = (v: unknown, max: number) => String(v ?? '').slice(0, max);
 const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : 0);
-const reason = (v: unknown) => (v == null ? null : str(v, 80));
 
 function sanitizeState(s: RunnerState): RunnerState {
+  const no = (s.no ?? {}) as Partial<RunnerState['no']>;
   return {
-    runner: str(s.runner, 12) || '러너',
     status: s.status === 'paused' || s.status === 'finished' ? s.status : 'running',
-    gear: s.gear ? str(s.gear, 12) : undefined,
     gearName: str(s.gearName, 40),
     emoji: str(s.emoji, 8),
     targetPace: num(s.targetPace),
     currentPace: s.currentPace == null ? null : num(s.currentPace),
     distanceM: num(s.distanceM),
     elapsedS: num(s.elapsedS),
-    attack: reason(s.attack),
-    mercy: reason(s.mercy),
-    attacksLeft: num(s.attacksLeft),
-    mercyLeft: num(s.mercyLeft),
-    waitS: num(s.waitS),
-    bpm: s.bpm == null ? undefined : num(s.bpm),
+    no: Object.fromEntries(MOVES.map((m) => [m, no[m] === null ? null : str(no[m] ?? '지금은 못 눌러요.', 80)])) as RunnerState['no'],
+    gapS: num(s.gapS),
   };
 }
 
 async function sha256(s: string): Promise<string> {
   const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
-  return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
+  return hex(new Uint8Array(buf));
+}
+
+function hex(bytes: Uint8Array): string {
+  return [...bytes].map((b) => b.toString(16).padStart(2, '0')).join('');
 }

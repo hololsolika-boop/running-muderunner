@@ -19,6 +19,9 @@
       "usesAppleSignIn": true,
       "config": {
         "usesNonExemptEncryption": false
+      },
+      "runtimeVersion": {
+        "policy": "sdkVersion"
       }
     },
     "android": {
@@ -34,8 +37,12 @@
         "android.permission.RECORD_AUDIO",
         "android.permission.READ_EXTERNAL_STORAGE",
         "android.permission.WRITE_EXTERNAL_STORAGE",
-        "android.permission.SYSTEM_ALERT_WINDOW"
-      ]
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.ACTIVITY_RECOGNITION"
+      ],
+      "runtimeVersion": {
+        "policy": "appVersion"
+      }
     },
     "web": {
       "output": "single",
@@ -57,11 +64,17 @@
           "locationWhenInUsePermission": "달리는 경로와 거리, 페이스를 기록하려고 위치를 써요.",
           "locationAlwaysAndWhenInUsePermission": "화면을 꺼도 러닝 기록과 음성 페이스 교정이 계속되도록 위치를 써요.",
           "locationAlwaysPermission": "화면을 꺼도 러닝 기록과 음성 페이스 교정이 계속되도록 위치를 써요.",
-          "motionUsagePermission": false,
+          "motionUsagePermission": "오르막과 내리막을 재서 목표 페이스를 맞추려고 기압계를 써요.",
           "isIosBackgroundLocationEnabled": true,
           "isAndroidBackgroundLocationEnabled": true,
           "isAndroidForegroundServiceEnabled": true,
           "androidForegroundServiceIcon": "./assets/images/notification-icon.png"
+        }
+      ],
+      [
+        "expo-sensors",
+        {
+          "motionPermission": "오르막과 내리막을 재서 목표 페이스를 맞추려고 기압계를 써요."
         }
       ],
       [
@@ -99,8 +112,16 @@
         "expo-image-picker",
         {
           "photosPermission": "스티커 뒤에 깔 배경 사진을 고르려고 사진을 써요.",
-          "cameraPermission": false,
+          "cameraPermission": "친구의 QR을 찍어서 바로 친구가 되려고 카메라를 써요.",
           "microphonePermission": false
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "친구의 QR을 찍어서 바로 친구가 되려고 카메라를 써요.",
+          "microphonePermission": false,
+          "recordAudioAndroid": false
         }
       ],
       "expo-apple-authentication",
@@ -109,6 +130,15 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
+    },
+    "owner": "honaldo",
+    "extra": {
+      "eas": {
+        "projectId": "1395a99d-d821-43fc-95f8-6b92e28a2d17"
+      }
+    },
+    "updates": {
+      "url": "https://u.expo.dev/1395a99d-d821-43fc-95f8-6b92e28a2d17"
     }
   }
 }

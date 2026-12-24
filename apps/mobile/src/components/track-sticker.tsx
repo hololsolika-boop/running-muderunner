@@ -1,4 +1,4 @@
-import { formatDuration, formatPace, SESSION_LABEL } from '@mirun/pace-engine';
+import { formatDuration, formatPace, formatScore, SESSION_LABEL } from '@mirun/pace-engine';
 import { routeArt, routeBox } from '@mirun/track-art';
 import { useMemo, type ComponentRef, type Ref } from 'react';
 import { StyleSheet, Text, View, type TextStyle } from 'react-native';
@@ -85,7 +85,9 @@ export function TrackSticker({ run, theme, layout, quote, ref }: TrackStickerPro
           <View style={styles.row}>
             <Stat label="시간" value={time} style={txt} />
             <Stat label="평균 페이스" value={pace} style={txt} />
-            {run.report.compliance > 0 && <Stat label="페이스 지킴" value={`${run.report.compliance}`} unit="점" style={txt} />}
+            {run.report.score
+              ? <Stat label="페이스 점수" value={formatScore(run.report.score.total)} unit="점" style={txt} />
+              : run.report.score === undefined && run.report.compliance > 0 && <Stat label="페이스 지킴" value={`${run.report.compliance}`} unit="점" style={txt} />}
           </View>
         </View>
       ) : (

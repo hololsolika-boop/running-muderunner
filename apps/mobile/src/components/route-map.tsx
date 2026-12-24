@@ -2,7 +2,7 @@ import { routeArt } from '@mirun/track-art';
 import Constants from 'expo-constants';
 import { useEffect, useRef, useState } from 'react';
 import { Platform, useColorScheme, View, type StyleProp, type ViewStyle } from 'react-native';
-import MapView, { Marker, Polyline, type LatLng } from 'react-native-maps';
+import MapView, { Circle as MapCircle, Marker, Polyline, type LatLng } from 'react-native-maps';
 import Svg, { Circle, Path } from 'react-native-svg';
 
 import { Muted } from '@/components/ui';
@@ -22,6 +22,8 @@ type Props = {
   live?: boolean;
   style?: StyleProp<ViewStyle>;
   center?: { lat: number; lng: number } | null;
+  /** 달리는 중 가장 최근 위치(정확도 상관없이). 실내처럼 GPS가 약해 경로가 없을 때도 대략 어디인지 보여 준다 */
+  here?: { lat: number; lng: number; acc: number | null } | null;
 };
 
 export function RouteMap(props: Props) {
@@ -29,7 +31,7 @@ export function RouteMap(props: Props) {
 }
 
 /** 지도 없이 경로 모양만 (북쪽이 위). 달리는 중이면 지금 위치에 점 */
-function RouteSketch({ track, live, style }: Props) {
+function RouteSketch({ track, live, style, here }: Props) {
   const c = usePalette();
   const [size, setSize] = useState({ w: 0, h: 0 });
   const art = size.w > 0 ? routeArt(track, { width: size.w, height: size.h, padding: 24, minSpanM: 150 }) : null;
@@ -43,13 +45,15 @@ function RouteSketch({ track, live, style }: Props) {
           <Circle cx={art.end.x} cy={art.end.y} r={live ? 9 : 7} fill={c.acc} stroke="#fff" strokeWidth={3} />
         </Svg>
       ) : (
-        <Muted>{live ? 'GPS 잡는 중…' : '경로가 없어요'}</Muted>
+        <Muted style={{ textAlign: 'center', paddingHorizontal: 24 }}>
+          {!live ? '경로가 없어요' : here ? `대략적인 위치만 잡혀요${here.acc != null ? ` (±${Math.round(here.acc)}m)` : ''}\n실내라면 밖으로 나가면 경로가 그려져요` : 'GPS 잡는 중…'}
+        </Muted>
       )}
     </View>
   );
 }
 
-function RealMap({ track, live, style, center }: Props) {
+function RealMap({ track, live, style, center, here }: Props) {
   const c = usePalette();
   const scheme = useColorScheme();
   const ref = useRef<MapView>(null);
@@ -62,15 +66,18 @@ function RealMap({ track, live, style, center }: Props) {
     if (!ref.current) return;
     if (live && last) {
       ref.current.animateCamera({ center: { latitude: last.lat, longitude: last.lng } }, { duration: 500 });
+    } else if (live && here) {
+      // 정확한 점이 아직 없으면(실내 등) 대략적인 위치로라도 지도를 옮긴다
+      ref.current.animateCamera({ center: { latitude: here.lat, longitude: here.lng }, zoom: here.acc && here.acc > 150 ? 14 : 16 }, { duration: 500 });
     } else if (!live && all.length > 1) {
       ref.current.fitToCoordinates(all.map((p) => ({ latitude: p.lat, longitude: p.lng })), {
         edgePadding: { top: 40, right: 40, bottom: 40, left: 40 },
         animated: false,
       });
     }
-  }, [live, last?.t, all.length]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [live, last?.t, all.length, !last && here ? `${here.lat.toFixed(4)},${here.lng.toFixed(4)}` : '']); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const start = first ?? center ?? null;
+  const start = first ?? center ?? (here ? { lat: here.lat, lng: here.lng } : null);
   return (
     <MapView
       ref={ref}
@@ -89,6 +96,9 @@ function RealMap({ track, live, style, center }: Props) {
           });
         }
       }}>
+      {live && here?.acc != null && here.acc > 35 && (
+        <MapCircle center={{ latitude: here.lat, longitude: here.lng }} radius={here.acc} strokeColor={c.acc} fillColor="rgba(255,90,31,0.12)" strokeWidth={1} />
+      )}
       {lines.map((coords, i) => (
         <Polyline key={i} coordinates={coords} strokeColor={c.acc} strokeWidth={6} lineCap="round" lineJoin="round" />
       ))}

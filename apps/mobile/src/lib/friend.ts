@@ -2,130 +2,240 @@ import { getRandomBytes } from 'expo-crypto';
 import type { FriendMove } from '@mirun/pace-engine';
 
 /**
- * 친구 조종 모드: 중계 서버(apps/friend-relay)에 러너로 붙는다.
- * 친구가 누른 버튼을 받아서 엔진에 넘기고(받아줄지는 엔진의 안전 규칙이 정함), 결과와 지금 상태를 돌려준다.
+ * 서버(apps/friend-relay)와 이야기하는 곳: 링크로 들어온 사람의 조종, 친구 추가.
+ * 로그인 대신 이 폰이 만든 (코드, 비밀 키) 한 쌍이 나다. 코드는 링크에 들어가고, 키는 폰에만 저장한다.
  *
  * 서버 주소는 빌드할 때 EXPO_PUBLIC_FRIEND_URL로 넣는다 (예: https://mirun-friend.<계정>.workers.dev).
- * 없으면 친구 조종 버튼을 숨긴다.
+ * 없으면 친구 기능을 숨긴다.
  */
 export const FRIEND_URL = (process.env.EXPO_PUBLIC_FRIEND_URL ?? '').replace(/\/+$/, '');
 export const friendEnabled = () => /^https?:\/\//.test(FRIEND_URL);
 
-/** 서버 protocol.ts의 RunnerState와 같은 모양 */
+export interface FriendId { code: string; key: string }
+
+// ── 아래 타입은 서버 protocol.ts와 같은 모양
+export interface FriendInfo {
+  code: string;
+  name: string;
+  status: 'sent' | 'got' | 'ok';
+  running: boolean;
+}
+export interface MeInfo {
+  code: string;
+  name: string;
+  friends: FriendInfo[];
+  /** 내 친구 링크·QR에 들어가는 값. 이걸 가져온 사람은 수락 없이 바로 친구 */
+  invite: string;
+  /** 친구의 친구에게 나를 추천할지 */
+  suggest: boolean;
+}
+/** 친구의 친구 */
+export interface Suggestion { code: string; name: string; via: string[]; mutual: number }
+
 export interface RunnerState {
-  runner: string;
   status: 'running' | 'paused' | 'finished';
-  gear?: string;
   gearName: string;
   emoji: string;
   targetPace: number;
   currentPace: number | null;
   distanceM: number;
   elapsedS: number;
-  attack: string | null;
-  mercy: string | null;
-  attacksLeft: number;
-  mercyLeft: number;
-  waitS: number;
-  bpm?: number;
+  no: Record<FriendMove, string | null>;
+  gapS: number;
 }
 
-type Incoming =
+type ToRunner =
   | { t: 'press'; reqId: string; move: FriendMove; name: string }
-  | { t: 'friends'; count: number; names: string[] };
+  | { t: 'crew'; watching: number };
 
-export interface FriendRoomInfo {
-  link: string;
+export interface LiveInfo {
+  name: string;
+  state: RunnerState | null;
   online: boolean;
-  count: number;
-  names: string[];
+  watching: number;
+  last: { name: string; move: FriendMove; me: boolean } | null;
+  blocked: boolean;
+}
+type ToGuest =
+  | ({ t: 'live' } & LiveInfo)
+  | { t: 'event'; name: string; move: FriendMove; ok: boolean; text: string }
+  | { t: 'say'; text: string };
+
+// ── 요청
+
+/** 헷갈리는 글자(l, o, 0, 1)를 뺀 32자. 32는 256을 나누어떨어뜨려서 고르게 뽑힌다 */
+const ALPHABET = 'abcdefghijkmnpqrstuvwxyz23456789';
+const randomId = (len: number) => Array.from(getRandomBytes(len), (b) => ALPHABET[b % ALPHABET.length]).join('');
+
+/** 누구나 들어와서 내 페이스를 바꾸는 링크. 주소가 안 바뀐다 */
+export const liveUrl = (code: string) => `${FRIEND_URL}/live/${code}`;
+
+/** 친구 링크. QR에도 이 주소가 들어간다. 연 사람은 수락 없이 바로 친구가 된다 */
+export const addUrl = (code: string, invite: string) => `${FRIEND_URL}/add/${code}/${invite}`;
+
+/** 친구로 추가할 사람. invite가 있으면 바로 친구, 없으면 신청 */
+export interface FriendLink { code: string; invite?: string }
+
+/** QR, 붙여넣은 글(카톡 메시지째로도), 직접 쓴 코드에서 친구를 찾는다 */
+export function parseFriendLink(text: string): FriendLink | null {
+  const s = text.trim().toLowerCase();
+  const add = s.match(/\/add\/([a-z2-9]{8})(?:\/|\?t=)([a-f0-9]{12})(?![a-z0-9])/);
+  if (add) return { code: add[1]!, invite: add[2]! };
+  const code = s.match(/\/(?:live|add)\/([a-z2-9]{8})(?![a-z0-9])/)?.[1] ?? s.replace(/[\s-]/g, '').match(/^[a-z2-9]{8}$/)?.[0];
+  return code ? { code } : null;
 }
 
-const ALPHABET = 'abcdefghijklmnopqrstuvwxyz0123456789';
-function randomId(len: number): string {
-  const bytes = getRandomBytes(len);
-  return Array.from(bytes, (b) => ALPHABET[b % ALPHABET.length]).join('');
+class ApiError extends Error {
+  constructor(readonly status: number, message: string) { super(message); }
 }
 
-export class FriendRoom {
-  readonly room = randomId(10);
-  private readonly key = randomId(32);
+async function call<T>(id: FriendId, method: string, path: string, body?: unknown): Promise<T> {
+  let res: Response;
+  try {
+    res = await fetch(`${FRIEND_URL}/api${path}`, {
+      method, headers: { authorization: `Bearer ${id.code}.${id.key}` }, body: body === undefined ? undefined : JSON.stringify(body),
+    });
+  } catch {
+    throw new Error('인터넷 연결을 확인해 주세요.');
+  }
+  const out = await res.json().catch(() => ({})) as T & { error?: string };
+  if (!res.ok) throw new ApiError(res.status, out.error ?? `서버 오류 (${res.status})`);
+  return out;
+}
+
+/** 처음 한 번: 내 코드를 만들어 서버에 등록한다 */
+export async function register(name: string): Promise<FriendId> {
+  for (let i = 0; ; i++) {
+    const id = { code: randomId(8), key: randomId(32) };
+    try {
+      await rename(id, name);
+      return id;
+    } catch (e) {
+      if (!(e instanceof ApiError && e.status === 409) || i >= 3) throw e; // 409 = 코드가 겹침
+    }
+  }
+}
+export const rename = (id: FriendId, name: string) => call(id, 'PUT', '/me', { name });
+export const loadMe = (id: FriendId) => call<MeInfo>(id, 'GET', '/me');
+export const deleteMe = (id: FriendId) => call(id, 'DELETE', '/me');
+export const addFriend = (id: FriendId, to: FriendLink) => call<{ status: 'ok' | 'sent'; name: string }>(id, 'POST', `/friends/${to.code}`, { invite: to.invite });
+export const lookUp = (id: FriendId, code: string) => call<{ name: string; status: FriendInfo['status'] | null }>(id, 'GET', `/friends/${code}`);
+export const loadSuggestions = async (id: FriendId) => (await call<{ people: Suggestion[] }>(id, 'GET', '/suggest')).people;
+export const hideSuggestion = (id: FriendId, code: string) => call(id, 'DELETE', `/suggest/${code}`);
+export const setSuggest = (id: FriendId, on: boolean) => call(id, 'PUT', '/me/suggest', { on });
+export const newInvite = (id: FriendId) => call<{ invite: string }>(id, 'POST', '/me/invite');
+export const removeFriend = (id: FriendId, code: string) => call(id, 'DELETE', `/friends/${code}`);
+
+// ── 러닝 중 연결
+
+/** 끊기면 저절로 다시 붙는 WebSocket. 터널·지하차도·화면 꺼짐 뒤에도 이어진다 */
+class Link<In> {
   private ws: WebSocket | null = null;
   private retry = 0;
   private closed = false;
-  private retryTimer: ReturnType<typeof setTimeout> | null = null;
-  private lastState = '';
-  private lastSentAt = 0;
-  info: FriendRoomInfo;
+  private timer: ReturnType<typeof setTimeout> | null = null;
 
-  constructor(
-    private onPress: (move: FriendMove, name: string) => { ok: boolean; text: string },
-    private onChange: () => void,
-  ) {
-    this.info = { link: `${FRIEND_URL}/r/${this.room}`, online: false, count: 0, names: [] };
-  }
+  constructor(private id: FriendId, private path: string, private on: { message: (m: In) => void; status: (online: boolean) => void }) {}
 
   open(): void {
-    this.closed = false;
-    this.connect();
+    if (this.closed) return;
+    const url = `${FRIEND_URL.replace(/^http/, 'ws')}/api${this.path}${this.path.includes('?') ? '&' : '?'}me=${this.id.code}&key=${this.id.key}`;
+    const ws = new WebSocket(url);
+    this.ws = ws;
+    ws.onopen = () => { this.retry = 0; this.on.status(true); };
+    ws.onmessage = (ev) => {
+      let m: In;
+      try { m = JSON.parse(String(ev.data)) as In; } catch { return; }
+      this.on.message(m);
+    };
+    ws.onclose = () => {
+      if (this.ws !== ws) return;
+      this.ws = null;
+      if (this.closed) return;
+      this.on.status(false);
+      this.retry = Math.min(this.retry + 1, 5);
+      this.timer = setTimeout(() => this.open(), 1000 * 2 ** this.retry);
+    };
   }
 
-  /** 상태 보내기. 바뀐 게 없으면 5초에 한 번만 */
-  sendState(state: RunnerState): void {
-    const json = JSON.stringify({ t: 'state', state });
-    const now = Date.now();
-    const due = json !== this.lastState ? now - this.lastSentAt >= 900 : now - this.lastSentAt >= 5000;
-    if (!due) return;
-    if (this.send(json)) { this.lastState = json; this.lastSentAt = now; }
-  }
-
-  end(): void {
-    this.send(JSON.stringify({ t: 'end' }));
-    this.close();
+  send(msg: unknown): boolean {
+    if (this.ws?.readyState !== WebSocket.OPEN) return false;
+    try { this.ws.send(typeof msg === 'string' ? msg : JSON.stringify(msg)); return true; } catch { return false; }
   }
 
   close(): void {
     this.closed = true;
-    if (this.retryTimer) clearTimeout(this.retryTimer);
+    if (this.timer) clearTimeout(this.timer);
     this.ws?.close();
     this.ws = null;
   }
+}
 
-  private connect() {
-    if (this.closed) return;
-    const url = `${FRIEND_URL.replace(/^http/, 'ws')}/api/rooms/${this.room}/runner?key=${this.key}`;
-    const ws = new WebSocket(url);
-    this.ws = ws;
-    ws.onopen = () => {
-      this.retry = 0;
-      this.info = { ...this.info, online: true };
-      this.lastState = '';
-      this.onChange();
-    };
-    ws.onmessage = (ev) => {
-      let m: Incoming;
-      try { m = JSON.parse(String(ev.data)) as Incoming; } catch { return; }
-      if (m.t === 'press') {
-        const r = this.onPress(m.move, m.name);
-        this.send(JSON.stringify({ t: 'result', reqId: m.reqId, ok: r.ok, text: r.text }));
-      } else if (m.t === 'friends') {
-        this.info = { ...this.info, count: m.count, names: m.names };
-        this.onChange();
-      }
-    };
-    ws.onclose = () => {
-      if (this.ws === ws) this.ws = null;
-      this.info = { ...this.info, online: false };
-      this.onChange();
-      if (this.closed) return;
-      // 터널·지하차도에서 끊겨도 다시 붙는다
-      this.retry = Math.min(this.retry + 1, 5);
-      this.retryTimer = setTimeout(() => this.connect(), 1000 * 2 ** this.retry);
-    };
+/** 러닝 화면에 보여 줄 링크 상황 */
+export interface CrewInfo {
+  online: boolean;
+  watching: number;
+  /** 마지막으로 페이스를 바꾼 사람 */
+  last: { id: string; name: string; move: FriendMove } | null;
+}
+
+/** 러너 쪽. 들어온 사람이 누른 버튼을 엔진에 넘기고(받아줄지는 엔진의 안전 규칙이 정함) 결과와 지금 상태를 돌려준다 */
+export class RunRoom {
+  info: CrewInfo = { online: false, watching: 0, last: null };
+  private link: Link<ToRunner>;
+  private lastState = '';
+  private lastStatus = '';
+  private lastSentAt = 0;
+
+  constructor(id: FriendId, runId: string, onPress: (move: FriendMove, name: string) => { ok: boolean; text: string }, private onChange: () => void) {
+    this.link = new Link<ToRunner>(id, `/run?run=${runId}`, {
+      status: (online) => { this.lastState = ''; this.set({ online }); },
+      message: (m) => {
+        if (m.t === 'press') {
+          const r = onPress(m.move, m.name);
+          this.link.send({ t: 'result', reqId: m.reqId, ok: r.ok, text: r.text });
+          if (r.ok) this.set({ last: { id: m.reqId.split(':')[0]!, name: m.name, move: m.move } });
+        } else if (m.t === 'crew') this.set({ watching: m.watching });
+      },
+    });
+    this.link.open();
   }
 
-  private send(json: string): boolean {
-    if (this.ws?.readyState !== WebSocket.OPEN) return false;
-    try { this.ws.send(json); return true; } catch { return false; }
+  /** 상태 보내기. 1초에 한 번, 바뀐 게 없으면 5초에 한 번. 일시정지는 뒤이어 보낼 기회가 없어서 바로 보낸다 */
+  sendState(state: RunnerState): void {
+    const json = JSON.stringify({ t: 'state', state });
+    const now = Date.now();
+    if (state.status === this.lastStatus && now - this.lastSentAt < (json !== this.lastState ? 900 : 5000)) return;
+    if (this.link.send(json)) { this.lastState = json; this.lastStatus = state.status; this.lastSentAt = now; }
   }
+
+  /** 마지막으로 바꾼 사람을 이번 러닝 동안 막는다 */
+  blockLast(): void {
+    if (this.info.last && this.link.send({ t: 'block', id: this.info.last.id })) this.set({ last: null });
+  }
+
+  end(): void {
+    this.link.send({ t: 'end' });
+    this.link.close();
+  }
+
+  private set(patch: Partial<CrewInfo>) {
+    this.info = { ...this.info, ...patch };
+    this.onChange();
+  }
+}
+
+/** 친구 쪽. 달리는 친구를 보고 조종한다 */
+export function watchFriend(id: FriendId, code: string, on: {
+  live: (l: LiveInfo) => void; event: (e: { name: string; ok: boolean; text: string }) => void; say: (text: string) => void; status: (online: boolean) => void;
+}) {
+  const link = new Link<ToGuest>(id, `/watch/${code}`, {
+    status: on.status,
+    message: (m) => { if (m.t === 'live') on.live(m); else if (m.t === 'event') on.event(m); else if (m.t === 'say') on.say(m.text); },
+  });
+  link.open();
+  return {
+    press: (move: FriendMove) => link.send({ t: 'press', move }),
+    close: () => link.close(),
+  };
 }

@@ -1,45 +1,75 @@
 /**
- * 앱(러너) ↔ 중계 서버 ↔ 친구 웹 페이지 메시지. 모두 JSON 한 줄.
+ * 앱 ↔ 친구 서버. 모두 JSON.
  * 앱 쪽 같은 정의: apps/mobile/src/lib/friend.ts
  */
-export type FriendMove = 'boar' | 'police' | 'mercy';
+export type FriendMove = 'boar' | 'police' | 'mercy' | 'faster' | 'slower';
 
-/** 러너가 보내는 지금 상태 (친구 화면에 그대로 보여줌) */
+/** sent = 내가 신청함, got = 신청 받음, ok = 친구 */
+export type FriendStatus = 'sent' | 'got' | 'ok';
+
+export interface FriendInfo {
+  code: string;
+  name: string;
+  status: FriendStatus;
+  /** 친구가 지금 러닝을 열어 뒀는지 */
+  running: boolean;
+}
+
+export interface MeInfo {
+  code: string;
+  name: string;
+  friends: FriendInfo[];
+  /** 내 친구 링크·QR에 들어가는 값. 이걸 가져온 사람은 수락 없이 바로 친구 */
+  invite: string;
+  /** 친구의 친구에게 나를 추천할지 */
+  suggest: boolean;
+}
+
+/** 친구의 친구 */
+export interface Suggestion {
+  code: string;
+  name: string;
+  /** 같이 아는 친구 이름 (최대 2명) */
+  via: string[];
+  /** 같이 아는 친구 수 */
+  mutual: number;
+}
+
+/** 러너가 보내는 지금 상태 (친구 화면에 그대로 보여줌). 위치는 없다 */
 export interface RunnerState {
-  runner: string;
   status: 'running' | 'paused' | 'finished';
-  gear?: string;
   gearName: string;
   emoji: string;
   targetPace: number;
   currentPace: number | null;
   distanceM: number;
   elapsedS: number;
-  /** 친구 버튼 상태: null이면 누를 수 있음, 문자열이면 못 누르는 이유(한 줄) */
-  attack: string | null;
-  mercy: string | null;
-  attacksLeft: number;
-  mercyLeft: number;
-  waitS: number;
-  bpm?: number;
+  /** 버튼마다 못 누르는 이유(한 줄). null이면 누를 수 있음 */
+  no: Record<FriendMove, string | null>;
+  /** 방금 누가 바꿔서 아무도 못 바꾸는 남은 초 */
+  gapS: number;
 }
 
 export type RunnerMsg =
   | { t: 'state'; state: RunnerState }
   | { t: 'result'; reqId: string; ok: boolean; text: string }
+  /** 이 사람이 이번 러닝에서 더 못 누르게 막기 */
+  | { t: 'block'; id: string }
   | { t: 'end' };
 
-export type FriendMsg = { t: 'press'; move: FriendMove };
+export type GuestMsg = { t: 'press'; move: FriendMove };
 
 export type ToRunner =
   | { t: 'press'; reqId: string; move: FriendMove; name: string }
-  | { t: 'friends'; count: number; names: string[] };
+  | { t: 'crew'; watching: number };
 
-export type ToFriend =
-  | { t: 'hello'; state: RunnerState | null; online: boolean; friends: number; ended: boolean }
-  | { t: 'state'; state: RunnerState }
-  | { t: 'online'; online: boolean }
-  | { t: 'friends'; count: number }
-  | { t: 'result'; ok: boolean; text: string }
-  | { t: 'event'; name: string; move: FriendMove; text: string }
-  | { t: 'end' };
+export type ToGuest =
+  | {
+    t: 'live'; name: string; state: RunnerState | null; online: boolean; watching: number;
+    /** 마지막으로 페이스를 바꾼 사람 */
+    last: { name: string; move: FriendMove; me: boolean } | null;
+    /** 러너가 나를 막음 */
+    blocked: boolean;
+  }
+  | { t: 'event'; name: string; move: FriendMove; ok: boolean; text: string }
+  | { t: 'say'; text: string };

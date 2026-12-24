@@ -1,65 +1,70 @@
 /**
  * 녹음용 대본 내보내기: npm run voice-script (packages/pace-engine에서)
- * → docs/voice/voice-script.csv (엑셀에서 바로 열림), docs/voice/number-clips.csv, docs/voice/SCRIPT.md
+ * → docs/voice/SCRIPT.md (읽는 대본), voice-script.csv (엑셀용), sheets.json (대본 페이지와 자르기 스크립트가 읽음)
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { buildSlotClips, buildVoiceScript, scriptStats } from '../src/voice-script';
+import { ALL_PACKS } from '../src/lines';
+import { buildSheets, sheetStats, type Sheet } from '../src/voice-script';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '../../..');
-const out = join(root, 'docs/voice');
+const out = join(dirname(fileURLToPath(import.meta.url)), '../../../docs/voice');
 mkdirSync(out, { recursive: true });
 
-const csv = (rows: (string | number | boolean | undefined)[][]) =>
-  '\uFEFF' + rows.map((r) => r.map((c) => `"${String(c ?? '').replace(/"/g, '""')}"`).join(',')).join('\r\n') + '\r\n';
+const sheets = buildSheets();
+const MOOD: Record<string, string> = { hype: '신나게', annoyed: '투덜투덜', urgent: '다급하고 진지하게', chill: '느긋하게', proud: '뿌듯하게', neutral: '차분하게' };
+const VOICE: Record<Sheet['voice'], string> = { roast: '기본(놀림)', calm: '친절', spicy: '욕 모드 (19+)', numbers: '숫자·안내말' };
+const csv = (rows: (string | number)[][]) => '\uFEFF' + rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\r\n') + '\r\n';
 
-const lines = buildVoiceScript();
-const clips = buildSlotClips();
-const st = scriptStats(lines, clips);
-
-const MOOD: Record<string, string> = { hype: '신남·업', annoyed: '어이없음·짜증(장난)', urgent: '다급', chill: '느긋', proud: '뿌듯·칭찬', neutral: '차분' };
-const TONE: Record<string, string> = { speed_up: '올라가는 두 음', slow_down: '내려가는 두 음', good: '칭찬음', alert: '경고음', info: '알림음' };
+writeFileSync(join(out, 'sheets.json'), JSON.stringify(sheets.map((s) => ({
+  no: s.no, pack: ALL_PACKS.find((p) => p.id === s.pack)!.name, voice: s.voice, voiceName: VOICE[s.voice], priority: s.priority,
+  lines: s.lines.map((l) => ({ id: l.id, text: l.text, when: l.when, mood: MOOD[l.mood], short: l.short })),
+})), null, 1) + '\n');
 
 writeFileSync(join(out, 'voice-script.csv'), csv([
-  ['id', '말투', '상황', '톤', '앞 효과음', '짧게(1~2초)', '원문', '녹음 조각 (| 로 구분, [p] 등은 숫자 클립)'],
-  ...lines.map((l) => [l.id, l.voices.join('+'), l.when, MOOD[l.mood], l.tone ? TONE[l.tone] : '', l.short ? 'Y' : '', l.template, l.parts.join(' | ')]),
+  ['장', '순서', '대사', '언제', '톤', '짧게', '말투', '순위', '파일 이름'],
+  ...sheets.flatMap((s) => s.lines.map((l, i) => [s.no, i + 1, l.text, l.when, MOOD[l.mood]!, l.short ? 'Y' : '', VOICE[s.voice], s.priority, l.id])),
 ]));
-writeFileSync(join(out, 'number-clips.csv'), csv([['id', '종류', '읽을 말'], ...clips.map((c) => [c.id, c.slot, c.text])]));
 
-const sections = new Map<string, typeof lines>();
-for (const l of lines) {
-  const key = l.id.split('.')[0]!;
-  sections.set(key, [...(sections.get(key) ?? []), l]);
-}
-const TITLE: Record<string, string> = { calm: '친절 말투', roast: '놀림 말투 (욕 모드도 교정 말 외에는 이걸 씀)', spicy: '욕 모드 (19+)' };
-let md = `# 녹음용 대본
+const all = sheetStats(sheets);
+const by = (v: Sheet['voice']) => sheetStats(sheets.filter((s) => s.voice === v));
+const first = sheets.filter((s) => s.priority === 1 && (s.voice === 'roast' || s.voice === 'numbers'));
+const f = sheetStats(first);
+let md = `# 녹음 대본
 
-> 자동 생성 파일입니다. 멘트를 바꾸려면 \`packages/pace-engine/src/roast.ts\`, \`calm.ts\`를 고치고 \`npm run voice-script\`를 다시 돌리세요.
+> 자동 생성 파일이에요. 대사는 \`packages/pace-engine/src/lines/\`에서 고치고 \`npm run voice-script\`를 다시 돌려요.
 
-- 멘트 ${st.lines}개 (통째 녹음 ${st.whole}개, 숫자 끼우는 멘트 ${st.split}개)
-- 말투별: 친절 ${st.byVoice.calm}개, 놀림 ${st.byVoice.roast}개, 욕 모드 ${st.byVoice.spicy}개
-- 녹음 파일 수: 조각 ${st.parts}개 + 숫자·이름 클립 ${st.clips}개 = **${st.files}개**
-- 총 글자 수(공백 포함, TTS 요금 계산용): **${st.chars.toLocaleString('en-US')}자**
+| | 장 | 줄 | 읽는 시간(어림) |
+|---|---|---|---|
+${(['roast', 'numbers', 'calm', 'spicy'] as const).map((v) => { const s = by(v); return `| ${VOICE[v]} | ${s.sheets} | ${s.lines} | ${s.minutes}분 |`; }).join('\n')}
+| **전부** | **${all.sheets}** | **${all.lines}** | **${all.minutes}분** |
 
-## 녹음 규칙
+제일 자주 들리는 **${first[0]!.no}~${first[first.length - 1]!.no}장 (${f.lines}줄, 약 ${f.minutes}분)** 부터 하면 돼요. 녹음이 없는 대사는 기기 음성으로 읽으면 되니 한 번에 다 할 필요는 없어요.
 
-1. **통째 녹음**이 기본입니다. 숫자가 없는 멘트는 문장 하나를 파일 하나로 (파일 이름 = id).
-2. **숫자가 들어가는 멘트**는 \`|\` 로 나뉜 조각을 따로 녹음하고, \`[p]\` \`[s]\` 같은 자리는 [숫자 클립](number-clips.csv)을 끼웁니다. 조각 끝은 문장이 이어지는 억양으로(끝을 내리지 말고) 읽어 주세요.
-   - \`[p]\` 페이스 = \`5분\` + \`30초\`. 초가 0이면 \`5분\`만, 뒤에 '로'가 오면 \`5분으로\` 클립을 씁니다.
-   - \`[s]\` 초(차이, 카운트다운), \`[km]\` "N킬로", \`[kmFull]\` "N킬로미터", \`[hr]\` 심박 숫자만, \`[n]\` "N번째", \`[g]\` 기어 이름, \`[label]\` 구간 이름.
-   - 숫자 클립 범위 밖 값이 나오면 그 멘트만 기기 음성으로 읽습니다.
-3. **짧게(1~2초)** 표시된 반복 교정 말은 5~9초마다 반복되니 짧고 또렷하게. 같은 말을 2~3가지 톤으로 받아 두면 더 사람 같습니다.
-4. 효과음이 말 앞에 0.15~0.4초 먼저 나오니, 파일 앞 무음은 0.05초 이하로 잘라 주세요.
-5. 형식: 48kHz/24bit WAV 원본 보관, 앱에는 44.1kHz 모노 AAC(m4a) 96kbps로 변환해서 넣습니다. 음량 -16 LUFS 맞춤.
-6. 욕 모드는 사람을 비하하지 않고 상황에 대한 감탄사로만. 심박 경고는 어떤 말투든 진지하게.
+## 녹음하는 법
+
+1. 한 장을 파일 하나로 녹음해요. 위에서부터 순서대로, **줄과 줄 사이는 3초** 쉬어요. 문장 안에서는 1초 넘게 쉬지 않아요.
+2. 번호, 상황 설명은 읽지 않아요. 대사만 읽어요.
+3. 틀리면 그 장만 처음부터 다시 녹음해요. 한 줄 빠지거나 더 들어가면 자르는 단계에서 잡혀요.
+4. 파일 이름은 **장 번호**예요. \`01.m4a\`, \`02.m4a\`처럼. 시즌 대본은 \`s2027-spring-01.m4a\`처럼 장에 적힌 그대로.
+5. 이불이나 옷이 많은 조용한 방에서, 폰은 입에서 한 뼘. 모든 장을 같은 자리에서 해요.
+6. "짧게" 표시는 1~2초 안에. 달리면서 5~9초마다 들리는 말이에요.
+
+## 앱에 들어가는 파일 이름
+
+\`팩.말투.순간.번호.m4a\` 예: \`base.roast.slow_warn.03.m4a\`. 숫자는 \`num.min.5\`(5분), \`num.sec.30\`(30초), \`num.km.3\`(3킬로).
+장 녹음을 이 이름으로 자르는 건 스크립트가 해요: \`python3 packages/pace-engine/scripts/split-recordings.py <녹음 폴더> <저장 폴더>\`
 
 `;
-for (const [key, ls] of sections) {
-  md += `## ${TITLE[key] ?? key} (${ls.length}개)\n\n| id | 상황 · 톤 | 대사 |\n|---|---|---|\n`;
-  for (const l of ls) md += `| \`${l.id}\` | ${l.when} · ${MOOD[l.mood]}${l.short ? ' · 짧게' : ''} | ${l.parts.join(' ｜ ').replace(/\|/g, '\\|')} |\n`;
+for (const s of sheets) {
+  md += `## ${s.no}장 · ${VOICE[s.voice]}\n\n`;
+  let when = '';
+  s.lines.forEach((l, i) => {
+    if (l.when !== when) { when = l.when; md += `${i ? '\n' : ''}**${l.when}** (${MOOD[l.mood]}${l.short ? ', 짧게' : ''})\n\n`; }
+    md += `${i + 1}. ${l.text}\n`;
+  });
   md += '\n';
 }
 writeFileSync(join(out, 'SCRIPT.md'), md);
-console.log(st);
+console.log({ all, roast: by('roast'), numbers: by('numbers'), calm: by('calm'), spicy: by('spicy'), first: f });

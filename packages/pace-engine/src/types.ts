@@ -1,3 +1,6 @@
+import type { AltSource, PaceBand } from './grade';
+import type { VoiceClip } from './lines/types';
+
 /** 모든 페이스는 초/km, 거리는 미터, 시간은 초, 시각은 epoch ms. */
 
 export type Level = 'beginner' | 'intermediate' | 'advanced';
@@ -43,7 +46,10 @@ export interface SegmentResult {
   kind: SegmentKind;
   distanceM: number;
   durationS: number;
+  /** 목표 페이스. 언덕이 있었으면 경사를 반영한 값 */
   targetPace?: number;
+  /** 경사를 평지로 환산한 거리. 거의 평지였으면 없음 */
+  flatDistanceM?: number;
   avgHr?: number;
 }
 
@@ -61,6 +67,9 @@ export interface RunRecord {
   avgHr?: number;
   maxHr?: number;
   elevationGainM?: number;
+  elevationLossM?: number;
+  /** 페이스 점수 0.00~100.00 */
+  paceScore?: number;
   temperatureC?: number;
   /** 'race' 같은 전력 질주 기록이면 true. 체력 추정에 가장 강하게 쓰인다. */
   isRace?: boolean;
@@ -119,6 +128,8 @@ export interface PlanSegment {
   gear?: Gear;
   /** 계획한 구간 시간(초). 미친 페이스 모드는 시간 기준으로 만든다 */
   durationS?: number;
+  /** 친구가 빠르게/느리게로 바꾼 만큼(초/km, 빠르게면 음수). pace에 이미 더해져 있다 */
+  nudgeS?: number;
 }
 
 export type ReasonCode =
@@ -180,6 +191,9 @@ export interface Sample {
   /** 누적 거리 미터 */
   d: number;
   hr?: number;
+  /** 고도(m)와 어디서 쟀는지. 있으면 경사를 목표 페이스에 반영한다 */
+  alt?: number;
+  altSource?: AltSource;
 }
 
 export type CueType =
@@ -194,6 +208,8 @@ export type CueType =
   | 'countdown'
   | 'closing'
   | 'finish'
+  /** 오르막·내리막 시작, 오르막 끝 */
+  | 'hill'
   /** 친구 조종 모드: 친구가 기어를 바꿈 */
   | 'friend';
 
@@ -206,6 +222,8 @@ export interface Cue {
   type: CueType;
   t: number;
   text: string;
+  /** 녹음 파일로 이어 말할 때의 순서. 없으면(범위 밖 숫자 등) text를 기기 음성으로 읽는다 */
+  clips?: VoiceClip[];
   /** 음성으로 읽을지 (TTS) */
   speak: boolean;
   tone?: CueTone;
@@ -220,6 +238,10 @@ export interface LiveState {
   segment: PlanSegment;
   /** 현재 구간 목표(실시간 조정 반영) */
   targetPace: number;
+  /** 지금 경사 (비율, 0.05 = 오르막 5%). 평지거나 고도를 모르면 0 */
+  grade: number;
+  /** 경사를 반영한, 맞다고 볼 페이스 범위. 평지면 둘 다 targetPace */
+  paceBand: PaceBand;
   currentPace: number | null;
   avgPace: number | null;
   distanceM: number;
@@ -233,14 +255,32 @@ export interface SegmentReport {
   kind: SegmentKind;
   label: string;
   targetPace: number;
+  /** 언덕을 반영한 목표. targetPace와 3초 넘게 다를 때만 */
+  hillTargetPace?: number;
   actualPace: number;
   deltaS: number;
   /** 목표 오차 안에 있었던 시간 비율 */
   inRange: number;
 }
 
+/** 페이스 점수의 다섯 항목: 정확도, 흔들림, 전환, 고비(최악의 10%), 쏠림 */
+export type ScorePart = 'accuracy' | 'steady' | 'switching' | 'worst' | 'drift';
+
+export interface PaceScore {
+  /** 0.00 ~ 100.00 */
+  total: number;
+  /** 항목별 0~100 */
+  parts: Record<ScorePart, number>;
+  /** 점수로 바꾸기 전 값. 0이면 완벽. 나중에 실제 기록으로 곡선을 다시 맞출 때 쓴다 */
+  miss: number;
+  /** 플랜을 채운 비율 */
+  completion: number;
+}
+
 export interface RunReport {
   segments: SegmentReport[];
+  /** 페이스 점수. 채점할 만큼(3분) 안 뛰었으면 null, 예전 기록엔 없음 */
+  score?: PaceScore | null;
   /** 0~100 페이스 준수 점수 */
   compliance: number;
   /** 사용자가 고르지 않았을 때 엔진이 추정한 힘듦 */
@@ -248,12 +288,13 @@ export interface RunReport {
   highlights: string[];
 }
 
-/** 친구 조종 모드에서 친구가 누를 수 있는 버튼. boar = 멧돼지 풀기(전력질주), police = 경찰 부르기(빠르게), mercy = 봐주기(1분 휴식) */
-export type FriendMove = 'boar' | 'police' | 'mercy';
+/** 친구 조종 모드에서 친구가 누를 수 있는 버튼. boar = 멧돼지 풀기(전력질주), police = 경찰 부르기(빠르게), mercy = 봐주기(1분 휴식), faster/slower = 지금 기어의 목표를 10초쯤 옮기기 */
+export type FriendMove = 'boar' | 'police' | 'mercy' | 'faster' | 'slower';
 
 export type FriendRefusal =
   | 'not_chaos' | 'warmup' | 'cooldown' | 'finished' | 'hard_now' | 'recovering'
-  | 'hr_high' | 'hard_cap' | 'limit' | 'too_soon' | 'paused';
+  | 'hr_high' | 'hard_cap' | 'limit' | 'too_soon' | 'paused'
+  | 'rest_gear' | 'nudge_max' | 'gear_soon';
 
 export interface FriendResult {
   ok: boolean;
@@ -271,6 +312,10 @@ export interface FriendStatus {
   mercy: FriendRefusal | null;
   attacksLeft: number;
   mercyLeft: number;
+  faster: FriendRefusal | null;
+  slower: FriendRefusal | null;
+  /** 방금 누가 바꿔서 아무도 못 바꾸는 남은 초. 바로 바꿀 수 있으면 0 */
+  gapS: number;
   /** too_soon, recovering이면 다시 누를 수 있기까지 남은 초 */
   waitS: number;
 }

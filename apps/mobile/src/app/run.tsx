@@ -1,14 +1,16 @@
-import { formatDuration, formatPace, GEAR_INFO, type Effort, type RunReport } from '@mirun/pace-engine';
+import { formatDuration, formatPace, GEAR_INFO, hillPace, type Effort, type FriendMove, type RunReport } from '@mirun/pace-engine';
 import { useKeepAwake } from 'expo-keep-awake';
 import { Redirect, router } from 'expo-router';
 import { useEffect, useState, useSyncExternalStore } from 'react';
-import { Pressable, Share, StyleSheet, View } from 'react-native';
+import { Alert, Pressable, ScrollView, Share, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { PaceScoreCard } from '@/components/pace-score';
 import { RouteMap } from '@/components/route-map';
 import { Button, Card, Muted, Num, T } from '@/components/ui';
+import { liveUrl, register } from '@/lib/friend';
 import { clearSession, getSession, type RunSession } from '@/lib/session';
-import { refreshRecords } from '@/lib/store';
+import { getApp, refreshRecords, updateSettings } from '@/lib/store';
 import { usePalette } from '@/lib/theme';
 
 export default function RunScreen() {
@@ -16,6 +18,8 @@ export default function RunScreen() {
   if (!session) return <Redirect href="/" />;
   return <Live session={session} />;
 }
+
+const MOVE_NAME: Record<FriendMove, string> = { slower: '🐢 느리게', faster: '⚡ 빠르게', boar: '🐗 멧돼지', police: '🚓 경찰', mercy: '🩴 봐주기' };
 
 const EFFORTS: { v: Effort; label: string }[] = [
   { v: 1, label: '😌 아주 쉬움' },
@@ -29,6 +33,7 @@ function Live({ session }: { session: RunSession }) {
   useKeepAwake();
   const c = usePalette();
   const s = useSyncExternalStore(session.subscribe, session.getSnapshot);
+  const [opening, setOpening] = useState(false);
   const [ending, setEnding] = useState(false);
   const [result, setResult] = useState<{ report: RunReport; id: string } | null | 'short'>(null);
 
@@ -49,7 +54,7 @@ function Live({ session }: { session: RunSession }) {
   if (result) {
     return (
       <SafeAreaView style={[styles.fill, { backgroundColor: c.bg }]}>
-        <View style={styles.pad}>
+        <ScrollView contentContainerStyle={styles.pad}>
           {result === 'short' ? (
             <>
               <T w="heavy" size={28}>너무 짧아서 저장 안 했어요</T>
@@ -62,8 +67,8 @@ function Live({ session }: { session: RunSession }) {
               <View style={styles.row}>
                 <Stat label="거리" value={`${(s.distanceM / 1000).toFixed(2)}`} unit="km" />
                 <Stat label="시간" value={formatDuration(s.elapsedS)} />
-                <Stat label="페이스 지킴" value={`${result.report.compliance}`} unit="점" />
               </View>
+              {result.report.score ? <PaceScoreCard score={result.report.score} /> : <Muted>페이스 점수는 3분 넘게 뛰어야 나와요.</Muted>}
               <Card style={{ gap: 6 }}>
                 {result.report.highlights.map((h, i) => <T key={i}>· {h}</T>)}
               </Card>
@@ -72,7 +77,7 @@ function Live({ session }: { session: RunSession }) {
               <Button title="닫기" onPress={() => void close()} />
             </>
           )}
-        </View>
+        </ScrollView>
       </SafeAreaView>
     );
   }
@@ -98,32 +103,74 @@ function Live({ session }: { session: RunSession }) {
   const cue = s.lastCue;
   const warn = cue?.type === 'too_fast' || cue?.type === 'too_slow' || cue?.type === 'hr_high' || cue?.type === 'friend';
 
-  const inviteFriends = async () => {
-    const link = session.openFriendRoom();
-    if (!link) return;
-    await Share.share({ message: `나 지금 뛰는 중. 멧돼지 풀어줄래? 🐗 버튼 누르면 내가 전력질주함 ${link}`, url: link }).catch(() => undefined);
+  const shareLink = async (code: string) => {
+    await Share.share({ message: `나 지금 뛰는 중. 내 페이스 네가 바꿔 봐 🐗 앱 없이 바로 돼\n${liveUrl(code)}` }).catch(() => undefined);
   };
-  const delta = s.live.currentPace != null ? s.live.currentPace - s.live.targetPace : null;
-  const off = delta != null && Math.abs(delta) > seg.tolerance;
+  const linkPressed = async () => {
+    const { settings } = getApp();
+    let id = settings.friendId;
+    if (s.crew && id) {
+      const { code } = id;
+      Alert.alert('링크가 열려 있어요', '링크로 들어온 누구나 페이스를 바꿀 수 있어요.', [
+        { text: '링크 보내기', onPress: () => void shareLink(code) },
+        { text: '이번 러닝은 닫기', style: 'destructive', onPress: () => session.closeLink() },
+        { text: '취소', style: 'cancel' },
+      ]);
+      return;
+    }
+    if (opening) return;
+    setOpening(true);
+    try {
+      if (!id) {
+        const nickname = settings.nickname.trim().slice(0, 8) || '러너';
+        id = await register(nickname);
+        await updateSettings({ friendId: id, nickname });
+      }
+      session.openLink(id);
+      await shareLink(id.code);
+    } catch (e) {
+      Alert.alert('링크를 못 열었어요', e instanceof Error ? e.message : String(e));
+    } finally { setOpening(false); }
+  };
+  const { currentPace: pace, paceBand: band, grade } = s.live;
+  const off = pace != null && (pace < band.fast - seg.tolerance || pace > band.slow + seg.tolerance);
+  const pct = Math.round(Math.abs(grade) * 100);
+  const hill = pct >= 2 ? (grade > 0 ? 'up' : 'down') : null;
 
   return (
     <View style={[styles.fill, { backgroundColor: c.bg }]}>
-      <RouteMap track={s.track} live style={styles.map} />
+      <View style={styles.map}>
+        <RouteMap track={s.track} live here={s.here} style={styles.fill} />
+        {/* 아래 버튼이 화면 밖으로 밀리지 않게 지도 위에 띄운다 */}
+        {s.crew?.last && (
+          <View style={[styles.crew, { backgroundColor: c.bg }]}>
+            <T w="bold" size={15} style={{ flex: 1 }} numberOfLines={1}>{MOVE_NAME[s.crew.last.move]} · {s.crew.last.name}</T>
+            <Pressable accessibilityRole="button" onPress={() => session.blockLast()} style={[styles.small, { backgroundColor: c.card }]}>
+              <T w="bold" size={14}>이 사람 막기</T>
+            </Pressable>
+          </View>
+        )}
+      </View>
       <SafeAreaView edges={['bottom']} style={styles.panel}>
         <View style={styles.segHead}>
           <T w="bold" size={17} numberOfLines={1} style={{ flex: 1 }}>
             {seg.gear ? `${GEAR_INFO[seg.gear].emoji} ${GEAR_INFO[seg.gear].name}` : seg.label}
           </T>
-          <Muted>목표 {formatPace(s.live.targetPace)} ±{seg.tolerance}초</Muted>
+          <Muted>목표 {formatPace(hill === 'up' ? hillPace(band) : s.live.targetPace)} ±{seg.tolerance}초</Muted>
         </View>
+        {hill && (
+          <T w="bold" size={14} color={c.sup}>
+            {hill === 'up' ? `↗ 오르막 ${pct}% · 평지 목표 ${formatPace(s.live.targetPace)}에서 늦췄어요` : `↘ 내리막 ${pct}% · 조금 빨라져도 괜찮아요`}
+          </T>
+        )}
         {(s.beat || s.friendAvailable) && (
           <View style={styles.row}>
             {s.beat && <Muted size={13}>🥁 {s.beat.bpm} BPM · 발을 비트에 맞춰요</Muted>}
             <View style={{ flex: 1 }} />
             {s.friendAvailable && (
-              <Pressable accessibilityRole="button" onPress={() => void inviteFriends()} style={[styles.chip, { borderColor: c.acc }]}>
+              <Pressable accessibilityRole="button" onPress={() => void linkPressed()} style={[styles.chip, { borderColor: c.acc }]}>
                 <T w="bold" size={13} color={c.acc}>
-                  {s.friend ? `🐗 구경꾼 ${s.friend.count}명${s.friend.online ? '' : ' · 연결 중'} · 링크` : '🐗 친구한테 조종 맡기기'}
+                  {!s.crew ? (opening ? '여는 중…' : '🐗 링크로 페이스 맡기기') : s.crew.online ? `🐗 ${s.crew.watching}명 보는 중 · 링크` : '🐗 링크 연결 중'}
                 </T>
               </Pressable>
             )}
@@ -148,7 +195,11 @@ function Live({ session }: { session: RunSession }) {
             {s.error ?? cue?.text ?? 'GPS 잡는 중…'}
           </T>
         </View>
-        {s.gpsWeak && <Muted>GPS 신호가 약해요. 하늘이 보이는 곳으로 가 주세요.</Muted>}
+        {s.gpsWeak && (
+          <Muted>
+            {s.here ? `GPS가 약해요${s.here.acc != null ? ` (오차 ±${Math.round(s.here.acc)}m)` : ''}. 실내에선 대략적인 위치만 보여요. 거리는 하늘이 보이는 곳에서 다시 재기 시작해요.` : 'GPS 잡는 중이에요. 하늘이 보이는 곳으로 가 주세요.'}
+          </Muted>
+        )}
         {s.trackingMode === 'foreground' && <Muted>이 기기에선 화면이 켜져 있어야 기록돼요.</Muted>}
         {s.planDone && <T w="bold" color={c.acc}>오늘 플랜 끝! 더 뛰어도 되고, 끝내도 돼요.</T>}
 
@@ -193,5 +244,7 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', gap: 10, alignItems: 'center' },
   cue: { borderRadius: 18, paddingHorizontal: 16, paddingVertical: 14, minHeight: 58, justifyContent: 'center' },
   chip: { borderWidth: 1.5, borderRadius: 99, paddingHorizontal: 10, paddingVertical: 5 },
+  crew: { position: 'absolute', left: 12, right: 12, bottom: 10, flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: 14, paddingLeft: 14, paddingRight: 6, paddingVertical: 6 },
+  small: { minHeight: 44, borderRadius: 10, paddingHorizontal: 14, justifyContent: 'center' },
   stop: { flex: 1, minHeight: 48, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
 });

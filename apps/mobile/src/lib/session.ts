@@ -1,15 +1,16 @@
 import * as Haptics from 'expo-haptics';
 import {
-  beatFor, createPaceEngine, GEAR_INFO, roast,
+  AltitudeTrack, beatFor, climb, createPaceEngine, GEAR_INFO, hillPace, roast,
   type BeatChoice, type Cue, type Effort, type FriendMove, type LiveCoach, type LiveState, type PaceEngine, type Plan, type RunRecord, type RunReport,
 } from '@mirun/pace-engine';
 
+import { watchAltitude } from './barometer';
 import { BeatPlayer } from './beats';
-import { FriendRoom, friendEnabled, type FriendRoomInfo, type RunnerState } from './friend';
+import { friendEnabled, RunRoom, type CrewInfo, type FriendId, type RunnerState } from './friend';
 
 import { distanceM, onFixes, requestPermissions, startTracking, stopTracking, type Fix, type TrackingMode } from './location';
 import { saveRun, type SavedRun, type Settings, type SpokenLine, type TrackPoint } from './storage';
-import { TtsSpeaker, type Speaker } from './voice';
+import { TtsSpeaker, type Speaker, configureAudio } from './voice';
 
 
 /**
@@ -28,14 +29,16 @@ export interface RunSnapshot {
   track: TrackPoint[][];
   lastCue: Cue | null;
   trackingMode: TrackingMode | null;
-  /** GPS 신호가 약하거나 아직 못 잡음 */
+  /** GPS 신호가 약하거나 아직 못 잡음 (실내 등: 정확한 점이 6초 넘게 없음) */
   gpsWeak: boolean;
+  /** 정확도와 상관없이 가장 최근 위치. 실내에서도 지도에 대략적인 내 위치를 보여 주는 데 쓴다 (거리 계산엔 안 씀) */
+  here: { lat: number; lng: number; acc: number | null } | null;
   planDone: boolean;
   error?: string;
   /** 기어별 비트 (꺼져 있으면 null) */
   beat: BeatChoice | null;
-  /** 친구 조종 방 (안 열었으면 null) */
-  friend: FriendRoomInfo | null;
+  /** 링크로 들어온 사람들 (링크를 안 열었으면 null) */
+  crew: CrewInfo | null;
   /** 친구 조종을 열 수 있는지 (미친 페이스 룰렛 + 서버 주소 설정됨) */
   friendAvailable: boolean;
   /** 마지막 친구 조종 (화면 표시용) */
@@ -58,14 +61,19 @@ export class RunSession {
   private dist = 0;
   private lastFix: Fix | null = null;
   private lastFixAt = 0;
+  private here: RunSnapshot['here'] = null;
   private lastPushT = -1;
   private track: TrackPoint[][] = [[]];
+  private altitude = new AltitudeTrack();
+  private stopBaro: (() => void) | null = null;
+  /** 고도를 기압계로 잰 점과 전체 점 수. 거의 기압계면 작은 오르내림도 센다 */
+  private altPoints = { baro: 0, all: 0 };
   private lines: SpokenLine[] = [];
   private lastCue: Cue | null = null;
   private mode: TrackingMode | null = null;
   private planDone = false;
   private beats: BeatPlayer | null = null;
-  private room: FriendRoom | null = null;
+  private room: RunRoom | null = null;
   private lastFriend: RunSnapshot['lastFriend'] = null;
   private error?: string;
   private ticker: ReturnType<typeof setInterval> | null = null;
@@ -80,6 +88,7 @@ export class RunSession {
       voice: settings.voice === 'spicy' && !settings.adultConfirmed ? 'roast' : settings.voice,
       corrector: { intervals: settings.intervals },
       startHour: new Date().getHours(),
+      hills: settings.hills,
     });
     this.snap = this.makeSnapshot();
   }
@@ -99,6 +108,8 @@ export class RunSession {
       this.changed();
       return;
     }
+    // 비트·효과음이 하나라도 울리기 전에 '다른 앱 음악과 섞기' 모드를 먼저 건다 (안 그러면 음악이 멈춤)
+    await configureAudio();
     if (this.settings.beats) {
       this.beats = new BeatPlayer();
       this.beats.init();
@@ -106,12 +117,18 @@ export class RunSession {
     const tts = new TtsSpeaker({ earcons: this.settings.earcons, voiceId: this.settings.voiceId, onTalk: (on) => this.beats?.duck(on) });
     this.speaker = tts;
     await tts.init();
+    // 기압계 권한 창이나 응답을 기다리느라 러닝 시작이 늦어지지 않게 따로 켠다
+    void watchAltitude((alt) => this.altitude.onBaro(alt, Date.now())).then((stop) => {
+      if (this.status === 'finished') stop();
+      else this.stopBaro = stop;
+    });
     this.unsub = onFixes((fixes) => this.onFixes(fixes));
     this.mode = await startTracking(perm.background);
     this.status = 'running';
     this.resumedAt = Date.now();
     this.handle(this.coach.start());
     this.ticker = setInterval(() => this.push(this.elapsedAt(Date.now())), 1000);
+    if (this.settings.friendLive && this.settings.friendId) this.openLink(this.settings.friendId);
     this.changed();
   }
 
@@ -129,19 +146,27 @@ export class RunSession {
     if (this.status !== 'paused') return;
     this.resumedAt = Date.now();
     this.status = 'running';
+    this.altitude.breakTrack();
+    this.coach.breakTrack();
     this.beats?.resume();
     this.changed();
   }
 
-  /** 친구 조종 방을 열고 친구한테 보낼 링크를 돌려준다 */
-  openFriendRoom(): string | null {
-    if (!this.friendAvailable()) return null;
-    if (!this.room) {
-      this.room = new FriendRoom((move, name) => this.onFriendPress(move, name), () => this.changed());
-      this.room.open();
-    }
-    return this.room.info.link;
+  /** 이번 러닝 동안 내 링크를 연다. 열기 전에는 들어온 사람에게 안 뛰는 중으로 보인다 */
+  openLink(id: FriendId): void {
+    if (this.room || this.status === 'finished' || !this.friendAvailable()) return;
+    this.room = new RunRoom(id, this.id, (move, name) => this.onFriendPress(move, name), () => this.changed());
+    this.changed();
   }
+
+  closeLink(): void {
+    this.room?.end();
+    this.room = null;
+    this.changed();
+  }
+
+  /** 마지막으로 바꾼 사람을 이번 러닝 동안 막는다 */
+  blockLast(): void { this.room?.blockLast(); }
 
   private friendAvailable() {
     return this.plan.mode === 'chaos' && friendEnabled();
@@ -165,11 +190,14 @@ export class RunSession {
     this.teardown();
     this.changed();
     if (this.dist < 50) return null; // 50m도 안 뛰었으면 저장 안 함
+    const minStepM = this.altPoints.baro > this.altPoints.all * 0.9 ? 1.5 : 3; // GPS 고도는 많이 흔들린다
+    const climbs = this.track.map((seg) => climb(seg.map((p) => p.alt), minStepM));
     const { record, report } = this.engine.complete(this.coach, {
       id: this.id,
       startedAt: this.startedAt,
       effort,
-      elevationGainM: Math.round(elevationGain(this.track)),
+      elevationGainM: Math.round(climbs.reduce((a, x) => a + x.gainM, 0)),
+      elevationLossM: Math.round(climbs.reduce((a, x) => a + x.lossM, 0)),
     });
     const saved: SavedRun = {
       record,
@@ -200,6 +228,8 @@ export class RunSession {
     this.ticker = null;
     this.unsub?.();
     this.unsub = null;
+    this.stopBaro?.();
+    this.stopBaro = null;
     void stopTracking();
     this.speaker?.stop();
     this.speaker = null;
@@ -214,8 +244,9 @@ export class RunSession {
     if (this.status !== 'running') return;
     for (const f of fixes) {
       if (f.ts < this.resumedAt) continue;
-      this.lastFixAt = Date.now();
+      this.here = { lat: f.lat, lng: f.lng, acc: f.acc ?? null };
       if (f.acc != null && f.acc > MAX_ACCURACY_M) continue;
+      this.lastFixAt = Date.now();
       const t = this.elapsedAt(f.ts);
       const prev = this.lastFix;
       if (prev) {
@@ -228,20 +259,22 @@ export class RunSession {
         this.dist += dd;
       }
       this.lastFix = f;
+      const alt = this.altitude.at(f.alt, f.ts);
+      if (alt) { this.altPoints.all++; if (alt.source === 'baro') this.altPoints.baro++; }
       this.track[this.track.length - 1]!.push({
         lat: f.lat, lng: f.lng, t: Math.round(t * 10) / 10,
-        alt: f.alt ?? undefined, acc: f.acc != null ? Math.round(f.acc) : undefined,
+        alt: alt ? Math.round(alt.alt * 10) / 10 : undefined, acc: f.acc != null ? Math.round(f.acc) : undefined,
       });
-      this.push(t);
+      this.push(t, alt);
     }
     this.changed();
   }
 
-  private push(t: number) {
+  private push(t: number, alt: ReturnType<AltitudeTrack['at']> = null) {
     if (this.status !== 'running') return;
     if (t <= this.lastPushT) return;
     this.lastPushT = t;
-    this.handle(this.coach.push({ t, d: this.dist }));
+    this.handle(this.coach.push({ t, d: this.dist, ...(alt ? { alt: alt.alt, altSource: alt.source } : {}) }));
     this.changed();
   }
 
@@ -272,27 +305,21 @@ export class RunSession {
   }
 
   private syncFriend() {
-    if (!this.room) return;
+    if (!this.room || this.status === 'finished') return;
     const live = this.snap.live;
     const st = this.coach.friendStatus();
     const why = (r: typeof st.attack) => (r ? roast.fill(roast.FRIEND_REFUSAL[r], { s: st.waitS }) : null);
     const seg = live.segment;
     const state: RunnerState = {
-      runner: this.settings.nickname.trim().slice(0, 12) || '러너',
       status: this.status === 'ready' ? 'running' : this.status,
-      gear: seg.gear,
       gearName: seg.gear ? GEAR_INFO[seg.gear].name : seg.label,
       emoji: seg.gear ? GEAR_INFO[seg.gear].emoji : '',
-      targetPace: Math.round(live.targetPace),
+      targetPace: live.grade > 0 ? hillPace(live.paceBand) : Math.round(live.targetPace),
       currentPace: live.currentPace == null ? null : Math.round(live.currentPace),
       distanceM: Math.round(this.dist),
       elapsedS: Math.round(this.snap.elapsedS),
-      attack: why(st.attack),
-      mercy: why(st.mercy),
-      attacksLeft: st.attacksLeft,
-      mercyLeft: st.mercyLeft,
-      waitS: st.waitS,
-      bpm: this.beats?.choice?.bpm,
+      no: { boar: why(st.attack), police: why(st.attack), mercy: why(st.mercy), faster: why(st.faster), slower: why(st.slower) },
+      gapS: st.gapS,
     };
     this.room.sendState(state);
   }
@@ -307,29 +334,15 @@ export class RunSession {
       lastCue: this.lastCue,
       trackingMode: this.mode,
       gpsWeak: this.status === 'running' && Date.now() - this.lastFixAt > 6000,
+      here: this.here,
       planDone: this.planDone,
       error: this.error,
       beat: this.beats?.choice ?? null,
-      friend: this.room ? { ...this.room.info } : null,
+      crew: this.room?.info ?? null,
       friendAvailable: this.friendAvailable(),
       lastFriend: this.lastFriend,
     };
   }
-}
-
-/** 고도 누적 상승(m). GPS 고도는 흔들리니 3m 넘게 오른 것만 센다 */
-function elevationGain(track: TrackPoint[][]): number {
-  let gain = 0;
-  for (const seg of track) {
-    let base: number | undefined;
-    for (const p of seg) {
-      if (p.alt == null) continue;
-      if (base == null) { base = p.alt; continue; }
-      if (p.alt - base > 3) { gain += p.alt - base; base = p.alt; }
-      else if (base - p.alt > 3) base = p.alt;
-    }
-  }
-  return gain;
 }
 
 let current: RunSession | null = null;

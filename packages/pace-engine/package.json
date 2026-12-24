@@ -10,7 +10,8 @@
     "build": "tsc -p tsconfig.json",
     "test": "vitest run",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "voice-script": "tsx scripts/export-voice-script.ts"
+    "voice-script": "tsx scripts/export-voice-script.ts",
+    "calibrate-score": "tsx scripts/calibrate-score.ts"
   },
   "license": "UNLICENSED",
   "devDependencies": {

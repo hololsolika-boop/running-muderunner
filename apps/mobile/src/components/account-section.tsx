@@ -7,6 +7,7 @@ import { Button, Card, Muted, T } from '@/components/ui';
 import { appleAvailable, deleteAccount, describeUser, signInWithApple, signInWithOAuth, signOut, type OAuthProvider } from '@/lib/cloud/auth';
 import { cloudEnabled } from '@/lib/cloud/supabase';
 import { resetSync } from '@/lib/cloud/sync';
+import { deleteMe } from '@/lib/friend';
 import { LINKS } from '@/lib/links';
 import { wipeLocal } from '@/lib/storage';
 import { cloudSync, hydrate, refreshRecords, updateSettings, useApp } from '@/lib/store';
@@ -65,6 +66,8 @@ export function AccountSection() {
   );
   const doDelete = (wipe: boolean) => run(async () => {
     await deleteAccount();
+    // 폰 기록을 지우면 비밀 키도 사라지므로, 친구 서버의 내 정보를 먼저 지운다
+    if (wipe && settings.friendId) await deleteMe(settings.friendId);
     if (wipe) { await wipeLocal(); await hydrate(); }
     await resetSync();
     await updateSettings({ cloudBackup: false });
