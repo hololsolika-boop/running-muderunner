@@ -10,6 +10,7 @@ export * from './grade';
 export * from './score';
 export * from './beat';
 export * from './autopause';
+export * from './quickpace';
 export * from './runlog';
 export * as roast from './roast';
 export * from './lines';
