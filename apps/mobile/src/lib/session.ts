@@ -249,10 +249,12 @@ export class RunSession {
     this.log?.add(['b']);
   }
 
+  /** 멈추기 버튼: 시계, 거리, 코치 말, 비트, 친구 조종까지 전부 멈춘다. 직접 계속을 눌러야 다시 간다 */
   pause(): void {
     // 저절로 멈춘 중에 직접 누르면, 움직여도 다시 시작하지 않게 한다
     this.autoPaused = false;
     this.halt(Date.now());
+    this.speaker?.hush();
     this.changed();
   }
 

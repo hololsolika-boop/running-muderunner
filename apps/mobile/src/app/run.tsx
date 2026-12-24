@@ -250,7 +250,7 @@ function Live({ session }: { session: RunSession }) {
 
         <View style={[styles.cue, { backgroundColor: warn ? c.acc : c.ink }]}>
           <T w="bold" size={18} color={warn ? c.onAcc : c.bg}>
-            {s.autoPaused ? '멈춰서 시간도 멈췄어요. 움직이면 다시 가요.' : cue?.text ?? '출발!'}
+            {s.autoPaused ? '멈춰서 시간도 멈췄어요. 움직이면 다시 가요.' : s.status === 'paused' ? '전부 멈췄어요. 계속을 눌러야 다시 가요.' : cue?.text ?? '출발!'}
           </T>
         </View>
         {s.gpsWeak && (
@@ -263,9 +263,9 @@ function Live({ session }: { session: RunSession }) {
 
         <View style={styles.row}>
           {s.status === 'paused' ? (
-            <Button style={{ flex: 1 }} kind="sup" title="계속" onPress={() => session.resume()} />
+            <Button style={styles.pause} kind="sup" title="▶ 계속" onPress={() => session.resume()} />
           ) : (
-            <Button style={{ flex: 1 }} title="일시정지" disabled={s.status !== 'running'} onPress={() => session.pause()} />
+            <Button style={styles.pause} title="⏸ 멈추기" disabled={s.status !== 'running'} onPress={() => session.pause()} />
           )}
           <Pressable
             accessibilityRole="button"
@@ -305,5 +305,6 @@ const styles = StyleSheet.create({
   chip: { borderWidth: 1.5, borderRadius: 99, paddingHorizontal: 10, paddingVertical: 5 },
   crew: { position: 'absolute', left: 12, right: 12, bottom: 10, flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: 14, paddingLeft: 14, paddingRight: 6, paddingVertical: 6 },
   small: { minHeight: 44, borderRadius: 10, paddingHorizontal: 14, justifyContent: 'center' },
-  stop: { flex: 1, minHeight: 48, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  pause: { flex: 2, minHeight: 64 },
+  stop: { flex: 1, minHeight: 64, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
 });
