@@ -46,7 +46,7 @@ function client(path) {
 }
 
 const free = { p3: null, p4: null, p5: null, p6: null, p7: null, p12: null };
-const state = { status: 'running', gearName: '썸 타며 수다 모드', emoji: '💬', targetPace: 380, currentPace: 377, distanceM: 1234, elapsedS: 400, no: free, gapS: 0 };
+const state = { status: 'running', gearName: '아직 멀쩡', emoji: '😌', targetPace: 380, currentPace: 377, distanceM: 1234, elapsedS: 400, no: free, gapS: 0 };
 const refused = (path) => new Promise((ok) => { const w = new WebSocket(`ws://${BASE}${path}`); w.onopen = () => { w.close(); ok(false); }; w.onerror = () => ok(true); });
 const rand = (n) => Array.from({ length: n }, () => 'abcdefghijkmnpqrstuvwxyz23456789'[Math.floor(Math.random() * 32)]).join('');
 

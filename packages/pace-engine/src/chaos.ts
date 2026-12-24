@@ -15,13 +15,14 @@ import { clamp, formatPace, perUnit } from './util';
 
 export const GEAR_ORDER: Gear[] = ['crawl', 'easy', 'cruise', 'tempo', 'fast', 'sprint'];
 
+/** 이름은 링크로 고르는 페이스 여섯 개(friend-pace.ts)와 같이 쓴다. 룰렛에선 같은 이름이라도 실제 페이스가 내 실력에 맞춰진다 */
 export const GEAR_INFO: Record<Gear, { name: string; emoji: string; hard: boolean }> = {
-  crawl: { name: '편의점 슬리퍼 모드', emoji: '🩴', hard: false },
-  easy: { name: '썸 타며 수다 모드', emoji: '💬', hard: false },
-  cruise: { name: '출근 지각 5분 전 모드', emoji: '🏢', hard: false },
-  tempo: { name: '막차 문 닫히는 중 모드', emoji: '🚇', hard: true },
-  fast: { name: '경찰한테 쫓기는 모드', emoji: '🚓', hard: true },
-  sprint: { name: '뒤에 멧돼지 있음 모드', emoji: '🐗', hard: true },
+  crawl: { name: '영혼 가출', emoji: '👻', hard: false },
+  easy: { name: '아직 멀쩡', emoji: '😌', hard: false },
+  cruise: { name: '정신 차림', emoji: '😳', hard: false },
+  tempo: { name: '진심 모드', emoji: '🔥', hard: true },
+  fast: { name: '눈 돌아감', emoji: '🤪', hard: true },
+  sprint: { name: '인간 포기', emoji: '💀', hard: true },
 };
 
 /** 기어별 구간 길이 범위(초) */

@@ -5,7 +5,7 @@ import type { CueMood, CueTone, Voice } from '../types';
  *
  * 쓰는 규칙
  * - 느릴 때는 혼내지 않는다. 비교·횟수 세기·"또 느려" 금지. 바로 써먹을 요령이나 웃긴 응원만.
- * - 놀리는 건 상황(멧돼지, 막차)뿐. 외모·몸무게·성별·나이·지역은 안 건드린다.
+ * - 놀리는 건 지금 뛰는 상황뿐. 외모·몸무게·성별·나이·지역은 안 건드린다.
  * - 대사에는 숫자·이름 자리({p} 같은 것)를 넣지 않는다. 숫자는 INFO가 앞뒤에 따로 붙인다.
  *   그래야 대사 하나 = 녹음 파일 하나가 된다.
  * - 유행어·밈·계절 얘기는 기본 세트가 아니라 시즌 팩(lines/seasons.ts)에 넣는다. 금방 낡기 때문.
@@ -46,12 +46,12 @@ export const MOMENTS = {
   back: m('페이스를 다시 맞췄을 때', 'proud', 1, 'good'),
   back_from_slow: m('느렸다가 다시 올라왔을 때 (진심으로 칭찬)', 'proud', 1, 'good'),
 
-  gear_crawl: m('룰렛: 편의점 슬리퍼 모드 시작', 'chill', 2, 'info'),
-  gear_easy: m('룰렛: 썸 타며 수다 모드 시작', 'chill', 2, 'info'),
-  gear_cruise: m('룰렛: 출근 지각 5분 전 모드 시작', 'chill', 2, 'info'),
-  gear_tempo: m('룰렛: 막차 문 닫히는 중 모드 시작', 'hype', 2, 'info'),
-  gear_fast: m('룰렛: 경찰한테 쫓기는 모드 시작', 'hype', 2, 'info'),
-  gear_sprint: m('룰렛: 뒤에 멧돼지 있음 모드 시작', 'hype', 2, 'info'),
+  gear_crawl: m('룰렛: 영혼 가출 (쉬는 기어) 시작', 'chill', 2, 'info'),
+  gear_easy: m('룰렛: 아직 멀쩡 (편한 기어) 시작', 'chill', 2, 'info'),
+  gear_cruise: m('룰렛: 정신 차림 (중간 기어) 시작', 'chill', 2, 'info'),
+  gear_tempo: m('룰렛: 진심 모드 (빠른 기어) 시작', 'hype', 2, 'info'),
+  gear_fast: m('룰렛: 눈 돌아감 (더 빠른 기어) 시작', 'hype', 2, 'info'),
+  gear_sprint: m('룰렛: 인간 포기 (전력질주) 시작', 'hype', 2, 'info'),
   countdown: m('기어 바뀌기 10초 전', 'hype', 2, 'info'),
   chaos_warmup: m('룰렛 러닝 시작', 'hype', 2, 'info'),
   chaos_cooldown: m('룰렛 끝, 쿨다운', 'chill', 2, 'info'),

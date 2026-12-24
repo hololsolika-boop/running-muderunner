@@ -150,14 +150,14 @@ jobs:
         run: |
           URL="${{ steps.url.outputs.url }}"
           {
-            echo "## 🐗 친구 조종 서버"
+            echo "## 😈 친구 조종 서버"
             echo ""
             if [ -n "$URL" ]; then
               echo "- 서버 주소: $URL"
             fi
             if [ "${{ steps.expo.outputs.done }}" = "true" ]; then
               echo "- 앱 설정: expo.dev preview 환경의 EXPO_PUBLIC_FRIEND_URL 에 넣었어요"
-              echo "- 아이폰: **아이폰 Expo Go로 올리기**가 이어서 돌아요(5분). 끝나면 Expo Go에서 mirun을 다시 열면 러닝 화면에 '🐗 친구한테 조종 맡기기' 버튼이 생겨요."
+              echo "- 아이폰: **아이폰 Expo Go로 올리기**가 이어서 돌아요(5분). 끝나면 Expo Go에서 mirun을 다시 열면 러닝 화면에 '😈 링크로 페이스 맡기기' 버튼이 생겨요."
               if [ "${{ inputs.android }}" = "true" ]; then echo "- 안드로이드: **폰 설치 파일 만들기**가 이어서 돌아요(20분)."; else echo "- 안드로이드: 다음에 **폰 설치 파일 만들기**를 누르면 이 주소가 들어가요."; fi
             fi
           } >> "$GITHUB_STEP_SUMMARY"

@@ -87,7 +87,7 @@ def lead(freq, dur, wobble=0.0):
 
 
 def whoop(dur):
-    """마지막 마디 끝 '올라가는 소리' (멧돼지 출동)"""
+    """마지막 마디 끝 '올라가는 소리' (인간 포기 직전)"""
     n = int(SR * dur)
     t = np.arange(n) / SR
     f = 200 * (6 ** (t / dur))
@@ -183,7 +183,7 @@ def tempo():
 
 
 def fast():
-    """경찰한테 쫓기는 모드: 두 음 사이렌 리드 (원래 있는 곡 멜로디 아님)"""
+    """눈 돌아감: 두 음 사이렌 리드 (원래 있는 곡 멜로디 아님)"""
     L = Loop(BASE_BPM['fast'])
     for b in range(BEATS):
         L.at(b, kick(1.0), 1.0)
@@ -197,7 +197,7 @@ def fast():
 
 
 def sprint():
-    """뒤에 멧돼지 있음 모드: 제일 빽빽하고 거칠게"""
+    """인간 포기: 제일 빽빽하고 거칠게"""
     L = Loop(BASE_BPM['sprint'])
     for b in range(BEATS):
         L.at(b, kick(1.2), 1.0)
