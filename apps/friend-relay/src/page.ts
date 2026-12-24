@@ -34,7 +34,8 @@ export function livePage(code: string, name: string | null): string {
   .stat.now b { font-size:44px; line-height:1.1; letter-spacing:-0.03em; }
   .gear { font-size:17px; font-weight:700; margin-bottom:10px; }
   #status { font-weight:700; font-size:17px; min-height:24px; font-variant-numeric:tabular-nums; }
-  .bar { height:6px; border-radius:6px; background:var(--line); overflow:hidden; margin-top:8px; }
+  .turn { position:relative; overflow:hidden; display:flex; flex-direction:column; gap:10px; padding-bottom:18px; }
+  .bar { position:absolute; left:0; right:0; bottom:0; height:6px; background:var(--line); }
   .bar i { display:block; height:100%; background:var(--acc); transform-origin:left; transform:scaleX(0); }
   .grid { display:grid; gap:10px; grid-template-columns:1fr 1fr; }
   .grid.three { grid-template-columns:1fr 1fr 1fr; }
@@ -49,8 +50,9 @@ export function livePage(code: string, name: string | null): string {
   .grid.two b { font-size:22px; }
   button:disabled { opacity:.38; cursor:not-allowed; background:var(--card); }
   button:focus-visible, input:focus-visible, a:focus-visible { outline:3px solid var(--ink); outline-offset:2px; }
-  label { display:flex; align-items:center; gap:10px; color:var(--mut); font-size:14px; }
-  input { font:inherit; font-size:16px; flex:1; min-width:0; padding:10px 12px; border-radius:12px; border:1px solid var(--line); background:#000; color:var(--ink); }
+  label { display:flex; align-items:center; gap:12px; font-size:17px; font-weight:700; }
+  input { font:inherit; font-size:19px; font-weight:700; flex:1; min-width:0; padding:12px 14px; border-radius:14px; border:2px solid #77777d; background:#000; color:var(--ink); }
+  input::placeholder { color:var(--mut); font-weight:400; }
   #feed { list-style:none; padding:0; margin:12px 0 0; display:flex; flex-direction:column; gap:8px; }
   #feed li { background:var(--card); border-radius:14px; padding:10px 12px; font-size:15px; }
   .dot { display:inline-block; width:9px; height:9px; border-radius:9px; background:var(--mut); margin-right:6px; vertical-align:middle; }
@@ -88,7 +90,12 @@ ${name === null ? `  <section id="off"><h1>없는 링크예요</h1><p class="mut
         <div class="stat"><span class="mut">거리</span><b id="dist">-</b></div>
       </div>
     </div>
-    <div><div id="status" aria-live="polite"></div><div class="bar" id="bar"><i id="fill"></i></div></div>
+    <div class="card turn">
+      <div id="status" aria-live="polite"></div>
+      <label>내 이름<input id="name" maxlength="8" autocomplete="nickname" placeholder="안 쓰면 익명"></label>
+      <p class="mut">버튼을 누르면 코치가 이 이름을 불러요.</p>
+      <div class="bar" id="bar"><i id="fill"></i></div>
+    </div>
     <div class="grid two">
       <button data-move="slower"><span class="e">🐢</span><b>느리게</b><small>약 10초</small></button>
       <button data-move="faster"><span class="e">⚡</span><b>빠르게</b><small>약 10초</small></button>
@@ -99,8 +106,7 @@ ${name === null ? `  <section id="off"><h1>없는 링크예요</h1><p class="mut
       <button data-move="mercy"><span class="e">🩴</span><b>봐주기</b><small>1분 휴식</small></button>
     </div>
     <p class="mut" id="why"></p>
-    <label>내 이름<input id="name" maxlength="8" autocomplete="nickname" placeholder="안 쓰면 익명"></label>
-    <p class="mut">누르면 러너 이어폰에서 코치가 이름을 불러요. 한 번 바뀌면 1분 동안은 아무도 못 바꿔요.</p>
+    <p class="mut">한 번 바뀌면 1분 동안은 아무도 못 바꿔요.</p>
   </section>
   <a class="get" href="/get" target="_blank" rel="noopener"><b>나도 당해 보기</b><small>미친런닝 앱 받기</small></a>
   <ul id="feed"></ul>
