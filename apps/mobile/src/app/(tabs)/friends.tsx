@@ -9,6 +9,7 @@ import {
   addFriend, addUrl, deleteMe, hideSuggestion, loadMe, loadSuggestions, lookUp, parseFriendLink, register, removeFriend, rename, setSuggest,
   type FriendId, type FriendInfo, type FriendLink, type MeInfo, type Suggestion,
 } from '@/lib/friend';
+import { noticeArea } from '@/lib/area-notice';
 import { tellAdded } from '@/lib/friend-added';
 import { updateSettings, useApp } from '@/lib/store';
 import { usePalette } from '@/lib/theme';
@@ -184,7 +185,7 @@ function List({ id, link }: { id: FriendId; link: FriendLink | null }) {
       <Card style={{ gap: 10 }}>
         <View style={styles.row}>
           <T style={{ flex: 1 }}>룰렛 시작하면 링크 저절로 열기</T>
-          <Switch value={settings.friendLive} onValueChange={(friendLive) => void updateSettings({ friendLive })} trackColor={{ true: c.acc }} />
+          <Switch value={settings.friendLive} onValueChange={(friendLive) => void (async () => { if (friendLive) await noticeArea(); await updateSettings({ friendLive }); })()} trackColor={{ true: c.acc }} />
         </View>
         <Muted>꺼 두면 러닝 화면에서 누를 때만 열려요. 들어온 사람에게는 이름, 기어, 페이스, 거리, 시간과 지금 뛰는 동네(예: 강남구 역삼동)가 보여요. 정확한 위치와 경로는 안 보이지만, 지금 밖에서 뛰는 중이라는 건 링크를 아는 누구나 알 수 있어요.</Muted>
         {me && (
