@@ -69,7 +69,7 @@ FACEBOOK_APP_ID=... GOOGLE_MAPS_ANDROID_API_KEY=... npx eas-cli@latest build --p
 |---|---|---|
 | Pretendard | orioncactus/pretendard | SIL OFL 1.1 (`apps/mobile/assets/fonts/Pretendard-OFL.txt`) |
 | Barlow Condensed | Google Fonts | SIL OFL 1.1 (`apps/mobile/assets/fonts/BarlowCondensed-OFL.txt`) |
-| 로딩 화면 그림 | `apps/mobile/scripts/make-intro.py`로 앱 아이콘을 늘림 | 아이콘과 같음 |
+| 로딩 화면 그림 | `apps/mobile/scripts/make-intro.py`로 앱 아이콘에서 만듦 | 아이콘과 같음 |
 | 효과음, 아이콘 | `apps/mobile/scripts/make-assets.py`로 직접 합성 | 우리 것 |
 | 기어별 비트 루프 6개 | `apps/mobile/scripts/make-beats.py`로 직접 합성 (샘플·기존 곡 0개) | 우리 것 |
 | 페이스 바꾸기 웹 페이지 | 외부 폰트·스크립트·이미지 없음 (기기 기본 글꼴) | 우리 것 |
