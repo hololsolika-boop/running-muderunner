@@ -49,6 +49,7 @@
       "favicon": "./assets/images/favicon.png"
     },
     "plugins": [
+      "./plugins/with-storage-size",
       "expo-router",
       [
         "expo-splash-screen",

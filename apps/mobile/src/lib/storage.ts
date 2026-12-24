@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { markDeleted, markDirty } from './cloud/sync';
 import type { FriendId } from './friend';
+import { clearLive } from './run-log';
 import type { Profile, RunRecord, RunReport, SessionType, Voice } from '@mirun/pace-engine';
 
 /** GPS 한 점. 2단계(트랙 모양 인스타 스티커)에서 그대로 쓴다 */
@@ -50,6 +51,8 @@ export interface Settings {
   intervals: { mild: number; medium: number; severe: number };
   /** 오르막·내리막을 목표 페이스에 반영할지 */
   hills: boolean;
+  /** 신호등처럼 멈춰 서면 시간을 저절로 멈출지 */
+  autoPause: boolean;
   onboarded: boolean;
   /** 로그인했을 때 러닝 기록(GPS 경로 포함)을 클라우드에 백업할지. 켤 때 따로 동의를 받는다 */
   cloudBackup: boolean;
@@ -70,6 +73,7 @@ export const DEFAULT_SETTINGS: Settings = {
   earcons: true,
   intervals: { mild: 9, medium: 7, severe: 5 },
   hills: true,
+  autoPause: true,
   onboarded: false,
   cloudBackup: false,
   // 자기 음악 들으면서 뛰는 사람이 많아서 기본은 끔 (나 탭에서 켬)
@@ -136,6 +140,7 @@ export async function deleteRun(id: string): Promise<void> {
 
 /** 이 기기의 기록과 설정을 전부 지움 (계정 삭제할 때 같이 고를 수 있음) */
 export async function wipeLocal(): Promise<void> {
+  await clearLive();
   const ids = (await loadRecords()).map((r) => r.id);
   await AsyncStorage.multiRemove([K_SETTINGS, K_INDEX, ...ids.map(kRun)]);
 }

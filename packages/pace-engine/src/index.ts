@@ -9,6 +9,8 @@ export * from './corrector';
 export * from './grade';
 export * from './score';
 export * from './beat';
+export * from './autopause';
+export * from './runlog';
 export * as roast from './roast';
 export * from './lines';
 export * from './voice-script';
