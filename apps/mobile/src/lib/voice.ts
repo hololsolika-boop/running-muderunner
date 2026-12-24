@@ -101,7 +101,11 @@ export class TtsSpeaker implements Speaker {
   /** 코치 소리 끄기·켜기. 끄면 하던 말도 바로 멈춘다 */
   setMuted(muted: boolean): void {
     this.opts.muted = muted;
-    if (!muted) return;
+    if (muted) this.hush();
+  }
+
+  /** 하던 말과 밀린 말을 바로 멈춘다 */
+  hush(): void {
     this.cancel();
     this.queue = [];
     this.opts.onTalk?.(false);
