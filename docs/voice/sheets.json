@@ -1684,42 +1684,42 @@
    },
    {
     "id": "name.gear.crawl",
-    "text": "편의점 슬리퍼 모드",
+    "text": "영혼 가출",
     "when": "룰렛 모드 이름",
     "mood": "차분하게",
     "short": true
    },
    {
     "id": "name.gear.easy",
-    "text": "썸 타며 수다 모드",
+    "text": "아직 멀쩡",
     "when": "룰렛 모드 이름",
     "mood": "차분하게",
     "short": true
    },
    {
     "id": "name.gear.cruise",
-    "text": "출근 지각 5분 전 모드",
+    "text": "정신 차림",
     "when": "룰렛 모드 이름",
     "mood": "차분하게",
     "short": true
    },
    {
     "id": "name.gear.tempo",
-    "text": "막차 문 닫히는 중 모드",
+    "text": "진심 모드",
     "when": "룰렛 모드 이름",
     "mood": "차분하게",
     "short": true
    },
    {
     "id": "name.gear.fast",
-    "text": "경찰한테 쫓기는 모드",
+    "text": "눈 돌아감",
     "when": "룰렛 모드 이름",
     "mood": "차분하게",
     "short": true
    },
    {
     "id": "name.gear.sprint",
-    "text": "뒤에 멧돼지 있음 모드",
+    "text": "인간 포기",
     "when": "룰렛 모드 이름",
     "mood": "차분하게",
     "short": true
@@ -2621,71 +2621,71 @@
   "lines": [
    {
     "id": "base.roast.gear_crawl.01",
-    "text": "편의점 슬리퍼 모드. 삼각김밥 사러 가는 속도로.",
-    "when": "룰렛: 편의점 슬리퍼 모드 시작",
+    "text": "영혼 가출. 몸은 여기 있고 마음은 집에 있다.",
+    "when": "룰렛: 영혼 가출 (쉬는 기어) 시작",
     "mood": "느긋하게",
     "short": false
    },
    {
     "id": "base.roast.gear_crawl.02",
-    "text": "휴전이다. 숨부터 챙겨.",
-    "when": "룰렛: 편의점 슬리퍼 모드 시작",
+    "text": "힘 다 풀어. 지금은 그게 일이야.",
+    "when": "룰렛: 영혼 가출 (쉬는 기어) 시작",
     "mood": "느긋하게",
     "short": false
    },
    {
     "id": "base.roast.gear_crawl.03",
-    "text": "강아지 산책 나온 속도로. 강아지가 끌면 안 돼.",
-    "when": "룰렛: 편의점 슬리퍼 모드 시작",
+    "text": "걷는 건지 뛰는 건지 나도 모르겠다. 좋아.",
+    "when": "룰렛: 영혼 가출 (쉬는 기어) 시작",
     "mood": "느긋하게",
     "short": false
    },
    {
     "id": "base.roast.gear_crawl.04",
     "text": "쉬는 시간. 물 있으면 한 모금 해.",
-    "when": "룰렛: 편의점 슬리퍼 모드 시작",
+    "when": "룰렛: 영혼 가출 (쉬는 기어) 시작",
     "mood": "느긋하게",
     "short": false
    },
    {
     "id": "base.roast.gear_crawl.05",
-    "text": "마트 시식 코너 도는 속도로 가자.",
-    "when": "룰렛: 편의점 슬리퍼 모드 시작",
+    "text": "멍때리기 대회 나왔다고 생각해.",
+    "when": "룰렛: 영혼 가출 (쉬는 기어) 시작",
     "mood": "느긋하게",
     "short": false
    },
    {
     "id": "base.roast.gear_crawl.06",
     "text": "지금은 구름처럼. 바쁜 구름 말고.",
-    "when": "룰렛: 편의점 슬리퍼 모드 시작",
+    "when": "룰렛: 영혼 가출 (쉬는 기어) 시작",
     "mood": "느긋하게",
     "short": false
    },
    {
     "id": "base.roast.gear_crawl.07",
     "text": "어깨 내리고, 손에 힘 빼고, 슬슬.",
-    "when": "룰렛: 편의점 슬리퍼 모드 시작",
+    "when": "룰렛: 영혼 가출 (쉬는 기어) 시작",
     "mood": "느긋하게",
     "short": false
    },
    {
     "id": "base.roast.gear_crawl.08",
     "text": "일요일 오후 세 시 같은 속도로.",
-    "when": "룰렛: 편의점 슬리퍼 모드 시작",
+    "when": "룰렛: 영혼 가출 (쉬는 기어) 시작",
     "mood": "느긋하게",
     "short": false
    },
    {
     "id": "base.roast.gear_crawl.09",
     "text": "충전 중. 케이블 뽑지 마.",
-    "when": "룰렛: 편의점 슬리퍼 모드 시작",
+    "when": "룰렛: 영혼 가출 (쉬는 기어) 시작",
     "mood": "느긋하게",
     "short": false
    },
    {
     "id": "base.roast.gear_crawl.10",
-    "text": "동네 한 바퀴 도는 할 일 없는 사람처럼.",
-    "when": "룰렛: 편의점 슬리퍼 모드 시작",
+    "text": "아무 생각 하지 마. 그건 원래 잘하잖아.",
+    "when": "룰렛: 영혼 가출 (쉬는 기어) 시작",
     "mood": "느긋하게",
     "short": false
    }
@@ -2700,71 +2700,71 @@
   "lines": [
    {
     "id": "base.roast.gear_easy.01",
-    "text": "수다 모드. 옆 사람이랑 떠들 수 있을 만큼만.",
-    "when": "룰렛: 썸 타며 수다 모드 시작",
+    "text": "아직 멀쩡. 이 표정 사진 찍어 놔야 하는데.",
+    "when": "룰렛: 아직 멀쩡 (편한 기어) 시작",
     "mood": "느긋하게",
     "short": false
    },
    {
     "id": "base.roast.gear_easy.02",
     "text": "콧노래 되면 정답이야. 한 소절 해 봐.",
-    "when": "룰렛: 썸 타며 수다 모드 시작",
+    "when": "룰렛: 아직 멀쩡 (편한 기어) 시작",
     "mood": "느긋하게",
     "short": false
    },
    {
     "id": "base.roast.gear_easy.03",
     "text": "통화하면서 뛰어도 안 들킬 속도로.",
-    "when": "룰렛: 썸 타며 수다 모드 시작",
+    "when": "룰렛: 아직 멀쩡 (편한 기어) 시작",
     "mood": "느긋하게",
     "short": false
    },
    {
     "id": "base.roast.gear_easy.04",
-    "text": "썸 타는 사람이랑 나란히 뛴다고 생각해. 헉헉대면 안 되잖아.",
-    "when": "룰렛: 썸 타며 수다 모드 시작",
+    "text": "헉헉대면 반칙. 우아하게 가자.",
+    "when": "룰렛: 아직 멀쩡 (편한 기어) 시작",
     "mood": "느긋하게",
     "short": false
    },
    {
     "id": "base.roast.gear_easy.05",
     "text": "좋아하는 노래 후렴이 편하게 나오는 속도로 가자.",
-    "when": "룰렛: 썸 타며 수다 모드 시작",
+    "when": "룰렛: 아직 멀쩡 (편한 기어) 시작",
     "mood": "느긋하게",
     "short": false
    },
    {
     "id": "base.roast.gear_easy.06",
     "text": "이 속도로는 온종일도 갈 수 있다. 진짜로는 가지 마.",
-    "when": "룰렛: 썸 타며 수다 모드 시작",
+    "when": "룰렛: 아직 멀쩡 (편한 기어) 시작",
     "mood": "느긋하게",
     "short": false
    },
    {
     "id": "base.roast.gear_easy.07",
     "text": "풍경 좀 봐. 여기 이런 가게 있었어?",
-    "when": "룰렛: 썸 타며 수다 모드 시작",
+    "when": "룰렛: 아직 멀쩡 (편한 기어) 시작",
     "mood": "느긋하게",
     "short": false
    },
    {
     "id": "base.roast.gear_easy.08",
-    "text": "친구한테 오늘 있었던 일 얘기하는 속도로.",
-    "when": "룰렛: 썸 타며 수다 모드 시작",
+    "text": "여유 부릴 수 있을 때 실컷 부려.",
+    "when": "룰렛: 아직 멀쩡 (편한 기어) 시작",
     "mood": "느긋하게",
     "short": false
    },
    {
     "id": "base.roast.gear_easy.09",
     "text": "편하게. 지금은 멋있는 척 안 해도 돼.",
-    "when": "룰렛: 썸 타며 수다 모드 시작",
+    "when": "룰렛: 아직 멀쩡 (편한 기어) 시작",
     "mood": "느긋하게",
     "short": false
    },
    {
     "id": "base.roast.gear_easy.10",
     "text": "숨이 말보다 편해야 돼. 살살 가자.",
-    "when": "룰렛: 썸 타며 수다 모드 시작",
+    "when": "룰렛: 아직 멀쩡 (편한 기어) 시작",
     "mood": "느긋하게",
     "short": false
    }
@@ -2779,71 +2779,71 @@
   "lines": [
    {
     "id": "base.roast.gear_cruise.01",
-    "text": "출근 지각 5분 전. 뛰는 거 티 안 나게 빠르게.",
-    "when": "룰렛: 출근 지각 5분 전 모드 시작",
+    "text": "정신 차림. 이제 좀 뛰는 사람 같다.",
+    "when": "룰렛: 정신 차림 (중간 기어) 시작",
     "mood": "느긋하게",
     "short": false
    },
    {
     "id": "base.roast.gear_cruise.02",
-    "text": "엘리베이터 문 닫힌다. 잠깐만요 하면서 가자.",
-    "when": "룰렛: 출근 지각 5분 전 모드 시작",
+    "text": "허리 세우고. 누가 보면 매일 뛰는 줄 알겠다.",
+    "when": "룰렛: 정신 차림 (중간 기어) 시작",
     "mood": "느긋하게",
     "short": false
    },
    {
     "id": "base.roast.gear_cruise.03",
-    "text": "신호등 초록불 깜빡인다. 우아하게 서둘러.",
-    "when": "룰렛: 출근 지각 5분 전 모드 시작",
+    "text": "힘든 티 내면 지는 거야. 가자.",
+    "when": "룰렛: 정신 차림 (중간 기어) 시작",
     "mood": "느긋하게",
     "short": false
    },
    {
     "id": "base.roast.gear_cruise.04",
-    "text": "마트 마감 세일 시작했다. 품위는 지키면서 빠르게.",
-    "when": "룰렛: 출근 지각 5분 전 모드 시작",
+    "text": "살짝 올렸어. 눈치챘으면 정신 있는 거고.",
+    "when": "룰렛: 정신 차림 (중간 기어) 시작",
     "mood": "느긋하게",
     "short": false
    },
    {
     "id": "base.roast.gear_cruise.05",
-    "text": "약속 시간에 거의 다 왔다고 했지? 그 말을 지켜 보자.",
-    "when": "룰렛: 출근 지각 5분 전 모드 시작",
+    "text": "편한 척과 힘든 척 사이. 딱 거기.",
+    "when": "룰렛: 정신 차림 (중간 기어) 시작",
     "mood": "느긋하게",
     "short": false
    },
    {
     "id": "base.roast.gear_cruise.06",
-    "text": "택배 기사님이 문 앞이래. 집까지 조금만 서둘러.",
-    "when": "룰렛: 출근 지각 5분 전 모드 시작",
+    "text": "딴생각 금지. 발소리만 들어 봐.",
+    "when": "룰렛: 정신 차림 (중간 기어) 시작",
     "mood": "느긋하게",
     "short": false
    },
    {
     "id": "base.roast.gear_cruise.07",
     "text": "순항 고도 진입. 이대로 쭉 밀고 간다.",
-    "when": "룰렛: 출근 지각 5분 전 모드 시작",
+    "when": "룰렛: 정신 차림 (중간 기어) 시작",
     "mood": "느긋하게",
     "short": false
    },
    {
     "id": "base.roast.gear_cruise.08",
     "text": "아직 웃을 수 있는 속도야. 웃으면서 가.",
-    "when": "룰렛: 출근 지각 5분 전 모드 시작",
+    "when": "룰렛: 정신 차림 (중간 기어) 시작",
     "mood": "느긋하게",
     "short": false
    },
    {
     "id": "base.roast.gear_cruise.09",
     "text": "리듬 타자. 하나 둘, 하나 둘.",
-    "when": "룰렛: 출근 지각 5분 전 모드 시작",
+    "when": "룰렛: 정신 차림 (중간 기어) 시작",
     "mood": "느긋하게",
     "short": false
    },
    {
     "id": "base.roast.gear_cruise.10",
-    "text": "맛집 줄이 길어지고 있어. 조금만 빨리.",
-    "when": "룰렛: 출근 지각 5분 전 모드 시작",
+    "text": "대충 뛰던 사람 어디 갔어? 보기 좋다.",
+    "when": "룰렛: 정신 차림 (중간 기어) 시작",
     "mood": "느긋하게",
     "short": false
    }
@@ -2858,71 +2858,71 @@
   "lines": [
    {
     "id": "base.roast.gear_tempo.01",
-    "text": "막차 문 닫힌다! 기사님이랑 눈 마주쳤어!",
-    "when": "룰렛: 막차 문 닫히는 중 모드 시작",
+    "text": "진심 모드! 여태까진 연습이었던 걸로 하자!",
+    "when": "룰렛: 진심 모드 (빠른 기어) 시작",
     "mood": "신나게",
     "short": false
    },
    {
     "id": "base.roast.gear_tempo.02",
-    "text": "마지막 지하철이다. 계단 두 칸씩 간다는 느낌으로!",
-    "when": "룰렛: 막차 문 닫히는 중 모드 시작",
+    "text": "이제부터 핑계 안 받는다. 가자!",
+    "when": "룰렛: 진심 모드 (빠른 기어) 시작",
     "mood": "신나게",
     "short": false
    },
    {
     "id": "base.roast.gear_tempo.03",
-    "text": "콘서트 시작 3분 전! 네 자리 비었다!",
-    "when": "룰렛: 막차 문 닫히는 중 모드 시작",
+    "text": "표정부터 바꿔! 다리는 따라온다!",
+    "when": "룰렛: 진심 모드 (빠른 기어) 시작",
     "mood": "신나게",
     "short": false
    },
    {
     "id": "base.roast.gear_tempo.04",
-    "text": "배달 기사님이 다른 집 벨 누르려고 한다. 달려!",
-    "when": "룰렛: 막차 문 닫히는 중 모드 시작",
+    "text": "말수가 줄어들 거야. 정상이야. 가자!",
+    "when": "룰렛: 진심 모드 (빠른 기어) 시작",
     "mood": "신나게",
     "short": false
    },
    {
     "id": "base.roast.gear_tempo.05",
-    "text": "비 온다! 빨래 널어놨다! 집까지 뛰어!",
-    "when": "룰렛: 막차 문 닫히는 중 모드 시작",
+    "text": "오늘 운동했다고 말할 자격, 여기서 생긴다!",
+    "when": "룰렛: 진심 모드 (빠른 기어) 시작",
     "mood": "신나게",
     "short": false
    },
    {
     "id": "base.roast.gear_tempo.06",
     "text": "숨 차는 거 정상이야. 딱 이 맛에 뛰는 거지.",
-    "when": "룰렛: 막차 문 닫히는 중 모드 시작",
+    "when": "룰렛: 진심 모드 (빠른 기어) 시작",
     "mood": "신나게",
     "short": false
    },
    {
     "id": "base.roast.gear_tempo.07",
-    "text": "충전기 두고 왔다. 카페 문 닫기 전에 가자!",
-    "when": "룰렛: 막차 문 닫히는 중 모드 시작",
+    "text": "살살 하려고 나온 거 아니잖아. 올려!",
+    "when": "룰렛: 진심 모드 (빠른 기어) 시작",
     "mood": "신나게",
     "short": false
    },
    {
     "id": "base.roast.gear_tempo.08",
     "text": "몸통은 가만히, 팔은 바쁘게. 간다!",
-    "when": "룰렛: 막차 문 닫히는 중 모드 시작",
+    "when": "룰렛: 진심 모드 (빠른 기어) 시작",
     "mood": "신나게",
     "short": false
    },
    {
     "id": "base.roast.gear_tempo.09",
-    "text": "티켓팅 열렸다! 다리로 클릭해!",
-    "when": "룰렛: 막차 문 닫히는 중 모드 시작",
+    "text": "아까 아낀 힘, 지금 쓰라고 아낀 거야!",
+    "when": "룰렛: 진심 모드 (빠른 기어) 시작",
     "mood": "신나게",
     "short": false
    },
    {
     "id": "base.roast.gear_tempo.10",
     "text": "한 단계 올린다. 겁먹지 마, 너 이거 할 줄 알아.",
-    "when": "룰렛: 막차 문 닫히는 중 모드 시작",
+    "when": "룰렛: 진심 모드 (빠른 기어) 시작",
     "mood": "신나게",
     "short": false
    }
@@ -2937,71 +2937,71 @@
   "lines": [
    {
     "id": "base.roast.gear_fast.01",
-    "text": "경찰 떴다! 죄는 없지만 일단 튀어!",
-    "when": "룰렛: 경찰한테 쫓기는 모드 시작",
+    "text": "눈 돌아간다! 앞만 봐!",
+    "when": "룰렛: 눈 돌아감 (더 빠른 기어) 시작",
     "mood": "신나게",
     "short": false
    },
    {
     "id": "base.roast.gear_fast.02",
-    "text": "사이렌 들린다! 골목으로 꺾는 기분으로!",
-    "when": "룰렛: 경찰한테 쫓기는 모드 시작",
+    "text": "이성은 두고 가! 이따 찾으러 오자!",
+    "when": "룰렛: 눈 돌아감 (더 빠른 기어) 시작",
     "mood": "신나게",
     "short": false
    },
    {
     "id": "base.roast.gear_fast.03",
-    "text": "추격전 시작! 배경 음악 깔렸다!",
-    "when": "룰렛: 경찰한테 쫓기는 모드 시작",
+    "text": "체면은 바닥에 버려! 달려!",
+    "when": "룰렛: 눈 돌아감 (더 빠른 기어) 시작",
     "mood": "신나게",
     "short": false
    },
    {
     "id": "base.roast.gear_fast.04",
-    "text": "전 애인이 뒤에서 걸어온다. 멋있게 사라져!",
-    "when": "룰렛: 경찰한테 쫓기는 모드 시작",
+    "text": "지금 표정 아무도 안 본다! 마음껏 구겨!",
+    "when": "룰렛: 눈 돌아감 (더 빠른 기어) 시작",
     "mood": "신나게",
     "short": false
    },
    {
     "id": "base.roast.gear_fast.05",
-    "text": "친구가 네 흑역사 사진 올리려고 한다. 막아!",
-    "when": "룰렛: 경찰한테 쫓기는 모드 시작",
+    "text": "뇌는 쉬어! 다리가 운전한다!",
+    "when": "룰렛: 눈 돌아감 (더 빠른 기어) 시작",
     "mood": "신나게",
     "short": false
    },
    {
     "id": "base.roast.gear_fast.06",
-    "text": "아이스크림 녹는다! 냉동실까지 달려!",
-    "when": "룰렛: 경찰한테 쫓기는 모드 시작",
+    "text": "말 시키지 마! 숨 쉬기도 바빠!",
+    "when": "룰렛: 눈 돌아감 (더 빠른 기어) 시작",
     "mood": "신나게",
     "short": false
    },
    {
     "id": "base.roast.gear_fast.07",
     "text": "지금 카메라 돌아간다. 주인공답게 가자!",
-    "when": "룰렛: 경찰한테 쫓기는 모드 시작",
+    "when": "룰렛: 눈 돌아감 (더 빠른 기어) 시작",
     "mood": "신나게",
     "short": false
    },
    {
     "id": "base.roast.gear_fast.08",
     "text": "무릎 들고, 팔 당기고, 가자!",
-    "when": "룰렛: 경찰한테 쫓기는 모드 시작",
+    "when": "룰렛: 눈 돌아감 (더 빠른 기어) 시작",
     "mood": "신나게",
     "short": false
    },
    {
     "id": "base.roast.gear_fast.09",
-    "text": "사장님이 회식 가자고 부른다. 뒤돌아보지 마!",
-    "when": "룰렛: 경찰한테 쫓기는 모드 시작",
+    "text": "적당히는 아까 끝났다! 밟아!",
+    "when": "룰렛: 눈 돌아감 (더 빠른 기어) 시작",
     "mood": "신나게",
     "short": false
    },
    {
     "id": "base.roast.gear_fast.10",
-    "text": "치타가 옆 차선에 섰다. 신호 바뀐다. 출발!",
-    "when": "룰렛: 경찰한테 쫓기는 모드 시작",
+    "text": "왜 뛰는지 묻지 마! 나도 몰라! 출발!",
+    "when": "룰렛: 눈 돌아감 (더 빠른 기어) 시작",
     "mood": "신나게",
     "short": false
    }
@@ -3016,71 +3016,71 @@
   "lines": [
    {
     "id": "base.roast.gear_sprint.01",
-    "text": "뒤에 멧돼지 있다! 뛰어!",
-    "when": "룰렛: 뒤에 멧돼지 있음 모드 시작",
+    "text": "인간 포기! 뛰어!",
+    "when": "룰렛: 인간 포기 (전력질주) 시작",
     "mood": "신나게",
     "short": false
    },
    {
     "id": "base.roast.gear_sprint.02",
-    "text": "멧돼지가 너를 봤다! 눈 마주쳤다! 달려!",
-    "when": "룰렛: 뒤에 멧돼지 있음 모드 시작",
+    "text": "사람인 척은 여기까지다! 달려!",
+    "when": "룰렛: 인간 포기 (전력질주) 시작",
     "mood": "신나게",
     "short": false
    },
    {
     "id": "base.roast.gear_sprint.03",
     "text": "전력질주! 생각은 나중에 해!",
-    "when": "룰렛: 뒤에 멧돼지 있음 모드 시작",
+    "when": "룰렛: 인간 포기 (전력질주) 시작",
     "mood": "신나게",
     "short": false
    },
    {
     "id": "base.roast.gear_sprint.04",
     "text": "지금이다! 있는 거 다 꺼내!",
-    "when": "룰렛: 뒤에 멧돼지 있음 모드 시작",
+    "when": "룰렛: 인간 포기 (전력질주) 시작",
     "mood": "신나게",
     "short": false
    },
    {
     "id": "base.roast.gear_sprint.05",
-    "text": "멧돼지가 친구도 데려왔다! 두 마리다!",
-    "when": "룰렛: 뒤에 멧돼지 있음 모드 시작",
+    "text": "네발로 뛰고 싶으면 뛰어! 안 말린다!",
+    "when": "룰렛: 인간 포기 (전력질주) 시작",
     "mood": "신나게",
     "short": false
    },
    {
     "id": "base.roast.gear_sprint.06",
     "text": "결승선 보인다! 마지막인 것처럼!",
-    "when": "룰렛: 뒤에 멧돼지 있음 모드 시작",
+    "when": "룰렛: 인간 포기 (전력질주) 시작",
     "mood": "신나게",
     "short": false
    },
    {
     "id": "base.roast.gear_sprint.07",
     "text": "발에 불 붙었다! 끄지 말고 달려!",
-    "when": "룰렛: 뒤에 멧돼지 있음 모드 시작",
+    "when": "룰렛: 인간 포기 (전력질주) 시작",
     "mood": "신나게",
     "short": false
    },
    {
     "id": "base.roast.gear_sprint.08",
     "text": "짧다! 금방 끝난다! 터뜨려!",
-    "when": "룰렛: 뒤에 멧돼지 있음 모드 시작",
+    "when": "룰렛: 인간 포기 (전력질주) 시작",
     "mood": "신나게",
     "short": false
    },
    {
     "id": "base.roast.gear_sprint.09",
     "text": "로켓 점화! 셋, 둘, 발사!",
-    "when": "룰렛: 뒤에 멧돼지 있음 모드 시작",
+    "when": "룰렛: 인간 포기 (전력질주) 시작",
     "mood": "신나게",
     "short": false
    },
    {
     "id": "base.roast.gear_sprint.10",
     "text": "이 구간은 전설로 남긴다! 가!",
-    "when": "룰렛: 뒤에 멧돼지 있음 모드 시작",
+    "when": "룰렛: 인간 포기 (전력질주) 시작",
     "mood": "신나게",
     "short": false
    }
@@ -3230,7 +3230,7 @@
    },
    {
     "id": "base.roast.chaos_warmup.05",
-    "text": "멧돼지는 아직 자고 있어. 깨우지 말고 조용히 몸 풀자.",
+    "text": "아직은 사람답게. 인간 포기는 조금 이따가 할 거야.",
     "when": "룰렛 러닝 시작",
     "mood": "신나게",
     "short": false
@@ -3288,7 +3288,7 @@
    },
    {
     "id": "base.roast.chaos_cooldown.02",
-    "text": "끝났어. 멧돼지 퇴근했고 경찰도 돌아갔다. 슬슬 걸어도 돼.",
+    "text": "끝났어. 이제 다시 인간으로 돌아오자. 슬슬 걸어도 돼.",
     "when": "룰렛 끝, 쿨다운",
     "mood": "느긋하게",
     "short": false
@@ -5476,84 +5476,84 @@
    {
     "id": "base.calm.gear_crawl.01",
     "text": "아주 천천히, 숨을 고르세요.",
-    "when": "룰렛: 편의점 슬리퍼 모드 시작",
+    "when": "룰렛: 영혼 가출 (쉬는 기어) 시작",
     "mood": "차분하게",
     "short": false
    },
    {
     "id": "base.calm.gear_crawl.02",
     "text": "쉬는 구간이에요. 어깨 힘을 빼요.",
-    "when": "룰렛: 편의점 슬리퍼 모드 시작",
+    "when": "룰렛: 영혼 가출 (쉬는 기어) 시작",
     "mood": "차분하게",
     "short": false
    },
    {
     "id": "base.calm.gear_crawl.03",
     "text": "걷듯이 편하게 가요.",
-    "when": "룰렛: 편의점 슬리퍼 모드 시작",
+    "when": "룰렛: 영혼 가출 (쉬는 기어) 시작",
     "mood": "차분하게",
     "short": false
    },
    {
     "id": "base.calm.gear_crawl.04",
     "text": "회복하는 시간이에요.",
-    "when": "룰렛: 편의점 슬리퍼 모드 시작",
+    "when": "룰렛: 영혼 가출 (쉬는 기어) 시작",
     "mood": "차분하게",
     "short": false
    },
    {
     "id": "base.calm.gear_easy.01",
     "text": "대화할 수 있을 만큼 편하게 가요.",
-    "when": "룰렛: 썸 타며 수다 모드 시작",
+    "when": "룰렛: 아직 멀쩡 (편한 기어) 시작",
     "mood": "차분하게",
     "short": false
    },
    {
     "id": "base.calm.gear_easy.02",
     "text": "가볍고 편안한 구간이에요.",
-    "when": "룰렛: 썸 타며 수다 모드 시작",
+    "when": "룰렛: 아직 멀쩡 (편한 기어) 시작",
     "mood": "차분하게",
     "short": false
    },
    {
     "id": "base.calm.gear_easy.03",
     "text": "콧노래가 나올 정도면 좋아요.",
-    "when": "룰렛: 썸 타며 수다 모드 시작",
+    "when": "룰렛: 아직 멀쩡 (편한 기어) 시작",
     "mood": "차분하게",
     "short": false
    },
    {
     "id": "base.calm.gear_easy.04",
     "text": "주변 풍경도 한번 보세요.",
-    "when": "룰렛: 썸 타며 수다 모드 시작",
+    "when": "룰렛: 아직 멀쩡 (편한 기어) 시작",
     "mood": "차분하게",
     "short": false
    },
    {
     "id": "base.calm.gear_cruise.01",
     "text": "조금 속도를 올려요. 리듬을 타 봐요.",
-    "when": "룰렛: 출근 지각 5분 전 모드 시작",
+    "when": "룰렛: 정신 차림 (중간 기어) 시작",
     "mood": "차분하게",
     "short": false
    },
    {
     "id": "base.calm.gear_cruise.02",
     "text": "안정적으로 쭉 가는 구간이에요.",
-    "when": "룰렛: 출근 지각 5분 전 모드 시작",
+    "when": "룰렛: 정신 차림 (중간 기어) 시작",
     "mood": "차분하게",
     "short": false
    },
    {
     "id": "base.calm.gear_cruise.03",
     "text": "힘차지만 여유 있게 가요.",
-    "when": "룰렛: 출근 지각 5분 전 모드 시작",
+    "when": "룰렛: 정신 차림 (중간 기어) 시작",
     "mood": "차분하게",
     "short": false
    },
    {
     "id": "base.calm.gear_cruise.04",
     "text": "호흡과 발걸음을 맞춰 봐요.",
-    "when": "룰렛: 출근 지각 5분 전 모드 시작",
+    "when": "룰렛: 정신 차림 (중간 기어) 시작",
     "mood": "차분하게",
     "short": false
    }
@@ -5569,84 +5569,84 @@
    {
     "id": "base.calm.gear_tempo.01",
     "text": "조금 힘든 구간이에요. 할 수 있어요!",
-    "when": "룰렛: 막차 문 닫히는 중 모드 시작",
+    "when": "룰렛: 진심 모드 (빠른 기어) 시작",
     "mood": "차분하게",
     "short": false
    },
    {
     "id": "base.calm.gear_tempo.02",
     "text": "속도를 올려요. 팔을 힘차게!",
-    "when": "룰렛: 막차 문 닫히는 중 모드 시작",
+    "when": "룰렛: 진심 모드 (빠른 기어) 시작",
     "mood": "차분하게",
     "short": false
    },
    {
     "id": "base.calm.gear_tempo.03",
     "text": "숨이 차는 게 정상이에요. 가 볼까요!",
-    "when": "룰렛: 막차 문 닫히는 중 모드 시작",
+    "when": "룰렛: 진심 모드 (빠른 기어) 시작",
     "mood": "차분하게",
     "short": false
    },
    {
     "id": "base.calm.gear_tempo.04",
     "text": "집중해서 가 봐요!",
-    "when": "룰렛: 막차 문 닫히는 중 모드 시작",
+    "when": "룰렛: 진심 모드 (빠른 기어) 시작",
     "mood": "차분하게",
     "short": false
    },
    {
     "id": "base.calm.gear_fast.01",
     "text": "빠른 구간이에요. 힘차게!",
-    "when": "룰렛: 경찰한테 쫓기는 모드 시작",
+    "when": "룰렛: 눈 돌아감 (더 빠른 기어) 시작",
     "mood": "차분하게",
     "short": false
    },
    {
     "id": "base.calm.gear_fast.02",
     "text": "무릎을 들고, 팔을 당겨요!",
-    "when": "룰렛: 경찰한테 쫓기는 모드 시작",
+    "when": "룰렛: 눈 돌아감 (더 빠른 기어) 시작",
     "mood": "차분하게",
     "short": false
    },
    {
     "id": "base.calm.gear_fast.03",
     "text": "짧게 집중해 봐요!",
-    "when": "룰렛: 경찰한테 쫓기는 모드 시작",
+    "when": "룰렛: 눈 돌아감 (더 빠른 기어) 시작",
     "mood": "차분하게",
     "short": false
    },
    {
     "id": "base.calm.gear_fast.04",
     "text": "지금이에요. 속도를 내요!",
-    "when": "룰렛: 경찰한테 쫓기는 모드 시작",
+    "when": "룰렛: 눈 돌아감 (더 빠른 기어) 시작",
     "mood": "차분하게",
     "short": false
    },
    {
     "id": "base.calm.gear_sprint.01",
     "text": "전력으로 달려요! 아주 짧아요!",
-    "when": "룰렛: 뒤에 멧돼지 있음 모드 시작",
+    "when": "룰렛: 인간 포기 (전력질주) 시작",
     "mood": "차분하게",
     "short": false
    },
    {
     "id": "base.calm.gear_sprint.02",
     "text": "있는 힘껏! 금방 끝나요!",
-    "when": "룰렛: 뒤에 멧돼지 있음 모드 시작",
+    "when": "룰렛: 인간 포기 (전력질주) 시작",
     "mood": "차분하게",
     "short": false
    },
    {
     "id": "base.calm.gear_sprint.03",
     "text": "마지막 힘까지, 가요!",
-    "when": "룰렛: 뒤에 멧돼지 있음 모드 시작",
+    "when": "룰렛: 인간 포기 (전력질주) 시작",
     "mood": "차분하게",
     "short": false
    },
    {
     "id": "base.calm.gear_sprint.04",
     "text": "몸이 불편하면 바로 멈추세요. 자, 가요!",
-    "when": "룰렛: 뒤에 멧돼지 있음 모드 시작",
+    "when": "룰렛: 인간 포기 (전력질주) 시작",
     "mood": "차분하게",
     "short": false
    }
@@ -7188,85 +7188,85 @@
   "lines": [
    {
     "id": "base.spicy.gear_tempo.01",
-    "text": "시발 막차다! 문 닫힌다! 가자!",
-    "when": "룰렛: 막차 문 닫히는 중 모드 시작",
+    "text": "시발 진심이다! 이제 간다!",
+    "when": "룰렛: 진심 모드 (빠른 기어) 시작",
     "mood": "신나게",
     "short": false
    },
    {
     "id": "base.spicy.gear_tempo.02",
-    "text": "아 씨 비 온다! 빨래! 뛰어!",
-    "when": "룰렛: 막차 문 닫히는 중 모드 시작",
+    "text": "아 씨, 연습 끝났다! 뛰어!",
+    "when": "룰렛: 진심 모드 (빠른 기어) 시작",
     "mood": "신나게",
     "short": false
    },
    {
     "id": "base.spicy.gear_tempo.03",
     "text": "슬슬 존나 재밌어진다. 올려!",
-    "when": "룰렛: 막차 문 닫히는 중 모드 시작",
+    "when": "룰렛: 진심 모드 (빠른 기어) 시작",
     "mood": "신나게",
     "short": false
    },
    {
     "id": "base.spicy.gear_tempo.04",
     "text": "숨 차지? 시발 그게 정상이야. 가자!",
-    "when": "룰렛: 막차 문 닫히는 중 모드 시작",
+    "when": "룰렛: 진심 모드 (빠른 기어) 시작",
     "mood": "신나게",
     "short": false
    },
    {
     "id": "base.spicy.gear_tempo.05",
-    "text": "배달 왔는데 집에 없다! 시발 달려!",
-    "when": "룰렛: 막차 문 닫히는 중 모드 시작",
+    "text": "핑계는 시발 이따 들어 줄게! 달려!",
+    "when": "룰렛: 진심 모드 (빠른 기어) 시작",
     "mood": "신나게",
     "short": false
    },
    {
     "id": "base.spicy.gear_tempo.06",
     "text": "한 단 올린다. 존나 잘할 거야 너.",
-    "when": "룰렛: 막차 문 닫히는 중 모드 시작",
+    "when": "룰렛: 진심 모드 (빠른 기어) 시작",
     "mood": "신나게",
     "short": false
    },
    {
     "id": "base.spicy.gear_fast.01",
-    "text": "시발 경찰이다! 일단 튀어!",
-    "when": "룰렛: 경찰한테 쫓기는 모드 시작",
+    "text": "시발 눈 돌아간다! 앞만 봐!",
+    "when": "룰렛: 눈 돌아감 (더 빠른 기어) 시작",
     "mood": "신나게",
     "short": false
    },
    {
     "id": "base.spicy.gear_fast.02",
-    "text": "아 씨 사이렌! 달려!",
-    "when": "룰렛: 경찰한테 쫓기는 모드 시작",
+    "text": "아 씨, 체면 버려! 달려!",
+    "when": "룰렛: 눈 돌아감 (더 빠른 기어) 시작",
     "mood": "신나게",
     "short": false
    },
    {
     "id": "base.spicy.gear_fast.03",
     "text": "존나 멋있게 사라지자! 가!",
-    "when": "룰렛: 경찰한테 쫓기는 모드 시작",
+    "when": "룰렛: 눈 돌아감 (더 빠른 기어) 시작",
     "mood": "신나게",
     "short": false
    },
    {
     "id": "base.spicy.gear_fast.04",
-    "text": "추격전이다 시발! 밟아!",
-    "when": "룰렛: 경찰한테 쫓기는 모드 시작",
+    "text": "이성은 시발 두고 가! 밟아!",
+    "when": "룰렛: 눈 돌아감 (더 빠른 기어) 시작",
     "mood": "신나게",
     "short": false
    },
    {
     "id": "base.spicy.gear_fast.05",
-    "text": "아이스크림 녹는다 시발! 뛰어!",
-    "when": "룰렛: 경찰한테 쫓기는 모드 시작",
+    "text": "뇌 꺼! 다리만 켜! 시발 뛰어!",
+    "when": "룰렛: 눈 돌아감 (더 빠른 기어) 시작",
     "mood": "신나게",
     "short": false
    },
    {
     "id": "base.spicy.gear_fast.06",
     "text": "카메라 돈다! 존나 주인공처럼!",
-    "when": "룰렛: 경찰한테 쫓기는 모드 시작",
+    "when": "룰렛: 눈 돌아감 (더 빠른 기어) 시작",
     "mood": "신나게",
     "short": false
    }
@@ -7281,43 +7281,43 @@
   "lines": [
    {
     "id": "base.spicy.gear_sprint.01",
-    "text": "시발 멧돼지다! 뛰어!",
-    "when": "룰렛: 뒤에 멧돼지 있음 모드 시작",
+    "text": "시발 인간 포기! 튀어 나가!",
+    "when": "룰렛: 인간 포기 (전력질주) 시작",
     "mood": "신나게",
     "short": false
    },
    {
     "id": "base.spicy.gear_sprint.02",
-    "text": "아 씨 존나 크다! 도망쳐!",
-    "when": "룰렛: 뒤에 멧돼지 있음 모드 시작",
+    "text": "아 씨, 사람인 척 그만! 달려!",
+    "when": "룰렛: 인간 포기 (전력질주) 시작",
     "mood": "신나게",
     "short": false
    },
    {
     "id": "base.spicy.gear_sprint.03",
     "text": "전력질주! 시발 다 꺼내!",
-    "when": "룰렛: 뒤에 멧돼지 있음 모드 시작",
+    "when": "룰렛: 인간 포기 (전력질주) 시작",
     "mood": "신나게",
     "short": false
    },
    {
     "id": "base.spicy.gear_sprint.04",
-    "text": "멧돼지 두 마리다 시발! 달려!",
-    "when": "룰렛: 뒤에 멧돼지 있음 모드 시작",
+    "text": "네발로 뛰어도 돼 시발! 가!",
+    "when": "룰렛: 인간 포기 (전력질주) 시작",
     "mood": "신나게",
     "short": false
    },
    {
     "id": "base.spicy.gear_sprint.05",
     "text": "짧다! 존나 터뜨려!",
-    "when": "룰렛: 뒤에 멧돼지 있음 모드 시작",
+    "when": "룰렛: 인간 포기 (전력질주) 시작",
     "mood": "신나게",
     "short": false
    },
    {
     "id": "base.spicy.gear_sprint.06",
     "text": "로켓이다 시발! 발사!",
-    "when": "룰렛: 뒤에 멧돼지 있음 모드 시작",
+    "when": "룰렛: 인간 포기 (전력질주) 시작",
     "mood": "신나게",
     "short": false
    }
