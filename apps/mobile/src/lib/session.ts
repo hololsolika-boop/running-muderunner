@@ -42,6 +42,8 @@ export interface RunSnapshot {
   paceSettling: boolean;
   track: TrackPoint[][];
   lastCue: Cue | null;
+  /** 빠르다·느리다고 들은 횟수 (멈춤 화면) */
+  nags: number;
   trackingMode: TrackingMode | null;
   /** GPS 신호가 약하거나 아직 못 잡음 (실내 등: 정확한 점이 6초 넘게 없음) */
   gpsWeak: boolean;
@@ -110,6 +112,7 @@ export class RunSession {
   private altPoints = { baro: 0, all: 0 };
   private lines: SpokenLine[] = [];
   private lastCue: Cue | null = null;
+  private nags = 0;
   private mode: TrackingMode | null = null;
   private planDone = false;
   private beats: BeatPlayer | null = null;
@@ -506,6 +509,7 @@ export class RunSession {
 
   private note(c: Cue) {
     this.lastCue = c;
+    if (c.type === 'too_fast' || c.type === 'too_slow') this.nags++;
     if (c.speak) this.lines.push({ t: Math.round(c.t), text: c.text, type: c.type, mood: c.mood });
     if (c.type === 'finish') this.planDone = true;
   }
@@ -581,6 +585,7 @@ export class RunSession {
       distanceM: this.dist,
       track: [...this.track], // 새 배열이라야 화면이 경로가 늘어난 걸 안다
       lastCue: this.lastCue,
+      nags: this.nags,
       trackingMode: this.mode,
       gpsWeak: this.status === 'running' && Date.now() - this.lastFixAt > 6000,
       here: this.here,
