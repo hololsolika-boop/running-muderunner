@@ -5,7 +5,7 @@ import type { Profile } from '../src/types';
 import { formatDistance, formatPace, spokenPace } from '../src/util';
 import { NOW, run, simulate } from './helpers';
 
-const us: Profile = { level: 'intermediate', goal: '10k', daysPerWeek: 4, unit: 'mi' };
+const us: Profile = { goal: '10k', daysPerWeek: 4, unit: 'mi' };
 
 describe('마일 단위', () => {
   it('거리와 페이스를 바꿔 보여 준다', () => {

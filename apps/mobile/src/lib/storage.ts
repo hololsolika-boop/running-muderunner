@@ -69,7 +69,7 @@ export interface Settings {
 }
 
 export const DEFAULT_SETTINGS: Settings = {
-  profile: { level: 'beginner', goal: 'health', daysPerWeek: 3 },
+  profile: { goal: 'health', daysPerWeek: 3 },
   voice: 'roast',
   adultConfirmed: false,
   earcons: true,

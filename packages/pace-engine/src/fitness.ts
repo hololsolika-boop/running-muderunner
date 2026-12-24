@@ -1,9 +1,9 @@
-import type { Effort, FitnessEstimate, Level, Profile, RunRecord, SegmentResult, Zones } from './types';
+import type { Effort, FitnessEstimate, Profile, RunRecord, SegmentResult, Zones } from './types';
 import { DAY, clamp, median, weightedMean } from './util';
 import { ZONE_INTENSITY, paceAtIntensity, vdotFromRace, vo2AtVelocity, velocityFromPace } from './vdot';
 
-/** 기록이 없을 때 출발점 VDOT (입문 5km ≈ 34분, 중급 ≈ 27분, 상급 ≈ 21분) */
-export const PRIOR_VDOT: Record<Level, number> = { beginner: 28, intermediate: 36, advanced: 48 };
+/** 기록이 없을 때 모두가 똑같이 시작하는 VDOT (5km ≈ 30분). 기록이 쌓이면 내 데이터로 바뀐다 */
+export const PRIOR_VDOT = 32;
 
 /** 힘듦(1~5) → 이 러닝을 VDOT의 몇 % 강도로 지속했는지 */
 // 3(적당)은 Daniels 편한 존의 위쪽(대화 가능한 상한)
@@ -124,7 +124,7 @@ export function priorVdot(profile: Profile, now: number): { vdot: number; streng
     const decay = clamp(1 - Math.max(0, ageDays - 30) / 365 * 0.15, 0.8, 1);
     return { vdot: vdotFromRace(r.distanceM, r.durationS) * decay, strength: ageDays < 90 ? 2 : 1 };
   }
-  return { vdot: PRIOR_VDOT[profile.level], strength: 0 };
+  return { vdot: PRIOR_VDOT, strength: 0 };
 }
 
 export function estimateFitness(runs: RunRecord[], profile: Profile, { now }: FitnessOptions): FitnessEstimate {

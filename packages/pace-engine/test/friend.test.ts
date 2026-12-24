@@ -8,7 +8,7 @@ import type { Cue, FriendMove, Plan, Profile, Sample } from '../src/types';
 import { PACES } from '../../../apps/friend-relay/src/paces';
 import { NOW, run } from './helpers';
 
-const mid: Profile = { level: 'intermediate', goal: '10k', daysPerWeek: 4, restingHr: 55, maxHr: 190 };
+const mid: Profile = { goal: '10k', daysPerWeek: 4, restingHr: 55, maxHr: 190 };
 const hist = [2, 4, 6, 9].map((d) => run(d, 'easy', 5, 380, 3));
 const plan = (): Plan => planChaos(hist, mid, { now: NOW, seed: 42 });
 
@@ -40,7 +40,7 @@ function runner(coach: LiveCoach) {
 
 describe('친구 조종 모드', () => {
   it('버튼 목록이 웹 페이지와 앱에서 같다', () => {
-    expect(PACES).toEqual(FRIEND_PACES.map(({ move, pace, emoji, name, about }) => ({ move, pace, emoji, name, about })));
+    expect(PACES).toEqual(FRIEND_PACES.map(({ gear: _gear, ...p }) => p));
   });
 
   it('3분 페이스: 바로 바뀌고, 이름으로 놀리고, 30초 뒤 회복이 붙고, 원래 구간으로 돌아온다', () => {
@@ -89,19 +89,16 @@ describe('친구 조종 모드', () => {
     }
   });
 
-  it('실력으로 못 내는 페이스는 느려도 안 잡고, 다음 플랜과 점수에 안 남는다', () => {
+  it('3분 페이스는 못 따라가도 안 잡는다', () => {
     const coach = new LiveCoach(plan(), { profile: mid });
     const r = runner(coach);
     r.step(200);
     r.toEasy();
     coach.friend('p3', '민수', r.t);
-    expect(coach.state().segment.beyond).toBe(true);
     let { distanceM: d } = coach.state();
     const said: Cue[] = [];
     for (let k = 1; k <= 29; k++) { d += 1000 / 300; said.push(...coach.push({ t: r.t + k, d })); }
     expect(said.filter((c) => c.type === 'too_slow')).toEqual([]);
-    const rec = coach.toRunRecord({ id: 'x', startedAt: NOW });
-    expect(rec.segments!.filter((s) => s.targetPace === undefined)).toHaveLength(1);
   });
 
   it('느린 페이스는 선물이고, 러닝 거리를 늘리지 않는다', () => {

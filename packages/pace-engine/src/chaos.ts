@@ -1,44 +1,54 @@
 import { estimateFitness } from './fitness';
 import { computeLoad } from './load';
-import { heatFactor, reason } from './planner';
-import type { FitnessEstimate, Gear, Level, Plan, PlanContext, PlanSegment, Profile, Reason, RunRecord, SegmentKind } from './types';
-import { clamp, formatPace, perUnit } from './util';
+import { reason } from './planner';
+import type { Gear, Plan, PlanContext, PlanSegment, Profile, Reason, RunRecord, SegmentKind } from './types';
+import { clamp, formatPace } from './util';
 
 /**
  * 미친 페이스 룰렛: 한 번의 러닝 안에서 기어(페이스)가 계속 바뀐다.
- * 예) 8'00" → 5'00" → 7'30" → 3'40" → 8'10" → 4'50" ...
+ * 예) 7분 → 5분 → 12분 → 3분 → 12분 → 4분 ...
  *
- * 기어의 실제 페이스는 전부 내 체력 존(VDOT)에서 나오므로 사람마다 다르고,
- * 기록이 쌓일수록 내 몸에 맞게 바뀐다. 순서와 길이는 시드 난수로 매번 다르게 섞되
- * 안전 규칙(빠른 기어 뒤엔 반드시 회복, 전체 중 빠른 기어 비율 상한)은 지킨다.
+ * 기어의 페이스는 누구에게나 똑같다. 잘 뛰는 사람과 처음 뛰는 사람을 나누지 않는다.
+ * 못 따라가도 러닝이 길어지지 않게 구간은 거리가 아니라 시간으로 끝난다.
+ * 순서와 길이는 시드 난수로 매번 다르게 섞되, 안전 규칙(빠른 기어 뒤엔 반드시 회복, 빠른 기어 비율 상한)은 지킨다.
  */
 
 export const GEAR_ORDER: Gear[] = ['crawl', 'easy', 'cruise', 'tempo', 'fast', 'sprint'];
 
-/** 이름은 링크로 고르는 페이스 여섯 개(friend-pace.ts)와 같이 쓴다. 룰렛에선 같은 이름이라도 실제 페이스가 내 실력에 맞춰진다 */
-export const GEAR_INFO: Record<Gear, { name: string; emoji: string; hard: boolean }> = {
-  crawl: { name: '영혼 가출', emoji: '👻', hard: false },
-  easy: { name: '아직 멀쩡', emoji: '😌', hard: false },
-  cruise: { name: '정신 차림', emoji: '😳', hard: false },
-  tempo: { name: '진심 모드', emoji: '🔥', hard: true },
-  fast: { name: '눈 돌아감', emoji: '🤪', hard: true },
-  sprint: { name: '인간 포기', emoji: '💀', hard: true },
+export interface GearInfo {
+  name: string; emoji: string;
+  /** 목표 페이스(초/km) */
+  pace: number;
+  tolerance: number;
+  /** 빠른 기어. 뒤에 회복이 붙고 전체에서 차지하는 비율에 상한이 있다 */
+  hard: boolean;
+  /** 못 따라가는 게 당연한 기어. 느려도 안 잡고 채점도 안 한다 */
+  allOut: boolean;
+}
+
+/** 페이스 여섯 개. 룰렛과 링크 버튼(friend-pace.ts)이 같이 쓴다 */
+export const GEAR_INFO: Record<Gear, GearInfo> = {
+  crawl: { name: '거북이 새끼', emoji: '🐢', pace: 720, tolerance: 90, hard: false, allOut: false },
+  easy: { name: '아직 멀쩡', emoji: '😌', pace: 420, tolerance: 20, hard: false, allOut: false },
+  cruise: { name: '정신 차림', emoji: '😳', pace: 360, tolerance: 15, hard: false, allOut: false },
+  tempo: { name: '진심 모드', emoji: '🔥', pace: 300, tolerance: 10, hard: true, allOut: false },
+  fast: { name: '눈 돌아감', emoji: '🤪', pace: 240, tolerance: 8, hard: true, allOut: true },
+  sprint: { name: '인간 포기', emoji: '💀', pace: 180, tolerance: 12, hard: true, allOut: true },
 };
 
 /** 기어별 구간 길이 범위(초) */
 const DURATION: Record<Gear, [number, number]> = {
-  crawl: [60, 150], easy: [90, 210], cruise: [60, 180], tempo: [45, 120], fast: [30, 75], sprint: [12, 30],
+  crawl: [60, 150], easy: [90, 210], cruise: [60, 180], tempo: [30, 75], fast: [20, 45], sprint: [12, 30],
 };
-const TOL: Record<Gear, number> = { crawl: 30, easy: 15, cruise: 10, tempo: 8, fast: 8, sprint: 12 };
 const KIND: Record<Gear, SegmentKind> = { crawl: 'steady', easy: 'steady', cruise: 'steady', tempo: 'work', fast: 'work', sprint: 'work' };
 /** 전체 본 구간 시간 중 빠른 기어 비율 */
-const HARD_RATIO: Record<Level, number> = { beginner: 0.18, intermediate: 0.26, advanced: 0.33 };
-const DEFAULT_MIN: Record<Level, number> = { beginner: 20, intermediate: 30, advanced: 40 };
+const HARD_RATIO = 0.22;
+const DEFAULT_MIN = 30;
 
 export interface ChaosContext extends PlanContext {
   /** 같은 시드면 같은 플랜. 없으면 날짜로 정해서 하루에 하나 */
   seed?: number;
-  /** 총 러닝 시간(분). 없으면 레벨 기본값, maxMinutes가 있으면 그 안에서 */
+  /** 총 러닝 시간(분). 없으면 30분, maxMinutes가 있으면 그 안에서 */
   minutes?: number;
 }
 
@@ -48,39 +58,6 @@ export function makeRng(seed: number) {
   return () => ((x = (x * 16807) % 2147483647) - 1) / 2147483646;
 }
 
-/** 내 체력 존에서 기어별 목표 페이스(초/km) */
-export function gearPaces(fit: FitnessEstimate, temperatureC?: number): Record<Gear, number> {
-  const z = fit.zones;
-  const mid = (r: [number, number]) => (r[0] + r[1]) / 2;
-  const E = fit.easyPace;
-  const hf = heatFactor(temperatureC);
-  const raw: Record<Gear, number> = {
-    crawl: Math.min(E + 55, 600),
-    easy: E,
-    cruise: mid(z.marathon),
-    tempo: mid(z.threshold),
-    fast: mid(z.interval),
-    sprint: mid(z.repetition),
-  };
-  const out = {} as Record<Gear, number>;
-  for (const g of GEAR_ORDER) out[g] = Math.round(raw[g] * hf);
-  return out;
-}
-
-/** 지난 룰렛 기록에서 빠른 구간을 얼마나 놓쳤는지(+면 느렸음, 초/km) */
-export function chaosMiss(runs: RunRecord[], now: number): { miss: number; n: number } {
-  const past = runs.filter((r) => r.type === 'chaos' && r.startedAt <= now).sort((a, b) => b.startedAt - a.startedAt).slice(0, 3);
-  const deltas: number[] = [];
-  for (const r of past) {
-    for (const s of r.segments ?? []) {
-      if (s.kind !== 'work' || !s.targetPace || s.distanceM < 40) continue;
-      deltas.push(s.durationS / (s.distanceM / 1000) - s.targetPace);
-    }
-  }
-  if (!deltas.length) return { miss: 0, n: past.length };
-  return { miss: deltas.reduce((a, b) => a + b, 0) / deltas.length, n: past.length };
-}
-
 export function planChaos(runs: RunRecord[], profile: Profile, ctx: ChaosContext): Plan {
   const fitness = estimateFitness(runs, profile, { now: ctx.now });
   const load = computeLoad(runs, ctx.now);
@@ -88,41 +65,29 @@ export function planChaos(runs: RunRecord[], profile: Profile, ctx: ChaosContext
   const rnd = makeRng(seed);
   const between = (a: number, b: number) => a + rnd() * (b - a);
   const reasons: Reason[] = [];
-  const pace = gearPaces(fitness, ctx.temperatureC);
 
-  let minutes = ctx.minutes ?? DEFAULT_MIN[profile.level];
+  let minutes = ctx.minutes ?? DEFAULT_MIN;
   if (ctx.maxMinutes) minutes = Math.min(minutes, ctx.maxMinutes);
   minutes = clamp(minutes, 12, 90);
 
-  // 빠른 기어 비율: 레벨 → 컨디션 → 지난 룰렛 결과
-  let ratio = HARD_RATIO[profile.level];
+  // 컨디션이 바닥인 날만 빠른 기어를 줄인다
+  let ratio = HARD_RATIO;
   let allowed: Gear[] = ['cruise', 'tempo', 'fast', 'sprint'];
   if (load.readiness < 45) {
     ratio *= 0.5;
     allowed = ['cruise', 'tempo', 'fast'];
     reasons.push(reason('low_readiness', { r: load.readiness }));
   }
-  const { miss, n } = chaosMiss(runs, ctx.now);
-  if (n && miss > 8) {
-    ratio *= 0.75;
-    reasons.push(reason('chaos_down', { s: Math.round(perUnit(miss, profile.unit)) }));
-  } else if (n >= 2 && miss < 2) {
-    ratio *= 1.15;
-    reasons.push(reason('chaos_up', {}));
-  }
-  ratio = clamp(ratio, 0.08, 0.38);
-
-  const sprintRange: [number, number] = profile.level === 'beginner' ? [10, 20] : DURATION.sprint;
   const segs: PlanSegment[] = [];
-  const add = (kind: SegmentKind, gear: Gear, label: string, sec: number, p = pace[gear], tol = TOL[gear]) => {
+  const add = (kind: SegmentKind, gear: Gear, label: string, sec: number) => {
+    const { pace, tolerance } = GEAR_INFO[gear];
     const durationS = Math.round(sec);
-    const distanceM = Math.max(50, Math.round((durationS / p) * 1000 / 10) * 10);
-    segs.push({ kind, label, gear, distanceM, pace: p, tolerance: tol, durationS: Math.round((distanceM / 1000) * p) });
+    segs.push({ kind, label, gear, distanceM: Math.round((durationS / pace) * 1000), pace, tolerance, durationS });
   };
 
-  const warmS = (profile.level === 'beginner' ? 300 : 240) + (ctx.temperatureC !== undefined && ctx.temperatureC < 5 ? 120 : 0);
+  const warmS = 300 + (ctx.temperatureC !== undefined && ctx.temperatureC < 5 ? 120 : 0);
   const coolS = 180;
-  add('warmup', 'crawl', '워밍업', warmS, pace.crawl, 20);
+  add('warmup', 'easy', '워밍업', warmS);
 
   const mainS = minutes * 60 - warmS - coolS;
   const hardBudget = mainS * ratio;
@@ -148,7 +113,7 @@ export function planChaos(runs: RunRecord[], profile: Profile, ctx: ChaosContext
       g = pool[pool.length - 1]![0];
       for (const [gear, w] of pool) { if ((r -= w) <= 0) { g = gear; break; } }
     }
-    const range = g === 'sprint' ? sprintRange : DURATION[g];
+    const range = DURATION[g];
     let sec = between(range[0], range[1]);
     // 빠른 기어 뒤 회복은 최소 그 시간만큼(전력질주는 2배, 최소 60초)
     if (GEAR_INFO[prev].hard && !GEAR_INFO[g].hard) sec = Math.max(sec, prev === 'sprint' ? Math.max(60, lastHard * 2) : lastHard);
@@ -161,7 +126,7 @@ export function planChaos(runs: RunRecord[], profile: Profile, ctx: ChaosContext
   }
   // 빠른 기어로 끝나면 쿨다운 전에 회복 한 번
   if (GEAR_INFO[prev].hard) add('steady', 'easy', `${GEAR_INFO.easy.emoji} ${GEAR_INFO.easy.name}`, 60);
-  add('cooldown', 'crawl', '쿨다운', coolS, Math.min(pace.crawl + 10, 630), 25);
+  add('cooldown', 'easy', '쿨다운', coolS);
 
   const changes = segs.length - 1;
   reasons.unshift(reason('chaos_intro', {
@@ -169,9 +134,6 @@ export function planChaos(runs: RunRecord[], profile: Profile, ctx: ChaosContext
     slow: formatPace(Math.max(...segs.map((s) => s.pace)), profile.unit),
     fast: formatPace(Math.min(...segs.map((s) => s.pace)), profile.unit),
   }));
-  reasons.push(reason('easy_pace', { e: formatPace(fitness.easyPace, profile.unit), u: profile.unit ?? 'km', c: Math.round(fitness.confidence * 100) }));
-  if (ctx.temperatureC !== undefined && ctx.temperatureC > 22)
-    reasons.push(reason('heat', { t: ctx.temperatureC, s: Math.round(perUnit(fitness.easyPace * (heatFactor(ctx.temperatureC) - 1), profile.unit)) }));
 
   const total = segs.reduce((s, x) => s + x.distanceM, 0);
   return {
@@ -180,7 +142,7 @@ export function planChaos(runs: RunRecord[], profile: Profile, ctx: ChaosContext
     seed,
     segments: segs,
     totalDistanceM: total,
-    estDurationS: Math.round(segs.reduce((s, x) => s + (x.distanceM / 1000) * x.pace, 0)),
+    estDurationS: segs.reduce((s, x) => s + x.durationS!, 0),
     reasons,
     fitness,
     load,

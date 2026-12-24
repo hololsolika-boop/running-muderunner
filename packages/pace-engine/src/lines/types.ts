@@ -46,7 +46,7 @@ export const MOMENTS = {
   back: m('페이스를 다시 맞췄을 때', 'proud', 1, 'good'),
   back_from_slow: m('느렸다가 다시 올라왔을 때 (진심으로 칭찬)', 'proud', 1, 'good'),
 
-  gear_crawl: m('룰렛: 영혼 가출 (쉬는 기어) 시작', 'chill', 2, 'info'),
+  gear_crawl: m('룰렛: 거북이 새끼 (쉬는 기어) 시작', 'chill', 2, 'info'),
   gear_easy: m('룰렛: 아직 멀쩡 (편한 기어) 시작', 'chill', 2, 'info'),
   gear_cruise: m('룰렛: 정신 차림 (중간 기어) 시작', 'chill', 2, 'info'),
   gear_tempo: m('룰렛: 진심 모드 (빠른 기어) 시작', 'hype', 2, 'info'),
@@ -87,7 +87,7 @@ export const MOMENTS = {
   friend_p5: m('링크로 5분 페이스(진심 모드)를 눌렀을 때', 'hype', 3, 'alert'),
   friend_p6: m('링크로 6분 페이스(정신 차림)를 눌렀을 때', 'chill', 3, 'info'),
   friend_p7: m('링크로 7분 페이스(아직 멀쩡)를 눌렀을 때', 'chill', 3, 'info'),
-  friend_p12: m('링크로 12분 페이스(영혼 가출)를 눌렀을 때', 'chill', 3, 'good'),
+  friend_p12: m('링크로 12분 페이스(거북이 새끼)를 눌렀을 때', 'chill', 3, 'good'),
 } as const satisfies Record<string, MomentInfo>;
 
 export type Moment = keyof typeof MOMENTS;

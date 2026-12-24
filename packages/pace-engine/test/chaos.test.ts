@@ -1,13 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { GEAR_INFO, GEAR_ORDER, gearPaces, planChaos } from '../src/chaos';
+import { GEAR_INFO, GEAR_ORDER, planChaos } from '../src/chaos';
 import { LiveCoach } from '../src/coach';
 import { createPaceEngine } from '../src/engine';
-import { estimateFitness } from '../src/fitness';
 import { linesFor, BASE_PACK, type Moment } from '../src/lines';
-import type { Cue, Plan, Profile } from '../src/types';
+import type { Cue, Gear, Plan, Profile } from '../src/types';
 import { NOW, rng, run, simulate } from './helpers';
 
-const mid: Profile = { level: 'intermediate', goal: '10k', daysPerWeek: 4, restingHr: 55, maxHr: 190 };
+const mid: Profile = { goal: '10k', daysPerWeek: 4, restingHr: 55, maxHr: 190 };
 const hist = [2, 4, 6, 9].map((d) => run(d, 'easy', 5, 380, 3));
 const chaos = (seed = 42, profile = mid, runs = hist) => planChaos(runs, profile, { now: NOW, seed });
 
@@ -34,12 +33,29 @@ describe('미친 페이스 룰렛 플랜', () => {
     expect(p.reasons[0]!.code).toBe('chaos_intro');
   });
 
-  it('기어 페이스는 느린 순서대로 내 체력 존에서 나온다', () => {
-    const g = gearPaces(estimateFitness(hist, mid, { now: NOW }));
-    for (let i = 1; i < GEAR_ORDER.length; i++) expect(g[GEAR_ORDER[i]!]).toBeLessThan(g[GEAR_ORDER[i - 1]!]);
-    const pro = gearPaces(estimateFitness([], { level: 'advanced', goal: '10k', daysPerWeek: 5, recentRace: { distanceM: 5000, durationS: 17 * 60 } }, { now: NOW }));
-    expect(pro.sprint).toBeLessThan(g.sprint - 40);
-    expect(pro.sprint).toBeLessThan(200); // 5km 17분 러너는 3분대 전력질주
+  it('페이스는 12·7·6·5·4·3분이고, 처음 뛰는 사람이나 빠른 사람이나 똑같은 플랜이다', () => {
+    expect(GEAR_ORDER.map((g) => GEAR_INFO[g].pace / 60)).toEqual([12, 7, 6, 5, 4, 3]);
+    const fast = [2, 4, 6, 9].map((d) => run(d, 'easy', 5, 270, 2));
+    const slow = [2, 4, 6, 9].map((d) => run(d, 'easy', 5, 520, 3));
+    expect(chaos(42, mid, []).segments).toEqual(chaos(42, mid, fast).segments);
+    expect(chaos(42, mid, slow).segments).toEqual(chaos(42, mid, fast).segments);
+  });
+
+  it('못 따라가도 정해진 시간에 끝나고, 3·4분은 느려도 안 잡는다', () => {
+    const p = chaos();
+    for (const real of [260, 420, 560]) {
+      const coach = new LiveCoach(p);
+      const cues = drive(coach, p, () => real);
+      const fin = cues.find((c) => c.type === 'finish')!;
+      expect(fin.t).toBe(p.estDurationS);
+      const st = coach.state();
+      expect(st.finished).toBe(true);
+      let gear = '';
+      for (const c of cues) {
+        if (c.type === 'segment_start') gear = String(c.data?.gear);
+        if (c.type === 'too_slow') expect(['sprint', 'fast', 'crawl']).not.toContain(gear);
+      }
+    }
   });
 
   it('안전: 빠른 기어 뒤엔 반드시 회복, 빠른 기어 비율 상한, 처음엔 전력질주 없음', () => {
@@ -52,7 +68,7 @@ describe('미친 페이스 룰렛 플랜', () => {
       const m = main(p);
       const total = m.reduce((a, s) => a + s.durationS!, 0);
       const hard = m.filter((s) => GEAR_INFO[s.gear!].hard).reduce((a, s) => a + s.durationS!, 0);
-      expect(hard / total).toBeLessThan(0.26 + 0.08);
+      expect(hard / total).toBeLessThan(0.22 + 0.08);
       let t = 0;
       for (const s of m) { if (s.gear === 'sprint') expect(t).toBeGreaterThanOrEqual(180); t += s.durationS!; }
     }
@@ -68,14 +84,6 @@ describe('미친 페이스 룰렛 플랜', () => {
     const p = chaos(3, mid, [...hist, ...tired]);
     expect(p.segments.some((s) => s.gear === 'sprint')).toBe(false);
     expect(p.reasons.some((r) => r.code === 'low_readiness')).toBe(true);
-  });
-
-  it('지난 룰렛에서 빠른 구간을 놓쳤으면 강도를 낮춘다', () => {
-    const missed = run(3, 'chaos', 4, 380, 4, {
-      segments: [{ kind: 'work', distanceM: 300, durationS: 300 * 0.36, targetPace: 300 }, { kind: 'work', distanceM: 200, durationS: 200 * 0.33, targetPace: 300 }],
-    });
-    const p = chaos(5, mid, [...hist, missed]);
-    expect(p.reasons.some((r) => r.code === 'chaos_down')).toBe(true);
   });
 
   it('엔진에서 바로 쓸 수 있다', () => {
@@ -125,14 +133,11 @@ describe('미친 페이스 실시간 코치 (놀리는 말투)', () => {
     expect(saidFrom(last, 'finish_mid') || saidFrom(last, 'finish_hard')).toBe(true);
   });
 
-  it('빠른 구간을 못 따라가면 같은 기어 다음 구간 목표를 실시간으로 늦춘다 (빨라지진 않음)', () => {
-    let seed = 1, p = chaos(seed);
-    while (p.segments.filter((s) => s.gear === 'tempo').length < 2) p = chaos(++seed);
-    const coach = new LiveCoach(p);
-    const cues = drive(coach, p, (i, _t, target) => (p.segments[i]!.gear === 'tempo' ? target + 30 : target));
-    const adj = cues.filter((c) => c.type === 'adjusted');
-    expect(adj.length).toBeGreaterThanOrEqual(1);
-    for (const a of adj) expect(Number(a.data!.to)).toBeGreaterThan(Number(a.data!.from));
+  it('못 따라가도 목표는 안 바뀐다', () => {
+    const p = chaos();
+    const cues = drive(new LiveCoach(p), p, (_i, _t, target) => target + 60);
+    expect(cues.filter((c) => c.type === 'adjusted')).toEqual([]);
+    for (const c of cues.filter((x) => x.type === 'segment_start' && x.data?.target)) expect(c.data!.target).toBe(GEAR_INFO[c.data!.gear as Gear].pace);
   });
 
   it('너무 빠르면 아끼라고, 쉬는 기어에선 쉬라고 한다', () => {
