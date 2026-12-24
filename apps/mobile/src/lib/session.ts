@@ -312,6 +312,7 @@ export class RunSession {
     const seg = live.segment;
     const state: RunnerState = {
       status: this.status === 'ready' ? 'running' : this.status,
+      unit: this.settings.profile.unit ?? 'km',
       gearName: seg.gear ? GEAR_INFO[seg.gear].name : seg.label,
       emoji: seg.gear ? GEAR_INFO[seg.gear].emoji : '',
       targetPace: live.grade > 0 ? hillPace(live.paceBand) : Math.round(live.targetPace),

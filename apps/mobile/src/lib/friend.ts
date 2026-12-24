@@ -42,6 +42,8 @@ export interface RunnerState {
   elapsedS: number;
   no: Record<FriendMove, string | null>;
   gapS: number;
+  /** 러너가 쓰는 거리 단위 (없으면 km) */
+  unit?: 'km' | 'mi';
 }
 
 type ToRunner =

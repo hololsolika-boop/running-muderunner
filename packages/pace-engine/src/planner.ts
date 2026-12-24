@@ -4,7 +4,7 @@ import type {
   FitnessEstimate, Goal, Level, LoadState, Plan, PlanContext, PlanSegment, Profile, Reason, ReasonCode,
   RunRecord, SegmentKind, SessionType,
 } from './types';
-import { DAY, clamp, eulReul, formatPace, km, median, round } from './util';
+import { DAY, clamp, eulReul, formatDistance, formatPace, km, perUnit, median, round } from './util';
 
 export const SESSION_LABEL: Record<SessionType, string> = {
   easy: '편하게 달리기', recovery: '회복런', long: '롱런', tempo: '템포런',
@@ -30,11 +30,11 @@ const REASON_TEXT: Record<ReasonCode, (p: Record<string, any>) => string> = {
   hard_due: (p) => `마지막 강한 러닝이 ${p.d}일 전이에요. 오늘은 ${p.t}로 자극을 줄 차례예요.`,
   long_day: () => `주말이라 거리를 늘리는 롱런을 넣었어요. 지구력이 가장 많이 느는 러닝이에요.`,
   rest_due: () => `연속으로 달렸고 몸이 지쳐 있어요. 오늘은 쉬거나 20분 걷기를 추천해요.`,
-  warmup_explain: (p) => `처음 ${p.d}km는 ${p.w}로 천천히 시작해서 심박과 관절을 데워요.`,
-  easy_pace: (p) => `지금 추정한 당신의 편한 페이스는 ${p.e}/km예요${p.c < 100 ? ` (내 데이터 반영 ${p.c}%)` : ''}.`,
+  warmup_explain: (p) => `처음 ${p.d}${p.u}는 ${p.w}로 천천히 시작해서 심박과 관절을 데워요.`,
+  easy_pace: (p) => `지금 추정한 당신의 편한 페이스는 ${p.e}/${p.u}예요${p.c < 100 ? ` (내 데이터 반영 ${p.c}%)` : ''}.`,
   trend_up: (p) => `최근 체력이 ${p.x}% 좋아져서 기준 페이스를 당겼어요.`,
   trend_down: (p) => `최근 기록이 ${p.x}% 느려져서 기준을 여유 있게 잡았어요.`,
-  weekly_cap: (p) => `이번 주 ${p.w}km 달렸어요. 주간 거리를 한 번에 10% 넘게 늘리지 않도록 ${p.t}km로 맞췄어요.`,
+  weekly_cap: (p) => `이번 주 ${p.w}${p.u} 달렸어요. 주간 거리를 한 번에 10% 넘게 늘리지 않도록 ${p.t}${p.u}로 맞췄어요.`,
   heat: (p) => `기온이 ${p.t}°C라 페이스를 ${p.s}초 느리게 잡았어요. 물 챙기세요.`,
   cold: (p) => `기온이 ${p.t}°C로 추워서 워밍업을 조금 길게 잡았어요.`,
   goal: (p) => `목표(${p.g})에 맞춰 ${eulReul(p.t)} 넣었어요.`,
@@ -135,7 +135,7 @@ export function chooseDistance(
     const capped = Math.max(room, typical * 0.6, 2000);
     if (capped < d) {
       d = capped;
-      reasons.push(reason('weekly_cap', { w: (load.weekDistanceM / 1000).toFixed(1), t: (Math.round(d / 100) / 10).toFixed(1) }));
+      reasons.push(reason('weekly_cap', { w: formatDistance(load.weekDistanceM, profile.unit, 1), t: formatDistance(Math.round(d / 100) * 100, profile.unit, 1), u: profile.unit ?? 'km' }));
     }
   }
   // 롱런은 주간 거리의 35% 이하
@@ -245,12 +245,12 @@ export function planToday(runs: RunRecord[], profile: Profile, ctx: PlanContext)
 
   if (segments.length) {
     const w = segments[0]!;
-    reasons.push(reason('easy_pace', { e: formatPace(fitness.easyPace), c: Math.round(fitness.confidence * 100) }));
-    reasons.push(reason('warmup_explain', { d: km(w.distanceM), w: formatPace(w.pace) }));
+    reasons.push(reason('easy_pace', { e: formatPace(fitness.easyPace, profile.unit), u: profile.unit ?? 'km', c: Math.round(fitness.confidence * 100) }));
+    reasons.push(reason('warmup_explain', { d: profile.unit === 'mi' ? formatDistance(w.distanceM, 'mi', 1) : km(w.distanceM), w: formatPace(w.pace, profile.unit), u: profile.unit ?? 'km' }));
     if (fitness.trend > 0.015) reasons.push(reason('trend_up', { x: (fitness.trend * 100).toFixed(1) }));
     if (fitness.trend < -0.015) reasons.push(reason('trend_down', { x: (-fitness.trend * 100).toFixed(1) }));
     if (ctx.temperatureC !== undefined && ctx.temperatureC > 22)
-      reasons.push(reason('heat', { t: ctx.temperatureC, s: Math.round(fitness.easyPace * (heatFactor(ctx.temperatureC) - 1)) }));
+      reasons.push(reason('heat', { t: ctx.temperatureC, s: Math.round(perUnit(fitness.easyPace * (heatFactor(ctx.temperatureC) - 1), profile.unit)) }));
     if (ctx.temperatureC !== undefined && ctx.temperatureC < 5) reasons.push(reason('cold', { t: ctx.temperatureC }));
   }
   return {

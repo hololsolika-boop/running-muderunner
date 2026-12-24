@@ -1,6 +1,6 @@
 import { GEAR_INFO } from '../chaos';
 import type { Gear } from '../types';
-import { spokenPace } from '../util';
+import { perUnit, spokenPace, type Unit } from '../util';
 import type { VoiceClip } from './types';
 
 /**
@@ -34,12 +34,18 @@ function pace(sec: number): VoiceClip[] | null {
 }
 
 export const INFO = {
-  target: (p: number): Info => ({ text: `목표 ${spokenPace(p)}.`, clips: join([c('info.target')], pace(p)) }),
-  finish: (avg: number): Info => ({ text: `완주! 평균 ${spokenPace(avg)}.`, clips: join([c('info.average')], pace(avg)) }),
-  split: (km: number, p: number): Info => ({ text: `${km}킬로. ${spokenPace(p)}.`, clips: join(num('km', km), pace(p)) }),
+  target: (p: number, u: Unit = 'km'): Info => ({ text: `목표 ${spokenPace(p, u)}.`, clips: join([c('info.target')], pace(perUnit(p, u))) }),
+  finish: (avg: number, u: Unit = 'km'): Info => ({ text: `완주! 평균 ${spokenPace(avg, u)}.`, clips: join([c('info.average')], pace(perUnit(avg, u))) }),
+  /** n번째 km(또는 마일). 마일 녹음 클립은 없어서 기기 음성으로 읽는다 */
+  split: (n: number, p: number, u: Unit = 'km'): Info => u === 'mi'
+    // p는 그 1마일에 걸린 시간(초)
+    ? { text: `${n}마일. ${spokenPace(p)}.`, clips: null }
+    : { text: `${n}킬로. ${spokenPace(p)}.`, clips: join(num('km', n), pace(p)) },
   /** 1분 넘게 빠르면 숫자가 의미 없어서 안 붙인다 */
-  faster: (s: number): Info | null =>
-    s >= 1 && s <= 59 ? { text: `목표보다 ${s}초 빠름.`, clips: join([c('info.than_target')], num('sec', s), [c('info.faster')]) } : null,
+  faster: (sec: number, u: Unit = 'km'): Info | null => {
+    const s = Math.round(perUnit(sec, u));
+    return s >= 1 && s <= 59 ? { text: `목표보다 ${s}초 빠름.`, clips: join([c('info.than_target')], num('sec', s), [c('info.faster')]) } : null;
+  },
   countdown: (s: number, next: { gear?: Gear; label: string }): Info => {
     const name = next.gear ? GEAR_INFO[next.gear].name : next.label;
     return { text: `${s}초 뒤, ${name}.`, clips: join(num('sec', s), [c('info.after')], next.gear ? [{ id: `name.gear.${next.gear}` }] : null) };

@@ -31,6 +31,8 @@ export type SegmentKind = 'warmup' | 'build' | 'steady' | 'work' | 'jog' | 'cool
 export type Effort = 1 | 2 | 3 | 4 | 5;
 
 export interface Profile {
+  /** 거리 단위 (없으면 km) */
+  unit?: 'km' | 'mi';
   level: Level;
   goal: Goal;
   /** 주에 달리고 싶은 날 수 (1~7) */
@@ -62,8 +64,10 @@ export interface RunRecord {
   /** 러닝 후 사용자가 고른 힘듦. 없으면 엔진이 추정한다. */
   effort?: Effort;
   segments?: SegmentResult[];
-  /** 1km 스플릿(초) */
+  /** 1km(마일을 쓰면 1마일) 스플릿(초) */
   splits?: number[];
+  /** 스플릿을 마일로 끊었으면 'mi'. 없으면 km */
+  splitUnit?: 'mi';
   avgHr?: number;
   maxHr?: number;
   elevationGainM?: number;

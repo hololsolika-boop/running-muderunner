@@ -125,6 +125,15 @@ export default function Me() {
           </Section>
         )}
 
+        <Section title="거리 단위">
+          <Segmented<'km' | 'mi'>
+            value={p.unit ?? 'km'}
+            onChange={(unit) => void updateSettings({ profile: { ...p, unit } })}
+            options={[{ value: 'km', label: 'km' }, { value: 'mi', label: '마일' }]}
+          />
+          <Muted>화면, 스티커, 코치가 읽어 주는 숫자가 바뀌어요. 다음 러닝부터 적용돼요.</Muted>
+        </Section>
+
         <Section title="내 정보">
           <Muted>레벨</Muted>
           <Segmented<Level> value={p.level} onChange={(level) => void updateSettings({ profile: { ...p, level } })} options={[{ value: 'beginner', label: '입문' }, { value: 'intermediate', label: '중급' }, { value: 'advanced', label: '상급' }]} />

@@ -1,4 +1,5 @@
-import { formatDuration, formatPace, formatScore, SESSION_LABEL } from '@mirun/pace-engine';
+import { formatDuration, formatPace, formatScore, SESSION_LABEL, unitM } from '@mirun/pace-engine';
+import { useApp } from '@/lib/store';
 import { routeArt, routeBox } from '@mirun/track-art';
 import { useMemo, type ComponentRef, type Ref } from 'react';
 import { StyleSheet, Text, View, type TextStyle } from 'react-native';
@@ -43,8 +44,9 @@ export function TrackSticker({ run, theme, layout, quote, ref }: TrackStickerPro
   const th = THEMES[theme];
   const W = STICKER_WIDTH;
   const r = run.record;
-  const km = r.distanceM / 1000;
-  const pace = km > 0 ? formatPace(r.durationS / km) : '-';
+  const unit = useApp().settings.profile.unit ?? 'km';
+  const dist = r.distanceM / unitM(unit);
+  const pace = r.distanceM > 0 ? formatPace(r.durationS / (r.distanceM / 1000), unit) : '-';
   const time = formatDuration(r.durationS);
   const title = run.mode === 'chaos' ? '미친 페이스 룰렛' : SESSION_LABEL[r.type];
 
@@ -79,8 +81,8 @@ export function TrackSticker({ run, theme, layout, quote, ref }: TrackStickerPro
         <View style={styles.stats}>
           <Text style={txt(styles.kicker)} numberOfLines={1}>{title.toUpperCase()}</Text>
           <View style={styles.big}>
-            <Text style={txt(styles.bigNum)}>{km.toFixed(2)}</Text>
-            <Text style={txt(styles.bigUnit)}>km</Text>
+            <Text style={txt(styles.bigNum)}>{dist.toFixed(2)}</Text>
+            <Text style={txt(styles.bigUnit)}>{unit}</Text>
           </View>
           <View style={styles.row}>
             <Stat label="시간" value={time} style={txt} />
@@ -92,7 +94,7 @@ export function TrackSticker({ run, theme, layout, quote, ref }: TrackStickerPro
         </View>
       ) : (
         <Text style={[...txt(styles.oneLine), { marginTop: 6 }]} numberOfLines={1}>
-          {km.toFixed(2)}km  ·  {time}  ·  {pace}/km
+          {dist.toFixed(2)}{unit}  ·  {time}  ·  {pace}/{unit}
         </Text>
       )}
 
