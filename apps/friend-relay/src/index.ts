@@ -413,6 +413,8 @@ export class Room extends DurableObject<Env> {
   private async fromGuest(ws: WebSocket, me: Attachment, msg: GuestMsg) {
     if (msg.t !== 'press' || !MOVES.includes(msg.move)) return;
     const say = (text: string) => this.send(ws, { t: 'say', text });
+    // 화면에서 잠가 둬도 직접 보낼 수 있으니 여기서 막는다. 앱으로 들어온 사람은 id가 app-으로 시작한다
+    if (!me.id.startsWith('app-') && PACES.some((p) => p.move === msg.move && p.appOnly)) return say('이건 앱을 깐 사람만 누를 수 있어요.');
     const now = Date.now();
     if (now - me.lastPress < PRESS_GAP_MS) return;
     const [runner, state] = [this.runner(), await this.liveState()];

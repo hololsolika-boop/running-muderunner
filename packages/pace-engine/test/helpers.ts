@@ -35,9 +35,11 @@ export function simulate(
   const dt = opts.dt ?? 1;
   const out: Sample[] = [{ t: 0, d: 0 }];
   let t = 0, d = 0, acc = 0, i = 0;
-  const bounds = plan.segments.map((s) => (acc += s.distanceM));
-  while (d < plan.totalDistanceM + 5 && t < 6 * 3600) {
-    while (i < bounds.length - 1 && d >= bounds[i]!) i++;
+  // 룰렛 구간은 시간으로, 나머지는 거리로 끝난다
+  const timed = plan.mode === 'chaos';
+  const bounds = plan.segments.map((s) => (acc += timed ? s.durationS! : s.distanceM));
+  while ((timed ? t < plan.estDurationS + 2 : d < plan.totalDistanceM + 5) && t < 6 * 3600) {
+    while (i < bounds.length - 1 && (timed ? t : d) >= bounds[i]!) i++;
     const pace = paceFn(i, t, plan.segments[i]!.pace);
     t += dt;
     d += (dt / pace) * 1000;

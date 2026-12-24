@@ -4,8 +4,8 @@ import { planToday } from '../src/planner';
 import type { Profile } from '../src/types';
 import { NOW, run } from './helpers';
 
-const mid: Profile = { level: 'intermediate', goal: '10k', daysPerWeek: 4 };
-const beg: Profile = { level: 'beginner', goal: 'health', daysPerWeek: 3 };
+const mid: Profile = { goal: '10k', daysPerWeek: 4 };
+const beg: Profile = { goal: 'health', daysPerWeek: 3 };
 const WED = 3, SAT = 6;
 
 const steadyHistory = () => [
@@ -31,7 +31,7 @@ describe('오늘의 플랜', () => {
     expect(plan.type).toBe('easy');
     expect(plan.reasons.map((r) => r.code)).toContain('cold_start');
     expect(plan.totalDistanceM).toBeGreaterThanOrEqual(1600);
-    expect(plan.totalDistanceM).toBeLessThanOrEqual(3500);
+    expect(plan.totalDistanceM).toBeLessThanOrEqual(4500);
   });
 
   it('어제 "힘듦 5"였으면 회복런', () => {
@@ -64,7 +64,7 @@ describe('오늘의 플랜', () => {
     expect(t2.type).toBe('tempo');
   });
 
-  it('입문·건강 목표는 인터벌 대신 점점 빠르게', () => {
+  it('건강 목표는 인터벌 대신 점점 빠르게', () => {
     const runs = [3, 5, 7, 9].map((d) => run(d, 'easy', 3, 470, 2));
     const plan = planToday(runs, beg, { now: NOW, weekday: WED });
     expect(['progression', 'tempo']).toContain(plan.type);

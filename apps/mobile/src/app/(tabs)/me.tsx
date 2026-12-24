@@ -1,4 +1,4 @@
-import type { Cue, Goal, Level, Voice } from '@mirun/pace-engine';
+import type { Cue, Goal, Voice } from '@mirun/pace-engine';
 import type * as Speech from 'expo-speech';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, Switch, View } from 'react-native';
@@ -147,8 +147,6 @@ export default function Me() {
         </Section>
 
         <Section title="내 정보">
-          <Muted>레벨</Muted>
-          <Segmented<Level> value={p.level} onChange={(level) => void updateSettings({ profile: { ...p, level } })} options={[{ value: 'beginner', label: '입문' }, { value: 'intermediate', label: '중급' }, { value: 'advanced', label: '상급' }]} />
           <Muted>목표</Muted>
           <Segmented<Goal> value={p.goal} onChange={(goal) => void updateSettings({ profile: { ...p, goal } })} options={[{ value: 'health', label: '건강' }, { value: '5k', label: '5K' }, { value: '10k', label: '10K' }, { value: 'half', label: '하프' }, { value: 'full', label: '풀' }]} />
           <Muted>주에 며칠</Muted>

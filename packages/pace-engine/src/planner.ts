@@ -1,7 +1,7 @@
 import { estimateFitness } from './fitness';
 import { computeLoad, isHard } from './load';
 import type {
-  FitnessEstimate, Goal, Level, LoadState, Plan, PlanContext, PlanSegment, Profile, Reason, ReasonCode,
+  FitnessEstimate, Goal, LoadState, Plan, PlanContext, PlanSegment, Profile, Reason, ReasonCode,
   RunRecord, SegmentKind, SessionType,
 } from './types';
 import { DAY, clamp, eulReul, formatDistance, formatPace, km, perUnit, median, round } from './util';
@@ -12,8 +12,9 @@ export const SESSION_LABEL: Record<SessionType, string> = {
 };
 
 const TOLERANCE: Record<SegmentKind, number> = { warmup: 20, build: 12, steady: 10, work: 6, jog: 40, cooldown: 25 };
-const BASE_RUN_M: Record<Level, number> = { beginner: 3000, intermediate: 5000, advanced: 8000 };
-const MIN_WEEK_M: Record<Level, number> = { beginner: 6000, intermediate: 15000, advanced: 30000 };
+/** 기록이 없을 때 한 번에 뛰는 거리, 늘 허용하는 주간 거리 */
+const BASE_RUN_M = 4000;
+const MIN_WEEK_M = 12000;
 /** 목표별 일주일 강도 높은 러닝 횟수 */
 const HARD_PER_WEEK: Record<Goal, number> = { health: 1, '5k': 2, '10k': 2, half: 2, full: 2 };
 
@@ -38,9 +39,7 @@ const REASON_TEXT: Record<ReasonCode, (p: Record<string, any>) => string> = {
   heat: (p) => `기온이 ${p.t}°C라 페이스를 ${p.s}초 느리게 잡았어요. 물 챙기세요.`,
   cold: (p) => `기온이 ${p.t}°C로 추워서 워밍업을 조금 길게 잡았어요.`,
   goal: (p) => `목표(${p.g})에 맞춰 ${eulReul(p.t)} 넣었어요.`,
-  chaos_intro: (p) => `오늘은 ${p.m}분 동안 기어 ${p.n}번 바뀌어요. 가장 느린 ${p.slow}부터 가장 빠른 ${p.fast}까지, 전부 내 체력 존에서 골랐어요.`,
-  chaos_down: (p) => `지난 룰렛에서 빠른 구간을 평균 ${p.s}초 놓쳐서 빠른 구간 비율을 줄였어요.`,
-  chaos_up: () => `지난 룰렛 빠른 구간을 다 버텨서 빠른 구간을 조금 늘렸어요.`,
+  chaos_intro: (p) => `오늘은 ${p.m}분 동안 기어 ${p.n}번 바뀌어요. 가장 느린 ${p.slow}부터 가장 빠른 ${p.fast}까지, 누구한테나 똑같은 페이스예요.`,
 };
 
 const GOAL_LABEL: Record<Goal, string> = { health: '건강하게 꾸준히', '5k': '5km', '10k': '10km', half: '하프 마라톤', full: '풀 마라톤' };
@@ -97,7 +96,7 @@ export function chooseSession(
 }
 
 function pickHardType(past: RunRecord[], profile: Profile): SessionType {
-  if (profile.goal === 'health' || profile.level === 'beginner') {
+  if (profile.goal === 'health') {
     const lastP = past.find((r) => r.type === 'progression' || r.type === 'tempo');
     return lastP?.type === 'progression' ? 'tempo' : 'progression';
   }
@@ -117,7 +116,7 @@ export function typicalDistance(runs: RunRecord[], profile: Profile, now: number
   const recentNonLong = runs
     .filter((r) => r.startedAt <= now && now - r.startedAt < 28 * DAY && r.type !== 'long')
     .sort((a, b) => b.startedAt - a.startedAt).slice(0, 6).map((r) => r.distanceM);
-  return recentNonLong.length >= 2 ? median(recentNonLong) : BASE_RUN_M[profile.level];
+  return recentNonLong.length >= 2 ? median(recentNonLong) : BASE_RUN_M;
 }
 
 export function chooseDistance(
@@ -128,8 +127,8 @@ export function chooseDistance(
   const mult: Record<SessionType, number> = { easy: 1, recovery: 0.7, long: 1.6, tempo: 1.05, interval: 1.05, progression: 1, chaos: 1, rest: 0 };
   let d = typical * mult[type];
 
-  // 주간 거리 10% 규칙 (기록이 적으면 레벨별 최소 주간 거리까지는 허용)
-  const allowedWeek = Math.max(load.lastWeekDistanceM * 1.1, MIN_WEEK_M[profile.level]);
+  // 주간 거리 10% 규칙 (기록이 적으면 최소 주간 거리까지는 허용)
+  const allowedWeek = Math.max(load.lastWeekDistanceM * 1.1, MIN_WEEK_M);
   const room = allowedWeek - load.weekDistanceM;
   if (fit.samples >= 3 && d > room) {
     const capped = Math.max(room, typical * 0.6, 2000);
@@ -191,27 +190,16 @@ export function buildSegments(type: SessionType, distanceM: number, fit: Fitness
     }
     case 'tempo': {
       const T = mid(z.threshold);
-      const maxMin = profile.level === 'beginner' ? 12 : profile.level === 'intermediate' ? 20 : 30;
-      const tm = Math.min(rest, (maxMin * 60) / T * 1000);
-      if (profile.level === 'beginner' && tm > 1500) {
-        // 입문자는 템포를 둘로 나눠 사이에 조깅
-        const half = round(tm / 2, 100);
-        add('work', '템포 1', half, T);
-        add('jog', '조깅', 400, mid(z.recovery));
-        add('work', '템포 2', half, T);
-        add('steady', '편하게', rest - 2 * half - 400, E);
-      } else {
-        add('work', '템포', round(tm, 100), T);
-        add('steady', '편하게', rest - round(tm, 100), E);
-      }
+      const tm = Math.min(rest, (20 * 60) / T * 1000);
+      add('work', '템포', round(tm, 100), T);
+      add('steady', '편하게', rest - round(tm, 100), E);
       break;
     }
     case 'interval': {
       const I = mid(z.interval);
-      const rep = profile.level === 'beginner' ? 400 : profile.level === 'intermediate' ? 800 : 1000;
+      const rep = 800;
       const jog = rep / 2;
-      const maxReps = profile.level === 'beginner' ? 6 : 5;
-      const reps = clamp(Math.floor(rest / (rep + jog)), 3, maxReps);
+      const reps = clamp(Math.floor(rest / (rep + jog)), 3, 5);
       for (let i = 0; i < reps; i++) {
         add('work', `빠르게 ${i + 1}/${reps}`, rep, I);
         if (i < reps - 1) add('jog', '회복 조깅', jog, mid(z.recovery));

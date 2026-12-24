@@ -1,4 +1,4 @@
-import { createPaceEngine, formatDuration, formatPace, GEAR_INFO, SESSION_LABEL, type Goal, type Level, type Plan, type SessionType, formatDistance, perUnit } from '@mirun/pace-engine';
+import { createPaceEngine, formatDuration, formatPace, GEAR_INFO, SESSION_LABEL, type Goal, type Plan, type SessionType, formatDistance, perUnit } from '@mirun/pace-engine';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
 import { Alert, ScrollView, StyleSheet, View } from 'react-native';
@@ -69,7 +69,7 @@ export default function Today() {
                 {formatDistance(plan.totalDistanceM, settings.profile.unit, 1)}{settings.profile.unit ?? 'km'} · 약 {Math.round(plan.estDurationS / 60)}분
               </T>
               <Muted>
-                {mode === 'chaos' ? '기어가 랜덤으로 바뀌어요. 다 버티면 다음엔 더 세져요.' : `편한 페이스 ${formatPace(plan.fitness.easyPace, settings.profile.unit)}/${settings.profile.unit ?? 'km'} 기준`}
+                {mode === 'chaos' ? '기어가 랜덤으로 바뀌어요. 페이스는 누구한테나 똑같아요.' : `편한 페이스 ${formatPace(plan.fitness.easyPace, settings.profile.unit)}/${settings.profile.unit ?? 'km'} 기준`}
               </Muted>
             </>
           )}
@@ -146,15 +146,13 @@ function Unfinished() {
 
 function Onboarding() {
   const { settings } = useApp();
-  const [level, setLevel] = useState<Level>(settings.profile.level);
   const [goal, setGoal] = useState<Goal>(settings.profile.goal);
   return (
     <Card style={{ gap: 10 }}>
-      <T w="heavy" size={18}>처음이에요? 이것만 골라 주세요</T>
-      <Muted>기록이 4~5개 쌓이면 AI가 내 몸에 맞춰요.</Muted>
-      <Segmented<Level> value={level} onChange={setLevel} options={[{ value: 'beginner', label: '입문' }, { value: 'intermediate', label: '중급' }, { value: 'advanced', label: '상급' }]} />
+      <T w="heavy" size={18}>처음이에요? 왜 뛰는지만 골라 주세요</T>
+      <Muted>시작은 누구나 똑같아요. AI 추천은 기록이 쌓이면 내 몸에 맞춰져요.</Muted>
       <Segmented<Goal> value={goal} onChange={setGoal} options={[{ value: 'health', label: '건강' }, { value: '5k', label: '5K' }, { value: '10k', label: '10K' }, { value: 'half', label: '하프' }]} />
-      <Button kind="sup" title="좋아" onPress={() => void updateSettings({ onboarded: true, profile: { ...settings.profile, level, goal } })} />
+      <Button kind="sup" title="좋아" onPress={() => void updateSettings({ onboarded: true, profile: { ...settings.profile, goal } })} />
     </Card>
   );
 }

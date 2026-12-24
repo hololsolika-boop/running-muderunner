@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { LiveCoach, planChaos, planToday, replay, StopDetector, type Plan, type Profile, type RunEvent, type StopFix } from '../src';
 import { NOW, simulate } from './helpers';
 
-const profile: Profile = { level: 'intermediate', goal: '10k', daysPerWeek: 4 };
+const profile: Profile = { goal: '10k', daysPerWeek: 4 };
 const opts = { profile, startHour: 9, voice: 'roast' as const };
 const M = 1 / 111_195; // 위도 1m
 

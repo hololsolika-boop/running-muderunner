@@ -181,9 +181,12 @@ test('링크: 앱 없이 들어온 누구나 바꾸고, 제한시간엔 막히�
   assert.deepEqual([first.name, first.online, first.last, first.blocked], ['지훈', true, null, false]);
   assert.equal((await runner.next((m) => m.t === 'crew' && m.watching === 3)).watching, 3);
 
+  // 3분 페이스는 앱으로 들어온 사람만. 웹에서 직접 보내도 러너에게 안 간다
   web.send({ t: 'press', move: 'p3' });
+  assert.match((await web.next((m) => m.t === 'say')).text, /앱을 깐 사람만/);
+  web.send({ t: 'press', move: 'p5' });
   const p1 = await runner.next((m) => m.t === 'press');
-  assert.deepEqual([p1.move, p1.name], ['p3', '수지']);
+  assert.deepEqual([p1.move, p1.name], ['p5', '수지']);
   runner.send({ t: 'result', reqId: p1.reqId, ok: true, text: '수지의 공격!' });
   assert.equal((await app.next((m) => m.t === 'event')).text, '수지의 공격!');
 
@@ -199,7 +202,7 @@ test('링크: 앱 없이 들어온 누구나 바꾸고, 제한시간엔 막히�
 
   runner.send({ t: 'state', state: { ...state, elapsedS: 401, gapS: 59, no: Object.fromEntries(Object.keys(free).map((k) => [k, wait])) } });
   const locked = await web.next((m) => m.t === 'live' && m.state?.gapS === 59);
-  assert.deepEqual(locked.last, { name: '수지', move: 'p3', me: true });
+  assert.deepEqual(locked.last, { name: '수지', move: 'p5', me: true });
   assert.equal((await app.next((m) => m.t === 'live' && m.state?.gapS === 59)).last.me, false);
   app.send({ t: 'press', move: 'p12' });
   assert.equal((await app.next((m) => m.t === 'say')).text, wait);
@@ -209,7 +212,7 @@ test('링크: 앱 없이 들어온 누구나 바꾸고, 제한시간엔 막히�
   await app.next((m) => m.t === 'live' && m.state?.elapsedS === 460);
   bad.send({ t: 'press', move: 'p4' });
   assert.equal((await runner.next((m) => m.t === 'press')).name, '익명');
-  app.send({ t: 'press', move: 'p7' });
+  app.send({ t: 'press', move: 'p3' });
   assert.equal((await runner.next((m) => m.t === 'press')).name, '민수');
 
   // 막기는 앱이 끊겼다 다시 붙어도 그대로고, 다른 사람은 상관없다
@@ -222,7 +225,7 @@ test('링크: 앱 없이 들어온 누구나 바꾸고, 제한시간엔 막히�
   await again.opened;
   assert.equal((await again.next((m) => m.t === 'crew')).watching, 3);
   await web.next((m) => m.t === 'live' && m.online && m.blocked);
-  web.send({ t: 'press', move: 'p3' });
+  web.send({ t: 'press', move: 'p5' });
   // 2초에 한 번만 받으므로 그 사이 누른 건 조용히 버려질 수 있다. 어느 쪽이든 러너에게는 안 간다
   await assert.rejects(again.next((m) => m.t === 'press', 400));
 

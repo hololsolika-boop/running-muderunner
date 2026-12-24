@@ -6,7 +6,7 @@ import { planToday } from '../src/planner';
 import type { Cue, Profile } from '../src/types';
 import { NOW, rng, run, simulate } from './helpers';
 
-const mid: Profile = { level: 'intermediate', goal: '10k', daysPerWeek: 4, restingHr: 55, maxHr: 190 };
+const mid: Profile = { goal: '10k', daysPerWeek: 4, restingHr: 55, maxHr: 190 };
 const easyPlan = () => planToday([2, 4, 6, 9].map((d) => run(d, 'easy', 5, 380, 3)), mid, { now: NOW, weekday: 3, forceType: 'easy' });
 
 function drive(coach: LiveCoach, samples: ReturnType<typeof simulate>): Cue[] {
@@ -122,10 +122,10 @@ describe('러닝 후 분석과 학습 루프', () => {
   });
 
   it('완주 기록이 쌓이면 다음 플랜이 내 실력에 맞게 바뀜', () => {
-    // 실제로는 꽤 빠른 사람(VDOT ~50)이 중급 기본값(36)으로 시작
-    const engine = createPaceEngine({ level: 'intermediate', goal: '10k', daysPerWeek: 4 });
+    // 실제로는 꽤 빠른 사람(VDOT ~50)이 기본값(32)으로 시작
+    const engine = createPaceEngine({ goal: '10k', daysPerWeek: 4 });
     const trueEasy = 322; // VDOT 50 편한 페이스
-    const start = estimateFitness([], { level: 'intermediate', goal: '10k', daysPerWeek: 4 }, { now: NOW }).easyPace;
+    const start = estimateFitness([], { goal: '10k', daysPerWeek: 4 }, { now: NOW }).easyPace;
     let now = NOW;
     for (let k = 0; k < 8; k++) {
       const plan = engine.plan({ now, weekday: 3, forceType: 'easy' });

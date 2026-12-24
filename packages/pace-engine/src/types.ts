@@ -3,7 +3,6 @@ import type { VoiceClip } from './lines/types';
 
 /** 모든 페이스는 초/km, 거리는 미터, 시간은 초, 시각은 epoch ms. */
 
-export type Level = 'beginner' | 'intermediate' | 'advanced';
 export type Goal = 'health' | '5k' | '10k' | 'half' | 'full';
 
 export type SessionType =
@@ -33,7 +32,6 @@ export type Effort = 1 | 2 | 3 | 4 | 5;
 export interface Profile {
   /** 거리 단위 (없으면 km) */
   unit?: 'km' | 'mi';
-  level: Level;
   goal: Goal;
   /** 주에 달리고 싶은 날 수 (1~7) */
   daysPerWeek: number;
@@ -130,12 +128,10 @@ export interface PlanSegment {
   tolerance: number;
   /** 미친 페이스 모드의 기어 */
   gear?: Gear;
-  /** 계획한 구간 시간(초). 미친 페이스 모드는 시간 기준으로 만든다 */
+  /** 계획한 구간 시간(초). 미친 페이스 모드는 거리가 아니라 이 시간이 다 되면 끝난다 */
   durationS?: number;
-  /** 링크로 들어온 사람이 고른 페이스. 거리가 아니라 시간(durationS)이 다 되면 끝난다 */
+  /** 링크로 들어온 사람이 고른 페이스 */
   move?: FriendMove;
-  /** 내 실력으로는 못 내는 페이스. 느려도 안 잡고 채점도 안 한다 */
-  beyond?: boolean;
 }
 
 export type ReasonCode =
@@ -155,9 +151,7 @@ export type ReasonCode =
   | 'heat'
   | 'cold'
   | 'goal'
-  | 'chaos_intro'
-  | 'chaos_down'
-  | 'chaos_up';
+  | 'chaos_intro';
 
 export interface Reason {
   code: ReasonCode;

@@ -19,12 +19,14 @@ describe('대사 규칙', () => {
   });
 
   it('느릴 때 혼내지 않는다: 엘·횟수·비교 없음', () => {
-    for (const l of all) expect(l.text, l.where).not.toMatch(/엘(을|이|도)? |가져가|거북이|느림|느리다니까|느리잖아/);
+    // 거북이는 쉬는 기어 이름(거북이 새끼)이라 쉬라고 할 때만 쓴다
+    for (const l of all.filter((x) => x.m !== 'gear_crawl' && x.m !== 'friend_p12')) expect(l.text, l.where).not.toMatch(/거북이/);
+    for (const l of all) expect(l.text, l.where).not.toMatch(/엘(을|이|도)? |가져가|느림|느리다니까|느리잖아/);
     for (const l of all.filter((x) => x.m.startsWith('slow_'))) expect(l.text, l.where).not.toMatch(/또 느|몇 번|걷냐|산책 아니/);
   });
 
   it('외모·나이·성별로 안 놀리고, 사람을 비하하는 욕은 욕 모드에도 없다', () => {
-    for (const l of all) expect(l.text, l.where).not.toMatch(/뚱|살쪄|살 빼|못생|늙|아줌마|아저씨|여자가|남자가|대머리|돼지야|병신|새끼|미친년|놈아|이놈|장애/);
+    for (const l of all) expect(l.text.replace('거북이 새끼', ''), l.where).not.toMatch(/뚱|살쪄|살 빼|못생|늙|아줌마|아저씨|여자가|남자가|대머리|돼지야|병신|새끼|미친년|놈아|이놈|장애/);
   });
 
   it('욕은 욕 모드에만, 심박 경고는 욕 없이 늦추라고 말한다', () => {
@@ -90,7 +92,7 @@ describe('녹음', () => {
   it('러닝 내내 나오는 녹음 조각은 전부 대본에 있다', () => {
     const known = new Set(ids);
     for (const voice of VOICES) {
-      const plan = planChaos([2, 4, 6].map((d) => run(d, 'easy', 5, 380, 3)), { level: 'intermediate', goal: '10k', daysPerWeek: 4 }, { now: NOW, seed: 42 });
+      const plan = planChaos([2, 4, 6].map((d) => run(d, 'easy', 5, 380, 3)), { goal: '10k', daysPerWeek: 4 }, { now: NOW, seed: 42 });
       const coach = new LiveCoach(plan, { voice, startHour: 8 });
       const cues = [...coach.start(), ...simulate(plan, (i, _t, target) => target + [0, 40, -40][i % 3]!).flatMap((s) => coach.push(s))];
       expect(cues.length).toBeGreaterThan(30);

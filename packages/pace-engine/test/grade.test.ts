@@ -7,7 +7,7 @@ import { planToday } from '../src/planner';
 import { vdotSample } from '../src/fitness';
 import { NOW, rng } from './helpers';
 
-const PROFILE = { level: 'intermediate', goal: '10k', daysPerWeek: 4 } as const;
+const PROFILE = { goal: '10k', daysPerWeek: 4 } as const;
 
 function flatPlan(meters: number, pace = 360, seg: Partial<PlanSegment> = {}): Plan {
   const base = planToday([], PROFILE, { now: NOW });

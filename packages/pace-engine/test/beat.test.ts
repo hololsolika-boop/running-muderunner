@@ -1,9 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { BEAT_BASE_BPM, beatFor, cadenceForPace } from '../src/beat';
-import { gearPaces, GEAR_ORDER } from '../src/chaos';
-import { estimateFitness } from '../src/fitness';
-import type { Profile } from '../src/types';
-import { NOW, run } from './helpers';
+import { GEAR_INFO, GEAR_ORDER } from '../src/chaos';
 
 describe('기어별 비트', () => {
   it('빠를수록 BPM이 오르고 150~190 근처에 머문다', () => {
@@ -15,11 +12,9 @@ describe('기어별 비트', () => {
   });
 
   it('미친 페이스 기어마다 스타일이 다르고 느린 기어 → 빠른 기어 순으로 BPM이 오른다', () => {
-    const mid: Profile = { level: 'intermediate', goal: '10k', daysPerWeek: 4 };
-    const pace = gearPaces(estimateFitness([2, 4, 6].map((d) => run(d, 'easy', 5, 380, 3)), mid, { now: NOW }));
     let prev = 0;
     for (const g of GEAR_ORDER) {
-      const b = beatFor({ gear: g, kind: 'steady' }, pace[g]);
+      const b = beatFor({ gear: g, kind: 'steady' }, GEAR_INFO[g].pace);
       expect(b.bpm).toBeGreaterThanOrEqual(prev);
       expect(b.rate).toBeGreaterThanOrEqual(0.88);
       expect(b.rate).toBeLessThanOrEqual(1.12);

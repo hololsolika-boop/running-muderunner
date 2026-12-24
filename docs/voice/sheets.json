@@ -1684,7 +1684,7 @@
    },
    {
     "id": "name.gear.crawl",
-    "text": "영혼 가출",
+    "text": "거북이 새끼",
     "when": "룰렛 모드 이름",
     "mood": "차분하게",
     "short": true
@@ -2621,71 +2621,71 @@
   "lines": [
    {
     "id": "base.roast.gear_crawl.01",
-    "text": "영혼 가출. 몸은 여기 있고 마음은 집에 있다.",
-    "when": "룰렛: 영혼 가출 (쉬는 기어) 시작",
+    "text": "거북이 모드. 목 넣고, 등딱지 메고, 엉금엉금.",
+    "when": "룰렛: 거북이 새끼 (쉬는 기어) 시작",
     "mood": "느긋하게",
     "short": false
    },
    {
     "id": "base.roast.gear_crawl.02",
     "text": "힘 다 풀어. 지금은 그게 일이야.",
-    "when": "룰렛: 영혼 가출 (쉬는 기어) 시작",
+    "when": "룰렛: 거북이 새끼 (쉬는 기어) 시작",
     "mood": "느긋하게",
     "short": false
    },
    {
     "id": "base.roast.gear_crawl.03",
-    "text": "걷는 건지 뛰는 건지 나도 모르겠다. 좋아.",
-    "when": "룰렛: 영혼 가출 (쉬는 기어) 시작",
+    "text": "거북이한테 추월당해도 웃어 주자.",
+    "when": "룰렛: 거북이 새끼 (쉬는 기어) 시작",
     "mood": "느긋하게",
     "short": false
    },
    {
     "id": "base.roast.gear_crawl.04",
     "text": "쉬는 시간. 물 있으면 한 모금 해.",
-    "when": "룰렛: 영혼 가출 (쉬는 기어) 시작",
+    "when": "룰렛: 거북이 새끼 (쉬는 기어) 시작",
     "mood": "느긋하게",
     "short": false
    },
    {
     "id": "base.roast.gear_crawl.05",
     "text": "멍때리기 대회 나왔다고 생각해.",
-    "when": "룰렛: 영혼 가출 (쉬는 기어) 시작",
+    "when": "룰렛: 거북이 새끼 (쉬는 기어) 시작",
     "mood": "느긋하게",
     "short": false
    },
    {
     "id": "base.roast.gear_crawl.06",
     "text": "지금은 구름처럼. 바쁜 구름 말고.",
-    "when": "룰렛: 영혼 가출 (쉬는 기어) 시작",
+    "when": "룰렛: 거북이 새끼 (쉬는 기어) 시작",
     "mood": "느긋하게",
     "short": false
    },
    {
     "id": "base.roast.gear_crawl.07",
     "text": "어깨 내리고, 손에 힘 빼고, 슬슬.",
-    "when": "룰렛: 영혼 가출 (쉬는 기어) 시작",
+    "when": "룰렛: 거북이 새끼 (쉬는 기어) 시작",
     "mood": "느긋하게",
     "short": false
    },
    {
     "id": "base.roast.gear_crawl.08",
     "text": "일요일 오후 세 시 같은 속도로.",
-    "when": "룰렛: 영혼 가출 (쉬는 기어) 시작",
+    "when": "룰렛: 거북이 새끼 (쉬는 기어) 시작",
     "mood": "느긋하게",
     "short": false
    },
    {
     "id": "base.roast.gear_crawl.09",
     "text": "충전 중. 케이블 뽑지 마.",
-    "when": "룰렛: 영혼 가출 (쉬는 기어) 시작",
+    "when": "룰렛: 거북이 새끼 (쉬는 기어) 시작",
     "mood": "느긋하게",
     "short": false
    },
    {
     "id": "base.roast.gear_crawl.10",
     "text": "아무 생각 하지 마. 그건 원래 잘하잖아.",
-    "when": "룰렛: 영혼 가출 (쉬는 기어) 시작",
+    "when": "룰렛: 거북이 새끼 (쉬는 기어) 시작",
     "mood": "느긋하게",
     "short": false
    }
@@ -5476,28 +5476,28 @@
    {
     "id": "base.calm.gear_crawl.01",
     "text": "아주 천천히, 숨을 고르세요.",
-    "when": "룰렛: 영혼 가출 (쉬는 기어) 시작",
+    "when": "룰렛: 거북이 새끼 (쉬는 기어) 시작",
     "mood": "차분하게",
     "short": false
    },
    {
     "id": "base.calm.gear_crawl.02",
     "text": "쉬는 구간이에요. 어깨 힘을 빼요.",
-    "when": "룰렛: 영혼 가출 (쉬는 기어) 시작",
+    "when": "룰렛: 거북이 새끼 (쉬는 기어) 시작",
     "mood": "차분하게",
     "short": false
    },
    {
     "id": "base.calm.gear_crawl.03",
     "text": "걷듯이 편하게 가요.",
-    "when": "룰렛: 영혼 가출 (쉬는 기어) 시작",
+    "when": "룰렛: 거북이 새끼 (쉬는 기어) 시작",
     "mood": "차분하게",
     "short": false
    },
    {
     "id": "base.calm.gear_crawl.04",
     "text": "회복하는 시간이에요.",
-    "when": "룰렛: 영혼 가출 (쉬는 기어) 시작",
+    "when": "룰렛: 거북이 새끼 (쉬는 기어) 시작",
     "mood": "차분하게",
     "short": false
    },
@@ -7999,36 +7999,36 @@
    },
    {
     "id": "pace.roast.friend_p12.01",
-    "text": "영혼 가출. 몸만 천천히 따라가.",
-    "when": "링크로 12분 페이스(영혼 가출)를 눌렀을 때",
+    "text": "거북이로 만들어 줬대. 엉금엉금 가자.",
+    "when": "링크로 12분 페이스(거북이 새끼)를 눌렀을 때",
     "mood": "느긋하게",
     "short": false
    },
    {
     "id": "pace.roast.friend_p12.02",
     "text": "비둘기한테 길 비켜 주자.",
-    "when": "링크로 12분 페이스(영혼 가출)를 눌렀을 때",
+    "when": "링크로 12분 페이스(거북이 새끼)를 눌렀을 때",
     "mood": "느긋하게",
     "short": false
    },
    {
     "id": "pace.roast.friend_p12.03",
     "text": "이런 사람 놓치지 마. 숨 돌려.",
-    "when": "링크로 12분 페이스(영혼 가출)를 눌렀을 때",
+    "when": "링크로 12분 페이스(거북이 새끼)를 눌렀을 때",
     "mood": "느긋하게",
     "short": false
    },
    {
     "id": "pace.roast.friend_p12.04",
-    "text": "영혼 찾으러 가자. 걸어도 돼.",
-    "when": "링크로 12분 페이스(영혼 가출)를 눌렀을 때",
+    "text": "등딱지 멨다고 생각하고, 걸어도 돼.",
+    "when": "링크로 12분 페이스(거북이 새끼)를 눌렀을 때",
     "mood": "느긋하게",
     "short": false
    },
    {
     "id": "pace.roast.friend_p12.05",
     "text": "봐줬다. 나중에 커피 한 잔 사.",
-    "when": "링크로 12분 페이스(영혼 가출)를 눌렀을 때",
+    "when": "링크로 12분 페이스(거북이 새끼)를 눌렀을 때",
     "mood": "느긋하게",
     "short": false
    }
@@ -8158,21 +8158,21 @@
    {
     "id": "pace.calm.friend_p12.01",
     "text": "천천히 쉬어 가요. 걸어도 좋아요.",
-    "when": "링크로 12분 페이스(영혼 가출)를 눌렀을 때",
+    "when": "링크로 12분 페이스(거북이 새끼)를 눌렀을 때",
     "mood": "차분하게",
     "short": false
    },
    {
     "id": "pace.calm.friend_p12.02",
     "text": "숨을 고르는 시간이에요.",
-    "when": "링크로 12분 페이스(영혼 가출)를 눌렀을 때",
+    "when": "링크로 12분 페이스(거북이 새끼)를 눌렀을 때",
     "mood": "차분하게",
     "short": false
    },
    {
     "id": "pace.calm.friend_p12.03",
     "text": "고마운 휴식이에요. 편하게 가요.",
-    "when": "링크로 12분 페이스(영혼 가출)를 눌렀을 때",
+    "when": "링크로 12분 페이스(거북이 새끼)를 눌렀을 때",
     "mood": "차분하게",
     "short": false
    }
@@ -8302,21 +8302,21 @@
    {
     "id": "pace.spicy.friend_p12.01",
     "text": "시발 살았다. 걸어.",
-    "when": "링크로 12분 페이스(영혼 가출)를 눌렀을 때",
+    "when": "링크로 12분 페이스(거북이 새끼)를 눌렀을 때",
     "mood": "느긋하게",
     "short": false
    },
    {
     "id": "pace.spicy.friend_p12.02",
     "text": "존나 착하네. 숨 돌려.",
-    "when": "링크로 12분 페이스(영혼 가출)를 눌렀을 때",
+    "when": "링크로 12분 페이스(거북이 새끼)를 눌렀을 때",
     "mood": "느긋하게",
     "short": false
    },
    {
     "id": "pace.spicy.friend_p12.03",
-    "text": "아 씨, 영혼 나갔다. 천천히.",
-    "when": "링크로 12분 페이스(영혼 가출)를 눌렀을 때",
+    "text": "아 씨, 거북이 새끼 됐다. 천천히.",
+    "when": "링크로 12분 페이스(거북이 새끼)를 눌렀을 때",
     "mood": "느긋하게",
     "short": false
    }

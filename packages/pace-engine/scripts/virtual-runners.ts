@@ -2,7 +2,7 @@ import { makeRng } from '../src/chaos';
 import { LiveCoach } from '../src/coach';
 import { PaceCorrector } from '../src/corrector';
 import { createPaceEngine } from '../src/engine';
-import type { Goal, Level, PaceScore, Plan, SessionType } from '../src/types';
+import type { Goal, PaceScore, Plan, SessionType } from '../src/types';
 import { PaceScorer, type RawParts } from '../src/score';
 import { clamp } from '../src/util';
 
@@ -16,7 +16,6 @@ import { clamp } from '../src/util';
  */
 export interface VirtualRun { score: PaceScore | null; type: SessionType; skill: number; plan: Plan; raw: RawParts | null }
 
-const LEVELS: Level[] = ['beginner', 'beginner', 'intermediate', 'intermediate', 'advanced'];
 const GOALS: Goal[] = ['health', '5k', '10k', 'half'];
 const TYPES: SessionType[] = ['easy', 'easy', 'recovery', 'long', 'tempo', 'interval', 'progression'];
 const NOW = Date.UTC(2026, 11, 16, 9);
@@ -28,7 +27,7 @@ export function virtualRun(n: number, full = false): VirtualRun {
   const gauss = () => Math.sqrt(-2 * Math.log(1 - rnd())) * Math.cos(2 * Math.PI * rnd());
   const pick = <T>(xs: T[]) => xs[Math.floor(rnd() * xs.length)]!;
 
-  const engine = createPaceEngine({ level: pick(LEVELS), goal: pick(GOALS), daysPerWeek: 3 });
+  const engine = createPaceEngine({ goal: pick(GOALS), daysPerWeek: 3 });
   const plan = rnd() < 0.5 ? engine.chaos({ now: NOW, seed: 1 + Math.floor(rnd() * 1e6) }) : engine.plan({ now: NOW, forceType: pick(TYPES) });
 
   const skill = Math.exp(0.45 * gauss()); // 1 = 보통, 작을수록 잘 맞춤

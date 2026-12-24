@@ -40,13 +40,14 @@ export function livePage(code: string, name: string | null): string {
   .bar i { display:block; height:100%; background:var(--acc); transform-origin:left; transform:scaleX(0); }
   .grid { display:grid; gap:10px; grid-template-columns:1fr 1fr; }
   button { font:inherit; border:0; border-radius:20px; padding:14px 8px; color:var(--ink); background:var(--card); text-align:center; cursor:pointer; -webkit-tap-highlight-color:transparent; touch-action:manipulation; }
-  button > * { display:block; }
-  .grid button { display:flex; flex-direction:column; align-items:center; }
+  button > *, .lock > * { display:block; }
+  .grid button, .lock { display:flex; flex-direction:column; align-items:center; }
+  .lock { border-radius:20px; padding:12px 6px; color:var(--ink); text-align:center; text-decoration:none; border:2px dashed var(--acc); }
   button:active { background:var(--acc); }
-  button .e { font-size:34px; line-height:1.2; }
-  button b { font-size:20px; }
-  button i { color:var(--acc); font-size:14px; font-style:normal; font-weight:700; margin:2px 0 4px; }
-  button small { color:var(--mut); font-size:13px; line-height:1.35; text-wrap:balance; }
+  .grid .e { font-size:34px; line-height:1.2; }
+  .grid b { font-size:20px; }
+  .grid i { color:var(--acc); font-size:14px; font-style:normal; font-weight:700; margin:2px 0 4px; }
+  .grid small { color:var(--mut); font-size:13px; line-height:1.35; text-wrap:balance; }
   button:active i, button:active small { color:var(--bg); }
   button:disabled { opacity:.38; cursor:not-allowed; background:var(--card); }
   button:focus-visible, input:focus-visible, a:focus-visible { outline:3px solid var(--ink); outline-offset:2px; }
@@ -98,14 +99,19 @@ ${name === null ? `  <section id="off"><h1>없는 링크예요</h1><p class="mut
     </div>
     <p class="mut">숫자가 작을수록 빨라요. 뭘 누르든 30초 뒤에 풀려요.</p>
     <div class="grid">
-${PACES.map((p) => `      <button data-move="${p.move}" data-pace="${p.pace}"><span class="e">${p.emoji}</span><b>${p.name}</b><i>${p.pace / 60}분 페이스</i><small>${p.about}</small></button>`).join('\n')}
+${PACES.map((p) => {
+    const body = `<span class="e">${p.emoji}</span><b>${p.name}</b><i data-pace="${p.pace}">${p.pace / 60}분 페이스</i>`;
+    return p.appOnly
+      ? `      <a class="lock" href="/get" target="_blank" rel="noopener">${body}<small>🔒 앱 깐 사람 전용</small></a>`
+      : `      <button data-move="${p.move}">${body}<small>${p.about}</small></button>`;
+  }).join('\n')}
     </div>
     <p class="mut" id="why"></p>
     <p class="mut">한 번 바뀌면 1분 동안은 아무도 못 바꿔요.</p>
   </section>
   <a class="get" href="/get" target="_blank" rel="noopener"><b>나도 당해 보기</b><small>미친런닝 앱 받기</small></a>
   <ul id="feed"></ul>
-  <footer>미친런닝 앱이 있으면 <a href="mirun://add/${code}">친구 추가</a> · 코드 <b>${code}</b></footer>
+  <footer>미친런닝 앱이 있으면 <a href="mirun://control/${code}">앱에서 열기</a> · <a href="mirun://add/${code}">친구 추가</a><br>코드 <b>${code}</b></footer>
 <script>
 (function () {
   var CODE = '${code}', GAP = 60;
@@ -148,7 +154,7 @@ ${PACES.map((p) => `      <button data-move="${p.move}" data-pace="${p.pace}"><s
     $('pace').textContent = pace(s.currentPace, k);
     $('target').textContent = pace(s.targetPace, k);
     $('dist').textContent = (s.distanceM / 1000 / k).toFixed(2) + (mi ? 'mi' : 'km');
-    buttons.forEach(function (b) { var p = +b.getAttribute('data-pace'); b.querySelector('i').textContent = mi ? '마일당 ' + pace(p, k) : p / 60 + '분 페이스'; });
+    document.querySelectorAll('[data-pace]').forEach(function (i) { var p = +i.getAttribute('data-pace'); i.textContent = mi ? '마일당 ' + pace(p, k) : p / 60 + '분 페이스'; });
     var all = live.blocked ? '러너가 막았어요. 이번 러닝은 구경만 해요.'
       : !live.online ? '러너 폰 연결이 잠깐 끊겼어요.' : s.status !== 'running' ? '러너가 잠깐 멈췄어요.' : '';
     var reasons = [], open = 0;

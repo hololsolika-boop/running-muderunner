@@ -3,12 +3,12 @@ import { estimateFitness, PRIOR_VDOT } from '../src/fitness';
 import type { Profile } from '../src/types';
 import { NOW, run } from './helpers';
 
-const mid: Profile = { level: 'intermediate', goal: '10k', daysPerWeek: 4 };
+const mid: Profile = { goal: '10k', daysPerWeek: 4 };
 
 describe('체력 추정', () => {
-  it('기록이 없으면 레벨 기본값', () => {
+  it('기록이 없으면 모두 같은 기본값', () => {
     const f = estimateFitness([], mid, { now: NOW });
-    expect(f.vdot).toBe(PRIOR_VDOT.intermediate);
+    expect(f.vdot).toBe(PRIOR_VDOT);
     expect(f.source).toBe('prior');
     expect(f.confidence).toBe(0);
   });

@@ -74,7 +74,7 @@ describe('적응형 교정 루프', () => {
 });
 
 describe('코치에 붙은 교정 루프', () => {
-  const mid: Profile = { level: 'intermediate', goal: '10k', daysPerWeek: 4 };
+  const mid: Profile = { goal: '10k', daysPerWeek: 4 };
   const plan = planToday([2, 4, 6, 9].map((d) => run(d, 'easy', 5, 380, 3)), mid, { now: NOW, weekday: 3, forceType: 'easy' });
   const main = plan.segments.findIndex((s) => s.kind === 'steady');
   const drive = (coach: LiveCoach, pace: (i: number, t: number, target: number) => number): Cue[] => {
