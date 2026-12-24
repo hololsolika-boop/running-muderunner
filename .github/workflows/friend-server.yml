@@ -1,0 +1,164 @@
+# 친구 조종 서버(apps/friend-relay)를 Cloudflare 무료 플랜에 올리고, 그 주소를 앱에 자동으로 넣는다.
+# 컴퓨터 없이 GitHub 웹(폰)에서 버튼으로 실행.
+#
+# 필요한 것 (처음 한 번):
+#   저장소 시크릿 CLOUDFLARE_API_TOKEN  — Cloudflare에서 'Edit Cloudflare Workers' 템플릿으로 만든 토큰
+#   저장소 시크릿 EXPO_TOKEN            — 이미 있음 (폰 설치 파일 만들기와 같은 것)
+#
+# 하는 일:
+#   1) workers.dev 주소가 없으면 만들기 (mirun-xxxxxx.workers.dev)
+#   2) 서버 올리기 → https://mirun-friend.<이름>.workers.dev
+#   3) 주소를 expo.dev의 preview 환경 변수 EXPO_PUBLIC_FRIEND_URL 에 넣기
+#   4) 아이폰 Expo Go 업데이트 다시 올리기 (안드로이드는 고르면 설치 파일도 새로 만들기)
+name: 친구 조종 서버 켜기
+
+on:
+  workflow_dispatch:
+    inputs:
+      android:
+        description: '안드로이드 설치 파일도 새로 만들기 (20분, EAS 무료 빌드 횟수 1번 씀)'
+        type: boolean
+        default: false
+  push:
+    branches: [main]
+    paths: ['apps/friend-relay/**']   # 서버 코드가 바뀌면 자동으로 다시 올림
+
+concurrency:
+  group: friend-server
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  actions: write   # 아이폰·안드로이드 워크플로를 이어서 실행하려고
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      HAS_EXPO: ${{ secrets.EXPO_TOKEN != '' }}
+    steps:
+      # SHA-256 형식 저장소라 actions/checkout 대신 git clone (phone-build.yml 참고)
+      - name: 코드 받기
+        run: |
+          git clone --depth 1 --branch "$GITHUB_REF_NAME" "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" .
+          git log --oneline -1
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: 토큰 확인
+        env:
+          CF: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          EXPO: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          if [ -z "$CF" ]; then
+            echo "::error::저장소 Settings > Secrets and variables > Actions 에 CLOUDFLARE_API_TOKEN 을 먼저 넣어 주세요. (docs/phone-test.md의 '친구 조종 모드 켜기')"
+            exit 1
+          fi
+          if [ -z "$EXPO" ]; then
+            echo "::warning::EXPO_TOKEN 이 없어서 서버만 올리고 앱에는 주소를 못 넣어요."
+          fi
+
+      - run: npm ci
+
+      - name: Cloudflare 계정과 workers.dev 주소 준비
+        id: cf
+        env:
+          CF: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          api() { curl -sS -H "Authorization: Bearer $CF" -H 'Content-Type: application/json' "$@"; }
+          # 계정 ID는 토큰으로 알아낸다. 못 알아내면 (선택) 시크릿 CLOUDFLARE_ACCOUNT_ID 를 쓴다.
+          ACCOUNT="$CF_ACCOUNT"
+          if [ -z "$ACCOUNT" ]; then
+            ACCOUNTS=$(api https://api.cloudflare.com/client/v4/accounts)
+            ACCOUNT=$(echo "$ACCOUNTS" | node -e "const r=JSON.parse(require('fs').readFileSync(0)); if(!r.success||!r.result?.length){console.error(JSON.stringify(r.errors)); process.exit(1)} console.log(r.result[0].id)") || {
+              echo "::error::토큰으로 Cloudflare 계정을 못 찾았어요. 토큰을 'Edit Cloudflare Workers' 템플릿으로 만들었는지, Account Resources에서 내 계정을 골랐는지 확인해 주세요. 그래도 안 되면 계정 ID를 시크릿 CLOUDFLARE_ACCOUNT_ID 로 넣어 주세요."
+              exit 1
+            }
+          fi
+          echo "account=$ACCOUNT" >> "$GITHUB_OUTPUT"
+          SUB=$(api "https://api.cloudflare.com/client/v4/accounts/$ACCOUNT/workers/subdomain" | node -e "const r=JSON.parse(require('fs').readFileSync(0)); console.log(r.success&&r.result?.subdomain||'')")
+          if [ -z "$SUB" ]; then
+            # 새 계정은 workers.dev 주소가 없다. 겹치지 않는 이름을 골라 만든다.
+            for i in 1 2 3 4 5; do
+              TRY="mirun-$(node -e "console.log(require('crypto').randomBytes(4).toString('hex').slice(0,6))")"
+              OUT=$(api -X PUT "https://api.cloudflare.com/client/v4/accounts/$ACCOUNT/workers/subdomain" -d "{\"subdomain\":\"$TRY\"}")
+              if echo "$OUT" | grep -q '"success":true'; then SUB=$TRY; break; fi
+              echo "$TRY 안 됨: $OUT"
+            done
+          fi
+          if [ -z "$SUB" ]; then echo "::error::workers.dev 주소를 못 만들었어요."; exit 1; fi
+          echo "subdomain=$SUB" >> "$GITHUB_OUTPUT"
+          echo "workers.dev 주소: $SUB.workers.dev"
+
+      - name: 서버 올리기
+        working-directory: apps/friend-relay
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ steps.cf.outputs.account }}
+          WRANGLER_SEND_METRICS: 'false'
+        run: npx wrangler deploy
+
+      - name: 서버가 켜졌는지 확인
+        id: url
+        run: |
+          URL="https://mirun-friend.${{ steps.cf.outputs.subdomain }}.workers.dev"
+          echo "url=$URL" >> "$GITHUB_OUTPUT"
+          # 새 workers.dev 주소는 퍼지는 데 1~2분 걸릴 수 있다
+          for i in $(seq 1 24); do
+            if curl -sf "$URL/" | grep -q '미친런닝'; then echo "켜짐: $URL"; exit 0; fi
+            sleep 10
+          done
+          echo "::warning::$URL 이 아직 응답하지 않아요. 몇 분 뒤에 열어 보세요. (앱 설정은 계속 진행)"
+
+      - uses: expo/expo-github-action@v8
+        if: ${{ env.HAS_EXPO == 'true' }}
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+
+      - name: 앱에 서버 주소 넣기 (expo.dev preview 환경 변수)
+        id: expo
+        if: ${{ env.HAS_EXPO == 'true' }}
+        working-directory: apps/mobile
+        env:
+          EAS_NO_VCS: '1'
+          EAS_PROJECT_ROOT: ${{ github.workspace }}
+        run: |
+          eas env:set --environment preview --name EXPO_PUBLIC_FRIEND_URL --value "${{ steps.url.outputs.url }}" \
+            --visibility plaintext --scope project --non-interactive
+          echo "done=true" >> "$GITHUB_OUTPUT"
+
+      - name: 아이폰 업데이트와 안드로이드 빌드 이어서 실행
+        if: ${{ steps.expo.outputs.done == 'true' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/iphone-expo-go.yml/dispatches" -f ref="$GITHUB_REF_NAME" \
+            && echo "아이폰 Expo Go로 올리기 시작"
+          if [ "${{ inputs.android }}" = "true" ]; then
+            gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/phone-build.yml/dispatches" -f ref="$GITHUB_REF_NAME" \
+              && echo "폰 설치 파일 만들기 시작"
+          fi
+
+      - name: 결과
+        if: always()
+        run: |
+          URL="${{ steps.url.outputs.url }}"
+          {
+            echo "## 🐗 친구 조종 서버"
+            echo ""
+            if [ -n "$URL" ]; then
+              echo "- 서버 주소: $URL"
+              echo "- 친구 페이지 예시(아무 방): $URL/r/test12345a"
+            fi
+            if [ "${{ steps.expo.outputs.done }}" = "true" ]; then
+              echo "- 앱 설정: expo.dev preview 환경의 EXPO_PUBLIC_FRIEND_URL 에 넣었어요"
+              echo "- 아이폰: **아이폰 Expo Go로 올리기**가 이어서 돌아요(5분). 끝나면 Expo Go에서 mirun을 다시 열면 러닝 화면에 '🐗 친구한테 조종 맡기기' 버튼이 생겨요."
+              if [ "${{ inputs.android }}" = "true" ]; then echo "- 안드로이드: **폰 설치 파일 만들기**가 이어서 돌아요(20분)."; else echo "- 안드로이드: 다음에 **폰 설치 파일 만들기**를 누르면 이 주소가 들어가요."; fi
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
