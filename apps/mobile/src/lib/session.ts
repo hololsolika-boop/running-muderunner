@@ -510,7 +510,7 @@ export class RunSession {
     const why = (r: typeof st.attack) => (r ? roast.fill(roast.FRIEND_REFUSAL[r], { s: st.waitS }) : null);
     const seg = live.segment;
     const state: RunnerState = {
-      status: this.status === 'paused' || this.status === 'finished' ? this.status : 'running',
+      status: this.status === 'paused' ? 'paused' : 'running',
       unit: this.settings.profile.unit ?? 'km',
       gearName: seg.gear ? GEAR_INFO[seg.gear].name : seg.label,
       emoji: seg.gear ? GEAR_INFO[seg.gear].emoji : '',
