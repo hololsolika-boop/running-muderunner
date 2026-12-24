@@ -1,4 +1,4 @@
-import { formatDuration, formatPace, GEAR_INFO, hillPace, type Effort, type FriendMove, type RunReport, formatDistance, perUnit } from '@mirun/pace-engine';
+import { formatDuration, formatPace, friendPace, hillPace, segmentTitle, type Effort, type RunReport, formatDistance, perUnit } from '@mirun/pace-engine';
 import { useKeepAwake } from 'expo-keep-awake';
 import { Redirect, router } from 'expo-router';
 import { useEffect, useState, useSyncExternalStore } from 'react';
@@ -18,8 +18,6 @@ export default function RunScreen() {
   if (!session) return <Redirect href="/" />;
   return <Live session={session} />;
 }
-
-const MOVE_NAME: Record<FriendMove, string> = { slower: '🐢 느리게', faster: '⚡ 빠르게', boar: '🐗 멧돼지', police: '🚓 경찰', mercy: '🩴 봐주기' };
 
 const EFFORTS: { v: Effort; label: string }[] = [
   { v: 1, label: '😌 아주 쉬움' },
@@ -151,11 +149,12 @@ function Live({ session }: { session: RunSession }) {
   }
 
   const seg = s.live.segment;
+  const lastPick = s.crew?.last && friendPace(s.crew.last.move);
   const cue = s.lastCue;
   const warn = cue?.type === 'too_fast' || cue?.type === 'too_slow' || cue?.type === 'hr_high' || cue?.type === 'friend';
 
   const shareLink = async (code: string) => {
-    await Share.share({ message: `나 지금 뛰는 중. 내 페이스 네가 바꿔 봐 🐗 앱 없이 바로 돼\n${liveUrl(code)}` }).catch(() => undefined);
+    await Share.share({ message: `나 지금 뛰는 중. 내 페이스 네가 바꿔 봐 😈 앱 없이 바로 돼\n${liveUrl(code)}` }).catch(() => undefined);
   };
   const linkPressed = async () => {
     const { settings } = getApp();
@@ -195,7 +194,7 @@ function Live({ session }: { session: RunSession }) {
         {/* 아래 버튼이 화면 밖으로 밀리지 않게 지도 위에 띄운다 */}
         {s.crew?.last && (
           <View style={[styles.crew, { backgroundColor: c.bg }]}>
-            <T w="bold" size={15} style={{ flex: 1 }} numberOfLines={1}>{MOVE_NAME[s.crew.last.move]} · {s.crew.last.name}</T>
+            <T w="bold" size={15} style={{ flex: 1 }} numberOfLines={1}>{lastPick ? `${lastPick.emoji} ${lastPick.name} · ` : ''}{s.crew.last.name}</T>
             <Pressable accessibilityRole="button" onPress={() => session.blockLast()} style={[styles.small, { backgroundColor: c.card }]}>
               <T w="bold" size={14}>이 사람 막기</T>
             </Pressable>
@@ -205,7 +204,7 @@ function Live({ session }: { session: RunSession }) {
       <SafeAreaView edges={['bottom']} style={styles.panel}>
         <View style={styles.segHead}>
           <T w="bold" size={17} numberOfLines={1} style={{ flex: 1 }}>
-            {seg.gear ? `${GEAR_INFO[seg.gear].emoji} ${GEAR_INFO[seg.gear].name}` : seg.label}
+            {`${segmentTitle(seg).emoji} ${segmentTitle(seg).name}`.trim()}
           </T>
           <Muted>목표 {formatPace(hill === 'up' ? hillPace(band) : s.live.targetPace, unit)} ±{Math.round(perUnit(seg.tolerance, unit))}초</Muted>
         </View>
@@ -228,7 +227,7 @@ function Live({ session }: { session: RunSession }) {
             {s.friendAvailable && (
               <Pressable accessibilityRole="button" onPress={() => void linkPressed()} style={[styles.chip, { borderColor: c.acc }]}>
                 <T w="bold" size={13} color={c.acc}>
-                  {!s.crew ? (opening ? '여는 중…' : '🐗 링크로 페이스 맡기기') : s.crew.online ? `🐗 ${s.crew.watching}명 보는 중 · 링크` : '🐗 링크 연결 중'}
+                  {!s.crew ? (opening ? '여는 중…' : '😈 링크로 페이스 맡기기') : s.crew.online ? `😈 ${s.crew.watching}명 보는 중 · 링크` : '😈 링크 연결 중'}
                 </T>
               </Pressable>
             )}

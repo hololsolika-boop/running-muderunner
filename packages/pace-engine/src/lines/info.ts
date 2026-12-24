@@ -50,9 +50,9 @@ export const INFO = {
     const name = next.gear ? GEAR_INFO[next.gear].name : next.label;
     return { text: `${s}초 뒤, ${name}.`, clips: join(num('sec', s), [c('info.after')], next.gear ? [{ id: `name.gear.${next.gear}` }] : null) };
   },
-  friend: (name: string, mercy: boolean): Info => {
-    const text = `${name}의 ${mercy ? '선물' : '공격'}!`;
+  /** 링크로 바꾼 사람 이름. 빨라지면 공격, 느려지면 선물 */
+  friend: (name: string, kind: '공격' | '선물' | '선택'): Info => {
+    const text = `${name}의 ${kind}!`;
     return { text, clips: [{ tts: text }] };
   },
-  choice: (name: string): Info => ({ text: `${name}의 선택!`, clips: [{ tts: `${name}의 선택!` }] }),
 };

@@ -1,6 +1,7 @@
 import { DurableObject } from 'cloudflare:workers';
 
 import { addPage, getPage, livePage } from './page';
+import { PACES } from './paces';
 import type { FriendInfo, FriendMove, FriendStatus, GuestMsg, MeInfo, RunnerMsg, RunnerState, Suggestion, ToGuest, ToRunner } from './protocol';
 import { storeFor } from './store';
 
@@ -53,7 +54,7 @@ const MAX_SUGGEST = 10;
 const PRESS_GAP_MS = 2000;
 /** '끝내기' 없이 사라진 러닝(앱 꺼짐)은 이만큼 뒤에 끝난 걸로 본다 */
 const STALE_MS = 10 * 60_000;
-const MOVES: FriendMove[] = ['boar', 'police', 'mercy', 'faster', 'slower'];
+const MOVES: FriendMove[] = PACES.map((p) => p.move);
 
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
 const html = (body: string, status: number) => new Response(body, {

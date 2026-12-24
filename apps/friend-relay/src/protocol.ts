@@ -2,7 +2,7 @@
  * 앱 ↔ 친구 서버. 모두 JSON.
  * 앱 쪽 같은 정의: apps/mobile/src/lib/friend.ts
  */
-export type FriendMove = 'boar' | 'police' | 'mercy' | 'faster' | 'slower';
+export type FriendMove = 'p3' | 'p4' | 'p5' | 'p6' | 'p7' | 'p12';
 
 /** sent = 내가 신청함, got = 신청 받음, ok = 친구 */
 export type FriendStatus = 'sent' | 'got' | 'ok';

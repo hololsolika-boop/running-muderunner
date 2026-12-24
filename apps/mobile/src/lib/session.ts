@@ -1,8 +1,8 @@
 import * as Haptics from 'expo-haptics';
 import { AppState } from 'react-native';
 import {
-  AltitudeTrack, beatFor, climb, createPaceEngine, GEAR_INFO, hillPace, QuickPace, replay, roast, StopDetector,
-  type BeatChoice, type Cue, type Effort, type FriendMove, type LiveCoach, type LiveState, type PaceEngine, type Plan, type RunRecord, type RunReport,
+  AltitudeTrack, beatFor, climb, createPaceEngine, FRIEND_PACES, hillPace, QuickPace, replay, roast, segmentTitle, StopDetector,
+  type BeatChoice, type Cue, type Effort, type FriendMove, type FriendRefusal, type LiveCoach, type LiveState, type PaceEngine, type Plan, type RunRecord, type RunReport,
 } from '@mirun/pace-engine';
 
 import { watchAltitude } from './barometer';
@@ -538,18 +538,18 @@ export class RunSession {
     this.findArea();
     const live = this.snap.live;
     const st = this.coach.friendStatus();
-    const why = (r: typeof st.attack) => (r ? roast.fill(roast.FRIEND_REFUSAL[r], { s: st.waitS }) : null);
+    const why = (r: FriendRefusal | null) => (r ? roast.fill(roast.FRIEND_REFUSAL[r], { s: st.waitS }) : null);
     const seg = live.segment;
     const state: RunnerState = {
       status: this.status === 'paused' ? 'paused' : 'running',
       unit: this.settings.profile.unit ?? 'km',
-      gearName: seg.gear ? GEAR_INFO[seg.gear].name : seg.label,
-      emoji: seg.gear ? GEAR_INFO[seg.gear].emoji : '',
+      gearName: segmentTitle(seg).name,
+      emoji: segmentTitle(seg).emoji,
       targetPace: live.grade > 0 ? hillPace(live.paceBand) : Math.round(live.targetPace),
       currentPace: live.currentPace == null ? null : Math.round(live.currentPace),
       distanceM: Math.round(this.dist),
       elapsedS: Math.round(this.snap.elapsedS),
-      no: { boar: why(st.attack), police: why(st.attack), mercy: why(st.mercy), faster: why(st.faster), slower: why(st.slower) },
+      no: Object.fromEntries(FRIEND_PACES.map(({ move }) => [move, why(st.no[move])])) as RunnerState['no'],
       gapS: st.gapS,
       ...(this.area ? { area: this.area } : {}),
     };

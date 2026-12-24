@@ -1,4 +1,4 @@
-import { formatPace, type FriendMove, formatDistance } from '@mirun/pace-engine';
+import { formatPace, FRIEND_PACES, friendPace, formatDistance } from '@mirun/pace-engine';
 import * as Haptics from 'expo-haptics';
 import { Redirect, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
@@ -10,13 +10,8 @@ import { watchFriend, type LiveInfo } from '@/lib/friend';
 import { useApp } from '@/lib/store';
 import { usePalette } from '@/lib/theme';
 
-const MOVES: { v: FriendMove; emoji: string; name: string; sub: string; big?: boolean }[] = [
-  { v: 'slower', emoji: '🐢', name: '느리게', sub: '약 10초', big: true },
-  { v: 'faster', emoji: '⚡', name: '빠르게', sub: '약 10초', big: true },
-  { v: 'boar', emoji: '🐗', name: '멧돼지', sub: '20초 전력질주' },
-  { v: 'police', emoji: '🚓', name: '경찰', sub: '40초 빠르게' },
-  { v: 'mercy', emoji: '🩴', name: '봐주기', sub: '1분 휴식' },
-];
+/** 두 칸씩 세 줄 */
+const ROWS = [0, 2, 4].map((i) => FRIEND_PACES.slice(i, i + 2));
 
 /** 앱에서 달리는 친구의 페이스 바꾸기. 웹 링크 페이지와 같은 규칙이다 */
 export default function Control() {
@@ -65,9 +60,9 @@ export default function Control() {
   const down = !linked || !live.online;
   const status = down ? '연결이 잠깐 끊겼어요' : s.status === 'paused' ? '잠깐 멈췄어요' : s.area ? `${s.area}에서 뛰는 중` : '지금 뛰는 중';
   const all = live.blocked ? '러너가 막았어요. 이번 러닝은 구경만 해요.' : down ? '러너 폰 연결이 잠깐 끊겼어요.' : s.status !== 'running' ? '러너가 잠깐 멈췄어요.' : null;
-  const by = live.last ? `${live.last.me ? '내가' : `${live.last.name}님이`} ${MOVES.find((m) => m.v === live.last!.move)?.name}!` : '방금 누가 바꿨어요.';
-  const open = !all && MOVES.some((m) => !s.no[m.v]);
-  const reasons = [...new Set(MOVES.map((m) => s.no[m.v]).filter((x): x is string => !!x))];
+  const by = live.last ? `${live.last.me ? '내가' : `${live.last.name}님이`} ${friendPace(live.last.move)?.name ?? '페이스 바꿈'}!` : '방금 누가 바꿨어요.';
+  const open = !all && FRIEND_PACES.some((m) => !s.no[m.move]);
+  const reasons = [...new Set(FRIEND_PACES.map((m) => s.no[m.move]).filter((x): x is string => !!x))];
 
   return (
     <SafeAreaView edges={['bottom']} style={{ flex: 1, backgroundColor: c.bg }}>
@@ -89,22 +84,26 @@ export default function Control() {
         <T w="bold" size={17}>{all ?? (s.gapS > 0 ? `${by} ${s.gapS}초 뒤에 바꿀 수 있어요` : open ? '지금 바꿀 수 있어요' : reasons[0])}</T>
         {!!said && <T w="bold" accessibilityLiveRegion="polite">{said}</T>}
 
-        {[MOVES.filter((m) => m.big), MOVES.filter((m) => !m.big)].map((row, i) => (
-          <View key={i} style={styles.row}>
+        <Muted size={13}>숫자가 작을수록 빨라요. 뭘 누르든 30초 뒤에 풀려요.</Muted>
+
+        {ROWS.map((row) => (
+          <View key={row[0]!.move} style={styles.row}>
             {row.map((m) => {
-              const off = !!all || !!s.no[m.v];
+              const off = !!all || !!s.no[m.move];
+              const pace = unit === 'mi' ? `마일당 ${formatPace(m.pace, unit)}` : `${m.pace / 60}분 페이스`;
               return (
                 <Pressable
-                  key={m.v}
+                  key={m.move}
                   accessibilityRole="button"
-                  accessibilityLabel={`${m.name}, ${unit === 'mi' && m.sub === '약 10초' ? '약 16초' : m.sub}`}
+                  accessibilityLabel={`${m.name}, ${pace}, ${m.about}`}
                   accessibilityState={{ disabled: off }}
                   disabled={off}
-                  onPress={() => { setSaid(''); void Haptics.selectionAsync().catch(() => undefined); conn.current?.press(m.v); }}
-                  style={({ pressed }) => [styles.move, { backgroundColor: pressed ? c.acc : c.card, opacity: off ? 0.4 : 1, minHeight: m.big ? 132 : 108 }]}>
-                  <T size={m.big ? 40 : 26}>{m.emoji}</T>
-                  <T w="bold" size={m.big ? 22 : 16}>{m.name}</T>
-                  <Muted size={13}>{unit === 'mi' && m.sub === '약 10초' ? '약 16초' : m.sub}</Muted>
+                  onPress={() => { setSaid(''); void Haptics.selectionAsync().catch(() => undefined); conn.current?.press(m.move); }}
+                  style={({ pressed }) => [styles.move, { backgroundColor: pressed ? c.acc : c.card, opacity: off ? 0.4 : 1 }]}>
+                  <T size={32}>{m.emoji}</T>
+                  <T w="bold" size={20}>{m.name}</T>
+                  <T w="bold" size={14} color={c.acc}>{pace}</T>
+                  <Muted size={13} style={{ textAlign: 'center' }}>{m.about}</Muted>
                 </Pressable>
               );
             })}
@@ -122,6 +121,6 @@ const styles = StyleSheet.create({
   empty: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 8 },
   wrap: { padding: 18, gap: 14, paddingBottom: 40 },
   stats: { flexDirection: 'row', gap: 10, alignItems: 'flex-end' },
-  row: { flexDirection: 'row', gap: 10, alignItems: 'center' },
-  move: { flex: 1, borderRadius: 18, alignItems: 'center', justifyContent: 'center', padding: 8, gap: 2 },
+  row: { flexDirection: 'row', gap: 10 },
+  move: { flex: 1, borderRadius: 18, alignItems: 'center', paddingVertical: 14, paddingHorizontal: 10, gap: 3 },
 });

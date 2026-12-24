@@ -4769,201 +4769,6 @@
  {
   "no": "57",
   "pack": "기본 세트",
-  "voice": "roast",
-  "voiceName": "기본(놀림)",
-  "priority": 3,
-  "lines": [
-   {
-    "id": "base.roast.friend_boar.01",
-    "text": "멧돼지가 풀렸다! 원망은 친구한테, 일단 뛰어!",
-    "when": "친구가 멧돼지를 풀었을 때",
-    "mood": "신나게",
-    "short": false
-   },
-   {
-    "id": "base.roast.friend_boar.02",
-    "text": "우정이란 이런 거다! 멧돼지 온다!",
-    "when": "친구가 멧돼지를 풀었을 때",
-    "mood": "신나게",
-    "short": false
-   },
-   {
-    "id": "base.roast.friend_boar.03",
-    "text": "지금 소파에 누워서 버튼 눌렀대! 달려!",
-    "when": "친구가 멧돼지를 풀었을 때",
-    "mood": "신나게",
-    "short": false
-   },
-   {
-    "id": "base.roast.friend_boar.04",
-    "text": "너 너무 편해 보인대! 멧돼지 출발!",
-    "when": "친구가 멧돼지를 풀었을 때",
-    "mood": "신나게",
-    "short": false
-   },
-   {
-    "id": "base.roast.friend_boar.05",
-    "text": "이런 친구 없으면 못 웃지! 뛰어!",
-    "when": "친구가 멧돼지를 풀었을 때",
-    "mood": "신나게",
-    "short": false
-   },
-   {
-    "id": "base.roast.friend_boar.06",
-    "text": "복수는 나중에! 지금은 도망쳐!",
-    "when": "친구가 멧돼지를 풀었을 때",
-    "mood": "신나게",
-    "short": false
-   },
-   {
-    "id": "base.roast.friend_boar.07",
-    "text": "버튼 누르면서 웃었대! 전력질주!",
-    "when": "친구가 멧돼지를 풀었을 때",
-    "mood": "신나게",
-    "short": false
-   },
-   {
-    "id": "base.roast.friend_boar.08",
-    "text": "밥 한 끼 받아 내자! 일단 살아서!",
-    "when": "친구가 멧돼지를 풀었을 때",
-    "mood": "신나게",
-    "short": false
-   }
-  ]
- },
- {
-  "no": "58",
-  "pack": "기본 세트",
-  "voice": "roast",
-  "voiceName": "기본(놀림)",
-  "priority": 3,
-  "lines": [
-   {
-    "id": "base.roast.friend_police.01",
-    "text": "경찰 불렀다! 억울해도 일단 뛰어!",
-    "when": "친구가 경찰을 불렀을 때",
-    "mood": "신나게",
-    "short": false
-   },
-   {
-    "id": "base.roast.friend_police.02",
-    "text": "신고 들어갔다! 사이렌 울린다!",
-    "when": "친구가 경찰을 불렀을 때",
-    "mood": "신나게",
-    "short": false
-   },
-   {
-    "id": "base.roast.friend_police.03",
-    "text": "친구가 너를 팔았다! 튀어!",
-    "when": "친구가 경찰을 불렀을 때",
-    "mood": "신나게",
-    "short": false
-   },
-   {
-    "id": "base.roast.friend_police.04",
-    "text": "수배 떴다! 현상금은 커피 한 잔!",
-    "when": "친구가 경찰을 불렀을 때",
-    "mood": "신나게",
-    "short": false
-   },
-   {
-    "id": "base.roast.friend_police.05",
-    "text": "잡히면 친구가 밥 산다는데, 그래도 뛰어!",
-    "when": "친구가 경찰을 불렀을 때",
-    "mood": "신나게",
-    "short": false
-   },
-   {
-    "id": "base.roast.friend_police.06",
-    "text": "증거는 없다! 그래도 달려!",
-    "when": "친구가 경찰을 불렀을 때",
-    "mood": "신나게",
-    "short": false
-   },
-   {
-    "id": "base.roast.friend_police.07",
-    "text": "친구가 구경 중이다! 멋있게 도망쳐!",
-    "when": "친구가 경찰을 불렀을 때",
-    "mood": "신나게",
-    "short": false
-   },
-   {
-    "id": "base.roast.friend_police.08",
-    "text": "추격전 주문하셨습니다! 출발!",
-    "when": "친구가 경찰을 불렀을 때",
-    "mood": "신나게",
-    "short": false
-   }
-  ]
- },
- {
-  "no": "59",
-  "pack": "기본 세트",
-  "voice": "roast",
-  "voiceName": "기본(놀림)",
-  "priority": 3,
-  "lines": [
-   {
-    "id": "base.roast.friend_mercy.01",
-    "text": "1분 휴식이래. 이런 친구 놓치지 마.",
-    "when": "친구가 봐줬을 때",
-    "mood": "느긋하게",
-    "short": false
-   },
-   {
-    "id": "base.roast.friend_mercy.02",
-    "text": "봐줬다. 숨 고르고, 나중에 커피 한 잔 사.",
-    "when": "친구가 봐줬을 때",
-    "mood": "느긋하게",
-    "short": false
-   },
-   {
-    "id": "base.roast.friend_mercy.03",
-    "text": "휴전이다. 1분 동안 슬리퍼 모드.",
-    "when": "친구가 봐줬을 때",
-    "mood": "느긋하게",
-    "short": false
-   },
-   {
-    "id": "base.roast.friend_mercy.04",
-    "text": "천사가 다녀갔다. 천천히 가자.",
-    "when": "친구가 봐줬을 때",
-    "mood": "느긋하게",
-    "short": false
-   },
-   {
-    "id": "base.roast.friend_mercy.05",
-    "text": "숨 쉬래. 감사 인사는 끝나고 해.",
-    "when": "친구가 봐줬을 때",
-    "mood": "느긋하게",
-    "short": false
-   },
-   {
-    "id": "base.roast.friend_mercy.06",
-    "text": "1분 쿠폰 도착. 지금 바로 사용할게.",
-    "when": "친구가 봐줬을 때",
-    "mood": "느긋하게",
-    "short": false
-   },
-   {
-    "id": "base.roast.friend_mercy.07",
-    "text": "착한 버튼도 있었네. 어깨 풀고 쉬자.",
-    "when": "친구가 봐줬을 때",
-    "mood": "느긋하게",
-    "short": false
-   },
-   {
-    "id": "base.roast.friend_mercy.08",
-    "text": "쉬는 시간 선물 받았다. 천천히 음미해.",
-    "when": "친구가 봐줬을 때",
-    "mood": "느긋하게",
-    "short": false
-   }
-  ]
- },
- {
-  "no": "60",
-  "pack": "기본 세트",
   "voice": "calm",
   "voiceName": "친절",
   "priority": 1,
@@ -5069,7 +4874,7 @@
   ]
  },
  {
-  "no": "61",
+  "no": "58",
   "pack": "기본 세트",
   "voice": "calm",
   "voiceName": "친절",
@@ -5162,7 +4967,7 @@
   ]
  },
  {
-  "no": "62",
+  "no": "59",
   "pack": "기본 세트",
   "voice": "calm",
   "voiceName": "친절",
@@ -5269,7 +5074,7 @@
   ]
  },
  {
-  "no": "63",
+  "no": "60",
   "pack": "기본 세트",
   "voice": "calm",
   "voiceName": "친절",
@@ -5376,7 +5181,7 @@
   ]
  },
  {
-  "no": "64",
+  "no": "61",
   "pack": "기본 세트",
   "voice": "calm",
   "voiceName": "친절",
@@ -5469,7 +5274,7 @@
   ]
  },
  {
-  "no": "65",
+  "no": "62",
   "pack": "기본 세트",
   "voice": "calm",
   "voiceName": "친절",
@@ -5576,7 +5381,7 @@
   ]
  },
  {
-  "no": "66",
+  "no": "63",
   "pack": "기본 세트",
   "voice": "calm",
   "voiceName": "친절",
@@ -5662,7 +5467,7 @@
   ]
  },
  {
-  "no": "67",
+  "no": "64",
   "pack": "기본 세트",
   "voice": "calm",
   "voiceName": "친절",
@@ -5755,7 +5560,7 @@
   ]
  },
  {
-  "no": "68",
+  "no": "65",
   "pack": "기본 세트",
   "voice": "calm",
   "voiceName": "친절",
@@ -5848,7 +5653,7 @@
   ]
  },
  {
-  "no": "69",
+  "no": "66",
   "pack": "기본 세트",
   "voice": "calm",
   "voiceName": "친절",
@@ -5934,7 +5739,7 @@
   ]
  },
  {
-  "no": "70",
+  "no": "67",
   "pack": "기본 세트",
   "voice": "calm",
   "voiceName": "친절",
@@ -6041,7 +5846,7 @@
   ]
  },
  {
-  "no": "71",
+  "no": "68",
   "pack": "기본 세트",
   "voice": "calm",
   "voiceName": "친절",
@@ -6134,7 +5939,7 @@
   ]
  },
  {
-  "no": "72",
+  "no": "69",
   "pack": "기본 세트",
   "voice": "calm",
   "voiceName": "친절",
@@ -6241,7 +6046,7 @@
   ]
  },
  {
-  "no": "73",
+  "no": "70",
   "pack": "기본 세트",
   "voice": "calm",
   "voiceName": "친절",
@@ -6327,7 +6132,7 @@
   ]
  },
  {
-  "no": "74",
+  "no": "71",
   "pack": "기본 세트",
   "voice": "calm",
   "voiceName": "친절",
@@ -6420,7 +6225,7 @@
   ]
  },
  {
-  "no": "75",
+  "no": "72",
   "pack": "기본 세트",
   "voice": "calm",
   "voiceName": "친절",
@@ -6513,7 +6318,7 @@
   ]
  },
  {
-  "no": "76",
+  "no": "73",
   "pack": "기본 세트",
   "voice": "calm",
   "voiceName": "친절",
@@ -6560,83 +6365,11 @@
     "when": "시작 인사 (밤 12시~새벽 4시)",
     "mood": "차분하게",
     "short": false
-   },
-   {
-    "id": "base.calm.friend_boar.01",
-    "text": "잠깐 전력으로 달려요!",
-    "when": "친구가 멧돼지를 풀었을 때",
-    "mood": "차분하게",
-    "short": false
-   },
-   {
-    "id": "base.calm.friend_boar.02",
-    "text": "짧고 빠르게 가 볼까요!",
-    "when": "친구가 멧돼지를 풀었을 때",
-    "mood": "차분하게",
-    "short": false
-   },
-   {
-    "id": "base.calm.friend_boar.03",
-    "text": "친구의 도전이에요. 힘내요!",
-    "when": "친구가 멧돼지를 풀었을 때",
-    "mood": "차분하게",
-    "short": false
-   },
-   {
-    "id": "base.calm.friend_police.01",
-    "text": "페이스를 올려요!",
-    "when": "친구가 경찰을 불렀을 때",
-    "mood": "차분하게",
-    "short": false
-   },
-   {
-    "id": "base.calm.friend_police.02",
-    "text": "잠시 빠르게 달려 봐요!",
-    "when": "친구가 경찰을 불렀을 때",
-    "mood": "차분하게",
-    "short": false
-   },
-   {
-    "id": "base.calm.friend_police.03",
-    "text": "친구가 보고 있어요. 가요!",
-    "when": "친구가 경찰을 불렀을 때",
-    "mood": "차분하게",
-    "short": false
    }
   ]
  },
  {
-  "no": "77",
-  "pack": "기본 세트",
-  "voice": "calm",
-  "voiceName": "친절",
-  "priority": 3,
-  "lines": [
-   {
-    "id": "base.calm.friend_mercy.01",
-    "text": "1분 동안 천천히 쉬어요.",
-    "when": "친구가 봐줬을 때",
-    "mood": "차분하게",
-    "short": false
-   },
-   {
-    "id": "base.calm.friend_mercy.02",
-    "text": "쉬는 시간을 받았어요. 숨을 고르세요.",
-    "when": "친구가 봐줬을 때",
-    "mood": "차분하게",
-    "short": false
-   },
-   {
-    "id": "base.calm.friend_mercy.03",
-    "text": "고마운 휴식이에요. 편하게 가요.",
-    "when": "친구가 봐줬을 때",
-    "mood": "차분하게",
-    "short": false
-   }
-  ]
- },
- {
-  "no": "78",
+  "no": "74",
   "pack": "기본 세트",
   "voice": "spicy",
   "voiceName": "욕 모드 (19+)",
@@ -6715,7 +6448,7 @@
   ]
  },
  {
-  "no": "79",
+  "no": "75",
   "pack": "기본 세트",
   "voice": "spicy",
   "voiceName": "욕 모드 (19+)",
@@ -6808,7 +6541,7 @@
   ]
  },
  {
-  "no": "80",
+  "no": "76",
   "pack": "기본 세트",
   "voice": "spicy",
   "voiceName": "욕 모드 (19+)",
@@ -6901,7 +6634,7 @@
   ]
  },
  {
-  "no": "81",
+  "no": "77",
   "pack": "기본 세트",
   "voice": "spicy",
   "voiceName": "욕 모드 (19+)",
@@ -6973,7 +6706,7 @@
   ]
  },
  {
-  "no": "82",
+  "no": "78",
   "pack": "기본 세트",
   "voice": "spicy",
   "voiceName": "욕 모드 (19+)",
@@ -7073,7 +6806,7 @@
   ]
  },
  {
-  "no": "83",
+  "no": "79",
   "pack": "기본 세트",
   "voice": "spicy",
   "voiceName": "욕 모드 (19+)",
@@ -7159,7 +6892,7 @@
   ]
  },
  {
-  "no": "84",
+  "no": "80",
   "pack": "기본 세트",
   "voice": "spicy",
   "voiceName": "욕 모드 (19+)",
@@ -7252,7 +6985,7 @@
   ]
  },
  {
-  "no": "85",
+  "no": "81",
   "pack": "기본 세트",
   "voice": "spicy",
   "voiceName": "욕 모드 (19+)",
@@ -7324,7 +7057,7 @@
   ]
  },
  {
-  "no": "86",
+  "no": "82",
   "pack": "기본 세트",
   "voice": "spicy",
   "voiceName": "욕 모드 (19+)",
@@ -7389,7 +7122,7 @@
   ]
  },
  {
-  "no": "87",
+  "no": "83",
   "pack": "기본 세트",
   "voice": "spicy",
   "voiceName": "욕 모드 (19+)",
@@ -7447,7 +7180,7 @@
   ]
  },
  {
-  "no": "88",
+  "no": "84",
   "pack": "기본 세트",
   "voice": "spicy",
   "voiceName": "욕 모드 (19+)",
@@ -7540,7 +7273,7 @@
   ]
  },
  {
-  "no": "89",
+  "no": "85",
   "pack": "기본 세트",
   "voice": "spicy",
   "voiceName": "욕 모드 (19+)",
@@ -7591,7 +7324,7 @@
   ]
  },
  {
-  "no": "90",
+  "no": "86",
   "pack": "기본 세트",
   "voice": "spicy",
   "voiceName": "욕 모드 (19+)",
@@ -7684,7 +7417,7 @@
   ]
  },
  {
-  "no": "91",
+  "no": "87",
   "pack": "기본 세트",
   "voice": "spicy",
   "voiceName": "욕 모드 (19+)",
@@ -8065,181 +7798,525 @@
   ]
  },
  {
-  "no": "wheel-01",
+  "no": "pace-01",
   "pack": "페이스 바꾸기",
   "voice": "roast",
   "voiceName": "기본(놀림)",
   "priority": 3,
   "lines": [
    {
-    "id": "wheel.roast.friend_faster.01",
-    "text": "조금 더 빨리 가래!",
-    "when": "친구가 목표를 10초 빠르게 했을 때",
+    "id": "pace.roast.friend_p3.01",
+    "text": "인간 포기! 원망은 저쪽에, 일단 뛰어!",
+    "when": "링크로 3분 페이스(인간 포기)를 눌렀을 때",
     "mood": "신나게",
     "short": false
    },
    {
-    "id": "wheel.roast.friend_faster.02",
-    "text": "너 너무 편해 보인대!",
-    "when": "친구가 목표를 10초 빠르게 했을 때",
+    "id": "pace.roast.friend_p3.02",
+    "text": "누워서 눌렀대! 너는 날아!",
+    "when": "링크로 3분 페이스(인간 포기)를 눌렀을 때",
     "mood": "신나게",
     "short": false
    },
    {
-    "id": "wheel.roast.friend_faster.03",
-    "text": "엑셀 밟았다, 조금만 올리자!",
-    "when": "친구가 목표를 10초 빠르게 했을 때",
+    "id": "pace.roast.friend_p3.03",
+    "text": "링크 뿌린 사람 누구야? 너야! 뛰어!",
+    "when": "링크로 3분 페이스(인간 포기)를 눌렀을 때",
     "mood": "신나게",
     "short": false
    },
    {
-    "id": "wheel.roast.friend_faster.04",
-    "text": "누워서 눌렀대. 그래도 가자!",
-    "when": "친구가 목표를 10초 빠르게 했을 때",
+    "id": "pace.roast.friend_p3.04",
+    "text": "사람이길 잠깐 포기하자! 가!",
+    "when": "링크로 3분 페이스(인간 포기)를 눌렀을 때",
     "mood": "신나게",
     "short": false
    },
    {
-    "id": "wheel.roast.friend_faster.05",
-    "text": "링크 뿌린 죄다, 올려!",
-    "when": "친구가 목표를 10초 빠르게 했을 때",
+    "id": "pace.roast.friend_p3.05",
+    "text": "누르면서 웃었대! 전력질주!",
+    "when": "링크로 3분 페이스(인간 포기)를 눌렀을 때",
     "mood": "신나게",
     "short": false
    },
    {
-    "id": "wheel.roast.friend_slower.01",
-    "text": "좀 늦춰 준대. 착하다.",
-    "when": "친구가 목표를 10초 느리게 했을 때",
+    "id": "pace.roast.friend_p4.01",
+    "text": "눈 돌아갈 시간이다! 가자!",
+    "when": "링크로 4분 페이스(눈 돌아감)를 눌렀을 때",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "pace.roast.friend_p4.02",
+    "text": "너 너무 편해 보인대! 밟아!",
+    "when": "링크로 4분 페이스(눈 돌아감)를 눌렀을 때",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "pace.roast.friend_p4.03",
+    "text": "표정 관리 끝! 다리만 믿어!",
+    "when": "링크로 4분 페이스(눈 돌아감)를 눌렀을 때",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "pace.roast.friend_p4.04",
+    "text": "복수는 나중에! 지금은 뛰어!",
+    "when": "링크로 4분 페이스(눈 돌아감)를 눌렀을 때",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "pace.roast.friend_p4.05",
+    "text": "지금 말 걸지 마! 바빠!",
+    "when": "링크로 4분 페이스(눈 돌아감)를 눌렀을 때",
+    "mood": "신나게",
+    "short": false
+   }
+  ]
+ },
+ {
+  "no": "pace-02",
+  "pack": "페이스 바꾸기",
+  "voice": "roast",
+  "voiceName": "기본(놀림)",
+  "priority": 3,
+  "lines": [
+   {
+    "id": "pace.roast.friend_p5.01",
+    "text": "진심 모드! 멋있는 척 시작!",
+    "when": "링크로 5분 페이스(진심 모드)를 눌렀을 때",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "pace.roast.friend_p5.02",
+    "text": "지금부터 진심이래. 누구 맘대로!",
+    "when": "링크로 5분 페이스(진심 모드)를 눌렀을 때",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "pace.roast.friend_p5.03",
+    "text": "누가 찍고 있다고 생각하고 가자!",
+    "when": "링크로 5분 페이스(진심 모드)를 눌렀을 때",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "pace.roast.friend_p5.04",
+    "text": "대충 뛰는 거 들켰다! 올려!",
+    "when": "링크로 5분 페이스(진심 모드)를 눌렀을 때",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "pace.roast.friend_p5.05",
+    "text": "딱 잠깐만 선수인 척하자!",
+    "when": "링크로 5분 페이스(진심 모드)를 눌렀을 때",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "pace.roast.friend_p6.01",
+    "text": "정신 차리래. 네, 차렸습니다.",
+    "when": "링크로 6분 페이스(정신 차림)를 눌렀을 때",
     "mood": "느긋하게",
     "short": false
    },
    {
-    "id": "wheel.roast.friend_slower.02",
-    "text": "브레이크 밟아 줬어. 살살 가.",
-    "when": "친구가 목표를 10초 느리게 했을 때",
+    "id": "pace.roast.friend_p6.02",
+    "text": "안 힘든 척, 시작!",
+    "when": "링크로 6분 페이스(정신 차림)를 눌렀을 때",
     "mood": "느긋하게",
     "short": false
    },
    {
-    "id": "wheel.roast.friend_slower.03",
-    "text": "걱정됐나 봐. 숨 돌려.",
-    "when": "친구가 목표를 10초 느리게 했을 때",
+    "id": "pace.roast.friend_p6.03",
+    "text": "허리 펴고, 표정 풀고, 가자.",
+    "when": "링크로 6분 페이스(정신 차림)를 눌렀을 때",
     "mood": "느긋하게",
     "short": false
    },
    {
-    "id": "wheel.roast.friend_slower.04",
-    "text": "사람 잘 만났다. 천천히.",
-    "when": "친구가 목표를 10초 느리게 했을 때",
+    "id": "pace.roast.friend_p6.04",
+    "text": "정신은 차렸는데 다리가 아직이네.",
+    "when": "링크로 6분 페이스(정신 차림)를 눌렀을 때",
     "mood": "느긋하게",
     "short": false
    },
    {
-    "id": "wheel.roast.friend_slower.05",
-    "text": "봐주는 거래. 힘 풀어.",
-    "when": "친구가 목표를 10초 느리게 했을 때",
+    "id": "pace.roast.friend_p6.05",
+    "text": "숨소리만 안 들키면 돼.",
+    "when": "링크로 6분 페이스(정신 차림)를 눌렀을 때",
     "mood": "느긋하게",
     "short": false
    }
   ]
  },
  {
-  "no": "wheel-02",
+  "no": "pace-03",
+  "pack": "페이스 바꾸기",
+  "voice": "roast",
+  "voiceName": "기본(놀림)",
+  "priority": 3,
+  "lines": [
+   {
+    "id": "pace.roast.friend_p7.01",
+    "text": "아직 멀쩡하지? 멀쩡한 척이라도 해.",
+    "when": "링크로 7분 페이스(아직 멀쩡)를 눌렀을 때",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "pace.roast.friend_p7.02",
+    "text": "이 정도면 노래도 부르겠다.",
+    "when": "링크로 7분 페이스(아직 멀쩡)를 눌렀을 때",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "pace.roast.friend_p7.03",
+    "text": "애매하게 착한 사람이네. 편하게 가.",
+    "when": "링크로 7분 페이스(아직 멀쩡)를 눌렀을 때",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "pace.roast.friend_p7.04",
+    "text": "콧노래 나오는 속도로 가자.",
+    "when": "링크로 7분 페이스(아직 멀쩡)를 눌렀을 때",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "pace.roast.friend_p7.05",
+    "text": "멀쩡할 때 실컷 멀쩡해 두자.",
+    "when": "링크로 7분 페이스(아직 멀쩡)를 눌렀을 때",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "pace.roast.friend_p12.01",
+    "text": "영혼 가출. 몸만 천천히 따라가.",
+    "when": "링크로 12분 페이스(영혼 가출)를 눌렀을 때",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "pace.roast.friend_p12.02",
+    "text": "비둘기한테 길 비켜 주자.",
+    "when": "링크로 12분 페이스(영혼 가출)를 눌렀을 때",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "pace.roast.friend_p12.03",
+    "text": "이런 사람 놓치지 마. 숨 돌려.",
+    "when": "링크로 12분 페이스(영혼 가출)를 눌렀을 때",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "pace.roast.friend_p12.04",
+    "text": "영혼 찾으러 가자. 걸어도 돼.",
+    "when": "링크로 12분 페이스(영혼 가출)를 눌렀을 때",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "pace.roast.friend_p12.05",
+    "text": "봐줬다. 나중에 커피 한 잔 사.",
+    "when": "링크로 12분 페이스(영혼 가출)를 눌렀을 때",
+    "mood": "느긋하게",
+    "short": false
+   }
+  ]
+ },
+ {
+  "no": "pace-04",
   "pack": "페이스 바꾸기",
   "voice": "calm",
   "voiceName": "친절",
   "priority": 3,
   "lines": [
    {
-    "id": "wheel.calm.friend_faster.01",
-    "text": "조금 빠르게 달려 봐요.",
-    "when": "친구가 목표를 10초 빠르게 했을 때",
+    "id": "pace.calm.friend_p3.01",
+    "text": "잠깐 전력으로 달려요!",
+    "when": "링크로 3분 페이스(인간 포기)를 눌렀을 때",
     "mood": "차분하게",
     "short": false
    },
    {
-    "id": "wheel.calm.friend_faster.02",
-    "text": "응원을 받았어요. 조금 올려요.",
-    "when": "친구가 목표를 10초 빠르게 했을 때",
+    "id": "pace.calm.friend_p3.02",
+    "text": "짧고 빠르게 가 볼까요!",
+    "when": "링크로 3분 페이스(인간 포기)를 눌렀을 때",
     "mood": "차분하게",
     "short": false
    },
    {
-    "id": "wheel.calm.friend_faster.03",
-    "text": "속도를 살짝 높여 볼까요.",
-    "when": "친구가 목표를 10초 빠르게 했을 때",
+    "id": "pace.calm.friend_p3.03",
+    "text": "무리는 말고 갈 수 있는 만큼만요!",
+    "when": "링크로 3분 페이스(인간 포기)를 눌렀을 때",
     "mood": "차분하게",
     "short": false
    },
    {
-    "id": "wheel.calm.friend_slower.01",
-    "text": "조금 여유 있게 달려요.",
-    "when": "친구가 목표를 10초 느리게 했을 때",
+    "id": "pace.calm.friend_p4.01",
+    "text": "페이스를 확 올려요!",
+    "when": "링크로 4분 페이스(눈 돌아감)를 눌렀을 때",
     "mood": "차분하게",
     "short": false
    },
    {
-    "id": "wheel.calm.friend_slower.02",
-    "text": "편하게 가라는 응원이에요.",
-    "when": "친구가 목표를 10초 느리게 했을 때",
+    "id": "pace.calm.friend_p4.02",
+    "text": "잠시 빠르게 달려 봐요!",
+    "when": "링크로 4분 페이스(눈 돌아감)를 눌렀을 때",
     "mood": "차분하게",
     "short": false
    },
    {
-    "id": "wheel.calm.friend_slower.03",
-    "text": "속도를 살짝 낮춰도 좋아요.",
-    "when": "친구가 목표를 10초 느리게 했을 때",
+    "id": "pace.calm.friend_p4.03",
+    "text": "짧아요. 힘내요!",
+    "when": "링크로 4분 페이스(눈 돌아감)를 눌렀을 때",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "pace.calm.friend_p5.01",
+    "text": "조금 진지하게 달려 봐요.",
+    "when": "링크로 5분 페이스(진심 모드)를 눌렀을 때",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "pace.calm.friend_p5.02",
+    "text": "속도를 올려 볼까요.",
+    "when": "링크로 5분 페이스(진심 모드)를 눌렀을 때",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "pace.calm.friend_p5.03",
+    "text": "자세를 세우고 가 봐요.",
+    "when": "링크로 5분 페이스(진심 모드)를 눌렀을 때",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "pace.calm.friend_p6.01",
+    "text": "호흡을 고르게 하고 달려요.",
+    "when": "링크로 6분 페이스(정신 차림)를 눌렀을 때",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "pace.calm.friend_p6.02",
+    "text": "리듬을 맞춰 가요.",
+    "when": "링크로 6분 페이스(정신 차림)를 눌렀을 때",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "pace.calm.friend_p6.03",
+    "text": "어깨 힘을 빼고 가 봐요.",
+    "when": "링크로 6분 페이스(정신 차림)를 눌렀을 때",
     "mood": "차분하게",
     "short": false
    }
   ]
  },
  {
-  "no": "wheel-03",
+  "no": "pace-05",
+  "pack": "페이스 바꾸기",
+  "voice": "calm",
+  "voiceName": "친절",
+  "priority": 3,
+  "lines": [
+   {
+    "id": "pace.calm.friend_p7.01",
+    "text": "편하게 달려요.",
+    "when": "링크로 7분 페이스(아직 멀쩡)를 눌렀을 때",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "pace.calm.friend_p7.02",
+    "text": "말할 수 있는 속도로 가요.",
+    "when": "링크로 7분 페이스(아직 멀쩡)를 눌렀을 때",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "pace.calm.friend_p7.03",
+    "text": "여유 있게 가 봐요.",
+    "when": "링크로 7분 페이스(아직 멀쩡)를 눌렀을 때",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "pace.calm.friend_p12.01",
+    "text": "천천히 쉬어 가요. 걸어도 좋아요.",
+    "when": "링크로 12분 페이스(영혼 가출)를 눌렀을 때",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "pace.calm.friend_p12.02",
+    "text": "숨을 고르는 시간이에요.",
+    "when": "링크로 12분 페이스(영혼 가출)를 눌렀을 때",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "pace.calm.friend_p12.03",
+    "text": "고마운 휴식이에요. 편하게 가요.",
+    "when": "링크로 12분 페이스(영혼 가출)를 눌렀을 때",
+    "mood": "차분하게",
+    "short": false
+   }
+  ]
+ },
+ {
+  "no": "pace-06",
   "pack": "페이스 바꾸기",
   "voice": "spicy",
   "voiceName": "욕 모드 (19+)",
   "priority": 3,
   "lines": [
    {
-    "id": "wheel.spicy.friend_faster.01",
-    "text": "더 빨리 가래, 시발!",
-    "when": "친구가 목표를 10초 빠르게 했을 때",
+    "id": "pace.spicy.friend_p3.01",
+    "text": "시발 인간 포기! 뛰어!",
+    "when": "링크로 3분 페이스(인간 포기)를 눌렀을 때",
     "mood": "신나게",
     "short": false
    },
    {
-    "id": "wheel.spicy.friend_faster.02",
-    "text": "존나 편해 보인대. 밟아!",
-    "when": "친구가 목표를 10초 빠르게 했을 때",
+    "id": "pace.spicy.friend_p3.02",
+    "text": "존나 누워서 눌렀대! 날아!",
+    "when": "링크로 3분 페이스(인간 포기)를 눌렀을 때",
     "mood": "신나게",
     "short": false
    },
    {
-    "id": "wheel.spicy.friend_faster.03",
-    "text": "아 씨, 엑셀 밟았다. 가자!",
-    "when": "친구가 목표를 10초 빠르게 했을 때",
+    "id": "pace.spicy.friend_p3.03",
+    "text": "아 씨, 링크 왜 뿌렸어! 달려!",
+    "when": "링크로 3분 페이스(인간 포기)를 눌렀을 때",
     "mood": "신나게",
     "short": false
    },
    {
-    "id": "wheel.spicy.friend_slower.01",
-    "text": "좀 봐준대. 존나 착하네.",
-    "when": "친구가 목표를 10초 느리게 했을 때",
+    "id": "pace.spicy.friend_p4.01",
+    "text": "눈 돌아간다 시발! 가자!",
+    "when": "링크로 4분 페이스(눈 돌아감)를 눌렀을 때",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "pace.spicy.friend_p4.02",
+    "text": "존나 편해 보인대! 밟아!",
+    "when": "링크로 4분 페이스(눈 돌아감)를 눌렀을 때",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "pace.spicy.friend_p4.03",
+    "text": "아 씨, 표정 버려! 뛰어!",
+    "when": "링크로 4분 페이스(눈 돌아감)를 눌렀을 때",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "pace.spicy.friend_p5.01",
+    "text": "시발 진심이다! 올려!",
+    "when": "링크로 5분 페이스(진심 모드)를 눌렀을 때",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "pace.spicy.friend_p5.02",
+    "text": "존나 멋있는 척해! 가자!",
+    "when": "링크로 5분 페이스(진심 모드)를 눌렀을 때",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "pace.spicy.friend_p5.03",
+    "text": "아 씨, 대충 뛰는 거 들켰다!",
+    "when": "링크로 5분 페이스(진심 모드)를 눌렀을 때",
+    "mood": "신나게",
+    "short": false
+   },
+   {
+    "id": "pace.spicy.friend_p6.01",
+    "text": "시발 정신 차렸다. 가자.",
+    "when": "링크로 6분 페이스(정신 차림)를 눌렀을 때",
     "mood": "느긋하게",
     "short": false
    },
    {
-    "id": "wheel.spicy.friend_slower.02",
-    "text": "아 씨, 감동이다. 살살 가.",
-    "when": "친구가 목표를 10초 느리게 했을 때",
+    "id": "pace.spicy.friend_p6.02",
+    "text": "존나 안 힘든 척해.",
+    "when": "링크로 6분 페이스(정신 차림)를 눌렀을 때",
     "mood": "느긋하게",
     "short": false
    },
    {
-    "id": "wheel.spicy.friend_slower.03",
-    "text": "시발 살았다. 천천히 가자.",
-    "when": "친구가 목표를 10초 느리게 했을 때",
+    "id": "pace.spicy.friend_p6.03",
+    "text": "아 씨, 숨소리 다 들린다.",
+    "when": "링크로 6분 페이스(정신 차림)를 눌렀을 때",
+    "mood": "느긋하게",
+    "short": false
+   }
+  ]
+ },
+ {
+  "no": "pace-07",
+  "pack": "페이스 바꾸기",
+  "voice": "spicy",
+  "voiceName": "욕 모드 (19+)",
+  "priority": 3,
+  "lines": [
+   {
+    "id": "pace.spicy.friend_p7.01",
+    "text": "아직 존나 멀쩡하네. 좋아.",
+    "when": "링크로 7분 페이스(아직 멀쩡)를 눌렀을 때",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "pace.spicy.friend_p7.02",
+    "text": "시발 노래라도 불러.",
+    "when": "링크로 7분 페이스(아직 멀쩡)를 눌렀을 때",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "pace.spicy.friend_p7.03",
+    "text": "아 씨, 애매하게 착하네.",
+    "when": "링크로 7분 페이스(아직 멀쩡)를 눌렀을 때",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "pace.spicy.friend_p12.01",
+    "text": "시발 살았다. 걸어.",
+    "when": "링크로 12분 페이스(영혼 가출)를 눌렀을 때",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "pace.spicy.friend_p12.02",
+    "text": "존나 착하네. 숨 돌려.",
+    "when": "링크로 12분 페이스(영혼 가출)를 눌렀을 때",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "pace.spicy.friend_p12.03",
+    "text": "아 씨, 영혼 나갔다. 천천히.",
+    "when": "링크로 12분 페이스(영혼 가출)를 눌렀을 때",
     "mood": "느긋하게",
     "short": false
    }

@@ -70,7 +70,7 @@ describe('꺼진 러닝 되살리기', () => {
       live.push(s); log.push(['s', s.t, s.d]);
       log.push(['p', 37.5 + s.d * M, 127, s.t, 8, 10, i % 2 ? 'baro' : 'gps']);
       if (i === 200) { live.breakTrack(); log.push(['b']); }
-      if (i === 400 && live.friend('boar', '민수').ok) log.push(['f', 'boar', '민수']);
+      if (i === 400 && live.friend('p5', '민수').ok) log.push(['f', 'p5', '민수']);
     });
     const back = new LiveCoach(JSON.parse(JSON.stringify(plan)), opts);
     const r = replay(back, JSON.parse(JSON.stringify(log)));

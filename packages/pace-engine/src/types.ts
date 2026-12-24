@@ -132,8 +132,10 @@ export interface PlanSegment {
   gear?: Gear;
   /** 계획한 구간 시간(초). 미친 페이스 모드는 시간 기준으로 만든다 */
   durationS?: number;
-  /** 친구가 빠르게/느리게로 바꾼 만큼(초/km, 빠르게면 음수). pace에 이미 더해져 있다 */
-  nudgeS?: number;
+  /** 링크로 들어온 사람이 고른 페이스. 거리가 아니라 시간(durationS)이 다 되면 끝난다 */
+  move?: FriendMove;
+  /** 내 실력으로는 못 내는 페이스. 느려도 안 잡고 채점도 안 한다 */
+  beyond?: boolean;
 }
 
 export type ReasonCode =
@@ -292,13 +294,12 @@ export interface RunReport {
   highlights: string[];
 }
 
-/** 친구 조종 모드에서 친구가 누를 수 있는 버튼. boar = 멧돼지 풀기(전력질주), police = 경찰 부르기(빠르게), mercy = 봐주기(1분 휴식), faster/slower = 지금 기어의 목표를 10초쯤 옮기기 */
-export type FriendMove = 'boar' | 'police' | 'mercy' | 'faster' | 'slower';
+/** 링크로 들어온 사람이 고르는 페이스. p3 = 1km를 3분에. 이름과 설명은 friend-pace.ts */
+export type FriendMove = 'p3' | 'p4' | 'p5' | 'p6' | 'p7' | 'p12';
 
 export type FriendRefusal =
   | 'not_chaos' | 'warmup' | 'cooldown' | 'finished' | 'hard_now' | 'recovering'
-  | 'hr_high' | 'hard_cap' | 'limit' | 'too_soon' | 'paused'
-  | 'rest_gear' | 'nudge_max' | 'gear_soon';
+  | 'hr_high' | 'hard_cap' | 'limit' | 'too_soon' | 'paused';
 
 export interface FriendResult {
   ok: boolean;
@@ -311,13 +312,10 @@ export interface FriendResult {
 
 /** 친구 화면 버튼을 켜고 끄는 데 쓰는 지금 상태 */
 export interface FriendStatus {
-  /** 공격(boar, police)을 지금 누를 수 있는지. 못 누르면 이유 */
-  attack: FriendRefusal | null;
-  mercy: FriendRefusal | null;
+  /** 버튼마다 지금 못 누르는 이유. null이면 누를 수 있음 */
+  no: Record<FriendMove, FriendRefusal | null>;
+  /** 빠른 페이스를 더 누를 수 있는 횟수 */
   attacksLeft: number;
-  mercyLeft: number;
-  faster: FriendRefusal | null;
-  slower: FriendRefusal | null;
   /** 방금 누가 바꿔서 아무도 못 바꾸는 남은 초. 바로 바꿀 수 있으면 0 */
   gapS: number;
   /** too_soon, recovering이면 다시 누를 수 있기까지 남은 초 */

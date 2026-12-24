@@ -1,3 +1,4 @@
+import { PACES } from './paces';
 import { STORE } from './store';
 
 /**
@@ -29,24 +30,23 @@ export function livePage(code: string, name: string | null): string {
   .card { background:var(--card); border-radius:20px; padding:16px; }
   .row { display:flex; gap:10px; align-items:flex-end; }
   .stat { flex:1; }
-  .stat b { display:block; font-size:22px; font-variant-numeric:tabular-nums; }
+  .stat b { display:block; font-size:clamp(17px, 5vw, 22px); font-variant-numeric:tabular-nums; }
   .stat.now { flex:1.7; }
-  .stat.now b { font-size:44px; line-height:1.1; letter-spacing:-0.03em; }
+  .stat.now b { font-size:clamp(34px, 10.5vw, 44px); line-height:1.1; letter-spacing:-0.03em; }
   .gear { font-size:17px; font-weight:700; margin-bottom:10px; }
   #status { font-weight:700; font-size:17px; min-height:24px; font-variant-numeric:tabular-nums; }
   .bar { height:6px; border-radius:6px; background:var(--line); overflow:hidden; margin-top:8px; }
   .bar i { display:block; height:100%; background:var(--acc); transform-origin:left; transform:scaleX(0); }
   .grid { display:grid; gap:10px; grid-template-columns:1fr 1fr; }
-  .grid.three { grid-template-columns:1fr 1fr 1fr; }
   button { font:inherit; border:0; border-radius:20px; padding:14px 8px; color:var(--ink); background:var(--card); text-align:center; cursor:pointer; -webkit-tap-highlight-color:transparent; touch-action:manipulation; }
   button > * { display:block; }
+  .grid button { display:flex; flex-direction:column; align-items:center; }
   button:active { background:var(--acc); }
-  button .e { font-size:28px; }
-  button b { font-size:16px; }
-  button small { color:var(--mut); font-size:13px; }
-  .grid.two button { min-height:124px; }
-  .grid.two .e { font-size:40px; }
-  .grid.two b { font-size:22px; }
+  button .e { font-size:34px; line-height:1.2; }
+  button b { font-size:20px; }
+  button i { color:var(--acc); font-size:14px; font-style:normal; font-weight:700; margin:2px 0 4px; }
+  button small { color:var(--mut); font-size:13px; line-height:1.35; text-wrap:balance; }
+  button:active i, button:active small { color:var(--bg); }
   button:disabled { opacity:.38; cursor:not-allowed; background:var(--card); }
   button:focus-visible, input:focus-visible, a:focus-visible { outline:3px solid var(--ink); outline-offset:2px; }
   label { display:flex; align-items:center; gap:10px; color:var(--mut); font-size:14px; }
@@ -89,14 +89,9 @@ ${name === null ? `  <section id="off"><h1>없는 링크예요</h1><p class="mut
       </div>
     </div>
     <div><div id="status" aria-live="polite"></div><div class="bar" id="bar"><i id="fill"></i></div></div>
-    <div class="grid two">
-      <button data-move="slower"><span class="e">🐢</span><b>느리게</b><small>약 10초</small></button>
-      <button data-move="faster"><span class="e">⚡</span><b>빠르게</b><small>약 10초</small></button>
-    </div>
-    <div class="grid three">
-      <button data-move="boar"><span class="e">🐗</span><b>멧돼지</b><small>20초 전력질주</small></button>
-      <button data-move="police"><span class="e">🚓</span><b>경찰</b><small>40초 빠르게</small></button>
-      <button data-move="mercy"><span class="e">🩴</span><b>봐주기</b><small>1분 휴식</small></button>
+    <p class="mut">숫자가 작을수록 빨라요. 뭘 누르든 30초 뒤에 풀려요.</p>
+    <div class="grid">
+${PACES.map((p) => `      <button data-move="${p.move}" data-pace="${p.pace}"><span class="e">${p.emoji}</span><b>${p.name}</b><i>${p.pace / 60}분 페이스</i><small>${p.about}</small></button>`).join('\n')}
     </div>
     <p class="mut" id="why"></p>
     <label>내 이름<input id="name" maxlength="8" autocomplete="nickname" placeholder="안 쓰면 익명"></label>
@@ -109,7 +104,7 @@ ${name === null ? `  <section id="off"><h1>없는 링크예요</h1><p class="mut
 (function () {
   var CODE = '${code}', GAP = 60;
   var $ = function (id) { return document.getElementById(id); };
-  var DID = { faster: '⚡ 빠르게', slower: '🐢 느리게', boar: '🐗 멧돼지', police: '🚓 경찰', mercy: '🩴 봐주기' };
+  var DID = ${JSON.stringify(Object.fromEntries(PACES.map((p) => [p.move, `${p.emoji} ${p.name}`])))};
   var buttons = Array.prototype.slice.call(document.querySelectorAll('button[data-move]'));
   var ws = null, live = null, freeAt = 0, retry = 0, timer = null, note = '', noteUntil = 0, idle = '';
 
@@ -147,7 +142,7 @@ ${name === null ? `  <section id="off"><h1>없는 링크예요</h1><p class="mut
     $('pace').textContent = pace(s.currentPace, k);
     $('target').textContent = pace(s.targetPace, k);
     $('dist').textContent = (s.distanceM / 1000 / k).toFixed(2) + (mi ? 'mi' : 'km');
-    ['slower', 'faster'].forEach(function (m) { document.querySelector('[data-move="' + m + '"] small').textContent = mi ? '약 16초' : '약 10초'; });
+    buttons.forEach(function (b) { var p = +b.getAttribute('data-pace'); b.querySelector('i').textContent = mi ? '마일당 ' + pace(p, k) : p / 60 + '분 페이스'; });
     var all = live.blocked ? '러너가 막았어요. 이번 러닝은 구경만 해요.'
       : !live.online ? '러너 폰 연결이 잠깐 끊겼어요.' : s.status !== 'running' ? '러너가 잠깐 멈췄어요.' : '';
     var reasons = [], open = 0;
