@@ -64,6 +64,8 @@ export interface Settings {
   friendId?: FriendId;
   /** 룰렛을 시작하면 링크를 저절로 열지. 끄면 러닝 화면에서 직접 연다 */
   friendLive: boolean;
+  /** 링크를 열면 뛰는 동네도 보인다는 안내를 확인했는지 */
+  areaNoticed?: boolean;
 }
 
 export const DEFAULT_SETTINGS: Settings = {

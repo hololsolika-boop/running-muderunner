@@ -8,6 +8,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { PaceScoreCard } from '@/components/pace-score';
 import { RouteMap } from '@/components/route-map';
 import { Button, Card, Muted, Num, T } from '@/components/ui';
+import { noticeArea } from '@/lib/area-notice';
 import { liveUrl, register } from '@/lib/friend';
 import { clearSession, getSession, type RunSession } from '@/lib/session';
 import { getApp, refreshRecords, refreshUnfinished, updateSettings, useApp } from '@/lib/store';
@@ -171,6 +172,7 @@ function Live({ session }: { session: RunSession }) {
     if (opening) return;
     setOpening(true);
     try {
+      await noticeArea();
       if (!id) {
         const nickname = settings.nickname.trim().slice(0, 8) || '러너';
         id = await register(nickname);
