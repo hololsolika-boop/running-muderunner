@@ -90,6 +90,9 @@ test('링크 페이지: 이름과 코드가 보이고, 이름으로 태그를 �
   assert.equal(res.status, 200);
   assert.match(html, new RegExp(`mirun://add/${a.code}`));
   assert.doesNotMatch(html, /b"&의/);
+  assert.ok(html.includes('href="/get"'));
+  const get = await fetch(`http://${BASE}/get`, { redirect: 'manual', headers: { 'user-agent': 'iPhone' } });
+  assert.ok([200, 302].includes(get.status));
   assert.equal((await fetch(`http://${BASE}/live/${rand(8)}`)).status, 404);
 });
 
