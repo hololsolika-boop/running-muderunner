@@ -10,7 +10,7 @@ import { friendEnabled, RunRoom, type CrewInfo, type FriendId, type RunnerState 
 
 import { distanceM, onFixes, requestPermissions, startTracking, stopTracking, type Fix, type TrackingMode } from './location';
 import { saveRun, type SavedRun, type Settings, type SpokenLine, type TrackPoint } from './storage';
-import { TtsSpeaker, type Speaker, configureAudio } from './voice';
+import { TtsSpeaker, configureAudio } from './voice';
 
 
 /**
@@ -22,6 +22,8 @@ import { TtsSpeaker, type Speaker, configureAudio } from './voice';
 export type RunStatus = 'ready' | 'running' | 'paused' | 'finished';
 
 export interface RunSnapshot {
+  /** 코치 소리를 껐는지 */
+  muted: boolean;
   status: RunStatus;
   elapsedS: number;
   distanceM: number;
@@ -54,7 +56,8 @@ export class RunSession {
   readonly startedAt = Date.now();
   readonly id = `${this.startedAt.toString(36)}${Math.random().toString(36).slice(2, 6)}`;
   private engine: PaceEngine;
-  private speaker: Speaker | null = null;
+  private speaker: TtsSpeaker | null = null;
+  private muted = false;
   private status: RunStatus = 'ready';
   private activeMs = 0;
   private resumedAt = 0;
@@ -83,6 +86,7 @@ export class RunSession {
 
   constructor(plan: Plan, private settings: Settings, history: RunRecord[]) {
     this.plan = plan;
+    this.muted = !!settings.muted;
     this.engine = createPaceEngine(settings.profile, history);
     this.coach = this.engine.coach(plan, {
       voice: settings.voice === 'spicy' && !settings.adultConfirmed ? 'roast' : settings.voice,
@@ -114,7 +118,7 @@ export class RunSession {
       this.beats = new BeatPlayer();
       this.beats.init();
     }
-    const tts = new TtsSpeaker({ earcons: this.settings.earcons, voiceId: this.settings.voiceId, onTalk: (on) => this.beats?.duck(on) });
+    const tts = new TtsSpeaker({ earcons: this.settings.earcons, voiceId: this.settings.voiceId, muted: this.muted, onTalk: (on) => this.beats?.duck(on) });
     this.speaker = tts;
     await tts.init();
     // 기압계 권한 창이나 응답을 기다리느라 러닝 시작이 늦어지지 않게 따로 켠다
@@ -149,6 +153,12 @@ export class RunSession {
     this.altitude.breakTrack();
     this.coach.breakTrack();
     this.beats?.resume();
+    this.changed();
+  }
+
+  setMuted(muted: boolean): void {
+    this.muted = muted;
+    this.speaker?.setMuted(muted);
     this.changed();
   }
 
@@ -339,6 +349,7 @@ export class RunSession {
       planDone: this.planDone,
       error: this.error,
       beat: this.beats?.choice ?? null,
+      muted: this.muted,
       crew: this.room?.info ?? null,
       friendAvailable: this.friendAvailable(),
       lastFriend: this.lastFriend,
