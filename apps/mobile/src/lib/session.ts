@@ -1,7 +1,7 @@
 import * as Haptics from 'expo-haptics';
 import { AppState } from 'react-native';
 import {
-  AltitudeTrack, beatFor, climb, createPaceEngine, FRIEND_PACES, hillPace, QuickPace, replay, roast, segmentTitle, StopDetector,
+  AltitudeTrack, beatFor, climb, createPaceEngine, DISTANCE_RULES, DistanceMeter, FRIEND_PACES, hillPace, QuickPace, replay, roast, segmentTitle, StopDetector,
   type BeatChoice, type Cue, type Effort, type FriendMove, type FriendRefusal, type LiveCoach, type LiveState, type PaceEngine, type Plan, type RunRecord, type RunReport,
 } from '@mirun/pace-engine';
 
@@ -18,7 +18,7 @@ import { TtsSpeaker, configureAudio } from './voice';
 /**
  * 러닝 한 번. 화면과 상관없이 살아 있어야 해서(화면 꺼짐·백그라운드) 모듈 싱글턴으로 둔다.
  *
- * GPS 점 → 거리 누적(튐·제자리 흔들림 거르기) → coach.push({t, d}) → 음성/진동.
+ * GPS 점 → 거리 누적(DistanceMeter) → coach.push({t, d}) → 음성/진동.
  * 시작을 누르면 GPS를 잡을 때까지 기다렸다가(locating) 3, 2, 1(countdown) 뒤에 시계가 간다.
  * 일어난 일은 RunLog에 계속 저장해서, 앱이 꺼져도 RunSession.restore로 이어 갈 수 있다.
  * t는 일시정지를 뺀 경과 초. 백그라운드에서는 타이머가 안 돌기 때문에 GPS 점의 시각으로 t를 계산한다.
@@ -62,7 +62,6 @@ export interface RunSnapshot {
 }
 
 const MAX_ACCURACY_M = 35;
-const MAX_SPEED = 11; // m/s
 const COUNTDOWN_S = 3;
 /** 출발하거나 다시 뛴 뒤 이만큼은 기기 속도로 바로 페이스를 보여 준다(초). 그 뒤엔 60m 평균이라 덜 흔들린다 */
 const QUICK_PACE_S = 30;
@@ -99,6 +98,8 @@ export class RunSession {
   private activeMs = 0;
   private resumedAt = 0;
   private dist = 0;
+  private meter = new DistanceMeter();
+  /** 지도 경로에 마지막으로 넣은 점 */
   private lastFix: Fix | null = null;
   private lastFixAt = 0;
   private here: RunSnapshot['here'] = null;
@@ -289,6 +290,7 @@ export class RunSession {
     this.status = 'paused';
     this.beats?.pause();
     this.lastFix = null;
+    this.meter.breakTrack();
     this.log?.flush();
   }
 
@@ -458,16 +460,8 @@ export class RunSession {
         continue;
       }
       const t = this.elapsedAt(f.ts);
-      const prev = this.lastFix;
-      if (prev) {
-        const dd = distanceM(prev, f);
-        const dt = (f.ts - prev.ts) / 1000;
-        if (dt <= 0) continue;
-        if (dd / dt > MAX_SPEED) continue; // GPS 튐
-        // 제자리 흔들림: 정확도에 비해 너무 조금 움직였으면 다음 점까지 모아서 본다
-        if (dd < Math.min(4, (f.acc ?? 10) * 0.25)) continue;
-        this.dist += dd;
-      }
+      this.dist += this.meter.push(f);
+      if (!this.drawable(f)) { this.push(t); continue; }
       this.lastFix = f;
       const at = this.altitude.at(f.alt, f.ts);
       const alt = at && { alt: Math.round(at.alt * 100) / 100, source: at.source };
@@ -481,6 +475,14 @@ export class RunSession {
       this.push(t, alt);
     }
     this.changed();
+  }
+
+  /** 지도에 그릴 점인지: 튄 점과 제자리 흔들림은 뺀다 (거리와는 상관없다) */
+  private drawable(f: Fix): boolean {
+    const prev = this.lastFix;
+    if (!prev) return true;
+    const dd = distanceM(prev, f), dt = (f.ts - prev.ts) / 1000;
+    return dt > 0 && dd / dt <= DISTANCE_RULES.maxSpeed && dd >= Math.min(4, (f.acc ?? 10) * 0.25);
   }
 
   private push(t: number, alt: ReturnType<AltitudeTrack['at']> = null) {
