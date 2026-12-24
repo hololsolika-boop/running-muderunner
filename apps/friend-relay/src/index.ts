@@ -513,6 +513,7 @@ function sanitizeState(s: RunnerState): RunnerState {
     no: Object.fromEntries(MOVES.map((m) => [m, no[m] === null ? null : str(no[m] ?? '지금은 못 눌러요.', 80)])) as RunnerState['no'],
     gapS: num(s.gapS),
     unit: s.unit === 'mi' ? 'mi' : 'km',
+    ...(s.area ? { area: str(s.area, 40) } : {}),
   };
 }
 

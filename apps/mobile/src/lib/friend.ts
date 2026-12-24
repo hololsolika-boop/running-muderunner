@@ -44,6 +44,8 @@ export interface RunnerState {
   gapS: number;
   /** 러너가 쓰는 거리 단위 (없으면 km) */
   unit?: 'km' | 'mi';
+  /** 내가 켰을 때만: 뛰고 있는 동네 이름 (예: 강남구 역삼동) */
+  area?: string;
 }
 
 type ToRunner =

@@ -35,7 +35,7 @@ export interface Suggestion {
   mutual: number;
 }
 
-/** 러너가 보내는 지금 상태 (친구 화면에 그대로 보여줌). 위치는 없다 */
+/** 러너가 보내는 지금 상태 (친구 화면에 그대로 보여줌). 좌표와 경로는 없다 */
 export interface RunnerState {
   status: 'running' | 'paused' | 'finished';
   gearName: string;
@@ -50,6 +50,8 @@ export interface RunnerState {
   gapS: number;
   /** 러너가 쓰는 거리 단위 (없으면 km) */
   unit?: 'km' | 'mi';
+  /** 러너가 켰을 때만: 뛰고 있는 동네 이름 (예: 강남구 역삼동) */
+  area?: string;
 }
 
 export type RunnerMsg =

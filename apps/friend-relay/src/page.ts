@@ -140,7 +140,7 @@ ${name === null ? `  <section id="off"><h1>없는 링크예요</h1><p class="mut
     if (!s) return off('👟', '지금은 안 뛰는 중이에요', '뛰기 시작하면 이 화면이 저절로 바뀌어요.');
     $('off').hidden = true; $('live').hidden = false;
     $('dot').className = live.online ? 'dot on' : 'dot';
-    $('online').textContent = !live.online ? '연결 끊김' : s.status === 'running' ? '지금 뛰는 중' : '잠깐 멈춤';
+    $('online').textContent = !live.online ? '연결 끊김' : (s.area ? s.area + '에서 ' : s.status === 'running' ? '지금 ' : '') + (s.status === 'running' ? '뛰는 중' : '잠깐 멈춤');
     $('watching').textContent = live.watching;
     $('gear').textContent = (s.emoji ? s.emoji + ' ' : '') + s.gearName;
     var mi = s.unit === 'mi', k = mi ? 1.609344 : 1;
