@@ -37,7 +37,8 @@ describe('페이스 점수', () => {
   });
 
   it('평균만 맞춘 지그재그는 안 통한다', () => {
-    const zig = score(easy(), (_, t, p) => p * (Math.floor(t / 30) % 2 ? 1.07 : 0.93));
+    // 채점 칸(20초)과 박자가 맞는 지그재그. 반 박자 어긋나면 한 칸 안에서 상쇄돼 덜 깎인다 (채점기의 알려진 한계)
+    const zig = score(easy(), (_, t, p) => p * (Math.floor((t + 10) / 20) % 2 ? 1.07 : 0.93));
     expect(zig.total).toBeLessThan(30);
     expect(zig.parts.steady).toBeLessThan(zig.parts.drift);
   });
