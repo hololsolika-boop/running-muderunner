@@ -45,6 +45,8 @@ export interface Settings {
   voiceId?: string;
   /** 벗어났을 때 다시 말하는 간격(초) */
   intervals: { mild: number; medium: number; severe: number };
+  /** 오르막·내리막을 목표 페이스에 반영할지 */
+  hills: boolean;
   onboarded: boolean;
   /** 로그인했을 때 러닝 기록(GPS 경로 포함)을 클라우드에 백업할지. 켤 때 따로 동의를 받는다 */
   cloudBackup: boolean;
@@ -60,6 +62,7 @@ export const DEFAULT_SETTINGS: Settings = {
   adultConfirmed: false,
   earcons: true,
   intervals: { mild: 9, medium: 7, severe: 5 },
+  hills: true,
   onboarded: false,
   cloudBackup: false,
   // 자기 음악 들으면서 뛰는 사람이 많아서 기본은 끔 (나 탭에서 켬)

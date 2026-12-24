@@ -51,6 +51,21 @@ const { record, report } = engine.complete(coach, { id, startedAt, effort: 3 });
 - 말투: `voice: 'calm' | 'roast' | 'spicy'`. spicy는 욕 모드(19+ 옵션, 상황 감탄사만, 사람 비하 욕 없음).
 - 간격은 `corrector: { intervals: { mild: 9, medium: 7, severe: 5 } }`로 바꿀 수 있고, 예전 방식은 `feedback: 'classic'`.
 
+## 오르막·내리막
+
+샘플에 고도를 같이 넣으면(`coach.push({ t, d, alt, altSource: 'baro' })`) 경사가 목표에 반영돼요. 없으면 평지로 봐요. 끄려면 `hills: false`.
+
+| 경사 | 평지 목표 6'00"일 때 맞다고 보는 범위 |
+|---|---|
+| 오르막 5% | 6'31" ~ 7'03" |
+| 오르막 10% | 7'32" ~ 9'03" |
+| 내리막 5% | 5'25" ~ 6'00" |
+
+- 여기에 구간 허용 오차가 더 붙어요. 내리막에서도 목표를 평지보다 빠르게 잡지 않아요.
+- 언덕 안내(`type: 'hill'`)는 1분에 한 번까지. 대사는 `lines/hill.ts`.
+- 구간 점수, 힘듦 추정, 다음 플랜용 기록도 경사를 뺀 값으로 봐요.
+- 일시정지 뒤에는 `coach.breakTrack()`을 불러 주세요.
+
 ## 미친 페이스 룰렛 (한 러닝 안에서 페이스가 계속 바뀜)
 
 ```ts
@@ -85,6 +100,7 @@ const coach = engine.coach(plan);   // 자동으로 놀리는 말투(roast) + 10
 | `lines/` | 코치 대사: 말투별 기본 세트, 시즌 팩, 숫자 안내, 안 겹치게 뽑기 |
 | `voice-script.ts` | 대사를 녹음용 장으로 묶기 |
 | `corrector.ts` | 적응형 교정 루프: 벗어난 정도별 5/7/9초 간격, 다가오는 중/넘어감/복귀 판단 |
+| `grade.ts` | 경사: 기압계·GPS 고도 잇기, 최근 거리로 경사 재기, 경사별 페이스 배수(오르막 Minetti 2002 보정, 내리막 Strava 심박 모델), 맞다고 볼 페이스 범위 |
 | `coach.ts` | 실시간 코치: 현재 페이스(30초 창), 구간 전환 안내, 너무 빠름/느림 경고(유예·지속·쿨다운으로 잔소리 방지), 심박 경고, 힘들어하면 목표 자동 완화, km 스플릿, GPS 튐 무시, 러닝 후 준수 점수·힘듦 추정·하이라이트 |
 
 ## 핵심 규칙
@@ -97,7 +113,7 @@ const coach = engine.coach(plan);   // 자동으로 놀리는 말투(roast) + 10
 
 ```bash
 npm install
-npm test         # vitest, 80개 시나리오
+npm test         # vitest
 npm run build    # dist/ 에 JS + 타입 선언
 ```
 

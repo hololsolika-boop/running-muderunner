@@ -1,3 +1,4 @@
+import type { AltSource, PaceBand } from './grade';
 import type { VoiceClip } from './lines/types';
 
 /** 모든 페이스는 초/km, 거리는 미터, 시간은 초, 시각은 epoch ms. */
@@ -45,7 +46,10 @@ export interface SegmentResult {
   kind: SegmentKind;
   distanceM: number;
   durationS: number;
+  /** 목표 페이스. 언덕이 있었으면 경사를 반영한 값 */
   targetPace?: number;
+  /** 경사를 평지로 환산한 거리. 거의 평지였으면 없음 */
+  flatDistanceM?: number;
   avgHr?: number;
 }
 
@@ -63,6 +67,7 @@ export interface RunRecord {
   avgHr?: number;
   maxHr?: number;
   elevationGainM?: number;
+  elevationLossM?: number;
   temperatureC?: number;
   /** 'race' 같은 전력 질주 기록이면 true. 체력 추정에 가장 강하게 쓰인다. */
   isRace?: boolean;
@@ -182,6 +187,9 @@ export interface Sample {
   /** 누적 거리 미터 */
   d: number;
   hr?: number;
+  /** 고도(m)와 어디서 쟀는지. 있으면 경사를 목표 페이스에 반영한다 */
+  alt?: number;
+  altSource?: AltSource;
 }
 
 export type CueType =
@@ -196,6 +204,8 @@ export type CueType =
   | 'countdown'
   | 'closing'
   | 'finish'
+  /** 오르막·내리막 시작, 오르막 끝 */
+  | 'hill'
   /** 친구 조종 모드: 친구가 기어를 바꿈 */
   | 'friend';
 
@@ -224,6 +234,10 @@ export interface LiveState {
   segment: PlanSegment;
   /** 현재 구간 목표(실시간 조정 반영) */
   targetPace: number;
+  /** 지금 경사 (비율, 0.05 = 오르막 5%). 평지거나 고도를 모르면 0 */
+  grade: number;
+  /** 경사를 반영한, 맞다고 볼 페이스 범위. 평지면 둘 다 targetPace */
+  paceBand: PaceBand;
   currentPace: number | null;
   avgPace: number | null;
   distanceM: number;
@@ -237,6 +251,8 @@ export interface SegmentReport {
   kind: SegmentKind;
   label: string;
   targetPace: number;
+  /** 언덕을 반영한 목표. targetPace와 3초 넘게 다를 때만 */
+  hillTargetPace?: number;
   actualPace: number;
   deltaS: number;
   /** 목표 오차 안에 있었던 시간 비율 */

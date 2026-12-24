@@ -1,4 +1,4 @@
-import { formatDuration, formatPace, GEAR_INFO, type Effort, type RunReport } from '@mirun/pace-engine';
+import { formatDuration, formatPace, GEAR_INFO, hillPace, type Effort, type RunReport } from '@mirun/pace-engine';
 import { useKeepAwake } from 'expo-keep-awake';
 import { Redirect, router } from 'expo-router';
 import { useEffect, useState, useSyncExternalStore } from 'react';
@@ -103,8 +103,10 @@ function Live({ session }: { session: RunSession }) {
     if (!link) return;
     await Share.share({ message: `나 지금 뛰는 중. 멧돼지 풀어줄래? 🐗 버튼 누르면 내가 전력질주함 ${link}`, url: link }).catch(() => undefined);
   };
-  const delta = s.live.currentPace != null ? s.live.currentPace - s.live.targetPace : null;
-  const off = delta != null && Math.abs(delta) > seg.tolerance;
+  const { currentPace: pace, paceBand: band, grade } = s.live;
+  const off = pace != null && (pace < band.fast - seg.tolerance || pace > band.slow + seg.tolerance);
+  const pct = Math.round(Math.abs(grade) * 100);
+  const hill = pct >= 2 ? (grade > 0 ? 'up' : 'down') : null;
 
   return (
     <View style={[styles.fill, { backgroundColor: c.bg }]}>
@@ -114,8 +116,13 @@ function Live({ session }: { session: RunSession }) {
           <T w="bold" size={17} numberOfLines={1} style={{ flex: 1 }}>
             {seg.gear ? `${GEAR_INFO[seg.gear].emoji} ${GEAR_INFO[seg.gear].name}` : seg.label}
           </T>
-          <Muted>목표 {formatPace(s.live.targetPace)} ±{seg.tolerance}초</Muted>
+          <Muted>목표 {formatPace(hill === 'up' ? hillPace(band) : s.live.targetPace)} ±{seg.tolerance}초</Muted>
         </View>
+        {hill && (
+          <T w="bold" size={14} color={c.sup}>
+            {hill === 'up' ? `↗ 오르막 ${pct}% · 평지 목표 ${formatPace(s.live.targetPace)}에서 늦췄어요` : `↘ 내리막 ${pct}% · 조금 빨라져도 괜찮아요`}
+          </T>
+        )}
         {(s.beat || s.friendAvailable) && (
           <View style={styles.row}>
             {s.beat && <Muted size={13}>🥁 {s.beat.bpm} BPM · 발을 비트에 맞춰요</Muted>}

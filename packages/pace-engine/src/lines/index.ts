@@ -1,5 +1,6 @@
 import type { Voice } from '../types';
 import { CALM } from './calm';
+import { HILL_PACK } from './hill';
 import { ROAST } from './roast';
 import { SEASON_PACKS } from './seasons';
 import { SPICY } from './spicy';
@@ -9,7 +10,9 @@ export * from './types';
 export { SEASON_PACKS } from './seasons';
 
 export const BASE_PACK: LinePack = { id: 'base', name: '기본 세트', lines: { roast: ROAST, calm: CALM, spicy: SPICY } };
-export const ALL_PACKS: LinePack[] = [BASE_PACK, ...SEASON_PACKS];
+/** 늘 켜져 있는 팩. 시즌 대사처럼 먼저 뽑지 않는다 */
+export const CORE_PACKS: LinePack[] = [BASE_PACK, HILL_PACK];
+export const ALL_PACKS: LinePack[] = [...CORE_PACKS, ...SEASON_PACKS];
 
 /** 그날 켜져 있는 팩 (기기 날짜 기준). 기본 세트는 항상 들어간다 */
 export function activePacks(date: Date, packs: LinePack[] = ALL_PACKS): LinePack[] {
@@ -30,7 +33,7 @@ export const lineId = (pack: string, voice: Voice, moment: Moment, index: number
   `${pack}.${voice}.${moment}.${String(index + 1).padStart(2, '0')}`;
 
 const collect = (packs: LinePack[], voice: Voice, moment: Moment): PickedLine[] =>
-  packs.flatMap((p) => (p.lines[voice]?.[moment] ?? []).map((text, i) => ({ id: lineId(p.id, voice, moment, i), text, seasonal: p.id !== BASE_PACK.id })));
+  packs.flatMap((p) => (p.lines[voice]?.[moment] ?? []).map((text, i) => ({ id: lineId(p.id, voice, moment, i), text, seasonal: !CORE_PACKS.some((c) => c.id === p.id) })));
 
 /** 한 순간에 쓸 수 있는 대사 전부. 욕 모드에 없는 순간은 기본 말투(roast) 것을 쓴다 */
 export function linesFor(packs: LinePack[], voice: Voice, moment: Moment): PickedLine[] {

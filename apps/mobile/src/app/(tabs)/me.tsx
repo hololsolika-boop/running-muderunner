@@ -91,6 +91,14 @@ export default function Me() {
           </View>
         </Section>
 
+        <Section title="오르막·내리막">
+          <View style={styles.switchRow}>
+            <T style={{ flex: 1 }}>경사에 맞춰 목표 페이스 바꾸기</T>
+            <Switch value={settings.hills} onValueChange={(hills) => void updateSettings({ hills })} trackColor={{ true: c.acc }} />
+          </View>
+          <Muted>오르막에선 같은 힘으로 뛸 수 있게 목표를 늦추고, 내리막에선 조금 빨라져도 봐줘요. 폰의 기압계로 재고, 없으면 GPS 고도를 써요.</Muted>
+        </Section>
+
         <Section title="기어별 비트">
           <View style={styles.switchRow}>
             <T style={{ flex: 1 }}>기어가 바뀌면 비트(BPM)도 바뀌기</T>

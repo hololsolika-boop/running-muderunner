@@ -1,9 +1,10 @@
 import * as Haptics from 'expo-haptics';
 import {
-  beatFor, createPaceEngine, GEAR_INFO, roast,
+  AltitudeTrack, beatFor, climb, createPaceEngine, GEAR_INFO, hillPace, roast,
   type BeatChoice, type Cue, type Effort, type FriendMove, type LiveCoach, type LiveState, type PaceEngine, type Plan, type RunRecord, type RunReport,
 } from '@mirun/pace-engine';
 
+import { watchAltitude } from './barometer';
 import { BeatPlayer } from './beats';
 import { FriendRoom, friendEnabled, type FriendRoomInfo, type RunnerState } from './friend';
 
@@ -63,6 +64,10 @@ export class RunSession {
   private here: RunSnapshot['here'] = null;
   private lastPushT = -1;
   private track: TrackPoint[][] = [[]];
+  private altitude = new AltitudeTrack();
+  private stopBaro: (() => void) | null = null;
+  /** 고도를 기압계로 잰 점과 전체 점 수. 거의 기압계면 작은 오르내림도 센다 */
+  private altPoints = { baro: 0, all: 0 };
   private lines: SpokenLine[] = [];
   private lastCue: Cue | null = null;
   private mode: TrackingMode | null = null;
@@ -83,6 +88,7 @@ export class RunSession {
       voice: settings.voice === 'spicy' && !settings.adultConfirmed ? 'roast' : settings.voice,
       corrector: { intervals: settings.intervals },
       startHour: new Date().getHours(),
+      hills: settings.hills,
     });
     this.snap = this.makeSnapshot();
   }
@@ -111,6 +117,11 @@ export class RunSession {
     const tts = new TtsSpeaker({ earcons: this.settings.earcons, voiceId: this.settings.voiceId, onTalk: (on) => this.beats?.duck(on) });
     this.speaker = tts;
     await tts.init();
+    // 기압계 권한 창이나 응답을 기다리느라 러닝 시작이 늦어지지 않게 따로 켠다
+    void watchAltitude((alt) => this.altitude.onBaro(alt, Date.now())).then((stop) => {
+      if (this.status === 'finished') stop();
+      else this.stopBaro = stop;
+    });
     this.unsub = onFixes((fixes) => this.onFixes(fixes));
     this.mode = await startTracking(perm.background);
     this.status = 'running';
@@ -134,6 +145,8 @@ export class RunSession {
     if (this.status !== 'paused') return;
     this.resumedAt = Date.now();
     this.status = 'running';
+    this.altitude.breakTrack();
+    this.coach.breakTrack();
     this.beats?.resume();
     this.changed();
   }
@@ -170,11 +183,14 @@ export class RunSession {
     this.teardown();
     this.changed();
     if (this.dist < 50) return null; // 50m도 안 뛰었으면 저장 안 함
+    const minStepM = this.altPoints.baro > this.altPoints.all * 0.9 ? 1.5 : 3; // GPS 고도는 많이 흔들린다
+    const climbs = this.track.map((seg) => climb(seg.map((p) => p.alt), minStepM));
     const { record, report } = this.engine.complete(this.coach, {
       id: this.id,
       startedAt: this.startedAt,
       effort,
-      elevationGainM: Math.round(elevationGain(this.track)),
+      elevationGainM: Math.round(climbs.reduce((a, x) => a + x.gainM, 0)),
+      elevationLossM: Math.round(climbs.reduce((a, x) => a + x.lossM, 0)),
     });
     const saved: SavedRun = {
       record,
@@ -205,6 +221,8 @@ export class RunSession {
     this.ticker = null;
     this.unsub?.();
     this.unsub = null;
+    this.stopBaro?.();
+    this.stopBaro = null;
     void stopTracking();
     this.speaker?.stop();
     this.speaker = null;
@@ -234,20 +252,22 @@ export class RunSession {
         this.dist += dd;
       }
       this.lastFix = f;
+      const alt = this.altitude.at(f.alt, f.ts);
+      if (alt) { this.altPoints.all++; if (alt.source === 'baro') this.altPoints.baro++; }
       this.track[this.track.length - 1]!.push({
         lat: f.lat, lng: f.lng, t: Math.round(t * 10) / 10,
-        alt: f.alt ?? undefined, acc: f.acc != null ? Math.round(f.acc) : undefined,
+        alt: alt ? Math.round(alt.alt * 10) / 10 : undefined, acc: f.acc != null ? Math.round(f.acc) : undefined,
       });
-      this.push(t);
+      this.push(t, alt);
     }
     this.changed();
   }
 
-  private push(t: number) {
+  private push(t: number, alt: ReturnType<AltitudeTrack['at']> = null) {
     if (this.status !== 'running') return;
     if (t <= this.lastPushT) return;
     this.lastPushT = t;
-    this.handle(this.coach.push({ t, d: this.dist }));
+    this.handle(this.coach.push({ t, d: this.dist, ...(alt ? { alt: alt.alt, altSource: alt.source } : {}) }));
     this.changed();
   }
 
@@ -289,7 +309,7 @@ export class RunSession {
       gear: seg.gear,
       gearName: seg.gear ? GEAR_INFO[seg.gear].name : seg.label,
       emoji: seg.gear ? GEAR_INFO[seg.gear].emoji : '',
-      targetPace: Math.round(live.targetPace),
+      targetPace: live.grade > 0 ? hillPace(live.paceBand) : Math.round(live.targetPace),
       currentPace: live.currentPace == null ? null : Math.round(live.currentPace),
       distanceM: Math.round(this.dist),
       elapsedS: Math.round(this.snap.elapsedS),
@@ -322,21 +342,6 @@ export class RunSession {
       lastFriend: this.lastFriend,
     };
   }
-}
-
-/** 고도 누적 상승(m). GPS 고도는 흔들리니 3m 넘게 오른 것만 센다 */
-function elevationGain(track: TrackPoint[][]): number {
-  let gain = 0;
-  for (const seg of track) {
-    let base: number | undefined;
-    for (const p of seg) {
-      if (p.alt == null) continue;
-      if (base == null) { base = p.alt; continue; }
-      if (p.alt - base > 3) { gain += p.alt - base; base = p.alt; }
-      else if (base - p.alt > 3) base = p.alt;
-    }
-  }
-  return gain;
 }
 
 let current: RunSession | null = null;

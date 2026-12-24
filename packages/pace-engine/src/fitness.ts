@@ -52,6 +52,7 @@ export function vdotSample(run: RunRecord, profile: Profile): { vdot: number; we
 
   const effort: Effort = run.effort ?? 3;
   // 미친 페이스 룰렛의 짧은 전력질주는 체력을 부풀리므로 빠른 구간 샘플에서 뺀다
+  // 언덕 인터벌은 느려 보여도 힘은 똑같이 들었으니 평지로 환산한 거리로 본다
   const work = run.type === 'chaos' ? [] : (run.segments ?? []).filter((s) => s.kind === 'work');
   const main = mainPortion(run);
   let samples: Array<[number, number]> = [];
@@ -60,7 +61,7 @@ export function vdotSample(run: RunRecord, profile: Profile): { vdot: number; we
   if (work.length) {
     const w = sumSegs(work);
     if (w.distanceM >= 400) {
-      const p = w.durationS / (effectiveDistance(w.distanceM, 0, run.temperatureC) / 1000);
+      const p = w.durationS / (effectiveDistance(work.reduce((a, s) => a + (s.flatDistanceM ?? s.distanceM), 0), 0, run.temperatureC) / 1000);
       samples.push([vo2AtVelocity(velocityFromPace(p)) / WORK_INTENSITY[effort], 1.3]);
     }
   }

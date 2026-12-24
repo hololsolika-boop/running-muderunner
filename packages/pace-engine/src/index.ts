@@ -6,6 +6,7 @@ export * from './planner';
 export * from './coach';
 export * from './chaos';
 export * from './corrector';
+export * from './grade';
 export * from './beat';
 export * as roast from './roast';
 export * from './lines';

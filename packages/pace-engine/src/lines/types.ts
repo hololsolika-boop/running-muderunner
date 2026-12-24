@@ -66,6 +66,10 @@ export const MOMENTS = {
   split_slower: m('1킬로 통과, 앞 1킬로보다 느려짐 (다독이기)', 'chill', 2),
   split_even: m('1킬로 통과, 앞 1킬로와 비슷', 'chill', 2),
 
+  hill_up: m('오르막이 시작됐을 때 (느려져도 된다고)', 'chill', 2, 'info'),
+  hill_top: m('오르막을 다 올라왔을 때', 'proud', 2, 'good'),
+  hill_down: m('내리막이 시작됐을 때 (더 밟지는 말라고)', 'chill', 2, 'info'),
+
   halfway: m('절반 지점', 'hype', 3),
   adjusted: m('힘들어해서 목표를 늦춰 줄 때', 'chill', 3, 'info'),
   hr_high: m('심박이 너무 높을 때 (농담 없이 진지하게)', 'urgent', 3, 'alert'),

@@ -2,6 +2,7 @@ import { GEAR_INFO, gearPaces, makeRng } from './chaos';
 import { PaceCorrector, type Correction, type CorrectorOptions } from './corrector';
 import { estimateMaxHr } from './fitness';
 import { activePacks, helloMoment, LinePicker, MOMENTS, type LinePack, type Moment, type MomentInfo, type VoiceClip } from './lines';
+import { bandTarget, GradeMeter, paceBand, paceFactor, type PaceBand } from './grade';
 import { INFO, type Info } from './lines/info';
 import * as R from './roast';
 import type {
@@ -27,6 +28,8 @@ export interface CoachOptions {
   voice?: Voice;
   /** 다음 구간 몇 초 전에 미리 알려줄지. 0이면 안 함. 미친 페이스 플랜이면 기본 10 */
   countdownS?: number;
+  /** 샘플에 고도가 있으면 오르막·내리막을 목표 페이스에 반영할지. 기본 켬 */
+  hills?: boolean;
   /** 멘트 고르는 난수 시드 */
   seed?: number;
   /** 쓸 대사 팩. 기본은 오늘 켜져 있는 팩 전부 (기본 세트 + 시즌) */
@@ -42,7 +45,15 @@ export interface CoachOptions {
 interface SegStat {
   t: number; d: number; inRangeT: number; hrSum: number; hrT: number;
   slowT: number; adjusted: number;
+  /** 거리로 가중한 경사 범위 배수의 합 (구간 전체의 경사 반영 목표용) */
+  fastK: number; slowK: number;
+  /** 경사를 평지로 환산한 거리 */
+  flatD: number;
 }
+const newStat = (): SegStat => ({ t: 0, d: 0, inRangeT: 0, hrSum: 0, hrT: 0, slowT: 0, adjusted: 0, fastK: 0, slowK: 0, flatD: 0 });
+
+/** 언덕 안내: 이만큼 가파르면 시작, 이 아래면 끝. 안내 사이 최소 간격(초), 이만큼은 올라야 '다 올라왔다' */
+const HILL = { enter: 0.03, exit: 0.01, gapS: 60, topM: 5 } as const;
 
 /** 코치가 할 말 하나: 화면·TTS용 글과 녹음 클립 순서 */
 interface Said { text: string; clips?: VoiceClip[]; moment: Moment }
@@ -104,6 +115,9 @@ export class LiveCoach {
   private lastWarnDir: 'fast' | 'slow' | null = null;
   private lines: LinePicker;
   private corr: PaceCorrector;
+  private meter = new GradeMeter();
+  private hill: { dir: 'up' | 'down'; rise: number; said: boolean } | null = null;
+  private lastHillT = -Infinity;
   private friendAttacks = 0;
   private friendMercies = 0;
   private lastFriendT = -Infinity;
@@ -124,14 +138,14 @@ export class LiveCoach {
         : { cueCooldownS: 30, graceS: 10, graceM: 40, sustainS: 3, windowS: 12 };
     this.o = {
       ...base, voice: chaos ? 'roast' : 'calm', countdownS: chaos ? 10 : 0, feedback, corrector: {},
-      autoAdjust: true, seed: plan.seed ?? 1, startHour: -1, packs: opts.packs ?? activePacks(new Date()), ...opts,
+      autoAdjust: true, hills: true, seed: plan.seed ?? 1, startHour: -1, packs: opts.packs ?? activePacks(new Date()), ...opts,
     };
     this.corr = new PaceCorrector({ firstDelayS: this.o.sustainS, ...this.o.corrector });
     this.lines = new LinePicker(this.o.packs, this.o.voice, makeRng(this.o.seed + 7));
     let acc = 0;
     for (const s of plan.segments) { acc += s.distanceM; this.bounds.push(acc); }
     this.targets = plan.segments.map((s) => s.pace);
-    this.stats = plan.segments.map(() => ({ t: 0, d: 0, inRangeT: 0, hrSum: 0, hrT: 0, slowT: 0, adjusted: 0 }));
+    this.stats = plan.segments.map(newStat);
     this.maxHr = opts.profile ? estimateMaxHr(opts.profile) : undefined;
   }
 
@@ -166,13 +180,16 @@ export class LiveCoach {
 
     // 현재 구간 통계
     const st = this.stats[this.seg]!;
-    st.t += dt; st.d += prev ? sample.d - prev.d : 0;
+    const dd = prev ? sample.d - prev.d : 0;
+    if (this.o.hills) this.meter.push(d, sample.alt, sample.altSource);
+    const unit = paceBand(1, this.grade);
+    st.t += dt; st.d += dd;
+    st.fastK += dd * unit.fast; st.slowK += dd * unit.slow; st.flatD += dd * paceFactor(this.grade);
     if (sample.hr) { st.hrSum += sample.hr * dt; st.hrT += dt; }
 
     const cur = this.currentPace();
     const seg = this.plan.segments[this.seg]!;
-    const target = this.targets[this.seg]!;
-    if (cur !== null && Math.abs(cur - target) <= seg.tolerance) st.inRangeT += dt;
+    if (cur !== null && Math.abs(cur - this.aim(cur)) <= seg.tolerance) st.inRangeT += dt;
 
     // km 스플릿
     while (d >= (this.splitsDone + 1) * 1000) {
@@ -230,17 +247,67 @@ export class LiveCoach {
     const adaptive = this.o.feedback === 'adaptive';
     cues.push(...this.paceCues(t, d, this.plan.mode === 'chaos' || adaptive ? this.segmentPace() : cur));
     cues.push(...this.hrCues(t, sample.hr));
+    cues.push(...this.hillCues(t, dd));
     return cues;
+  }
+
+  /** 지금 경사 (비율). 평지거나 고도를 모르면 0 */
+  private get grade(): number { return this.o.hills ? this.meter.grade : 0; }
+
+  /** 지금 구간에서 cur와 견줄 목표. 평지면 목표 그대로 */
+  private aim(cur: number): number {
+    const target = this.targets[this.seg]!;
+    const a = paceBand(target, this.grade);
+    // 경사가 바뀌는 순간엔 방금 20m의 경사로도 맞으면 봐준다 (언덕 첫머리에서 느리다고 하지 않게)
+    const b = this.o.hills ? paceBand(target, this.meter.near) : a;
+    return bandTarget(cur, { fast: Math.min(a.fast, b.fast), slow: Math.max(a.slow, b.slow) });
+  }
+
+  /** 끝난 구간 전체에서 견줄 목표: 달린 길의 경사를 거리로 평균한 범위 */
+  private segAim(i: number, base: number, actual: number): number {
+    const st = this.stats[i]!;
+    return st.d > 0 ? bandTarget(actual, { fast: (base * st.fastK) / st.d, slow: (base * st.slowK) / st.d }) : base;
+  }
+
+  /** 일시정지했다가 다시 뛸 때: 그 사이 고도가 달라졌을 수 있으니 경사를 처음부터 잰다 */
+  breakTrack(): void { this.meter.reset(); this.hill = null; }
+
+  /** 언덕이 시작되거나 오르막이 끝나면 한 번씩만 말한다 */
+  private hillCues(t: number, dd: number): Cue[] {
+    const g = this.grade;
+    const target = this.targets[this.seg]!;
+    const jog = this.plan.segments[this.seg]!.kind === 'jog'; // 회복 조깅은 페이스가 자유
+    const out: Cue[] = [];
+    const emit = (moment: 'hill_up' | 'hill_top' | 'hill_down', to: number | null) => {
+      this.lastHillT = t;
+      out.push(this.cue('hill', t, this.say(moment, { after: to === null || jog ? null : INFO.target(to) }), { kind: moment, gradePct: Math.round(g * 100) }));
+    };
+    const h = this.hill;
+    if (h) {
+      h.rise += g * dd;
+      if (h.dir === 'up' ? g < HILL.exit : g > -HILL.exit) {
+        this.hill = null;
+        if (h.said && h.dir === 'up' && h.rise >= HILL.topM && g > -HILL.enter) emit('hill_top', target);
+      }
+    }
+    if (!this.hill && Math.abs(g) >= HILL.enter) {
+      const dir = g > 0 ? 'up' : 'down';
+      const said = t - this.lastHillT >= HILL.gapS;
+      this.hill = { dir, rise: 0, said };
+      if (said) emit(dir === 'up' ? 'hill_up' : 'hill_down', dir === 'up' ? hillPace(paceBand(target, g)) : null);
+    }
+    return out;
   }
 
   private paceCues(t: number, d: number, cur: number | null): Cue[] {
     const seg = this.plan.segments[this.seg]!;
-    const target = this.targets[this.seg]!;
+    const flat = this.targets[this.seg]!;
     const out: Cue[] = [];
     const sinceStartT = t - this.segStartT, sinceStartD = d - this.segStartD;
     if (cur === null || (sinceStartT < this.o.graceS && sinceStartD < this.o.graceM)) return out;
     if (seg.kind === 'jog') return out; // 회복 조깅은 걷든 뛰든 자유
 
+    const target = this.aim(cur); // 언덕이면 경사를 반영한 목표
     const diff = cur - target; // +면 느림
     let dir: 'fast' | 'slow' | null = diff < -seg.tolerance ? 'fast' : diff > seg.tolerance ? 'slow' : null;
     if (dir === 'slow' && seg.gear === 'crawl') dir = null; // 쉬는 기어는 느려도 OK
@@ -272,10 +339,10 @@ export class LiveCoach {
     // 힘들어하면 목표를 살짝 늦춘다 (절대 빠르게 올리지 않음: 안전 우선)
     if (this.o.autoAdjust && (seg.kind === 'steady' || seg.kind === 'work') && st.slowT >= 120 && st.adjusted < 2 && dir === 'slow') {
       const add = Math.round(clamp(diff / 2, 4, 12));
-      this.targets[this.seg] = target + add;
+      this.targets[this.seg] = flat + add;
       st.adjusted++;
       st.slowT = 0;
-      out.push(this.cue('adjusted', t, this.say('adjusted', { after: INFO.target(target + add) }), { from: target, to: target + add }));
+      out.push(this.cue('adjusted', t, this.say('adjusted', { after: INFO.target(flat + add) }), { from: flat, to: flat + add }));
     }
     return out;
   }
@@ -296,7 +363,8 @@ export class LiveCoach {
         if (p.gear !== n.gear) continue;
         const st = this.stats[i]!;
         if (st.d < 40) return false;
-        const miss = st.t / (st.d / 1000) - this.targets[i]!;
+        const actual = st.t / (st.d / 1000);
+        const miss = actual - this.segAim(i, this.targets[i]!, actual);
         if (miss > p.tolerance + 4) {
           this.targets[this.seg] = n.pace + Math.round(clamp(miss / 2, 3, 20));
           return true;
@@ -483,7 +551,7 @@ export class LiveCoach {
     segs[i] = { ...cur, distanceM: covered, durationS: Math.round((covered / 1000) * cur.pace) };
     segs.splice(i + 1, 0, ...ins);
     this.targets.splice(i + 1, 0, ...ins.map((s) => (s.gear === cur.gear && s.label === cur.label ? keepTarget : s.pace)));
-    this.stats.splice(i + 1, 0, ...ins.map(() => ({ t: 0, d: 0, inRangeT: 0, hrSum: 0, hrT: 0, slowT: 0, adjusted: 0 })));
+    this.stats.splice(i + 1, 0, ...ins.map(newStat));
     let acc = 0;
     this.bounds = segs.map((s) => (acc += s.distanceM));
     this.plan.totalDistanceM = acc;
@@ -553,6 +621,8 @@ export class LiveCoach {
       segmentIndex: i,
       segment: seg,
       targetPace: this.targets[i]!,
+      grade: this.grade,
+      paceBand: paceBand(this.targets[i]!, this.grade),
       currentPace: this.currentPace(),
       avgPace: last.d > 50 ? last.t / (last.d / 1000) : null,
       distanceM: last.d,
@@ -568,9 +638,11 @@ export class LiveCoach {
     const rows = this.plan.segments.map((s, i) => {
       const st = this.stats[i]!;
       const actual = st.d > 0 ? st.t / (st.d / 1000) : 0;
+      const aim = this.segAim(i, s.pace, actual);
       const r: SegmentReport = {
         kind: s.kind, label: s.label, targetPace: s.pace, actualPace: Math.round(actual),
-        deltaS: Math.round(actual - s.pace), inRange: st.t ? Math.round((st.inRangeT / st.t) * 100) / 100 : 0,
+        deltaS: Math.round(actual - aim), inRange: st.t ? Math.round((st.inRangeT / st.t) * 100) / 100 : 0,
+        ...(Math.abs(aim - s.pace) > 3 ? { hillTargetPace: Math.round(aim) } : {}),
       };
       return { r, seg: s, d: st.d };
     }).filter((x) => x.r.actualPace > 0);
@@ -587,7 +659,9 @@ export class LiveCoach {
     if (warm && warm.deltaS < -15) highlights.push(`워밍업을 목표보다 ${-warm.deltaS}초 빠르게 달렸어요. 다음엔 처음을 더 천천히!`);
     const works = segs.filter((s) => s.kind === 'work');
     if (works.length >= 3 && this.plan.mode !== 'chaos') {
-      const spread = Math.max(...works.map((w) => w.actualPace)) - Math.min(...works.map((w) => w.actualPace));
+      // 언덕에서 뛴 구간은 경사만큼 빼고 견준다
+      const paces = works.map((w) => w.actualPace - ((w.hillTargetPace ?? w.targetPace) - w.targetPace));
+      const spread = Math.max(...paces) - Math.min(...paces);
       highlights.push(spread <= 8 ? `빠른 구간 ${works.length}개를 ${spread}초 차이로 고르게 달렸어요.` : `빠른 구간끼리 ${spread}초 차이가 났어요. 첫 구간을 아끼면 더 고르게 갈 수 있어요.`);
     }
     if (this.splits.length >= 3) {
@@ -620,7 +694,7 @@ export class LiveCoach {
     const vdot = this.plan.fitness.vdot;
     // 본 구간 기준 강도
     let t = 0, d = 0;
-    this.plan.segments.forEach((s, i) => { if (s.kind !== 'warmup' && s.kind !== 'cooldown') { t += this.stats[i]!.t; d += this.stats[i]!.d; } });
+    this.plan.segments.forEach((s, i) => { if (s.kind !== 'warmup' && s.kind !== 'cooldown') { t += this.stats[i]!.t; d += this.stats[i]!.flatD; } });
     if (d < 300) { t = last.t; d = last.d; }
     const intensity = intensityOfPace(vdot, t / (d / 1000));
     let e = intensity < 0.64 ? 1 : intensity < 0.7 ? 2 : intensity < 0.78 ? 3 : intensity < 0.87 ? 4 : 5;
@@ -636,11 +710,11 @@ export class LiveCoach {
   }
 
   /** 저장용 기록으로 변환 */
-  toRunRecord(meta: { id: string; startedAt: number; effort?: Effort; temperatureC?: number; elevationGainM?: number }): RunRecord {
+  toRunRecord(meta: { id: string; startedAt: number; effort?: Effort; temperatureC?: number; elevationGainM?: number; elevationLossM?: number }): RunRecord {
     const last = this.samples[this.samples.length - 1] ?? { t: 0, d: 0 };
     const segments: SegmentResult[] = this.plan.segments.map((s, i) => {
       const st = this.stats[i]!;
-      return { kind: s.kind, distanceM: Math.round(st.d), durationS: Math.round(st.t), targetPace: s.pace, avgHr: st.hrT ? Math.round(st.hrSum / st.hrT) : undefined };
+      return { kind: s.kind, distanceM: Math.round(st.d), durationS: Math.round(st.t), targetPace: st.d > 0 ? Math.round(this.segAim(i, s.pace, st.t / (st.d / 1000))) : s.pace, ...(Math.abs(st.flatD - st.d) > st.d * 0.01 ? { flatDistanceM: Math.round(st.flatD) } : {}), avgHr: st.hrT ? Math.round(st.hrSum / st.hrT) : undefined };
     }).filter((s) => s.distanceM > 0);
     const hrs = this.samples.filter((s) => s.hr).map((s) => s.hr!);
     return {
@@ -656,9 +730,13 @@ export class LiveCoach {
       maxHr: hrs.length ? Math.max(...hrs) : undefined,
       temperatureC: meta.temperatureC,
       elevationGainM: meta.elevationGainM,
+      elevationLossM: meta.elevationLossM,
     };
   }
 }
+
+/** 화면과 음성에 쓰는 오르막 목표. 경사가 조금씩 바뀔 때 숫자가 깜빡이지 않게 5초 단위 */
+export const hillPace = (b: PaceBand): number => Math.round(b.slow / 5) * 5;
 
 /** 하던 말을 끊고 바로 말해야 하는 큐 */
 const INTERRUPTS = new Set<CueType>(['too_fast', 'too_slow', 'closing', 'hr_high', 'segment_start', 'countdown', 'finish', 'friend']);

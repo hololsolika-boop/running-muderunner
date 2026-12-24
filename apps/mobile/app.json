@@ -37,7 +37,8 @@
         "android.permission.RECORD_AUDIO",
         "android.permission.READ_EXTERNAL_STORAGE",
         "android.permission.WRITE_EXTERNAL_STORAGE",
-        "android.permission.SYSTEM_ALERT_WINDOW"
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.ACTIVITY_RECOGNITION"
       ],
       "runtimeVersion": {
         "policy": "appVersion"
@@ -63,11 +64,17 @@
           "locationWhenInUsePermission": "달리는 경로와 거리, 페이스를 기록하려고 위치를 써요.",
           "locationAlwaysAndWhenInUsePermission": "화면을 꺼도 러닝 기록과 음성 페이스 교정이 계속되도록 위치를 써요.",
           "locationAlwaysPermission": "화면을 꺼도 러닝 기록과 음성 페이스 교정이 계속되도록 위치를 써요.",
-          "motionUsagePermission": false,
+          "motionUsagePermission": "오르막과 내리막을 재서 목표 페이스를 맞추려고 기압계를 써요.",
           "isIosBackgroundLocationEnabled": true,
           "isAndroidBackgroundLocationEnabled": true,
           "isAndroidForegroundServiceEnabled": true,
           "androidForegroundServiceIcon": "./assets/images/notification-icon.png"
+        }
+      ],
+      [
+        "expo-sensors",
+        {
+          "motionPermission": "오르막과 내리막을 재서 목표 페이스를 맞추려고 기압계를 써요."
         }
       ],
       [

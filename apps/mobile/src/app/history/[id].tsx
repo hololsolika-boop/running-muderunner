@@ -3,6 +3,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Alert, ScrollView, StyleSheet, View } from 'react-native';
 
+import { ElevationChart } from '@/components/elevation-chart';
 import { RouteMap } from '@/components/route-map';
 import { Button, Card, Muted, Num, T } from '@/components/ui';
 import { deleteRun, loadRun, type SavedRun } from '@/lib/storage';
@@ -41,8 +42,12 @@ export default function RunDetail() {
         <View style={styles.row}>
           <Stat label="페이스 지킴" value={`${run.report.compliance}`} unit="점" />
           <Stat label="힘듦" value={`${r.effort ?? '-'}`} unit="/5" />
-          <Stat label="오르막" value={`${r.elevationGainM ?? 0}`} unit="m" />
         </View>
+        <View style={styles.row}>
+          <Stat label="오르막" value={`${r.elevationGainM ?? 0}`} unit="m" />
+          <Stat label="내리막" value={r.elevationLossM === undefined ? '-' : `${r.elevationLossM}`} unit="m" />
+        </View>
+        <ElevationChart track={run.track} />
 
         {r.splits && r.splits.length > 0 && (
           <Card style={{ gap: 4 }}>
@@ -61,7 +66,7 @@ export default function RunDetail() {
           {run.report.segments.map((s, i) => (
             <View key={i} style={styles.split}>
               <T style={{ flex: 1 }} numberOfLines={1}>{s.label}</T>
-              <Muted>목표 {formatPace(s.targetPace)} → </Muted>
+              <Muted>{s.hillTargetPace ? '언덕 반영 목표' : '목표'} {formatPace(s.hillTargetPace ?? s.targetPace)} → </Muted>
               <Num size={22} color={Math.abs(s.deltaS) > 15 ? c.acc : c.ink}>{formatPace(s.actualPace)}</Num>
             </View>
           ))}

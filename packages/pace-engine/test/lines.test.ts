@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 import { planChaos } from '../src/chaos';
 import { LiveCoach } from '../src/coach';
-import { activePacks, ALL_PACKS, BASE_PACK, LinePicker, linesFor, MOMENTS, type LinePack, type Moment } from '../src/lines';
+import { activePacks, ALL_PACKS, BASE_PACK, CORE_PACKS, LinePicker, linesFor, MOMENTS, type LinePack, type Moment } from '../src/lines';
 import { INFO } from '../src/lines/info';
 import type { Voice } from '../src/types';
 import { buildSheets } from '../src/voice-script';
@@ -15,7 +15,7 @@ const all = ALL_PACKS.flatMap((p) => VOICES.flatMap((v) => moments.flatMap((m) =
 
 describe('대사 규칙', () => {
   it('어느 말투든 모든 순간에 고를 말이 여러 개 있다', () => {
-    for (const v of VOICES) for (const m of moments) expect(linesFor([BASE_PACK], v, m).length, `${v}.${m}`).toBeGreaterThanOrEqual(3);
+    for (const v of VOICES) for (const m of moments) expect(linesFor(CORE_PACKS, v, m).length, `${v}.${m}`).toBeGreaterThanOrEqual(3);
   });
 
   it('느릴 때 혼내지 않는다: 엘·횟수·비교 없음', () => {
