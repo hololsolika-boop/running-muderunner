@@ -7,6 +7,7 @@ import { Button, Card, Muted, T } from '@/components/ui';
 import { appleAvailable, deleteAccount, describeUser, signInWithApple, signInWithOAuth, signOut, type OAuthProvider } from '@/lib/cloud/auth';
 import { cloudEnabled } from '@/lib/cloud/supabase';
 import { resetSync } from '@/lib/cloud/sync';
+import { askCloudBackup } from '@/lib/cloud/ask-backup';
 import { deleteMe } from '@/lib/friend';
 import { LINKS } from '@/lib/links';
 import { wipeLocal } from '@/lib/storage';
@@ -35,20 +36,11 @@ export function AccountSection() {
 
   const login = (p: 'apple' | OAuthProvider) => run(async () => {
     const ok = p === 'apple' ? await signInWithApple() : await signInWithOAuth(p);
-    if (ok && !settings.cloudBackup) askBackup();
+    if (ok && !settings.cloudBackup) askCloudBackup();
   });
 
-  const askBackup = () => Alert.alert(
-    '러닝 기록 클라우드 백업',
-    '러닝 기록(날짜, 거리, 시간, 페이스, 달린 경로의 GPS 위치, 코치 멘트)을 내 계정 서버에 저장해요. 폰을 바꾸거나 앱을 지워도 다시 받을 수 있어요.\n\n위치가 담긴 정보라 따로 동의를 받아요. 언제든 끌 수 있고, 계정을 삭제하면 서버 기록도 지워져요.',
-    [
-      { text: '나중에', style: 'cancel' },
-      { text: '동의하고 켜기', onPress: () => void updateSettings({ cloudBackup: true }) },
-    ],
-  );
-
   const toggleBackup = (on: boolean) => {
-    if (on) askBackup();
+    if (on) askCloudBackup();
     else Alert.alert('백업 끄기', '새 기록은 이 폰에만 저장돼요. 이미 올라간 기록은 계정을 삭제할 때 지워져요.', [
       { text: '취소', style: 'cancel' },
       { text: '끄기', onPress: () => void updateSettings({ cloudBackup: false }) },

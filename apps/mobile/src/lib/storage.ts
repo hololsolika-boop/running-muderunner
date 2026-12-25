@@ -59,6 +59,8 @@ export interface Settings {
   autoPause: boolean;
   /** 로그인했을 때 러닝 기록(GPS 경로 포함)을 클라우드에 백업할지. 켤 때 따로 동의를 받는다 */
   cloudBackup: boolean;
+  /** 첫 실행 가입 화면을 지나갔는지 (가입했거나 '나중에'를 눌렀거나) */
+  welcomed?: boolean;
   /** 기어별 비트: 기어마다 BPM이 다른 드럼 비트를 깐다 */
   beats: boolean;
   /** 링크로 들어온 사람과 친구에게 보일 내 이름. 코치가 소리 내어 읽으므로 8글자까지 */
