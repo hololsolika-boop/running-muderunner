@@ -24,7 +24,7 @@ const pick = (move: FriendMove, gear: Gear, about: string, appOnly = false): Fri
 };
 
 export const FRIEND_PACES: readonly FriendPace[] = [
-  pick('p3', 'sprint', '우사인 볼트의 딱 절반 속도', true),
+  pick('p3', 'sprint', '우사인 볼트의 절반 속도', true),
   pick('p4', 'fast', '따릉이랑 나란히 달리는 속도'),
   pick('p5', 'tempo', '러닝머신 12. 옆 사람이 쳐다봄'),
   pick('p6', 'cruise', '1시간에 10km. 자랑해도 됨'),
