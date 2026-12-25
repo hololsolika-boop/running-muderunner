@@ -21,11 +21,11 @@ export function Segments({ plan }: { plan: Plan }) {
           <View style={{ flex: 1 }}>
             <T w="bold">{s.gear ? `${GEAR_INFO[s.gear].emoji} ${GEAR_INFO[s.gear].name}` : s.label}</T>
             <Muted>
-              {s.durationS ? formatDuration(s.durationS) : `${formatDistance(s.distanceM, unit)}${unit}`}
-              {s.kind === 'jog' ? ' · 페이스 자유' : ` · ±${Math.round(perUnit(s.tolerance, unit))}초`}
+              {s.durationS !== undefined ? formatDuration(s.durationS) : `${formatDistance(s.distanceM, unit)}${unit}`}
+              {s.kind === 'jog' ? (s.durationS === undefined ? ' · 페이스 자유' : ' · 걸어도, 서 있어도 돼요') : ` · ±${Math.round(perUnit(s.tolerance, unit))}초`}
             </Muted>
           </View>
-          <Num size={26}>{formatPace(s.pace, unit)}</Num>
+          {!(s.kind === 'jog' && s.durationS !== undefined) && <Num size={26}>{formatPace(s.pace, unit)}</Num>}
         </View>
       ))}
     </View>

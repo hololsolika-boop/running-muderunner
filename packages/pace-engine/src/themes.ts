@@ -3,7 +3,7 @@ import { estimateFitness } from './fitness';
 import { computeLoad } from './load';
 import { chooseDistance, planToday, reason, SESSION_LABEL } from './planner';
 import type { FitnessEstimate, Plan, PlanContext, PlanSegment, Profile, Reason, RunRecord, SegmentKind, SessionType } from './types';
-import { clamp } from './util';
+import { clamp, formatPace } from './util';
 
 /**
  * AI 추천 탭의 테마 런. 이름은 달라도 페이스와 거리는 전부 내 기록에서 추정한 체력으로 정한다.
@@ -101,17 +101,12 @@ const DEFS: Array<RunTheme & Recipe> = [
     parts: (p) => [{ kind: 'steady', label: '본게임 · 나만 깨어 있음', share: 1, pace: p.easy + 5, tolerance: 15 }],
   },
   {
-    id: 'night', emoji: '🌙', name: '야간런', about: '아무도 없는 길, 조용히',
-    tip: '밝은 옷을 입고 가로등 있는 길로 가세요. 이어폰은 한쪽만 끼는 게 안전해요.',
-    type: 'easy', mult: 0.9, warm: { label: '워밍업 · 눈 적응하기', m: 700 }, cool: { label: '쿨다운 · 편의점 앞까지', m: 500 },
-    parts: (p) => [{ kind: 'steady', label: '본게임 · 밤공기 독점', share: 1, pace: p.easy + 8, tolerance: 15 }],
-  },
-  {
     id: 'date', emoji: '💕', name: '데이트런', about: '둘이 수다 떨 수 있는 속도',
     tip: '둘 중 숨찬 사람 속도가 오늘의 정답이에요.',
     type: 'easy', mult: 0.8, warm: { label: '워밍업 · 어색함 풀기', m: 600 }, cool: { label: '쿨다운 · 뭐 먹을지 정하기', m: 500 },
     parts: (p) => [{ kind: 'steady', label: '본게임 · 대화 되는 속도', share: 1, pace: p.easy + 35, tolerance: 40 }],
   },
+  { id: 'interval', emoji: '⏱️', name: '인터벌런', about: '거리도 휴식도 내 맘대로', type: 'interval', mult: 1, hard: true },
   { id: 'record', emoji: '🏅', name: '기록런', about: '진지하게 빨라지고 싶은 날', type: 'tempo', mult: 1, hard: true },
   { id: 'far', emoji: '🛣️', name: '장거리런', about: '오늘은 멀리, 대신 천천히', tip: '1시간 가까이 뛸 거면 물을 챙기세요.', type: 'long', mult: 1 },
 ];
@@ -128,6 +123,7 @@ const TOLERANCE: Record<SegmentKind, number> = { warmup: 20, build: 12, steady: 
 
 /** 테마 플랜. 모르는 테마면 null */
 export function planTheme(runs: RunRecord[], profile: Profile, ctx: PlanContext, id: string): Plan | null {
+  if (id === 'interval') return planInterval(runs, profile, ctx, INTERVAL.start);
   const def = DEFS.find((d) => d.id === id);
   if (!def) return null;
   const fitness = estimateFitness(runs, profile, { now: ctx.now });
@@ -181,6 +177,57 @@ function build(def: Recipe, main: Part[], distanceM: number, fit: FitnessEstimat
     kind: p.kind, label: p.label, distanceM: Math.round((p.m ?? rest * (p.share ?? 0)) / 10) * 10,
     pace: Math.round(p.pace), tolerance: p.tolerance ?? TOLERANCE[p.kind],
   }));
+}
+
+/** 인터벌런에서 직접 정하는 것 */
+export interface IntervalSetup {
+  /** 한 번에 뛰는 거리(m) */
+  distM: number;
+  /** 사이에 쉬는 시간(초) */
+  restS: number;
+  reps: number;
+  /** 뛰는 페이스(초/km). 없으면 내 기록에 맞춘다 */
+  pace?: number;
+  /** 앞뒤에 워밍업과 쿨다운 넣기 */
+  warm: boolean;
+}
+
+/** 고를 수 있는 범위와 처음 값 */
+export const INTERVAL = {
+  distM: { min: 100, max: 3000, step: 100 },
+  restS: { min: 15, max: 600, step: 15 },
+  reps: { min: 2, max: 20, step: 1 },
+  pace: { min: 150, max: 720, step: 5 },
+  start: { distM: 400, restS: 90, reps: 6, warm: true } as IntervalSetup,
+} as const;
+
+/** 인터벌런: [빠르게 뛰기 → 쉬기]를 정한 횟수만큼. 쉬는 건 시간으로 끝나고 걸어도 서 있어도 된다 */
+export function planInterval(runs: RunRecord[], profile: Profile, ctx: PlanContext, setup: IntervalSetup): Plan {
+  const fitness = estimateFitness(runs, profile, { now: ctx.now });
+  const load = computeLoad(runs, ctx.now);
+  const fit = (k: 'distM' | 'restS' | 'reps' | 'pace', v: number) => clamp(v, INTERVAL[k].min, INTERVAL[k].max);
+  const [distM, restS, reps] = [fit('distM', setup.distM), fit('restS', setup.restS), Math.round(fit('reps', setup.reps))];
+  const auto = paces(fitness, false);
+  const pace = fit('pace', setup.pace ?? Math.round(auto.interval));
+  const main: PlanSegment[] = Array.from({ length: reps }, (_, i): PlanSegment[] => [
+    { kind: 'work', label: `${i + 1}번째 뛰기`, distanceM: distM, pace, tolerance: TOLERANCE.work },
+    { kind: 'jog', label: '쉬기', distanceM: Math.round((restS / auto.recovery) * 1000), durationS: restS, pace: Math.round(auto.recovery), tolerance: TOLERANCE.jog },
+  ]).flat().slice(0, -1); // 마지막엔 안 쉬고 끝난다
+  const edge = build({ type: 'interval', mult: 1, warm: { label: '워밍업', m: 1000 }, cool: { label: '쿨다운', m: 600 } }, [], 0, fitness);
+  const segments = setup.warm ? [edge[0]!, ...main, edge[1]!] : main;
+
+  const reasons: Reason[] = [];
+  if (load.readiness < 45) reasons.push(reason('low_readiness', { r: load.readiness }));
+  else if (load.hoursSinceLastHard < 44) reasons.push(reason('recent_hard', { h: Math.round(load.hoursSinceLastHard) }));
+  const u = profile.unit ?? 'km';
+  reasons.push(setup.pace === undefined
+    ? reason('interval_pace', { p: formatPace(pace, u), u, c: Math.round(fitness.confidence * 100) })
+    : reason('interval_own', { p: formatPace(auto.interval, u), u }));
+  return {
+    type: 'interval', theme: 'interval', custom: true, segments, fitness, load, reasons,
+    totalDistanceM: segments.reduce((a, s) => a + s.distanceM, 0),
+    estDurationS: Math.round(segments.reduce((a, s) => a + (s.durationS ?? (s.distanceM / 1000) * s.pace), 0)),
+  };
 }
 
 /** 그냥 뛰기에서 고를 수 있는 페이스 (초/km) */

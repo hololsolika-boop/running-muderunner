@@ -1,20 +1,43 @@
 import type { Plan } from '@mirun/pace-engine';
 import { router } from 'expo-router';
+import { useState } from 'react';
 import { Alert } from 'react-native';
 
+import { friendEnabled } from './friend';
+import { readyToOpen } from './open-run';
 import { beginSession } from './session';
-import { getApp } from './store';
+import { getApp, useApp } from './store';
 
-/** 못 끝낸 러닝이 남아 있으면 새로 시작하지 않는다 (덮어쓰면 그 기록이 사라진다) */
-export function canStart(): boolean {
-  if (!getApp().unfinished) return true;
-  Alert.alert('못 끝낸 러닝이 있어요', '오늘 탭 맨 위에서 이어서 뛸지, 저장할지 먼저 골라 주세요.');
-  return false;
-}
+/**
+ * 러닝 시작. 오늘 탭에서 고른 대로 혼자(open = false) 또는 방해받으며(open = true) 뛴다.
+ * 방해받으며면 링크부터 준비하고, 러닝이 출발하면 링크가 저절로 열린다.
+ */
+export function useStart() {
+  const open = useApp().settings.friendLive && friendEnabled();
+  const [busy, setBusy] = useState(false);
 
-/** open = 방해받으며 뛰기 */
-export function startRun(plan: Plan, open: boolean): void {
-  const { settings, records } = getApp();
-  beginSession(plan, { ...settings, friendLive: open }, records);
-  router.push('/run');
+  /** 링크가 준비된 뒤에 할 일 */
+  const withLink = async (then: () => void) => {
+    if (busy) return;
+    setBusy(true);
+    try { await readyToOpen(); then(); } catch (e) {
+      Alert.alert('링크를 못 만들었어요', `${e instanceof Error ? e.message : String(e)} 급하면 혼자 뛰기로 시작해요.`);
+    } finally { setBusy(false); }
+  };
+
+  const start = (plan: Plan) => {
+    const { unfinished } = getApp();
+    if (unfinished) { // 새로 시작하면 그 기록이 사라진다
+      Alert.alert('못 끝낸 러닝이 있어요', '오늘 탭 맨 위에서 이어서 뛸지, 저장할지 먼저 골라 주세요.');
+      return;
+    }
+    const go = () => {
+      const { settings, records } = getApp(); // 방금 만든 링크까지 들어간 설정
+      beginSession(plan, { ...settings, friendLive: open }, records);
+      router.push('/run');
+    };
+    if (open) void withLink(go); else go();
+  };
+
+  return { open, busy, withLink, start };
 }

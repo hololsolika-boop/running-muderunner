@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { markDeleted, markDirty } from './cloud/sync';
 import type { FriendId } from './friend';
 import { clearLive } from './run-log';
-import type { ExVoice, FriendSort, Profile, RunRecord, RunReport, SessionType, Voice } from '@mirun/pace-engine';
+import type { ExVoice, FriendSort, IntervalSetup, Profile, RunRecord, RunReport, SessionType, Voice } from '@mirun/pace-engine';
 
 /** GPS 한 점. 2단계(트랙 모양 인스타 스티커)에서 그대로 쓴다 */
 export interface TrackPoint {
@@ -36,8 +36,8 @@ export interface SavedRun {
   lines: SpokenLine[];
 }
 
-/** 혼자 뛰기의 세 가지: 그냥 뛰기, AI 추천, 전 애인 뛰어옴 */
-export type SoloMode = 'free' | 'ai' | 'ex';
+/** 혼자든 방해받으며든 고르는 세 가지: 그냥 뛰기, AI 추천, 전 애인 뛰어옴 */
+export type RunMode = 'free' | 'ai' | 'ex';
 
 export interface Settings {
   profile: Profile;
@@ -65,8 +65,10 @@ export interface Settings {
   nickname: string;
   /** 친구 기능을 시작했으면 내 코드와 비밀 키 */
   friendId?: FriendId;
-  /** 혼자 뛰기에서 마지막에 고른 것. 없으면 그냥 뛰기 */
-  soloMode?: SoloMode;
+  /** 인터벌런에서 정해 둔 것 */
+  interval?: IntervalSetup;
+  /** 오늘 탭에서 마지막에 고른 것. 없으면 그냥 뛰기 */
+  runMode?: RunMode;
   /** 그냥 뛰기에서 정한 페이스(초/km). 없으면 6분 */
   freePace?: number;
   /** 그냥 뛰기에서 페이스도 안 정하기 */

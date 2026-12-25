@@ -221,6 +221,12 @@ export class RunSession {
     if (this.status === 'locating') this.beginCountdown();
   }
 
+  /** 인터벌의 쉬는 시간. 서 있어도 되니까 시계를 저절로 멈추지 않는다 */
+  private resting(): boolean {
+    const seg = this.coach.state().segment;
+    return seg.kind === 'jog' && seg.durationS !== undefined;
+  }
+
   private is(s: RunStatus): boolean { return this.status === s; }
 
   private beginCountdown() {
@@ -346,7 +352,7 @@ export class RunSession {
   blockLast(): void { this.room?.blockLast(); }
 
   private friendAvailable() {
-    return this.open && this.plan.mode === 'chaos' && friendEnabled();
+    return this.open && friendEnabled();
   }
 
   private onFriendPress(move: FriendMove, name: string): { ok: boolean; text: string } {
@@ -469,7 +475,7 @@ export class RunSession {
         if (!this.autoPaused || this.stopper.push(f) !== 'go') continue;
         this.unhalt(f.ts);
         this.announce(this.say3('다시 출발할게요.', '다시 간다!', '이제 가?'));
-      } else if (this.settings.autoPause && this.stopper.push(f) === 'stop') {
+      } else if (this.settings.autoPause && !this.resting() && this.stopper.push(f) === 'stop') {
         this.halt(f.ts);
         this.autoPaused = true;
         this.announce(this.say3('멈췄네요. 시간도 멈춰 둘게요.', '멈췄네? 시계도 세워 둘게.', '벌써 멈췄어?'));
@@ -573,7 +579,8 @@ export class RunSession {
       unit: this.settings.profile.unit ?? 'km',
       gearName: segmentTitle(seg).name,
       emoji: segmentTitle(seg).emoji,
-      targetPace: live.grade > 0 ? hillPace(live.paceBand) : Math.round(live.targetPace),
+      // 페이스를 안 정했으면 0. 보는 사람 화면에는 -'--"로 나온다
+      targetPace: seg.anyPace ? 0 : live.grade > 0 ? hillPace(live.paceBand) : Math.round(live.targetPace),
       currentPace: live.currentPace == null ? null : Math.round(live.currentPace),
       distanceM: Math.round(this.dist),
       elapsedS: Math.round(this.snap.elapsedS),

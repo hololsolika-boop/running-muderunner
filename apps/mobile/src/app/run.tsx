@@ -184,7 +184,9 @@ function Live({ session }: { session: RunSession }) {
   };
   const { currentPace: pace, paceBand: band, grade } = s.live;
   const free = session.plan.mode === 'free'; // 끝이 없어서 진행 막대도 없다
-  const off = !seg.anyPace && pace != null && !s.paceSettling && (pace < band.fast - seg.tolerance || pace > band.slow + seg.tolerance);
+  /** 인터벌의 쉬는 시간이면 남은 초 */
+  const restS = seg.kind === 'jog' && seg.durationS !== undefined ? Math.ceil(seg.durationS * (1 - s.live.segmentProgress)) : null;
+  const off = !seg.anyPace && seg.kind !== 'jog' && pace != null && !s.paceSettling && (pace < band.fast - seg.tolerance || pace > band.slow + seg.tolerance);
   const pct = Math.round(Math.abs(grade) * 100);
   const hill = pct >= 2 ? (grade > 0 ? 'up' : 'down') : null;
 
@@ -207,7 +209,7 @@ function Live({ session }: { session: RunSession }) {
           <T w="bold" size={17} numberOfLines={1} style={{ flex: 1 }}>
             {`${segmentTitle(seg).emoji} ${segmentTitle(seg).name}`.trim()}
           </T>
-          <Muted>{seg.anyPace ? '목표 없음' : <>목표 {formatPace(hill === 'up' ? hillPace(band) : s.live.targetPace, unit)} ±{Math.round(perUnit(seg.tolerance, unit))}초</>}</Muted>
+          <Muted>{restS !== null ? '걸어도, 서 있어도 돼요' : seg.anyPace ? '목표 없음' : <>목표 {formatPace(hill === 'up' ? hillPace(band) : s.live.targetPace, unit)} ±{Math.round(perUnit(seg.tolerance, unit))}초</>}</Muted>
         </View>
         <Pressable
           accessibilityRole="switch"
@@ -241,8 +243,8 @@ function Live({ session }: { session: RunSession }) {
         )}
 
         <View>
-          <Muted>지금 페이스</Muted>
-          <Num size={96} color={off ? c.acc : c.ink}>{formatPace(s.live.currentPace ?? NaN, unit)}</Num>
+          <Muted>{restS !== null ? '다시 뛰기까지' : '지금 페이스'}</Muted>
+          <Num size={96} color={off ? c.acc : c.ink}>{restS !== null ? formatDuration(restS) : formatPace(s.live.currentPace ?? NaN, unit)}</Num>
         </View>
         <View style={styles.row}>
           <Stat label="거리" value={formatDistance(s.distanceM, unit)} unit={unit} />
