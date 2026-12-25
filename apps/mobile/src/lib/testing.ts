@@ -17,10 +17,10 @@ export const needsSample = (run: SavedRun): boolean => TESTING && run.record.dis
 const SAMPLE_TRACK: TrackPoint[][] = [Array.from({ length: 73 }, (_, i) => {
   const a = (i / 72) * Math.PI * 2;
   const r = 1 + 0.16 * Math.sin(2 * a + 0.6) + 0.09 * Math.cos(3 * a);
-  return { lat: 37.5 + 0.0052 * r * Math.sin(a), lng: 127 + 0.0098 * r * Math.cos(a), t: i * 25 };
+  return { lat: 37.5 + 0.0052 * r * Math.sin(a), lng: 127 + 0.0098 * r * Math.cos(a), t: i * 25, alt: 30 + 19 * Math.sin(a) };
 })];
 
 /** 화면에만 쓰고 저장하지 않는다 */
 export const withSample = (run: SavedRun): SavedRun => ({
-  ...run, track: SAMPLE_TRACK, record: { ...run.record, distanceM: 5320, durationS: 1800 },
+  ...run, track: SAMPLE_TRACK, record: { ...run.record, distanceM: 5320, durationS: 1800, elevationGainM: 38, elevationLossM: 38 },
 });

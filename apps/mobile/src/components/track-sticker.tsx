@@ -1,4 +1,4 @@
-import { formatDuration, formatPace, formatScore, isExVoice, unitM } from '@mirun/pace-engine';
+import { formatDuration, formatHeight, formatPace, formatScore, isExVoice, unitM, type Unit } from '@mirun/pace-engine';
 import { useApp } from '@/lib/store';
 import { routeArt, routeBox } from '@mirun/track-art';
 import { useMemo, type ComponentRef, type Ref } from 'react';
@@ -53,6 +53,10 @@ export function TrackSticker({ run, theme, layout, quote, ref }: TrackStickerPro
   const dist = r.distanceM / unitM(unit);
   const pace = r.distanceM > 0 ? formatPace(r.durationS / (r.distanceM / 1000), unit) : '-';
   const time = formatDuration(r.durationS);
+  /** 고도를 잰 기록만 경사 변화를 넣는다. 안 잰 기록에 0m라고 쓰면 거짓말이 된다 */
+  const hills = r.elevationGainM !== undefined && run.track.some((s) => s.filter((p) => p.alt != null).length > 1);
+  const score = run.report.score ? { label: '페이스 점수', value: formatScore(run.report.score.total) }
+    : run.report.score === undefined && run.report.compliance > 0 ? { label: '페이스 지킴', value: `${run.report.compliance}` } : null;
   /** 전 애인 모드면 앱과 똑같은 노란 말풍선 */
   const ex = isExVoice(run.voice) ? run.voice : null;
 
@@ -90,13 +94,14 @@ export function TrackSticker({ run, theme, layout, quote, ref }: TrackStickerPro
           <View style={styles.big}>
             <Text style={txt(styles.bigNum)}>{dist.toFixed(2)}</Text>
             <Text style={txt(styles.bigUnit)}>{unit}</Text>
+            {/* 경사 변화가 셋째 칸을 쓰면 점수는 거리 오른쪽 빈자리로 */}
+            {hills && score && <View style={styles.side}><Stat {...score} unit="점" size={26} style={txt} /></View>}
           </View>
-          <View style={styles.row}>
-            <Stat label="시간" value={time} style={txt} />
-            <Stat label="평균 페이스" value={pace} style={txt} />
-            {run.report.score
-              ? <Stat label="페이스 점수" value={formatScore(run.report.score.total)} unit="점" style={txt} />
-              : run.report.score === undefined && run.report.compliance > 0 && <Stat label="페이스 지킴" value={`${run.report.compliance}`} unit="점" style={txt} />}
+          <View style={[styles.row, hills && styles.spread]}>
+            <Stat label="시간" value={time} fill={!hills} style={txt} />
+            <Stat label="평균 페이스" value={pace} fill={!hills} style={txt} />
+            {hills ? <Hills gainM={r.elevationGainM ?? 0} lossM={r.elevationLossM} unit={unit} color={th.text} style={txt} />
+              : score && <Stat {...score} unit="점" fill style={txt} />}
           </View>
         </View>
       ) : (
@@ -131,17 +136,44 @@ export function TrackSticker({ run, theme, layout, quote, ref }: TrackStickerPro
   );
 }
 
-function Stat({ label, value, unit, style }: { label: string; value: string; unit?: string; style: (s: TextStyle) => TextStyle[] }) {
+type Txt = (s: TextStyle) => TextStyle[];
+
+function Stat({ label, value, unit, size, fill, style }: { label: string; value: string; unit?: string; size?: number; fill?: boolean; style: Txt }) {
   return (
-    <View style={{ flex: 1 }}>
+    <View style={fill && { flex: 1 }}>
       <Text style={style(styles.label)} numberOfLines={1}>{label}</Text>
-      <Text style={style(styles.num)} numberOfLines={1}>
+      <Text style={[...style(styles.num), size ? { fontSize: size } : null]} numberOfLines={1}>
         {value}
         {/* 숫자 글꼴(Barlow)엔 한글이 없어서 단위는 Pretendard로 */}
         {unit && <Text style={styles.unit}>{unit}</Text>}
       </Text>
     </View>
   );
+}
+
+/** 오른 높이와 내려온 높이. 숫자 글꼴에 화살표가 없어서 세모는 그림으로 그린다 */
+function Hills({ gainM, lossM, unit, color, style }: { gainM: number; lossM?: number; unit: Unit; color: string; style: Txt }) {
+  const up = formatHeight(gainM, unit);
+  const down = lossM === undefined ? null : formatHeight(lossM, unit);
+  // 산을 뛰어 자릿수가 늘어도 한 줄에 들어가게 글자를 줄인다
+  const digits = `${up}${down ?? ''}`.replace(/\D/g, '').length;
+  const fontSize = digits <= 4 ? 32 : digits <= 6 ? 26 : 20;
+  const num = [...style(styles.num), { fontSize }];
+  return (
+    <View>
+      <Text style={style(styles.label)} numberOfLines={1}>경사 변화</Text>
+      <View style={styles.hills}>
+        <Tri d="M5 0 L10 9 L0 9 Z" color={color} />
+        <Text style={num}>{down === null ? up : up.replace(/\D/g, '')}</Text>
+        {down !== null && <Tri d="M0 0 L10 0 L5 9 Z" color={color} left={7} />}
+        {down !== null && <Text style={num}>{down}</Text>}
+      </View>
+    </View>
+  );
+}
+
+function Tri({ d, color, left = 0 }: { d: string; color: string; left?: number }) {
+  return <Svg width={10} height={9} viewBox="0 0 10 9" style={{ marginLeft: left, marginRight: 2 }}><Path d={d} fill={color} /></Svg>;
 }
 
 const DAYS = ['일', '월', '화', '수', '목', '금', '토'];
@@ -160,6 +192,9 @@ const styles = StyleSheet.create({
   bigNum: { fontFamily: font.num, fontSize: 84, lineHeight: 88, letterSpacing: -1 },
   bigUnit: { fontFamily: font.num, fontSize: 30, lineHeight: 34 },
   row: { flexDirection: 'row', gap: 8, marginTop: 2 },
+  spread: { justifyContent: 'space-between' },
+  side: { marginLeft: 'auto', alignSelf: 'flex-end', marginBottom: 6 },
+  hills: { flexDirection: 'row', alignItems: 'center' },
   label: { fontFamily: font.semibold, fontSize: 12, lineHeight: 16 },
   num: { fontFamily: font.num, fontSize: 32, lineHeight: 36 },
   unit: { fontFamily: font.heavy, fontSize: 18 },
