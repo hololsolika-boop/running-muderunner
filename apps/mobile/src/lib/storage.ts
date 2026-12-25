@@ -53,7 +53,6 @@ export interface Settings {
   hills: boolean;
   /** 신호등처럼 멈춰 서면 시간을 저절로 멈출지 */
   autoPause: boolean;
-  onboarded: boolean;
   /** 로그인했을 때 러닝 기록(GPS 경로 포함)을 클라우드에 백업할지. 켤 때 따로 동의를 받는다 */
   cloudBackup: boolean;
   /** 기어별 비트: 기어마다 BPM이 다른 드럼 비트를 깐다 */
@@ -76,7 +75,6 @@ export const DEFAULT_SETTINGS: Settings = {
   intervals: { mild: 9, medium: 7, severe: 5 },
   hills: true,
   autoPause: true,
-  onboarded: false,
   cloudBackup: false,
   // 자기 음악 들으면서 뛰는 사람이 많아서 기본은 끔 (나 탭에서 켬)
   beats: false,
