@@ -6,10 +6,11 @@ import assert from 'node:assert/strict';
 
 const PORT = 8000 + Math.floor(Math.random() * 900);
 const BASE = `127.0.0.1:${PORT}`;
+const REPORT_KEY = 'test-report-key-0123456789';
 let dev;
 
 before(async () => {
-  dev = spawn('npx', ['wrangler', 'dev', '--port', String(PORT), '--ip', '127.0.0.1', '--persist-to', `/tmp/mirun-relay-${PORT}`], { cwd: new URL('..', import.meta.url).pathname, stdio: ['ignore', 'pipe', 'pipe'], detached: true, env: { ...process.env, WRANGLER_SEND_METRICS: 'false' } });
+  dev = spawn('npx', ['wrangler', 'dev', '--port', String(PORT), '--ip', '127.0.0.1', '--var', `REPORT_KEY:${REPORT_KEY}`, '--persist-to', `/tmp/mirun-relay-${PORT}`], { cwd: new URL('..', import.meta.url).pathname, stdio: ['ignore', 'pipe', 'pipe'], detached: true, env: { ...process.env, WRANGLER_SEND_METRICS: 'false' } });
   await new Promise((ok, fail) => {
     const timer = setTimeout(() => fail(new Error('wrangler dev가 안 뜸')), 60_000);
     const on = (b) => { if (String(b).includes('Ready on')) { clearTimeout(timer); ok(); } };
@@ -305,4 +306,42 @@ test('링크: 앱 없이 들어온 누구나 바꾸고, 제한시간엔 막히�
   const fresh = await web.next((m) => m.t === 'live' && m.state?.elapsedS === 5);
   assert.deepEqual([fresh.last, fresh.blocked], [null, false]);
   for (const x of [web, bad, app, next]) x.ws.close();
+});
+
+test('신고: 앱 이용자만 보내고, 열쇠가 있어야 보이고, 내보낸 사람은 사라진다', async () => {
+  const [a, b, d] = await Promise.all(['지훈', '나쁜놈', '수지'].map(person));
+  await befriend(a, b);
+  const admin = async (method, path = '', key = REPORT_KEY) => {
+    const r = await fetch(`http://${BASE}/api/reports${path}`, { method, headers: { authorization: `Bearer ${key}` } });
+    return { status: r.status, ...(await r.json()) };
+  };
+  const mine = async () => (await admin('GET')).reports.filter((r) => [a.code, d.code].includes(r.by));
+
+  assert.equal((await fetch(`http://${BASE}/api/report`, { method: 'POST', body: '{}' })).status, 401);
+  for (const bad of [{ target: b.code, reason: 'name' }, { target: `app-${b.code}`, reason: 'toString' }, { target: '<b>', reason: 'name' }]) assert.equal((await a.api('POST', '/report', bad)).status, 400);
+  const send = { target: `app-${b.code}`, name: '나쁜놈', reason: 'threat' };
+  assert.equal((await a.api('POST', '/report', send)).status, 200);
+  assert.equal((await a.api('POST', '/report', send)).status, 200); // 두 번 눌러도 하나
+  assert.equal((await d.api('POST', '/report', { target: 'web-abcdefabcdef', name: '너희집앞', reason: 'name' })).status, 200);
+
+  for (const key of ['', 'x', REPORT_KEY + 'x']) assert.equal((await admin('GET', '', key)).status, 401);
+  assert.equal((await fetch(`http://${BASE}/reports`)).status, 200);
+  const [web, app] = await mine();
+  assert.deepEqual([web.name, web.reason, web.by], ['너희집앞', 'name', d.code]);
+  assert.deepEqual([app.target, app.reason, app.by], [`app-${b.code}`, 'threat', a.code]);
+  assert.equal((await mine()).length, 2);
+
+  // 웹으로 들어온 사람은 계정이 없어서 내보낼 수 없고, 처리했으면 지운다
+  assert.equal((await admin('POST', `/${web.id}/ban`)).status, 404);
+  assert.equal((await admin('DELETE', `/${web.id}`)).status, 200);
+
+  assert.equal((await admin('POST', `/${app.id}/ban`)).status, 200);
+  assert.deepEqual(await mine(), []);
+  assert.equal(await a.friend(b), undefined);
+  assert.equal((await b.api('GET', '/me')).status, 401);
+  assert.equal((await b.api('PUT', '/me', { name: '또왔다' })).status, 409);
+  assert.equal((await fetch(`http://${BASE}/live/${b.code}`)).status, 404);
+
+  for (let i = 0; i < 25; i++) await a.api('POST', '/report', { target: `web-${String(i).padStart(12, '0')}`, name: 'x', reason: 'other' });
+  assert.equal((await a.api('POST', '/report', { target: 'web-zzzzzzzzzzzz', name: 'x', reason: 'other' })).status, 429);
 });

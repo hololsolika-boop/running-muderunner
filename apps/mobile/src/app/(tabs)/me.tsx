@@ -85,7 +85,7 @@ export default function Me() {
           <Segmented<Voice> value={settings.voice} onChange={pickVoice} options={[{ value: 'calm', label: '친절' }, { value: 'roast', label: '놀림' }, { value: 'spicy', label: '욕 (19+)' }]} />
           <Bubble face="coach" name="코치" text={SAMPLE[settings.voice].text} />
           <Muted>
-            {settings.voice === 'calm' ? '차분한 코치처럼 말해요.' : settings.voice === 'roast' ? '친구처럼 놀리면서 말해요. 페이스만 놀리고 외모·나이·성별은 안 건드려요.' : '욕을 섞어요. 심박 경고는 욕 없이 진지하게 말해요.'}
+            {settings.voice === 'calm' ? '차분한 코치처럼 말해요.' : settings.voice === 'roast' ? '친구처럼 놀리면서 말해요. 페이스만 놀리고 외모·나이·성별은 안 건드려요.' : '욕을 섞어서 말해요.'}
           </Muted>
           <Button kind="white" title="미리 듣기" icon={<Icon name="play" size={20} color="#000000" />} onPress={() => void listen(settings.voice)} />
           {settings.adultConfirmed && <TextLink title="욕 모드 동의 취소" onPress={() => set({ adultConfirmed: false })} style={{ alignSelf: 'flex-start' }} />}
@@ -95,7 +95,7 @@ export default function Me() {
           <Segmented<IntervalKey> value={intervalKey} onChange={(k) => set({ intervals: { ...INTERVALS[k] } })} options={[{ value: 'relaxed', label: '느긋' }, { value: 'normal', label: '기본' }, { value: 'tight', label: '빡빡' }]} />
           <Muted>목표 페이스 허용 범위 안이면 조용해요. 벗어나면 살짝 {settings.intervals.mild}초, 좀 {settings.intervals.medium}초, 많이 {settings.intervals.severe}초마다 다시 말해요.</Muted>
           <SwitchRow title="말 앞 효과음" about="빨리는 올라가는 소리, 천천히는 내려가는 소리" value={settings.earcons} onChange={(earcons) => set({ earcons })} />
-          <SwitchRow title="코치 소리 끄기" about="심박 경고는 그래도 말해요" value={!!settings.muted} onChange={(muted) => set({ muted })} />
+          <SwitchRow title="코치 소리 끄기" about="말과 효과음이 안 나와요. 달리는 중에도 끌 수 있어요." value={!!settings.muted} onChange={(muted) => set({ muted })} />
         </Section>
 
         <Section title="뛸 때 도와주기">

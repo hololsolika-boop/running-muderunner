@@ -1,5 +1,5 @@
 import { PACES } from './paces';
-import { STORE } from './store';
+import { CONTACT_EMAIL, STORE } from './store';
 
 /**
  * 페이스 바꾸기 페이지. 인스타 프로필·스토리·카톡 링크로 들어온다. 앱도 로그인도 없이 첫 화면에서 바로 누른다.
@@ -111,7 +111,7 @@ ${PACES.map((p) => {
   </section>
   <a class="get" href="/get" target="_blank" rel="noopener"><b>나도 당해 보기</b><small>미친런닝 앱 받기</small></a>
   <ul id="feed"></ul>
-  <footer>미친런닝 앱이 있으면 <a href="mirun://control/${code}">앱에서 열기</a> · <a href="mirun://add/${code}">친구 추가</a><br>코드 <b>${code}</b></footer>
+  <footer>미친런닝 앱이 있으면 <a href="mirun://control/${code}">앱에서 열기</a> · <a href="mirun://add/${code}">친구 추가</a><br>코드 <b>${code}</b>${CONTACT_EMAIL ? `<br>신고·문의 <a href="mailto:${esc(CONTACT_EMAIL)}">${esc(CONTACT_EMAIL)}</a>` : ''}</footer>
 <script>
 (function () {
   var CODE = '${code}', GAP = 60;

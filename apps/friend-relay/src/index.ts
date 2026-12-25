@@ -3,6 +3,7 @@ import { DurableObject } from 'cloudflare:workers';
 import { addPage, getPage, livePage } from './page';
 import { PACES } from './paces';
 import type { FriendInfo, FriendMove, FriendProfile, FriendStats, FriendStatus, GuestMsg, MeInfo, RunnerMsg, RunnerState, Suggestion, ToGuest, ToRunner } from './protocol';
+import { REASONS, REPORT_RULES, reportsPage, type Reason, type Report } from './reports';
 import { storeFor } from './store';
 import { fakeRun, TEST_CODES, testFriend } from './test-friend';
 
@@ -34,12 +35,20 @@ import { fakeRun, TEST_CODES, testFriend } from './test-friend';
  * DELETE /api/friends/:code         거절·취소·끊기. 그 사람이 다시 신청해도 나에겐 안 보인다 (내가 신청하면 풀림)
  * GET    /api/suggest               친구의 친구, 같이 아는 친구가 많은 순
  * DELETE /api/suggest/:code         추천에서 숨기기
+ * POST   /api/report                {target, name, reason} 신고. target = app-코드 또는 web-무작위 값
+ * 아래는 운영자만: Authorization: Bearer <REPORT_KEY>
+ * GET    /reports                   신고 보는 화면
+ * GET    /api/reports               신고 목록
+ * DELETE /api/reports/:id           처리한 신고 지우기
+ * POST   /api/reports/:id/ban       신고당한 앱 이용자를 서비스에서 내보내기
  * 아래 둘은 WebSocket이라 ?me=<코드>&key=<비밀 키>
  * GET    /api/run?run=ID            러너
  * GET    /api/watch/:code           앱에서 들어온 사람 (이름이 확인됨)
  */
 export interface Env {
   ROOMS: DurableObjectNamespace<Room>;
+  /** 신고 보는 열쇠 (wrangler secret). 없으면 신고 목록은 아무도 못 연다 */
+  REPORT_KEY?: string;
 }
 
 const CODE = '[a-z2-9]{8}';
@@ -57,6 +66,8 @@ const MAX_SUGGEST = 10;
 const PRESS_GAP_MS = 2000;
 /** '끝내기' 없이 사라진 러닝(앱 꺼짐)은 이만큼 뒤에 끝난 걸로 본다 */
 const STALE_MS = 10 * 60_000;
+/** 신고를 모아 두는 방. 사람 코드는 8글자라 겹치지 않는다 */
+const REPORTS = 'reports';
 const MOVES: FriendMove[] = PACES.map((p) => p.move);
 
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
@@ -93,6 +104,8 @@ export default {
       const who = await room(add[1]!).card();
       return html(addPage(add[1]!, add[2]!, who), who === null ? 404 : 200);
     }
+    if (path === '/reports') return html(reportsPage(), 200);
+    if (path === '/api/reports' || path.startsWith('/api/reports/')) return reports(req, env, path);
     if (!path.startsWith('/api/')) return new Response('not found', { status: 404 });
 
     const socket = path === '/api/run' || path.startsWith('/api/watch/');
@@ -134,6 +147,13 @@ export default {
       await Promise.all((await me.friendRows()).map((f) => room(f.code).forget(code)));
       await me.wipe();
       return json({ ok: true });
+    }
+    if (path === '/api/report' && req.method === 'POST') {
+      const b = await body(req);
+      const target = str(b.target, 60), reason = str(b.reason, 10);
+      if (!/^(app-[a-z2-9]{8}|web-[a-z0-9]{12,40})$/.test(target) || !Object.hasOwn(REASONS, reason)) return fail(400, '신고 내용이 이상해요.');
+      const ok = await room(REPORTS).addReport({ target, reason: reason as Reason, name: str(b.name, 20) || '이름 없음', by: code });
+      return ok ? json({ ok: true }) : fail(429, '오늘 보낼 수 있는 신고를 다 썼어요. 내일 다시 보내 주세요.');
     }
 
     if (path === '/api/me/profile' && req.method === 'PUT') {
@@ -188,6 +208,32 @@ export default {
   },
 } satisfies ExportedHandler<Env>;
 
+/** 운영자 화면이 부르는 것들 */
+async function reports(req: Request, env: Env, path: string): Promise<Response> {
+  const key = (req.headers.get('authorization') ?? '').replace(/^Bearer /, '');
+  // 해시끼리 견줘서, 걸린 시간으로 열쇠를 맞춰 볼 수 없게 한다
+  const open = !!env.REPORT_KEY && env.REPORT_KEY.length >= REPORT_RULES.minKey && (await sha256(key)) === (await sha256(env.REPORT_KEY));
+  if (!open) return fail(401, '열쇠가 달라요.');
+  const room = (c: string) => env.ROOMS.get(env.ROOMS.idFromName(c));
+  const box = room(REPORTS);
+  if (path === '/api/reports' && req.method === 'GET') return json({ reports: (await box.reports()).reverse() });
+  const one = path.match(/^\/api\/reports\/([a-f0-9]{16})(\/ban)?$/);
+  if (one && !one[2] && req.method === 'DELETE') {
+    await box.dropReports('id', one[1]!);
+    return json({ ok: true });
+  }
+  if (one?.[2] && req.method === 'POST') {
+    const target = (await box.reports()).find((r) => r.id === one[1])?.target ?? '';
+    if (!target.startsWith('app-')) return fail(404, '앱 이용자만 내보낼 수 있어요.');
+    const code = target.slice(4);
+    await Promise.all((await room(code).friendRows()).map((f) => room(f.code).forget(code)));
+    await room(code).ban();
+    await box.dropReports('target', target);
+    return json({ ok: true });
+  }
+  return fail(404, 'not found');
+}
+
 /** 내 친구들의 친구 중에서, 아직 나와 아무 사이도 아니고 추천을 꺼 두지 않은 사람 */
 async function suggest(env: Env, code: string): Promise<Suggestion[]> {
   const room = (c: string) => env.ROOMS.get(env.ROOMS.idFromName(c));
@@ -227,6 +273,7 @@ export class Room extends DurableObject<Env> {
 
   /** 등록하거나 이름을 바꾼다. 다른 사람이 쓰는 코드면 false */
   async register(code: string, hash: string, name: string): Promise<boolean> {
+    if (await this.kv.get<boolean>('banned')) return false;
     const owner = await this.kv.get<string>('owner');
     if (owner && owner !== hash) return false;
     await this.kv.put({ owner: hash, code, name });
@@ -361,6 +408,35 @@ export class Room extends DurableObject<Env> {
   async wipe(): Promise<void> {
     for (const w of this.ctx.getWebSockets()) w.close(4001, 'deleted');
     await this.kv.deleteAll();
+  }
+
+  /** 서비스에서 내보낸다. 링크, 이름, 친구가 다 지워지고 이 코드로는 다시 등록할 수 없다 */
+  async ban(): Promise<void> {
+    await this.wipe();
+    await this.kv.put('banned', true);
+  }
+
+  // ── 신고 (REPORTS 방에서만)
+
+  async reports(): Promise<Report[]> {
+    const from = Date.now() - REPORT_RULES.keepMs;
+    return ((await this.kv.get<Report[]>('reports')) ?? []).filter((r) => r.at > from);
+  }
+
+  /** 하루에 너무 많이 보냈으면 false. 같은 사람을 또 신고하면 한 번만 남긴다 */
+  async addReport(r: Omit<Report, 'id' | 'at'>): Promise<boolean> {
+    const all = await this.reports();
+    const now = Date.now();
+    const mine = all.filter((x) => x.by === r.by);
+    if (mine.some((x) => x.target === r.target && x.reason === r.reason && x.name === r.name)) return true;
+    if (mine.filter((x) => now - x.at < 86_400_000).length >= REPORT_RULES.perDay) return false;
+    const id = hex(crypto.getRandomValues(new Uint8Array(8)));
+    await this.kv.put('reports', [...all, { ...r, id, at: now }].slice(-REPORT_RULES.max));
+    return true;
+  }
+
+  async dropReports(by: 'id' | 'target', value: string): Promise<void> {
+    await this.kv.put('reports', (await this.reports()).filter((r) => r[by] !== value));
   }
 
   /** 예전 버전(러닝마다 방 하나)이 걸어 둔 알람. 주인 이름이 없는 방은 지운다 */

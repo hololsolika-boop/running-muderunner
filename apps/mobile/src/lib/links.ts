@@ -6,3 +6,6 @@ export const LINKS = {
   location: process.env.EXPO_PUBLIC_LOCATION_TERMS_URL ?? `${DOCS}/location-terms.md`,
   terms: process.env.EXPO_PUBLIC_TERMS_URL ?? `${DOCS}/terms.md`,
 };
+
+/** 문의받는 이메일. 채우면 나 탭에 '문의하기'가 생긴다 (App Store 1.2, 1.5: 연락처가 있어야 함). 웹 쪽은 apps/friend-relay/src/store.ts */
+export const CONTACT_EMAIL: string = '';

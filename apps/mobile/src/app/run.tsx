@@ -6,15 +6,17 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from '
 import { Alert, BackHandler, Linking, Pressable, ScrollView, Share, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { AskSheet } from '@/components/ask';
+import { AskSheet, type Question } from '@/components/ask';
 import { Icon, type IconName } from '@/components/icon';
 import { Bubble, Fade, Pose, Scene } from '@/components/night';
 import { PaceTrack } from '@/components/pace-track';
 import { PauseScreen } from '@/components/pause-screen';
 import { PaceScoreCard } from '@/components/pace-score';
+import { TextLink } from '@/components/parts';
+import { reportQuestion } from '@/components/report';
 import { RouteMap } from '@/components/route-map';
 import { Button, Muted, Num, T } from '@/components/ui';
-import { liveUrl } from '@/lib/friend';
+import { liveUrl, type Reported } from '@/lib/friend';
 import { readyToOpen } from '@/lib/open-run';
 import { clearSession, getSession, type RunSession } from '@/lib/session';
 import { getApp, refreshRecords, refreshUnfinished, updateSettings, useApp } from '@/lib/store';
@@ -45,6 +47,9 @@ function Live({ session }: { session: RunSession }) {
   const [ending, setEnding] = useState(false);
   const [discarding, setDiscarding] = useState(false);
   const [showMap, setShowMap] = useState(false);
+  /** 방금 막은 사람. 막기 자리에 신고가 잠깐 남는다 */
+  const [blocked, setBlocked] = useState<Reported | null>(null);
+  const [question, setQuestion] = useState<Question | null>(null);
   const [result, setResult] = useState<{ report: RunReport; id: string } | null | 'short'>(null);
 
   useEffect(() => { void session.start(); }, [session]);
@@ -82,6 +87,13 @@ function Live({ session }: { session: RunSession }) {
   const tap = () => void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => undefined);
   const end = () => { session.pause(); setEnding(true); };
 
+  /** 달리는 화면은 따로 떠 있는 창이라 신고 화면을 여기서 직접 띄운다 */
+  const reportOne = (who: Reported) => {
+    const id = getApp().settings.friendId;
+    if (id) setQuestion(reportQuestion(id, who, '상대에게는 신고했다고 알리지 않아요.', () => setBlocked(null)));
+  };
+  const reportSheet = question && <AskSheet q={question} onClose={() => setQuestion(null)} />;
+
   const voice = session.voice;
   const ex = isExVoice(voice);
   const speaker = { face: ex ? voice : 'coach', name: !ex ? '코치' : voice === 'exf' ? '전여친' : '전남친', tone: ex ? 'ex' : 'plain' } as const;
@@ -101,6 +113,7 @@ function Live({ session }: { session: RunSession }) {
   if (result) {
     const last = s.lastCue?.type === 'finish' ? s.lastCue.text : null;
     return (
+      <View style={styles.fill}>
       <ScrollView style={{ backgroundColor: c.bg }} contentContainerStyle={{ paddingBottom: insets.bottom + 20 }}>
         <View style={{ paddingTop: insets.top + 8 }}>
           <Scene name="floor" />
@@ -127,8 +140,21 @@ function Live({ session }: { session: RunSession }) {
             <Button style={styles.fill} title="기록 보기" onPress={() => void close(`/history/${result.id}`)} />
             <Button style={styles.fill} title="닫기" onPress={() => void close()} />
           </View>
+          {s.people.length > 0 && (
+            <View style={{ marginTop: 14 }}>
+              <T w="heavy" size={19}>내 페이스를 바꾼 사람</T>
+              {s.people.map((p) => (
+                <View key={p.id + p.name} style={[styles.person, { borderTopColor: c.line }]}>
+                  <T w="semibold" numberOfLines={1} style={styles.fill}>{p.name}</T>
+                  <TextLink title="신고하기" onPress={() => reportOne(p)} />
+                </View>
+              ))}
+            </View>
+          )}
         </View>
       </ScrollView>
+      {reportSheet}
+      </View>
     );
   }
 
@@ -304,11 +330,17 @@ function Live({ session }: { session: RunSession }) {
       </View>
 
       <View style={styles.talk}>
-        <View style={{ flex: 1 }}><Bubble {...talk} text={cue?.text ?? '출발!'} narrow={!!s.crew?.last} /></View>
+        <View style={{ flex: 1 }}><Bubble {...talk} text={cue?.text ?? '출발!'} narrow={!!s.crew?.last || !!blocked} /></View>
         {s.crew?.last && (
-          <Pressable accessibilityRole="button" accessibilityLabel={`${s.crew.last.name}님 막기`} onPress={() => session.blockLast()} style={[styles.block, { backgroundColor: c.card }]}>
+          <Pressable accessibilityRole="button" accessibilityLabel={`${s.crew.last.name}님 막기`} onPress={() => setBlocked(session.blockLast())} style={[styles.block, { backgroundColor: c.card }]}>
             <T w="bold" size={13} numberOfLines={1}>{s.crew.last.name}</T>
             <T w="bold" size={13} color={c.accText}>막기</T>
+          </Pressable>
+        )}
+        {!s.crew?.last && blocked && (
+          <Pressable accessibilityRole="button" accessibilityLabel={`막은 ${blocked.name}님 신고하기`} onPress={() => reportOne(blocked)} style={[styles.block, { backgroundColor: c.card }]}>
+            <T w="bold" size={13} color={c.mute}>막았어요</T>
+            <T w="bold" size={13} color={c.accText}>신고</T>
           </Pressable>
         )}
       </View>
@@ -327,6 +359,7 @@ function Live({ session }: { session: RunSession }) {
         <Button kind="dark" style={styles.fill} title="끝내기" onPress={end} />
       </View>
       {s.status === 'paused' && <PauseScreen s={s} unit={unit} voice={voice} onResume={() => { tap(); session.resume(); }} onEnd={end} />}
+      {reportSheet}
     </View>
   );
 }
@@ -373,5 +406,6 @@ const styles = StyleSheet.create({
   view: { flex: 1, minHeight: 60, maxHeight: 260, overflow: 'hidden' },
   stats: { flexDirection: 'row', paddingHorizontal: 20, paddingTop: 8 },
   talk: { minHeight: 104, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 20, paddingVertical: 6 },
+  person: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 50, borderTopWidth: StyleSheet.hairlineWidth, marginTop: 6 },
   block: { minHeight: 48, maxWidth: 84, borderRadius: 14, paddingHorizontal: 12, alignItems: 'center', justifyContent: 'center' },
 });

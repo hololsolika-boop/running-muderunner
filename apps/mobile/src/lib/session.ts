@@ -7,7 +7,7 @@ import {
 
 import { watchAltitude } from './barometer';
 import { BeatPlayer } from './beats';
-import { friendEnabled, Presence, RunRoom, type CrewInfo, type FriendId, type RunnerState } from './friend';
+import { friendEnabled, Presence, RunRoom, type CrewInfo, type FriendId, type Reported, type RunnerState } from './friend';
 
 import { areaAt, distanceM, onFixes, requestPermissions, startTracking, stopTracking, type Fix, type TrackingMode } from './location';
 import { clearLive, RunLog, type LiveRun } from './run-log';
@@ -59,6 +59,8 @@ export interface RunSnapshot {
   friendAvailable: boolean;
   /** 마지막 친구 조종 (화면 표시용) */
   lastFriend: { name: string; move: FriendMove; text: string } | null;
+  /** 이번 러닝에서 페이스를 바꾼 사람들, 최근 사람이 앞 (끝나고 신고할 수 있게) */
+  people: Reported[];
 }
 
 const MAX_ACCURACY_M = 35;
@@ -125,6 +127,7 @@ export class RunSession {
   private readonly open: boolean;
   private presence: Presence | null = null;
   private lastFriend: RunSnapshot['lastFriend'] = null;
+  private people: Reported[] = [];
   private area: string | null = null;
   private areaFrom: { lat: number; lng: number; at: number } | null = null;
   private error?: string;
@@ -343,7 +346,7 @@ export class RunSession {
   /** 이번 러닝 동안 내 링크를 연다. 열기 전에는 들어온 사람에게 안 뛰는 중으로 보인다 */
   openLink(id: FriendId): void {
     if (this.room || this.status === 'finished' || !this.friendAvailable()) return;
-    this.room = new RunRoom(id, this.id, (move, name) => this.onFriendPress(move, name), () => this.changed());
+    this.room = new RunRoom(id, this.id, (move, name, who) => this.onFriendPress(move, name, who), () => this.changed());
     this.changed();
   }
 
@@ -354,18 +357,19 @@ export class RunSession {
   }
 
   /** 마지막으로 바꾼 사람을 이번 러닝 동안 막는다 */
-  blockLast(): void { this.room?.blockLast(); }
+  blockLast(): Reported | null { return this.room?.blockLast() ?? null; }
 
   private friendAvailable() {
     return this.open && friendEnabled();
   }
 
-  private onFriendPress(move: FriendMove, name: string): { ok: boolean; text: string } {
+  private onFriendPress(move: FriendMove, name: string, who: string): { ok: boolean; text: string } {
     if (this.status !== 'running') return { ok: false, text: roast.FRIEND_REFUSAL.paused };
     const res = this.coach.friend(move, name);
     if (res.ok) {
       this.log?.add(['f', move, name]);
       this.lastFriend = { name, move, text: res.text };
+      this.people = [{ id: who, name }, ...this.people.filter((p) => p.id !== who || p.name !== name)].slice(0, 10);
       this.handle(res.cues);
     }
     this.changed();
@@ -630,6 +634,7 @@ export class RunSession {
       crew: this.room?.info ?? null,
       friendAvailable: this.friendAvailable(),
       lastFriend: this.lastFriend,
+      people: this.people,
     };
   }
 }

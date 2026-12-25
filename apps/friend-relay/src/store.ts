@@ -15,3 +15,6 @@ export function storeFor(ua: string, store = STORE): string | null {
   if (/iphone|ipad|ipod/i.test(ua)) return store.ios || null;
   return null;
 }
+
+/** 문의받는 이메일. 채우면 링크 페이지 맨 아래에 보인다. 앱 쪽은 apps/mobile/src/lib/links.ts */
+export const CONTACT_EMAIL: string = '';
