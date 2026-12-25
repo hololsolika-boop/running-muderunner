@@ -12,7 +12,7 @@ export interface FriendPace {
   pace: number;
   emoji: string;
   name: string;
-  /** 러닝을 몰라도 어떤 속도인지 바로 떠오르는 상황 한 줄 */
+  /** 러닝을 몰라도 어떤 속도인지 바로 알게 실제 속도로 견주는 한 줄 (3분=시속 20km, 4분=15, 5분=12, 6분=10, 7분=8.6, 12분=5) */
   about: string;
   /** 앱을 깐 사람만 누를 수 있다. 막는 건 친구 서버가 한다 */
   appOnly: boolean;
@@ -24,12 +24,12 @@ const pick = (move: FriendMove, gear: Gear, about: string, appOnly = false): Fri
 };
 
 export const FRIEND_PACES: readonly FriendPace[] = [
-  pick('p3', 'sprint', '급똥인데 화장실이 1km 앞', true),
-  pick('p4', 'fast', '막차 문 닫히는 소리 들림'),
-  pick('p5', 'tempo', '가스불 켜고 나온 거 생각남'),
-  pick('p6', 'cruise', '짝사랑이 보고 있어서 못 걸음'),
-  pick('p7', 'easy', '횡단보도에서 차한테 미안해서 뛰는 척'),
-  pick('p12', 'crawl', '월요일 아침 출근길 발걸음'),
+  pick('p3', 'sprint', '우사인 볼트의 딱 절반 속도', true),
+  pick('p4', 'fast', '따릉이랑 나란히 달리는 속도'),
+  pick('p5', 'tempo', '러닝머신 12. 옆 사람이 쳐다봄'),
+  pick('p6', 'cruise', '1시간에 10km. 자랑해도 됨'),
+  pick('p7', 'easy', '걷기보다 두 배 빠름. 아직 살 만함'),
+  pick('p12', 'crawl', '그냥 걷는 속도. 유모차가 추월함'),
 ];
 
 export const friendPace = (move: FriendMove): FriendPace | undefined => FRIEND_PACES.find((p) => p.move === move);
