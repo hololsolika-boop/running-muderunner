@@ -96,6 +96,7 @@ npx eas-cli@latest submit -p ios                            # TestFlight로 올�
 
 ## 6. 출시 직전
 
+- [ ] 🔧 전여친 모드가 그때까지 준비 안 됐으면 오늘 탭에서 **전여친 뛰어옴** 칸 빼기 (애플은 '준비 중' 화면이 있는 앱을 거절할 수 있음, 가이드라인 2.1)
 - [ ] 🔧 출시 전에 가상 친구(`chingu22` 등) 빼기: `apps/friend-relay/src/test-friend.ts`와 `index.ts`에서 쓰는 곳
 - [ ] 🔧 스토어 주소가 나오면 `apps/friend-relay/src/store.ts` 두 줄 채우기 (친구 링크의 '나도 당해 보기' 버튼이 스토어로 연결됨. 비어 있으면 '곧 나와요')
 - [ ] 실제 폰으로 5km 이상 야외 테스트 (iOS·안드로이드 각각), 화면 끈 상태 포함

@@ -95,7 +95,7 @@ function Live({ session }: { session: RunSession }) {
                 <Stat label="거리" value={formatDistance(s.distanceM, unit)} unit={unit} />
                 <Stat label="시간" value={formatDuration(s.elapsedS)} />
               </View>
-              {result.report.score ? <PaceScoreCard score={result.report.score} /> : <Muted>페이스 점수는 3분 넘게 뛰어야 나와요.</Muted>}
+              {result.report.score ? <PaceScoreCard score={result.report.score} /> : <Muted>{s.live.segment.anyPace ? '페이스를 안 정하고 뛰어서 점수는 없어요.' : '페이스 점수는 3분 넘게 뛰어야 나와요.'}</Muted>}
               <Card style={{ gap: 6 }}>
                 {result.report.highlights.map((h, i) => <T key={i}>· {h}</T>)}
               </Card>
@@ -183,7 +183,8 @@ function Live({ session }: { session: RunSession }) {
     } finally { setOpening(false); }
   };
   const { currentPace: pace, paceBand: band, grade } = s.live;
-  const off = pace != null && !s.paceSettling && (pace < band.fast - seg.tolerance || pace > band.slow + seg.tolerance);
+  const free = session.plan.mode === 'free'; // 끝이 없어서 진행 막대도 없다
+  const off = !seg.anyPace && pace != null && !s.paceSettling && (pace < band.fast - seg.tolerance || pace > band.slow + seg.tolerance);
   const pct = Math.round(Math.abs(grade) * 100);
   const hill = pct >= 2 ? (grade > 0 ? 'up' : 'down') : null;
 
@@ -206,7 +207,7 @@ function Live({ session }: { session: RunSession }) {
           <T w="bold" size={17} numberOfLines={1} style={{ flex: 1 }}>
             {`${segmentTitle(seg).emoji} ${segmentTitle(seg).name}`.trim()}
           </T>
-          <Muted>목표 {formatPace(hill === 'up' ? hillPace(band) : s.live.targetPace, unit)} ±{Math.round(perUnit(seg.tolerance, unit))}초</Muted>
+          <Muted>{seg.anyPace ? '목표 없음' : <>목표 {formatPace(hill === 'up' ? hillPace(band) : s.live.targetPace, unit)} ±{Math.round(perUnit(seg.tolerance, unit))}초</>}</Muted>
         </View>
         <Pressable
           accessibilityRole="switch"
@@ -217,7 +218,7 @@ function Live({ session }: { session: RunSession }) {
         </Pressable>
         {hill && (
           <T w="bold" size={14} color={c.sup}>
-            {hill === 'up' ? `↗ 오르막 ${pct}% · 평지 목표 ${formatPace(s.live.targetPace, unit)}에서 늦췄어요` : `↘ 내리막 ${pct}% · 조금 빨라져도 괜찮아요`}
+            {seg.anyPace ? (hill === 'up' ? `↗ 오르막 ${pct}%` : `↘ 내리막 ${pct}%`) : hill === 'up' ? `↗ 오르막 ${pct}% · 평지 목표 ${formatPace(s.live.targetPace, unit)}에서 늦췄어요` : `↘ 내리막 ${pct}% · 조금 빨라져도 괜찮아요`}
           </T>
         )}
         {(s.beat || s.friendAvailable) && (
@@ -233,9 +234,11 @@ function Live({ session }: { session: RunSession }) {
             )}
           </View>
         )}
-        <View style={[styles.bar, { backgroundColor: c.card }]}>
-          <View style={{ width: `${Math.round(s.live.segmentProgress * 100)}%`, backgroundColor: c.acc, borderRadius: 99 }} />
-        </View>
+        {!free && (
+          <View style={[styles.bar, { backgroundColor: c.card }]}>
+            <View style={{ width: `${Math.round(s.live.segmentProgress * 100)}%`, backgroundColor: c.acc, borderRadius: 99 }} />
+          </View>
+        )}
 
         <View>
           <Muted>지금 페이스</Muted>

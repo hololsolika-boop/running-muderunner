@@ -4769,6 +4769,50 @@
  {
   "no": "57",
   "pack": "기본 세트",
+  "voice": "roast",
+  "voiceName": "기본(놀림)",
+  "priority": 3,
+  "lines": [
+   {
+    "id": "base.roast.start_free.01",
+    "text": "출발. 오늘은 계획표 없다. 그냥 뛰자.",
+    "when": "그냥 뛰기 시작 (계획도 끝도 없이)",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.start_free.02",
+    "text": "어디까지 갈지는 다리가 정하는 걸로.",
+    "when": "그냥 뛰기 시작 (계획도 끝도 없이)",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.start_free.03",
+    "text": "오늘 코스는 네 마음, 책임도 네 몫. 가자.",
+    "when": "그냥 뛰기 시작 (계획도 끝도 없이)",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.start_free.04",
+    "text": "이유 없이 뛰는 게 제일 멋있다. 출발.",
+    "when": "그냥 뛰기 시작 (계획도 끝도 없이)",
+    "mood": "느긋하게",
+    "short": false
+   },
+   {
+    "id": "base.roast.start_free.05",
+    "text": "집에 가고 싶어지면 그때가 반환점이야. 가자.",
+    "when": "그냥 뛰기 시작 (계획도 끝도 없이)",
+    "mood": "느긋하게",
+    "short": false
+   }
+  ]
+ },
+ {
+  "no": "58",
+  "pack": "기본 세트",
   "voice": "calm",
   "voiceName": "친절",
   "priority": 1,
@@ -4874,7 +4918,7 @@
   ]
  },
  {
-  "no": "58",
+  "no": "59",
   "pack": "기본 세트",
   "voice": "calm",
   "voiceName": "친절",
@@ -4967,7 +5011,7 @@
   ]
  },
  {
-  "no": "59",
+  "no": "60",
   "pack": "기본 세트",
   "voice": "calm",
   "voiceName": "친절",
@@ -5074,7 +5118,7 @@
   ]
  },
  {
-  "no": "60",
+  "no": "61",
   "pack": "기본 세트",
   "voice": "calm",
   "voiceName": "친절",
@@ -5181,7 +5225,7 @@
   ]
  },
  {
-  "no": "61",
+  "no": "62",
   "pack": "기본 세트",
   "voice": "calm",
   "voiceName": "친절",
@@ -5274,7 +5318,7 @@
   ]
  },
  {
-  "no": "62",
+  "no": "63",
   "pack": "기본 세트",
   "voice": "calm",
   "voiceName": "친절",
@@ -5381,7 +5425,7 @@
   ]
  },
  {
-  "no": "63",
+  "no": "64",
   "pack": "기본 세트",
   "voice": "calm",
   "voiceName": "친절",
@@ -5467,7 +5511,7 @@
   ]
  },
  {
-  "no": "64",
+  "no": "65",
   "pack": "기본 세트",
   "voice": "calm",
   "voiceName": "친절",
@@ -5560,7 +5604,7 @@
   ]
  },
  {
-  "no": "65",
+  "no": "66",
   "pack": "기본 세트",
   "voice": "calm",
   "voiceName": "친절",
@@ -5653,7 +5697,7 @@
   ]
  },
  {
-  "no": "66",
+  "no": "67",
   "pack": "기본 세트",
   "voice": "calm",
   "voiceName": "친절",
@@ -5739,7 +5783,7 @@
   ]
  },
  {
-  "no": "67",
+  "no": "68",
   "pack": "기본 세트",
   "voice": "calm",
   "voiceName": "친절",
@@ -5846,7 +5890,7 @@
   ]
  },
  {
-  "no": "68",
+  "no": "69",
   "pack": "기본 세트",
   "voice": "calm",
   "voiceName": "친절",
@@ -5939,7 +5983,7 @@
   ]
  },
  {
-  "no": "69",
+  "no": "70",
   "pack": "기본 세트",
   "voice": "calm",
   "voiceName": "친절",
@@ -6046,7 +6090,7 @@
   ]
  },
  {
-  "no": "70",
+  "no": "71",
   "pack": "기본 세트",
   "voice": "calm",
   "voiceName": "친절",
@@ -6132,7 +6176,7 @@
   ]
  },
  {
-  "no": "71",
+  "no": "72",
   "pack": "기본 세트",
   "voice": "calm",
   "voiceName": "친절",
@@ -6225,7 +6269,7 @@
   ]
  },
  {
-  "no": "72",
+  "no": "73",
   "pack": "기본 세트",
   "voice": "calm",
   "voiceName": "친절",
@@ -6318,7 +6362,7 @@
   ]
  },
  {
-  "no": "73",
+  "no": "74",
   "pack": "기본 세트",
   "voice": "calm",
   "voiceName": "친절",
@@ -6365,11 +6409,39 @@
     "when": "시작 인사 (밤 12시~새벽 4시)",
     "mood": "차분하게",
     "short": false
+   },
+   {
+    "id": "base.calm.start_free.01",
+    "text": "출발할게요. 오늘은 계획 없이 가볍게 달려요.",
+    "when": "그냥 뛰기 시작 (계획도 끝도 없이)",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.start_free.02",
+    "text": "가고 싶은 만큼만 가요. 시작할까요.",
+    "when": "그냥 뛰기 시작 (계획도 끝도 없이)",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.start_free.03",
+    "text": "내 리듬대로 가 봐요.",
+    "when": "그냥 뛰기 시작 (계획도 끝도 없이)",
+    "mood": "차분하게",
+    "short": false
+   },
+   {
+    "id": "base.calm.start_free.04",
+    "text": "끝나는 곳은 천천히 정해도 돼요.",
+    "when": "그냥 뛰기 시작 (계획도 끝도 없이)",
+    "mood": "차분하게",
+    "short": false
    }
   ]
  },
  {
-  "no": "74",
+  "no": "75",
   "pack": "기본 세트",
   "voice": "spicy",
   "voiceName": "욕 모드 (19+)",
@@ -6448,7 +6520,7 @@
   ]
  },
  {
-  "no": "75",
+  "no": "76",
   "pack": "기본 세트",
   "voice": "spicy",
   "voiceName": "욕 모드 (19+)",
@@ -6541,7 +6613,7 @@
   ]
  },
  {
-  "no": "76",
+  "no": "77",
   "pack": "기본 세트",
   "voice": "spicy",
   "voiceName": "욕 모드 (19+)",
@@ -6634,7 +6706,7 @@
   ]
  },
  {
-  "no": "77",
+  "no": "78",
   "pack": "기본 세트",
   "voice": "spicy",
   "voiceName": "욕 모드 (19+)",
@@ -6706,7 +6778,7 @@
   ]
  },
  {
-  "no": "78",
+  "no": "79",
   "pack": "기본 세트",
   "voice": "spicy",
   "voiceName": "욕 모드 (19+)",
@@ -6806,7 +6878,7 @@
   ]
  },
  {
-  "no": "79",
+  "no": "80",
   "pack": "기본 세트",
   "voice": "spicy",
   "voiceName": "욕 모드 (19+)",
@@ -6892,7 +6964,7 @@
   ]
  },
  {
-  "no": "80",
+  "no": "81",
   "pack": "기본 세트",
   "voice": "spicy",
   "voiceName": "욕 모드 (19+)",
@@ -6985,7 +7057,7 @@
   ]
  },
  {
-  "no": "81",
+  "no": "82",
   "pack": "기본 세트",
   "voice": "spicy",
   "voiceName": "욕 모드 (19+)",
@@ -7057,7 +7129,7 @@
   ]
  },
  {
-  "no": "82",
+  "no": "83",
   "pack": "기본 세트",
   "voice": "spicy",
   "voiceName": "욕 모드 (19+)",
@@ -7122,7 +7194,7 @@
   ]
  },
  {
-  "no": "83",
+  "no": "84",
   "pack": "기본 세트",
   "voice": "spicy",
   "voiceName": "욕 모드 (19+)",
@@ -7180,7 +7252,7 @@
   ]
  },
  {
-  "no": "84",
+  "no": "85",
   "pack": "기본 세트",
   "voice": "spicy",
   "voiceName": "욕 모드 (19+)",
@@ -7273,7 +7345,7 @@
   ]
  },
  {
-  "no": "85",
+  "no": "86",
   "pack": "기본 세트",
   "voice": "spicy",
   "voiceName": "욕 모드 (19+)",
@@ -7324,7 +7396,7 @@
   ]
  },
  {
-  "no": "86",
+  "no": "87",
   "pack": "기본 세트",
   "voice": "spicy",
   "voiceName": "욕 모드 (19+)",
@@ -7417,7 +7489,7 @@
   ]
  },
  {
-  "no": "87",
+  "no": "88",
   "pack": "기본 세트",
   "voice": "spicy",
   "voiceName": "욕 모드 (19+)",

@@ -30,11 +30,14 @@ export interface SavedRun {
   /** 일시정지로 끊긴 구간마다 한 줄 */
   track: TrackPoint[][];
   planType: SessionType;
-  mode?: 'chaos';
+  mode?: 'chaos' | 'free';
   voice: Voice;
   /** 코치가 실제로 한 말들. 2단계 스티커의 '오늘의 멘트' 고를 때 씀 */
   lines: SpokenLine[];
 }
+
+/** 혼자 뛰기의 세 가지: 그냥 뛰기, AI 추천, 전여친 뛰어옴(준비 중) */
+export type SoloMode = 'free' | 'ai' | 'ex';
 
 export interface Settings {
   profile: Profile;
@@ -61,6 +64,12 @@ export interface Settings {
   nickname: string;
   /** 친구 기능을 시작했으면 내 코드와 비밀 키 */
   friendId?: FriendId;
+  /** 혼자 뛰기에서 마지막에 고른 것. 없으면 그냥 뛰기 */
+  soloMode?: SoloMode;
+  /** 그냥 뛰기에서 정한 페이스(초/km). 없으면 6분 */
+  freePace?: number;
+  /** 그냥 뛰기에서 페이스도 안 정하기 */
+  freeAny?: boolean;
   /** 고른 프로필 아이콘 (lib/icons.ts). 없으면 코드로 정한 그림 */
   icon?: string;
   /** 친구에게 내 기록 요약을 보여 줄지. 친구 탭에서 시작할 때 알려 주고 켠다 */

@@ -1,4 +1,4 @@
-import { formatDuration, formatPace, formatScore, SESSION_LABEL, unitM } from '@mirun/pace-engine';
+import { formatDuration, formatPace, formatScore, runTitle, unitM } from '@mirun/pace-engine';
 import { useApp } from '@/lib/store';
 import { routeArt, routeBox } from '@mirun/track-art';
 import { useMemo, type ComponentRef, type Ref } from 'react';
@@ -48,7 +48,7 @@ export function TrackSticker({ run, theme, layout, quote, ref }: TrackStickerPro
   const dist = r.distanceM / unitM(unit);
   const pace = r.distanceM > 0 ? formatPace(r.durationS / (r.distanceM / 1000), unit) : '-';
   const time = formatDuration(r.durationS);
-  const title = run.mode === 'chaos' ? '미친 페이스 룰렛' : SESSION_LABEL[r.type];
+  const title = runTitle(r);
 
   const art = useMemo(() => {
     const h = layout === 'route' ? routeBox(run.track, W, 220, 380) : routeBox(run.track, W, 150, 300);

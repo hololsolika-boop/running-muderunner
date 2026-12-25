@@ -8,7 +8,7 @@ import { DAY, clamp, eulReul, formatDistance, formatPace, km, perUnit, median, r
 
 export const SESSION_LABEL: Record<SessionType, string> = {
   easy: '편하게 달리기', recovery: '회복런', long: '롱런', tempo: '템포런',
-  interval: '인터벌', progression: '점점 빠르게', chaos: '미친 페이스 룰렛', rest: '쉬는 날',
+  interval: '인터벌', progression: '점점 빠르게', chaos: '미친 페이스 룰렛', free: '그냥 뛰기', rest: '쉬는 날',
 };
 
 const TOLERANCE: Record<SegmentKind, number> = { warmup: 20, build: 12, steady: 10, work: 6, jog: 40, cooldown: 25 };
@@ -39,6 +39,7 @@ const REASON_TEXT: Record<ReasonCode, (p: Record<string, any>) => string> = {
   heat: (p) => `기온이 ${p.t}°C라 페이스를 ${p.s}초 느리게 잡았어요. 물 챙기세요.`,
   cold: (p) => `기온이 ${p.t}°C로 추워서 워밍업을 조금 길게 잡았어요.`,
   goal: (p) => `목표(${p.g})에 맞춰 ${eulReul(p.t)} 넣었어요.`,
+  theme_soft: () => `그래서 빠른 구간을 평소보다 살살 잡았어요.`,
   chaos_intro: (p) => `오늘은 ${p.m}분 동안 기어 ${p.n}번 바뀌어요. 가장 느린 ${p.slow}부터 가장 빠른 ${p.fast}까지, 누구한테나 똑같은 페이스예요.`,
 };
 
@@ -124,7 +125,7 @@ export function chooseDistance(
 ): number {
   if (type === 'rest') return 0;
   const typical = typicalDistance(runs, profile, ctx.now);
-  const mult: Record<SessionType, number> = { easy: 1, recovery: 0.7, long: 1.6, tempo: 1.05, interval: 1.05, progression: 1, chaos: 1, rest: 0 };
+  const mult: Record<SessionType, number> = { easy: 1, recovery: 0.7, long: 1.6, tempo: 1.05, interval: 1.05, progression: 1, chaos: 1, free: 1, rest: 0 };
   let d = typical * mult[type];
 
   // 주간 거리 10% 규칙 (기록이 적으면 최소 주간 거리까지는 허용)

@@ -3,7 +3,7 @@ import { DAY, HOUR, clamp } from './util';
 
 /** 힘듦(1~5) → Foster CR-10 세션 RPE */
 export const EFFORT_TO_RPE: Record<Effort, number> = { 1: 2, 2: 3, 3: 5, 4: 7, 5: 9 };
-const DEFAULT_RPE: Record<SessionType, number> = { easy: 4, recovery: 3, long: 5, tempo: 7, interval: 8, progression: 6, chaos: 7, rest: 0 };
+const DEFAULT_RPE: Record<SessionType, number> = { easy: 4, recovery: 3, long: 5, tempo: 7, interval: 8, progression: 6, chaos: 7, free: 4, rest: 0 };
 
 export const isHard = (r: RunRecord): boolean =>
   r.type === 'tempo' || r.type === 'interval' || r.type === 'chaos' || !!r.isRace || (r.effort ?? 0) >= 4;

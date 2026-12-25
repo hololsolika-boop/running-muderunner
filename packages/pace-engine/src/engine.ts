@@ -3,6 +3,7 @@ import { LiveCoach, type CoachOptions } from './coach';
 import { estimateFitness } from './fitness';
 import { computeLoad } from './load';
 import { planToday } from './planner';
+import { planFree, planTheme } from './themes';
 import type { Effort, Plan, PlanContext, Profile, RunRecord } from './types';
 import { predictRaceTime } from './vdot';
 
@@ -23,6 +24,10 @@ export function createPaceEngine(profile: Profile, runs: RunRecord[] = []) {
     plan: (ctx: Partial<PlanContext> = {}): Plan => planToday(history, profile, { now: Date.now(), ...ctx }),
     /** 미친 페이스 룰렛: 한 러닝 안에서 페이스가 계속 바뀌는 플랜 */
     chaos: (ctx: Partial<ChaosContext> = {}): Plan => planChaos(history, profile, { now: Date.now(), ...ctx }),
+    /** AI 추천의 테마 런 (themes.ts) */
+    theme: (id: string, ctx: Partial<PlanContext> = {}): Plan | null => planTheme(history, profile, { now: Date.now(), ...ctx }, id),
+    /** 그냥 뛰기. pace(초/km)가 null이면 페이스도 안 정한다 */
+    free: (pace: number | null, ctx: Partial<PlanContext> = {}): Plan => planFree(history, profile, { now: Date.now(), ...ctx }, pace),
     coach: (plan: Plan, opts: Omit<CoachOptions, 'profile'> = {}) => new LiveCoach(plan, { ...opts, profile }),
     /** 러닝을 끝내고 기록에 추가. effort를 안 주면 추정값 사용 */
     complete(coach: LiveCoach, meta: { id: string; startedAt: number; effort?: Effort; temperatureC?: number; elevationGainM?: number; elevationLossM?: number }) {

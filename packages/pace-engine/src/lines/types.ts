@@ -87,6 +87,7 @@ export const MOMENTS = {
   friend_p5: m('링크로 5분 페이스(진심 모드)를 눌렀을 때', 'hype', 3, 'alert'),
   friend_p6: m('링크로 6분 페이스(정신 차림)를 눌렀을 때', 'chill', 3, 'info'),
   friend_p7: m('링크로 7분 페이스(아직 멀쩡)를 눌렀을 때', 'chill', 3, 'info'),
+  start_free: m('그냥 뛰기 시작 (계획도 끝도 없이)', 'chill', 3, 'info'),
   friend_p12: m('링크로 12분 페이스(거북이 새끼)를 눌렀을 때', 'chill', 3, 'good'),
 } as const satisfies Record<string, MomentInfo>;
 

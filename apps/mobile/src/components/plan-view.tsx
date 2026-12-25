@@ -1,0 +1,58 @@
+import { formatDistance, formatDuration, formatPace, GEAR_INFO, perUnit, type Plan } from '@mirun/pace-engine';
+import { StyleSheet, View } from 'react-native';
+
+import { Button, Card, Muted, Num, T } from '@/components/ui';
+import { useApp } from '@/lib/store';
+import { usePalette } from '@/lib/theme';
+
+/** "4.2km · 약 30분" */
+export function planSize(plan: Plan, unit: 'km' | 'mi' = 'km'): string {
+  return `${formatDistance(plan.totalDistanceM, unit, 1)}${unit} · 약 ${Math.round(plan.estDurationS / 60)}분`;
+}
+
+/** 워밍업부터 쿨다운까지 구간 목록 */
+export function Segments({ plan }: { plan: Plan }) {
+  const c = usePalette();
+  const unit = useApp().settings.profile.unit ?? 'km';
+  return (
+    <View>
+      {plan.segments.map((s, i) => (
+        <View key={i} style={[styles.seg, { borderTopColor: c.line }]}>
+          <View style={{ flex: 1 }}>
+            <T w="bold">{s.gear ? `${GEAR_INFO[s.gear].emoji} ${GEAR_INFO[s.gear].name}` : s.label}</T>
+            <Muted>
+              {s.durationS ? formatDuration(s.durationS) : `${formatDistance(s.distanceM, unit)}${unit}`}
+              {s.kind === 'jog' ? ' · 페이스 자유' : ` · ±${Math.round(perUnit(s.tolerance, unit))}초`}
+            </Muted>
+          </View>
+          <Num size={26}>{formatPace(s.pace, unit)}</Num>
+        </View>
+      ))}
+    </View>
+  );
+}
+
+export function Reasons({ plan }: { plan: Plan }) {
+  return (
+    <Card>
+      <T w="bold" size={15}>왜 이 페이스예요?</T>
+      {plan.reasons.map((r, i) => <T key={i} size={15} style={{ marginTop: 6 }}>· {r.text}</T>)}
+    </Card>
+  );
+}
+
+/** 구간이 길어도 안 내려가도 되게 화면 아래에 붙어 있는 시작 버튼 */
+export function StartBar({ title, disabled, onPress }: { title: string; disabled?: boolean; onPress: () => void }) {
+  const c = usePalette();
+  return (
+    <View style={[styles.bar, { backgroundColor: c.bg, borderTopColor: c.line }]}>
+      <Button kind="go" title={title} disabled={disabled} onPress={onPress} />
+      <Muted size={12} style={{ textAlign: 'center' }}>운동 가이드예요. 의료 조언이 아니에요. 몸이 이상하면 바로 멈추세요.</Muted>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  seg: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, borderTopWidth: StyleSheet.hairlineWidth },
+  bar: { paddingHorizontal: 18, paddingTop: 10, paddingBottom: 8, gap: 6, borderTopWidth: StyleSheet.hairlineWidth },
+});
