@@ -75,6 +75,8 @@ export interface Settings {
   nickname: string;
   /** 친구 기능을 시작했으면 내 코드와 비밀 키 */
   friendId?: FriendId;
+  /** 방해 링크 끝에 붙는 값. 새로 만든 적이 없으면 없다 */
+  liveLink?: string;
   /** 인터벌런에서 정해 둔 것 */
   interval?: IntervalSetup;
   /** 오늘 탭에서 마지막에 고른 것. 없으면 그냥 뛰기 */

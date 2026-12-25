@@ -106,7 +106,7 @@ function List({ id, link }: { id: FriendId; link: FriendLink | null }) {
     body: '내 링크와 친구 목록이 서버에서 지워지고, 이름·성별·아이콘도 지워져요. 되돌릴 수 없어요. 러닝 기록은 그대로 남고, 처음 화면에서 프로필을 새로 만들어요.',
     acts: [
       { title: '안 지울래', kind: 'white' },
-      { title: '지우기', onPress: () => void act(async () => { await deleteMe(id); await updateSettings({ friendId: undefined, friendLive: false, nickname: '', gender: undefined, icon: undefined, profiled: false }); }) },
+      { title: '지우기', onPress: () => void act(async () => { await deleteMe(id); await updateSettings({ friendId: undefined, liveLink: undefined, friendLive: false, nickname: '', gender: undefined, icon: undefined, profiled: false }); }) },
     ],
   });
 

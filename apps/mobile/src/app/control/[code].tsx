@@ -23,7 +23,7 @@ const ROWS = [0, 2, 4].map((i) => FRIEND_PACES.slice(i, i + 2));
 /** 앱에서 달리는 친구의 페이스 바꾸기. 웹 링크 페이지와 같은 규칙이다 */
 export default function Control() {
   const c = usePalette();
-  const { code } = useLocalSearchParams<{ code: string }>();
+  const { code, t = '' } = useLocalSearchParams<{ code: string; t?: string }>();
   const id = useApp().settings.friendId;
   const who = useMeInfo(id).me?.friends.find((f) => f.code === code);
   const [live, setLive] = useState<LiveInfo | null>(null);
@@ -36,7 +36,7 @@ export default function Control() {
     if (!id) return;
     let n = 0;
     const open = () => {
-      conn.current ??= watchFriend(id, code, {
+      conn.current ??= watchFriend(id, code, /^[a-f0-9]{12}$/.test(t) ? t : '', {
         live: setLive,
         status: setLinked,
         say: setSaid,
@@ -51,7 +51,7 @@ export default function Control() {
     // 안 보는 동안 구경꾼으로 세지 않게 끊는다
     const sub = AppState.addEventListener('change', (s) => { if (s === 'active') open(); else if (s === 'background') close(); });
     return () => { sub.remove(); close(); };
-  }, [id, code]);
+  }, [id, code, t]);
 
   if (!id) return <Redirect href="/friends" />;
   const s = live?.state;

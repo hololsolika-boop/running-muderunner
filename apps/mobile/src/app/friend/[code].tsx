@@ -42,7 +42,7 @@ export default function FriendScreen() {
     try { await removeFriend(id, f.code); router.back(); } catch (e) { Alert.alert('잠깐 문제가 생겼어요', e instanceof Error ? e.message : String(e)); setBusy(false); }
   };
   const unfriend = () => ask({
-    title: `${f.name}님과 친구를 끊을까요?`, body: '서로 목록에서 사라져요. 링크를 아는 사람은 계속 들어올 수 있어요.', art: { icon: iconFor(f.icon, f.code).id },
+    title: `${f.name}님과 친구를 끊을까요?`, body: '서로 목록에서 사라지고, 앱에서는 내가 안 뛰는 것처럼 보여요. 내 친구 링크와 QR도 새것으로 바뀌어요. 방해 링크 주소를 아는 사람이면 ‘페이스 바꾸기 링크’에서 그것도 새로 만들어 주세요.', art: { icon: iconFor(f.icon, f.code).id },
     acts: [{ title: '안 끊을래', kind: 'white' }, { title: '끊기', onPress: () => void leave() }],
   });
 

@@ -18,8 +18,8 @@ import { fakeRun, TEST_CODES, testFriend } from './test-friend';
  * - 누가 바꾸면 모두가 같은 제한시간을 기다린다. 제한시간과 안전 규칙은 러너 앱의 페이스 엔진이 정하고 여기서는 보여 주기만 한다.
  * - 러너는 장난이 심한 사람을 그 러닝 동안 막을 수 있다.
  *
- * GET    /live/:code                인스타 등에 올리는 링크 (웹 페이지, 주소가 안 바뀜)
- * GET    /api/live/:code?v=ID&name= 링크로 들어온 사람의 WebSocket. v = 브라우저가 만든 무작위 값
+ * GET    /live/:code/:t             인스타 등에 올리는 링크 (웹 페이지). 러너가 새로 만들기 전까지 그대로다. 한 번도 안 바꿨으면 :t가 없다
+ * GET    /api/live/:code?t=&v=ID&name= 링크로 들어온 사람의 WebSocket. v = 브라우저가 만든 무작위 값
  * GET    /add/:code/:invite         친구 링크. QR에도 이 주소가 들어간다 (웹 페이지)
  * GET    /get                       앱 받기. 폰에 맞는 스토어로 보낸다 (출시 전엔 안내 화면)
  * 아래는 전부 Authorization: Bearer <코드>.<비밀 키>
@@ -30,9 +30,10 @@ import { fakeRun, TEST_CODES, testFriend } from './test-friend';
  * PUT    /api/me/running            {on} 링크 없이 뛰어도 친구에게 뛰는 중으로 보이기. 10분 안에 다시 안 보내면 꺼진다
  * PUT    /api/me/suggest            {on} 친구의 친구에게 나를 추천할지
  * POST   /api/me/invite             친구 링크를 새로 만든다. 예전 링크와 QR로는 바로 친구가 못 된다
+ * POST   /api/me/live               방해 링크를 새로 만든다. 예전 주소로 들어와 있던 사람은 바로 끊긴다
  * GET    /api/friends/:code         이름과 지금 사이 (친구 링크를 열었을 때 확인용)
  * POST   /api/friends/:code         {invite?} 친구 신청. 친구 링크로 왔거나 상대가 이미 신청했으면 바로 친구
- * DELETE /api/friends/:code         거절·취소·끊기. 그 사람이 다시 신청해도 나에겐 안 보인다 (내가 신청하면 풀림)
+ * DELETE /api/friends/:code         거절·취소·끊기. 다시 신청해도 나에겐 안 보이고, 앱에서는 내가 안 뛰는 것처럼 보인다 (내가 신청하면 풀림)
  * GET    /api/suggest               친구의 친구, 같이 아는 친구가 많은 순
  * DELETE /api/suggest/:code         추천에서 숨기기
  * POST   /api/report                {target, name, reason} 신고. target = app-코드 또는 web-무작위 값
@@ -43,7 +44,7 @@ import { fakeRun, TEST_CODES, testFriend } from './test-friend';
  * POST   /api/reports/:id/ban       신고당한 앱 이용자를 서비스에서 내보내기
  * 아래 둘은 WebSocket이라 ?me=<코드>&key=<비밀 키>
  * GET    /api/run?run=ID            러너
- * GET    /api/watch/:code           앱에서 들어온 사람 (이름이 확인됨)
+ * GET    /api/watch/:code?t=        앱에서 들어온 사람 (이름이 확인됨)
  */
 export interface Env {
   ROOMS: DurableObjectNamespace<Room>;
@@ -59,6 +60,8 @@ const MAX_FRIENDS = 200;
 /** 코드가 공개돼 있어서, 모르는 사람의 신청이 친구 자리를 채우지 못하게 따로 센다 */
 const MAX_PENDING = 30;
 const MAX_GUESTS = 300;
+/** 한 곳(IP)에서 한 러너에게. 같은 통신사나 와이파이를 쓰는 사람은 IP가 같을 수 있어서 넉넉히 둔다 */
+const FROM_ONE_PLACE = { guests: 40, asksPerDay: 10 };
 const MAX_REFUSED = 300;
 /** 추천을 만들 때 살펴볼 친구 수와 보여 줄 사람 수 */
 const SUGGEST_FROM = 50;
@@ -94,15 +97,15 @@ export default {
       const store = storeFor(req.headers.get('user-agent') ?? '');
       return store ? new Response(null, { status: 302, headers: { location: store, 'cache-control': 'no-store' } }) : html(getPage(), 200);
     }
-    const live = path.match(new RegExp(`^/live/(${CODE})$`));
+    const live = path.match(new RegExp(`^/live/(${CODE})(?:/(${INVITE}))?$`));
     if (live) {
-      const who = await room(live[1]!).card();
-      return html(livePage(live[1]!, who), who === null ? 404 : 200);
+      const who = await room(live[1]!).liveCard(live[2] ?? '');
+      return html(livePage(live[1]!, live[2] ?? '', who), who === null ? 404 : 200);
     }
     const add = path.match(new RegExp(`^/add/(${CODE})/(${INVITE})$`));
     if (add) {
-      const who = await room(add[1]!).card();
-      return html(addPage(add[1]!, add[2]!, who), who === null ? 404 : 200);
+      const who = await room(add[1]!).addCard(add[2]!);
+      return html(addPage(add[1]!, add[2]!, who?.name ?? null, who?.live ?? null), who === null ? 404 : 200);
     }
     if (path === '/reports') return html(reportsPage(), 200);
     if (path === '/api/reports' || path.startsWith('/api/reports/')) return reports(req, env, path);
@@ -114,7 +117,7 @@ export default {
     if (open) {
       const v = url.searchParams.get('v') ?? '';
       if (!/^[a-z0-9]{12,40}$/.test(v)) return fail(400, 'bad id');
-      return join(room(open[1]!), req, `web-${v}`, cleanName(url.searchParams.get('name')) || '익명');
+      return join(room(open[1]!), req, `web-${v}`, cleanName(url.searchParams.get('name')) || '익명', url.searchParams.get('t') ?? '');
     }
     const auth = (req.headers.get('authorization') ?? '').match(/^Bearer ([a-z0-9]+)\.([a-z0-9]+)$/);
     const code = socket ? url.searchParams.get('me') ?? '' : auth?.[1] ?? '';
@@ -170,6 +173,7 @@ export default {
       return json({ ok: true });
     }
     if (path === '/api/me/invite' && req.method === 'POST') return json({ invite: await me.newInvite() });
+    if (path === '/api/me/live' && req.method === 'POST') return json({ live: await me.newLive() });
 
     if (path === '/api/suggest' && req.method === 'GET') return json({ people: await suggest(env, code) });
     const hide = path.match(new RegExp(`^/api/suggest/(${CODE})$`));
@@ -193,8 +197,9 @@ export default {
       const invite = str((await body(req)).invite, 20);
       const mineNow = await me.outgoing(other, name);
       if (mineNow === 'full') return fail(409, `친구는 ${MAX_FRIENDS}명까지예요.`);
-      const theirs = testFriend(other) ? 'ok' : await room(other).incoming(code, mine, invite);
+      const theirs = testFriend(other) ? 'ok' : await room(other).incoming(code, mine, invite, await placeOf(req, other));
       if (theirs === 'full') { await me.forget(other); return fail(409, '상대방의 친구 목록이 꽉 찼어요.'); }
+      if (theirs === 'many') { await me.forget(other); return fail(429, '이 사람에게 신청이 너무 많이 갔어요. 친구 링크를 받아서 열어 주세요.'); }
       if (theirs === 'ok') await me.accepted(other);
       return json({ status: theirs === 'ok' ? 'ok' : 'sent', name });
     }
@@ -203,7 +208,7 @@ export default {
     const watch = path.match(new RegExp(`^/api/watch/(${CODE})$`));
     const fake = watch && testFriend(watch[1]!);
     if (fake?.open) return fakeRun(fake.name, mine);
-    if (watch) return join(room(watch[1]!), req, `app-${code}`, mine);
+    if (watch) return join(room(watch[1]!), req, `app-${code}`, mine, url.searchParams.get('t') ?? '');
     return fail(404, 'not found');
   },
 } satisfies ExportedHandler<Env>;
@@ -255,15 +260,18 @@ async function suggest(env: Env, code: string): Promise<Suggestion[]> {
 }
 
 /** 확인이 끝난 사람만 러너 방으로 넘긴다. 밖에서 같은 이름의 헤더를 넣어도 덮어쓴다 */
-function join(room: DurableObjectStub<Room>, req: Request, id: string, name: string): Promise<Response> {
+async function join(room: DurableObjectStub<Room>, req: Request, id: string, name: string, link: string): Promise<Response> {
   const headers = new Headers(req.headers);
   headers.set('x-mirun-guest', id);
   headers.set('x-mirun-name', encodeURIComponent(name));
+  headers.set('x-mirun-link', /^[a-f0-9]{0,12}$/.test(link) ? link : 'x');
+  headers.set('x-mirun-place', await placeOf(req, String(room.id)));
   return room.fetch(new Request(req, { headers }));
 }
 
 interface Friend { name: string; status: FriendStatus; since?: number }
-interface Attachment { role: 'runner' | 'guest'; id: string; name: string; lastPress: number }
+/** link = 들어올 때 쓴 방해 링크 값, place = 들어온 곳(IP)을 알아볼 수 없게 바꾼 값 */
+interface Attachment { role: 'runner' | 'guest'; id: string; name: string; lastPress: number; link?: string; place?: string }
 interface Last { id: string; name: string; move: FriendMove }
 
 export class Room extends DurableObject<Env> {
@@ -283,6 +291,31 @@ export class Room extends DurableObject<Env> {
   async whoami(hash: string): Promise<string | null> {
     if ((await this.kv.get<string>('owner')) !== hash) return null;
     return (await this.kv.get<string>('name')) ?? null;
+  }
+
+  /** 방해 링크로 온 사람에게 보이는 이름. 예전 링크면 null */
+  async liveCard(link: string): Promise<string | null> {
+    return link === await this.liveLink() ? this.card() : null;
+  }
+
+  /** 친구 링크로 온 사람에게 보이는 것. 예전 친구 링크면 지금 방해 링크는 안 알려 준다 */
+  async addCard(invite: string): Promise<{ name: string; live: string | null } | null> {
+    const name = await this.card();
+    return name === null ? null : { name, live: invite === (await this.kv.get<string>('invite')) ? await this.liveLink() : null };
+  }
+
+  private async liveLink(): Promise<string> {
+    return (await this.kv.get<string>('live')) ?? '';
+  }
+
+  /** 방해 링크를 새로 만들고, 예전 링크로 들어와 있던 사람을 끊는다. 친구는 링크 없이 들어오므로 그대로다 */
+  async newLive(): Promise<string> {
+    const live = hex(crypto.getRandomValues(new Uint8Array(6)));
+    await this.kv.put('live', live);
+    for (const w of this.guests()) if ((w.deserializeAttachment() as Attachment).id.startsWith('web-')) w.close(4004, 'new link');
+    await this.sendLive();
+    this.sendWatching(undefined, await this.gate());
+    return live;
   }
 
   /** 코드를 아는 사람에게 보이는 것: 이름뿐 */
@@ -315,9 +348,9 @@ export class Room extends DurableObject<Env> {
     return { name, icon: p?.icon ?? '', stats: ok ? p?.stats ?? null : null, running, open };
   }
 
-  /** 친구 링크 값과 추천 설정 */
-  async sharing(): Promise<{ invite: string; suggest: boolean }> {
-    return { invite: (await this.kv.get<string>('invite')) ?? await this.newInvite(), suggest: (await this.kv.get<boolean>('suggest')) ?? true };
+  /** 친구 링크 값, 방해 링크 값, 추천 설정 */
+  async sharing(): Promise<{ invite: string; live: string; suggest: boolean }> {
+    return { live: await this.liveLink(), invite: (await this.kv.get<string>('invite')) ?? await this.newInvite(), suggest: (await this.kv.get<boolean>('suggest')) ?? true };
   }
 
   async newInvite(): Promise<string> {
@@ -366,7 +399,7 @@ export class Room extends DurableObject<Env> {
   }
 
   /** invite = 친구 링크에 들어 있던 값. 맞으면 링크를 준 게 수락이므로 바로 친구 */
-  async incoming(code: string, name: string, invite = ''): Promise<'ok' | 'got' | 'full'> {
+  async incoming(code: string, name: string, invite = '', place = ''): Promise<'ok' | 'got' | 'full' | 'many'> {
     const all = await this.friends();
     const f = all[code];
     if (f && f.status !== 'got') {
@@ -380,7 +413,16 @@ export class Room extends DurableObject<Env> {
       await this.saveFriend(code, { name, status: 'ok' });
       return 'ok';
     }
-    if (!f && Object.values(all).filter((x) => x.status === 'got').length >= MAX_PENDING) return 'full';
+    if (!f) {
+      // 가짜 계정을 여러 개 만들어 신청 칸을 채우지 못하게, 한 곳에서 오는 신청 수를 센다
+      const from = Date.now() - 86_400_000;
+      const asks = ((await this.kv.get<{ place: string; at: number }[]>('asks')) ?? []).filter((x) => x.at > from);
+      if (place && asks.filter((x) => x.place === place).length >= FROM_ONE_PLACE.asksPerDay) return 'many';
+      if (place) await this.kv.put('asks', [...asks, { place, at: Date.now() }].slice(-200));
+      // 그래도 꽉 찼으면 제일 오래된 신청을 밀어낸다. 진짜 친구의 신청이 막히는 것보다 낫다
+      const waiting = Object.keys(all).filter((c) => all[c]!.status === 'got');
+      for (const old of waiting.slice(0, Math.max(0, waiting.length - MAX_PENDING + 1))) await this.forget(old);
+    }
     await this.saveFriend(code, { name, status: 'got' });
     return 'got';
   }
@@ -398,11 +440,15 @@ export class Room extends DurableObject<Env> {
     await this.kv.put('friends', all);
   }
 
-  /** 내가 지웠다. 다시 신청해도 안 보이게 기억한다 */
+  /** 내가 지웠다. 다시 신청해도 안 보이게 기억하고, 보고 있었으면 바로 안 보이게 한다 */
   async refuse(code: string): Promise<void> {
+    // 끊긴 사람이 새 계정으로 예전 친구 링크를 열어 돌아오지 못하게 한다
+    if ((await this.friends())[code]?.status === 'ok') await this.newInvite();
     await this.forget(code);
     const refused = ((await this.kv.get<string[]>('refused')) ?? []).filter((c) => c !== code);
     await this.kv.put('refused', [...refused, code].slice(-MAX_REFUSED));
+    await this.sendLive();
+    this.sendWatching(undefined, await this.gate());
   }
 
   async wipe(): Promise<void> {
@@ -459,14 +505,17 @@ export class Room extends DurableObject<Env> {
     } else {
       if ((await this.card()) === null) return fail(404, '없는 링크예요.');
       const id = req.headers.get('x-mirun-guest') ?? '';
+      const link = req.headers.get('x-mirun-link') ?? '', place = req.headers.get('x-mirun-place') ?? '';
+      if (id.startsWith('web-') && link !== await this.liveLink()) return fail(404, '없는 링크예요.');
       // 한 사람은 한 화면만
       for (const old of this.guests(id)) old.close(4000, 'replaced');
       if (this.guests().length >= MAX_GUESTS) return fail(429, '사람이 꽉 찼어요.');
+      if (place && this.guests().filter((w) => (w.deserializeAttachment() as Attachment).place === place).length >= FROM_ONE_PLACE.guests) return fail(429, '한 곳에서 너무 많이 들어왔어요.');
       this.ctx.acceptWebSocket(server, ['guest', id]);
-      server.serializeAttachment({ role: 'guest', id, name: decodeURIComponent(req.headers.get('x-mirun-name') ?? ''), lastPress: 0 } satisfies Attachment);
+      server.serializeAttachment({ role: 'guest', id, name: decodeURIComponent(req.headers.get('x-mirun-name') ?? ''), lastPress: 0, link, place } satisfies Attachment);
     }
     await this.sendLive();
-    this.sendWatching();
+    this.sendWatching(undefined, await this.gate());
     return new Response(null, { status: 101, webSocket: client });
   }
 
@@ -482,7 +531,7 @@ export class Room extends DurableObject<Env> {
 
   async webSocketClose(ws: WebSocket): Promise<void> {
     await this.sendLive(ws);
-    this.sendWatching(ws);
+    this.sendWatching(ws, await this.gate());
   }
 
   async webSocketError(ws: WebSocket): Promise<void> {
@@ -512,7 +561,8 @@ export class Room extends DurableObject<Env> {
       const out: ToGuest = { t: 'event', name, move, ok: !!msg.ok, text: str(msg.text, 200) };
       if (msg.ok) await this.kv.put('last', { id, name, move } satisfies Last);
       // 성공은 모두에게, 거절은 누른 사람에게만
-      for (const w of msg.ok ? this.guests() : this.guests(id)) this.send(w, out);
+      const sees = await this.gate();
+      for (const w of msg.ok ? this.guests().filter(sees) : this.guests(id)) this.send(w, out);
     } else if (msg.t === 'block') {
       const blocked = (await this.kv.get<string[]>('blocked')) ?? [];
       await this.kv.put('blocked', [...blocked, str(msg.id, 60)].slice(-100));
@@ -526,6 +576,7 @@ export class Room extends DurableObject<Env> {
 
   private async fromGuest(ws: WebSocket, me: Attachment, msg: GuestMsg) {
     if (msg.t !== 'press' || !MOVES.includes(msg.move)) return;
+    if (!(await this.gate())(ws)) return; // 화면에는 안 뛰는 중으로 보여서 누를 버튼이 없다
     const say = (text: string) => this.send(ws, { t: 'say', text });
     // 화면에서 잠가 둬도 직접 보낼 수 있으니 여기서 막는다. 앱으로 들어온 사람은 id가 app-으로 시작한다
     if (!me.id.startsWith('app-') && PACES.some((p) => p.move === msg.move && p.appOnly)) return say('이건 앱을 깐 사람만 누를 수 있어요.');
@@ -544,11 +595,29 @@ export class Room extends DurableObject<Env> {
 
   // ── 보내기
 
+  /**
+   * 이 사람에게 러닝을 보여 줘도 되는지. 웹은 지금 링크로만 들어올 수 있어서 늘 된다.
+   * 앱은 친구이거나, 지금 방해 링크로 왔고 내가 거절하거나 끊은 적이 없어야 한다.
+   */
+  private async gate(): Promise<(w: WebSocket) => boolean> {
+    const [all, link, refused] = [await this.friends(), await this.liveLink(), (await this.kv.get<string[]>('refused')) ?? []];
+    return (w) => {
+      const a = w.deserializeAttachment() as Attachment;
+      if (!a.id.startsWith('app-')) return true;
+      const code = a.id.slice(4);
+      return all[code]?.status === 'ok' || (!refused.includes(code) && (a.link ?? '') === link);
+    };
+  }
+
   private async sendLive(gone?: WebSocket) {
-    const to = this.guests().filter((w) => w !== gone);
-    if (!to.length) return;
+    const every = this.guests().filter((w) => w !== gone);
+    if (!every.length) return;
+    const sees = await this.gate();
+    const to = every.filter(sees);
     const [state, last, blocked, name] = [await this.liveState(), await this.kv.get<Last>('last'), (await this.kv.get<string[]>('blocked')) ?? [], (await this.card()) ?? ''];
     const online = this.runner(gone) !== null;
+    // 끊긴 사람에게는 끊겼다고 알리지 않고 안 뛰는 중으로 보인다
+    for (const w of every) if (!to.includes(w)) this.send(w, { t: 'live', name, state: null, online: false, watching: 0, last: null, blocked: false });
     for (const w of to) {
       const { id } = w.deserializeAttachment() as Attachment;
       this.send(w, {
@@ -560,9 +629,9 @@ export class Room extends DurableObject<Env> {
   }
 
   private toldWatching = -1;
-  private sendWatching(gone?: WebSocket) {
+  private sendWatching(gone: WebSocket | undefined, sees: (w: WebSocket) => boolean) {
     const runner = this.runner(gone);
-    const watching = this.guests().filter((w) => w !== gone).length;
+    const watching = this.guests().filter((w) => w !== gone && sees(w)).length;
     if (!runner || watching === this.toldWatching) return;
     this.toldWatching = watching;
     this.send(runner, { t: 'crew', watching });
@@ -651,6 +720,17 @@ function sanitizeState(s: RunnerState): RunnerState {
     unit: s.unit === 'mi' ? 'mi' : 'km',
     ...(s.area ? { area: str(s.area, 40) } : {}),
   };
+}
+
+/**
+ * 도배를 막으려고 들어온 곳을 견줄 때 쓰는 값. IP를 그대로 남기지 않고, 러너마다 다르게 바꿔서 짧게 자른다.
+ * IPv6는 한 집이 주소를 수없이 가질 수 있어서 앞쪽 네 덩어리만 본다. 내 컴퓨터에서 시험할 때는 빈 글자 (안 센다)
+ */
+async function placeOf(req: Request, to: string): Promise<string> {
+  const ip = req.headers.get('cf-connecting-ip') ?? '';
+  if (!ip || ip === '::1' || ip.startsWith('127.')) return '';
+  const near = ip.includes(':') ? ip.split(':').slice(0, 4).join(':') : ip;
+  return (await sha256(`${to}|${near}`)).slice(0, 16);
 }
 
 async function sha256(s: string): Promise<string> {
