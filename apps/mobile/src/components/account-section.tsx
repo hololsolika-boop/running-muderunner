@@ -1,9 +1,11 @@
 import * as AppleAuthentication from 'expo-apple-authentication';
 import * as WebBrowser from 'expo-web-browser';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, StyleSheet, Switch, View } from 'react-native';
+import { ActivityIndicator, Alert, Pressable, StyleSheet, View } from 'react-native';
 
-import { Button, Card, Muted, T } from '@/components/ui';
+import { ask } from '@/components/ask';
+import { Section, SwitchRow, TextLink } from '@/components/parts';
+import { Button, Muted, T } from '@/components/ui';
 import { appleAvailable, deleteAccount, describeUser, signInWithApple, signInWithOAuth, signOut, type OAuthProvider } from '@/lib/cloud/auth';
 import { cloudEnabled } from '@/lib/cloud/supabase';
 import { resetSync } from '@/lib/cloud/sync';
@@ -47,15 +49,14 @@ export function AccountSection() {
     ]);
   };
 
-  const askDelete = () => Alert.alert(
-    '계정 삭제',
-    '계정과 서버에 올라간 러닝 기록이 모두 지워지고 되돌릴 수 없어요.',
-    [
-      { text: '취소', style: 'cancel' },
-      { text: '계정만 삭제 (이 폰 기록은 남김)', style: 'destructive', onPress: () => void doDelete(false) },
-      { text: '계정 + 이 폰 기록도 삭제', style: 'destructive', onPress: () => void doDelete(true) },
+  const askDelete = () => ask({
+    title: '계정을 삭제할까요?', body: '계정과 서버에 올라간 러닝 기록이 모두 지워지고 되돌릴 수 없어요.', art: { pose: 'look' },
+    acts: [
+      { title: '안 지울래', kind: 'white' },
+      { title: '계정만 삭제, 이 폰 기록은 남김', onPress: () => void doDelete(false) },
+      { title: '이 폰 기록까지 전부 삭제', onPress: () => void doDelete(true) },
     ],
-  );
+  });
   const doDelete = (wipe: boolean) => run(async () => {
     await deleteAccount();
     // 폰 기록을 지우면 비밀 키도 사라지므로, 친구 서버의 내 정보를 먼저 지운다
@@ -68,8 +69,7 @@ export function AccountSection() {
   });
 
   return (
-    <Card style={{ gap: 10 }}>
-      <T w="bold" size={17}>계정</T>
+    <Section title="계정">
       {!cloudEnabled ? (
         <Muted>기록은 이 폰에만 저장돼요.</Muted>
       ) : !session ? (
@@ -79,36 +79,31 @@ export function AccountSection() {
             <AppleAuthentication.AppleAuthenticationButton
               buttonType={AppleAuthentication.AppleAuthenticationButtonType.CONTINUE}
               buttonStyle={AppleAuthentication.AppleAuthenticationButtonStyle.WHITE}
-              cornerRadius={14}
-              style={{ height: 48 }}
+              cornerRadius={18}
+              style={{ height: 56 }}
               onPress={() => void login('apple')}
             />
           )}
-          <Button title="카카오로 계속하기" onPress={() => void login('kakao')} disabled={busy} style={{ backgroundColor: '#FEE500' }} fg="#191919" />
-          <Button title="구글로 계속하기" onPress={() => void login('google')} disabled={busy} />
+          <Button title="카카오로 계속하기" onPress={() => void login('kakao')} disabled={busy} style={{ backgroundColor: '#FEE500', minHeight: 56, borderRadius: 18 }} fg="#191919" />
+          <Button title="구글로 계속하기" onPress={() => void login('google')} disabled={busy} style={{ minHeight: 56, borderRadius: 18 }} />
         </>
       ) : (
         <>
-          <T>{describeUser(session)}</T>
-          <View style={styles.row}>
-            <T style={{ flex: 1 }}>클라우드 백업 (GPS 경로 포함)</T>
-            <Switch value={settings.cloudBackup} onValueChange={toggleBackup} trackColor={{ true: c.acc }} />
-          </View>
+          <T w="heavy" size={18}>{describeUser(session)}</T>
+          <SwitchRow title="클라우드 백업" about="GPS 경로까지 저장해요" value={settings.cloudBackup} onChange={toggleBackup} />
           {settings.cloudBackup && (
             <View style={styles.row}>
               {syncing ? <ActivityIndicator /> : null}
               <Muted style={{ flex: 1 }}>
-                {syncing ? '동기화 중…' : sync.lastError ? `마지막 동기화 실패: ${sync.lastError}` : `마지막 동기화 ${ago(sync.lastSyncAt)}${sync.pending ? ` · 보낼 기록 ${sync.pending}개` : ''}`}
+                {syncing ? '동기화 중…' : sync.lastError ? `마지막 동기화 실패: ${sync.lastError}` : `마지막 동기화 ${ago(sync.lastSyncAt)}${sync.pending ? `, 보낼 기록 ${sync.pending}개` : ''}`}
               </Muted>
               <Pressable accessibilityRole="button" onPress={() => void cloudSync(true)} disabled={syncing}>
-                <T w="bold" color={c.acc}>지금</T>
+                <T w="heavy" color={c.accText}>지금 저장</T>
               </Pressable>
             </View>
           )}
           <Button title="로그아웃" onPress={() => void run(async () => { await signOut(); await resetSync(); })} disabled={busy} />
-          <Pressable accessibilityRole="button" onPress={askDelete} disabled={busy}>
-            <Muted style={{ textDecorationLine: 'underline', }}>계정 삭제</Muted>
-          </Pressable>
+          <TextLink title="계정 삭제" onPress={askDelete} disabled={busy} style={{ alignSelf: 'flex-start' }} />
         </>
       )}
       <View style={[styles.row, { flexWrap: 'wrap', gap: 14 }]}>
@@ -116,7 +111,7 @@ export function AccountSection() {
         <Link label="위치기반서비스 이용약관" url={LINKS.location} />
         <Link label="이용약관" url={LINKS.terms} />
       </View>
-    </Card>
+    </Section>
   );
 }
 

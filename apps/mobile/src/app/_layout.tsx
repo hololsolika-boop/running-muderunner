@@ -7,11 +7,13 @@ import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 
+import { AskHost } from '@/components/ask';
 import { Intro } from '@/components/intro';
+import { Pose } from '@/components/night';
 import { ProfileSetup } from '@/components/profile-setup';
 import { Welcome } from '@/components/welcome';
 import { hydrate, useApp } from '@/lib/store';
-import { FONT_FILES } from '@/lib/theme';
+import { font, FONT_FILES } from '@/lib/theme';
 import { configureAudio } from '@/lib/voice';
 
 SplashScreen.preventAutoHideAsync();
@@ -30,6 +32,7 @@ export default function RootLayout() {
   return (
     <View style={{ flex: 1, backgroundColor: '#000000' }}>
       {loaded && <Screens />}
+      {loaded && <AskHost />}
       {loaded && <ProfileSetup />}
       {loaded && <Welcome />}
       {!(loaded && introDone) && <Intro onShown={hideNative} onDone={endIntro} />}
@@ -44,7 +47,7 @@ function Screens() {
   return (
     <ThemeProvider value={NIGHT}>
       <StatusBar style="light" />
-      <Stack screenOptions={{ headerShown: false }}>
+      <Stack screenOptions={{ headerShown: false, headerTintColor: '#ffffff', headerTitleStyle: { fontFamily: font.heavy, fontSize: 18 }, headerShadowVisible: false }}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="run" options={{ presentation: 'fullScreenModal', gestureEnabled: false }} />
         <Stack.Screen name="history/[id]" options={{ headerShown: true, title: '기록', headerBackTitle: '뒤로' }} />
@@ -64,11 +67,12 @@ function Screens() {
 /** 화면을 그리다 오류가 나면 앱이 꺼지는 대신 내용을 보여 준다 (캡처해서 보내기 좋게) */
 export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
   return (
-    <ScrollView style={{ backgroundColor: '#000000' }} contentContainerStyle={{ padding: 24, paddingTop: 80, gap: 12 }}>
-      <Text style={{ fontSize: 20, fontWeight: '800', color: '#ffffff' }}>앱 오류</Text>
-      <Text style={{ color: '#ffffff' }}>이 화면을 캡처해서 보내 주세요.</Text>
-      <Text selectable style={{ fontFamily: 'monospace', fontSize: 12, color: '#ffffff' }}>{`${error.name}: ${error.message}\n\n${(error.stack ?? '').split('\n').slice(0, 8).join('\n')}`}</Text>
-      <Text onPress={() => void retry()} style={{ fontSize: 16, fontWeight: '700', color: '#FF5A1F', marginTop: 12 }}>다시 시도</Text>
+    <ScrollView style={{ backgroundColor: '#000000' }} contentContainerStyle={{ padding: 24, paddingTop: 90, gap: 14 }}>
+      <Pose name="lie" size={220} style={{ alignSelf: 'center' }} />
+      <Text style={{ fontSize: 34, fontWeight: '800', color: '#ffffff' }}>앱이 넘어졌어요</Text>
+      <Text style={{ fontSize: 17, lineHeight: 25, color: '#ffffff' }}>이 화면을 캡처해서 보내 주세요. 저장된 기록은 폰에 그대로 있어요.</Text>
+      <Text selectable style={{ fontFamily: 'monospace', fontSize: 12, color: '#ffffff', backgroundColor: '#1f1f1f', borderRadius: 14, padding: 14 }}>{`${error.name}: ${error.message}\n\n${(error.stack ?? '').split('\n').slice(0, 8).join('\n')}`}</Text>
+      <Text accessibilityRole="button" onPress={() => void retry()} style={{ fontSize: 20, fontWeight: '800', color: '#000000', backgroundColor: '#ff5a1f', borderRadius: 18, overflow: 'hidden', textAlign: 'center', paddingVertical: 17 }}>다시 시도</Text>
     </ScrollView>
   );
 }

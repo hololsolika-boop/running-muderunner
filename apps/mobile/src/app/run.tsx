@@ -6,6 +6,7 @@ import { useEffect, useState, useSyncExternalStore } from 'react';
 import { Alert, BackHandler, Linking, Pressable, ScrollView, Share, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { AskSheet } from '@/components/ask';
 import { Icon, type IconName } from '@/components/icon';
 import { Bubble, Fade, Pose, Scene } from '@/components/night';
 import { PaceTrack } from '@/components/pace-track';
@@ -42,6 +43,7 @@ function Live({ session }: { session: RunSession }) {
   const s = useSyncExternalStore(session.subscribe, session.getSnapshot);
   const [opening, setOpening] = useState(false);
   const [ending, setEnding] = useState(false);
+  const [discarding, setDiscarding] = useState(false);
   const [showMap, setShowMap] = useState(false);
   const [result, setResult] = useState<{ report: RunReport; id: string } | null | 'short'>(null);
 
@@ -74,15 +76,6 @@ function Live({ session }: { session: RunSession }) {
 
   const tap = () => void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => undefined);
   const end = () => { session.pause(); setEnding(true); };
-
-  const discard = () => Alert.alert(
-    '정말 버릴까요?',
-    `${formatDistance(s.distanceM, unit)}${unit}, ${formatDuration(s.elapsedS)} 기록이 사라지고 되돌릴 수 없어요.`,
-    [
-      { text: '취소', style: 'cancel' },
-      { text: '버리기', style: 'destructive', onPress: () => { session.discard(); void close(); } },
-    ],
-  );
 
   const voice = session.voice;
   const ex = isExVoice(voice);
@@ -185,9 +178,18 @@ function Live({ session }: { session: RunSession }) {
           <Pressable accessibilityRole="button" onPress={() => void finish()} style={styles.under}><T w="semibold" style={styles.underline}>모르겠어요, 알아서 추정해 줘요</T></Pressable>
           <View style={styles.row}>
             <Button style={styles.fill} title="계속 뛸래" onPress={() => { setEnding(false); session.resume(); }} />
-            <Button style={styles.fill} title="저장 안 하고 버리기" onPress={discard} />
+            <Button style={styles.fill} title="저장 안 하고 버리기" onPress={() => setDiscarding(true)} />
           </View>
         </ScrollView>
+        {discarding && (
+          <AskSheet
+            onClose={() => setDiscarding(false)}
+            q={{
+              title: '정말 버릴까요?', body: `${formatDistance(s.distanceM, unit)}${unit}, ${formatDuration(s.elapsedS)} 기록이 사라지고 되돌릴 수 없어요.`, art: { pose: 'lie' },
+              acts: [{ title: '안 버릴래', kind: 'white' }, { title: '버리기', onPress: () => { session.discard(); void close(); } }],
+            }}
+          />
+        )}
       </SafeAreaView>
     );
   }

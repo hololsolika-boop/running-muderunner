@@ -1,10 +1,11 @@
 import { useState } from 'react';
-import { Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Avatar } from '@/components/avatar';
 import { GenderPicker } from '@/components/gender-picker';
 import { IconPicker } from '@/components/icon-picker';
+import { Field } from '@/components/parts';
 import { Button, Muted, T } from '@/components/ui';
 import { rename } from '@/lib/friend';
 import { iconFor } from '@/lib/icons';
@@ -48,32 +49,30 @@ function Form() {
     <View accessibilityViewIsModal style={[StyleSheet.absoluteFill, { backgroundColor: c.bg }]}>
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={[styles.wrap, { paddingTop: insets.top + 24 }]} keyboardShouldPersistTaps="handled">
-          <T w="heavy" size={28} style={{ textAlign: 'center' }}>너 누구야?</T>
-          <View style={{ alignItems: 'center' }}><Avatar icon={icon} code="" size={112} /></View>
+          <T w="heavy" size={34} style={{ textAlign: 'center', letterSpacing: -1 }}>너 누구야?</T>
+          <View style={{ alignItems: 'center' }}><Avatar icon={icon} code="" size={124} /></View>
 
           <View style={styles.field}>
-            <T w="bold" size={17}>이름</T>
-            <TextInput
+            <T w="heavy" size={17}>이름</T>
+            <Field
               accessibilityLabel="이름"
               value={name}
               onChangeText={setName}
               maxLength={8}
               returnKeyType="done"
               placeholder="8글자까지"
-              placeholderTextColor={c.mute}
-              style={[styles.input, { color: c.ink, borderColor: c.line, backgroundColor: c.bg }]}
             />
-            <Muted size={13}>친구와 링크로 들어온 사람에게 보여요.</Muted>
+            <Muted>친구와 링크로 들어온 사람에게 보여요.</Muted>
           </View>
 
           <View style={styles.field}>
-            <T w="bold" size={17}>성별</T>
+            <T w="heavy" size={17}>성별</T>
             <GenderPicker value={gender} onChange={setGender} />
-            <Muted size={13}>이 폰에만 저장되고 아무에게도 안 보여요.</Muted>
+            <Muted>이 폰에만 저장되고 아무에게도 안 보여요.</Muted>
           </View>
 
           <View style={styles.field}>
-            <T w="bold" size={17}>아이콘</T>
+            <T w="heavy" size={17}>아이콘</T>
             <IconPicker value={icon} onChange={setIcon} />
           </View>
         </ScrollView>
@@ -86,8 +85,7 @@ function Form() {
 }
 
 const styles = StyleSheet.create({
-  wrap: { paddingHorizontal: 18, paddingBottom: 24, gap: 22 },
+  wrap: { paddingHorizontal: 20, paddingBottom: 24, gap: 22 },
   field: { gap: 10 },
-  input: { borderWidth: 1.5, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12, fontSize: 18 },
-  foot: { paddingHorizontal: 18, paddingTop: 10 },
+  foot: { paddingHorizontal: 20, paddingTop: 10 },
 });

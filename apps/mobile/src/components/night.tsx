@@ -17,6 +17,10 @@ const SCENES = {
   lane: require('../../assets/images/night/lane.jpg'),
   /** 위에서 내려다본 바닥 */
   floor: require('../../assets/images/night/floor.jpg'),
+  /** 앱 이름이 페인트로 칠해진 트랙 */
+  painted: require('../../assets/images/night/painted.jpg'),
+  /** 위에서 본 어두운 곡선 트랙 */
+  curve: require('../../assets/images/night/curve.jpg'),
   /** 멈춤 화면의 밝은 주황 바닥 */
   day: require('../../assets/images/night/day.jpg'),
   count3: require('../../assets/images/night/count-3.jpg'),
@@ -158,3 +162,25 @@ const styles = StyleSheet.create({
   bubble: { borderRadius: 20, borderTopLeftRadius: 4, paddingHorizontal: 16, paddingVertical: 10 },
   tail: { position: 'absolute', left: -8, top: 0 },
 });
+
+/** 화면 맨 위에 까는 밤 트랙. 글씨가 잘 보이게 위아래를 어둡게 한다 */
+export function Hero({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
+  return (
+    <View style={style}>
+      <Scene name="track" />
+      <Fade up strength={0.8} style={{ top: 0, height: 110 }} />
+      <Fade style={{ top: '35%', bottom: 0 }} />
+      {children}
+    </View>
+  );
+}
+
+/** 옆에서 본 레인 위에 친구들을 세우는 판 */
+export function Lane({ height, children }: { height: number; children: ReactNode }) {
+  return (
+    <View style={{ height, borderRadius: 18, overflow: 'hidden' }}>
+      <Scene name="lane" />
+      {children}
+    </View>
+  );
+}

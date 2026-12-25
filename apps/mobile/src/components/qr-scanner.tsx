@@ -25,7 +25,7 @@ function Scanner({ camera: { CameraView, useCameraPermissions }, onRead }: { cam
   if (!permission.granted) {
     return (
       <View style={{ gap: 12 }}>
-        <T w="bold" size={20}>카메라로 친구 QR을 찍어요</T>
+        <T w="heavy" size={26}>카메라로 친구 QR을 찍어요</T>
         <Muted>QR을 읽는 데만 쓰고, 사진은 저장하지 않아요.</Muted>
         {permission.canAskAgain
           ? <Button kind="go" title="카메라 켜기" onPress={() => void ask()} />
@@ -37,14 +37,19 @@ function Scanner({ camera: { CameraView, useCameraPermissions }, onRead }: { cam
     <>
       <View style={styles.frame}>
         <CameraView style={StyleSheet.absoluteFill} facing="back" barcodeScannerSettings={{ barcodeTypes: ['qr'] }} onBarcodeScanned={(r) => onRead(r.data)} />
-        <View pointerEvents="none" style={styles.aim} />
+        {(['tl', 'tr', 'bl', 'br'] as const).map((k) => <View key={k} pointerEvents="none" style={[styles.corner, styles[k]]} />)}
       </View>
-      <Muted style={{ textAlign: 'center' }}>친구 폰의 QR을 네모 안에 맞춰 주세요.</Muted>
+      <T w="heavy" size={24} style={{ textAlign: 'center', letterSpacing: -1 }}>{'친구 폰의 QR을\n네모 안에 맞춰 주세요'}</T>
+      <T w="semibold" size={15} style={{ textAlign: 'center' }}>QR을 읽는 데만 쓰고, 사진은 저장하지 않아요.</T>
     </>
   );
 }
 
 const styles = StyleSheet.create({
   frame: { width: '100%', aspectRatio: 1, borderRadius: 18, overflow: 'hidden', backgroundColor: '#000', alignItems: 'center', justifyContent: 'center' },
-  aim: { width: '64%', height: '64%', borderWidth: 3, borderColor: '#fff', borderRadius: 24 },
+  corner: { position: 'absolute', width: 48, height: 48, borderColor: '#ff5a1f', borderWidth: 6 },
+  tl: { left: '16%', top: '16%', borderRightWidth: 0, borderBottomWidth: 0, borderTopLeftRadius: 22 },
+  tr: { right: '16%', top: '16%', borderLeftWidth: 0, borderBottomWidth: 0, borderTopRightRadius: 22 },
+  bl: { left: '16%', bottom: '16%', borderRightWidth: 0, borderTopWidth: 0, borderBottomLeftRadius: 22 },
+  br: { right: '16%', bottom: '16%', borderLeftWidth: 0, borderTopWidth: 0, borderBottomRightRadius: 22 },
 });

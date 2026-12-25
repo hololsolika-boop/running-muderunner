@@ -1,8 +1,11 @@
 import { Redirect, router } from 'expo-router';
 import { useEffect, useRef, useState, type ComponentRef } from 'react';
-import { Alert, Pressable, ScrollView, Share, StyleSheet, View } from 'react-native';
+import { Alert, ScrollView, Share, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { Avatar } from '@/components/avatar';
+import { Scene } from '@/components/night';
+import { TextLink } from '@/components/parts';
 import { QrCode } from '@/components/qr-code';
 import { QrScanner } from '@/components/qr-scanner';
 import { Button, Muted, Segmented, T } from '@/components/ui';
@@ -24,15 +27,16 @@ export default function QrScreen() {
   if (!id) return <Redirect href="/friends" />;
   return (
     <SafeAreaView edges={['bottom']} style={{ flex: 1, backgroundColor: c.bg }}>
+      {tab === 'mine' && <Scene name="floor" />}
       <ScrollView contentContainerStyle={styles.wrap}>
         <Segmented value={tab} onChange={setTab} options={[{ value: 'mine', label: '내 QR' }, { value: 'scan', label: '친구 QR 찍기' }]} />
-        {tab === 'mine' ? <Mine id={id} name={settings.nickname} /> : <Scan id={id} />}
+        {tab === 'mine' ? <Mine id={id} name={settings.nickname} icon={settings.icon} /> : <Scan id={id} />}
       </ScrollView>
     </SafeAreaView>
   );
 }
 
-function Mine({ id, name }: { id: FriendId; name: string }) {
+function Mine({ id, name, icon }: { id: FriendId; name: string; icon?: string }) {
   const [invite, setInvite] = useState<string | null>(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -63,14 +67,14 @@ function Mine({ id, name }: { id: FriendId; name: string }) {
   return (
     <>
       <View ref={card} collapsable={false} style={styles.card}>
-        <T w="heavy" size={22} color="#111" numberOfLines={1}>{name}</T>
+        <View style={styles.who}><Avatar icon={icon} code={id.code} size={40} /><T w="heavy" size={22} color="#000000" numberOfLines={1}>{name}</T></View>
         <QrCode value={url} size={232} />
-        <T w="bold" size={14} color="#111">찍으면 바로 친구 · 미친런닝</T>
+        <T w="bold" size={14} color="#000000">찍으면 바로 친구, 미친런닝</T>
       </View>
-      <Muted style={{ textAlign: 'center' }}>폰 기본 카메라로 찍어도 돼요. 찍은 사람은 수락 없이 바로 친구가 돼요.</Muted>
+      <T w="semibold" style={{ textAlign: 'center' }}>폰 기본 카메라로 찍어도 돼요. 찍은 사람은 수락 없이 바로 친구가 돼요.</T>
       <Button kind="go" title="친구 링크 보내기" disabled={busy} onPress={() => void run(() => Share.share({ message: `미친런닝에서 친구 하자. 링크만 열면 바로 친구야\n${url}` }))} />
-      <Button title="QR 그림 저장" disabled={busy} onPress={() => void save()} />
-      <Pressable accessibilityRole="button" hitSlop={8} onPress={reset} style={{ alignSelf: 'center' }}><Muted size={13} style={{ textDecorationLine: 'underline' }}>QR과 링크 새로 만들기</Muted></Pressable>
+      <Button kind="white" title="QR 그림 저장" disabled={busy} onPress={() => void save()} />
+      <TextLink title="QR과 링크 새로 만들기" color="#ffffff" onPress={reset} style={{ alignSelf: 'center' }} />
     </>
   );
 }
@@ -107,6 +111,7 @@ function Scan({ id }: { id: FriendId }) {
 }
 
 const styles = StyleSheet.create({
-  wrap: { padding: 18, gap: 14, paddingBottom: 40 },
-  card: { ...CARD, alignSelf: 'center', backgroundColor: '#fff', borderRadius: 24, alignItems: 'center', justifyContent: 'center', gap: 12, padding: 20 },
+  wrap: { padding: 20, gap: 14, paddingBottom: 40 },
+  card: { ...CARD, alignSelf: 'center', backgroundColor: '#fff', borderRadius: 28, alignItems: 'center', justifyContent: 'center', gap: 10, padding: 16 },
+  who: { flexDirection: 'row', alignItems: 'center', gap: 10 },
 });

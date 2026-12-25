@@ -2,10 +2,14 @@ import { formatDistance } from '@mirun/pace-engine';
 import * as Clipboard from 'expo-clipboard';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { Alert, Pressable, RefreshControl, ScrollView, Share, StyleSheet, Switch, TextInput, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Alert, Pressable, RefreshControl, ScrollView, Share, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { ask } from '@/components/ask';
 import { Avatar } from '@/components/avatar';
+import { Icon } from '@/components/icon';
+import { Hero, Lane, Runner } from '@/components/night';
+import { Field, SwitchRow, TextLink } from '@/components/parts';
 import { Button, Card, Muted, T } from '@/components/ui';
 import {
   addFriend, addUrl, deleteMe, hideSuggestion, loadSuggestions, lookUp, parseFriendLink, register, removeFriend, setSuggest,
@@ -25,15 +29,16 @@ export default function Friends() {
   const id = settings.friendId;
   const link = add ? parseFriendLink(`/add/${add}${t ? `/${t}` : ''}`) : null;
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: c.bg }} edges={['top']}>
+    <View style={{ flex: 1, backgroundColor: c.bg }}>
       {id ? <List id={id} link={link} /> : <Start key={settings.nickname} invited={!!link} />}
-    </SafeAreaView>
+    </View>
   );
 }
 
 /** 처음: 이름만 정하면 시작 */
 function Start({ invited }: { invited: boolean }) {
   const { settings } = useApp();
+  const insets = useSafeAreaInsets();
   const [name, setName] = useState(settings.nickname.slice(0, 8));
   const [busy, setBusy] = useState(false);
   const start = async () => {
@@ -46,15 +51,19 @@ function Start({ invited }: { invited: boolean }) {
     } finally { setBusy(false); }
   };
   return (
-    <ScrollView contentContainerStyle={styles.wrap} keyboardShouldPersistTaps="handled">
-      <T w="heavy" size={22}>친구</T>
-      <Card style={{ gap: 12 }}>
-        <T w="bold" size={20}>{invited ? '이름만 정하면 바로 친구 할 수 있어요' : '링크 하나로 누구나 내 페이스를 바꿔요'}</T>
-        <Muted>친구를 추가하면 서로 뛰는 걸 앱에서 볼 수 있어요. 인스타에 링크를 올리면 앱이 없는 사람도 들어와서 내 페이스를 바꿔요.</Muted>
+    <ScrollView contentContainerStyle={{ paddingBottom: 30 }} keyboardShouldPersistTaps="handled">
+      <Hero style={{ paddingTop: insets.top + 8, paddingHorizontal: 20 }}>
+        <T w="heavy" size={21}>친구</T>
+        <View style={styles.faces}><Avatar icon="devil" code="" size={88} /><Avatar icon="rabbit" code="" size={88} /></View>
+        <Runner size={230} pace={250} style={{ alignSelf: 'center' }} />
+        <T w="heavy" size={31} style={{ letterSpacing: -1.5 }}>{invited ? '이름만 정하면\n바로 친구 할 수 있어요' : '링크 하나로 누구나\n내 페이스를 바꿔요'}</T>
+      </Hero>
+      <View style={[styles.wrap, { gap: 14 }]}>
+        <T w="semibold">친구를 추가하면 서로 뛰는 걸 앱에서 볼 수 있어요. 인스타에 링크를 올리면 앱이 없는 사람도 들어와서 내 페이스를 바꿔요.</T>
         <Muted>친구에게는 지금 뛰는 중인지와 총 거리 같은 기록 요약이 보여요. 경로와 위치는 안 보내고, 내 프로필에서 끌 수 있어요.</Muted>
-        <Input value={name} onChangeText={setName} placeholder="사람들에게 보일 이름 (8글자까지)" maxLength={8} />
+        <Field accessibilityLabel="내 이름" value={name} onChangeText={setName} placeholder="보일 이름 (8글자까지)" maxLength={8} />
         <Button kind="go" title={busy ? '만드는 중…' : '시작하기'} onPress={() => void start()} disabled={busy || !name.trim()} />
-      </Card>
+      </View>
     </ScrollView>
   );
 }
@@ -63,6 +72,7 @@ function Start({ invited }: { invited: boolean }) {
 function List({ id, link }: { id: FriendId; link: FriendLink | null }) {
   const c = usePalette();
   const { settings, records } = useApp();
+  const insets = useSafeAreaInsets();
   const { me, error, load, patch } = useMeInfo(id);
   const [people, setPeople] = useState<Suggestion[]>([]);
   const [code, setCode] = useState('');
@@ -90,10 +100,14 @@ function List({ id, link }: { id: FriendId; link: FriendLink | null }) {
   const share = () => {
     if (me) void Share.share({ message: `미친런닝에서 친구 하자. 링크만 열면 바로 친구야\n${addUrl(id.code, me.invite)}` }).catch(() => undefined);
   };
-  const quit = () => Alert.alert('내 정보를 지울까요?', '내 링크와 친구 목록이 서버에서 지워지고, 이름·성별·아이콘도 지워져요. 되돌릴 수 없어요.\n\n러닝 기록은 그대로 남고, 처음 화면에서 프로필을 새로 만들어요.', [
-    { text: '취소', style: 'cancel' },
-    { text: '지우기', style: 'destructive', onPress: () => void act(async () => { await deleteMe(id); await updateSettings({ friendId: undefined, friendLive: false, nickname: '', gender: undefined, icon: undefined, profiled: false }); }) },
-  ]);
+  const quit = () => ask({
+    title: '내 정보를 지울까요?', art: { pose: 'look' },
+    body: '내 링크와 친구 목록이 서버에서 지워지고, 이름·성별·아이콘도 지워져요. 되돌릴 수 없어요. 러닝 기록은 그대로 남고, 처음 화면에서 프로필을 새로 만들어요.',
+    acts: [
+      { title: '안 지울래', kind: 'white' },
+      { title: '지우기', onPress: () => void act(async () => { await deleteMe(id); await updateSettings({ friendId: undefined, friendLive: false, nickname: '', gender: undefined, icon: undefined, profiled: false }); }) },
+    ],
+  });
 
   const by = (s: FriendInfo['status']) => me?.friends.filter((f) => f.status === s) ?? [];
   const got = by('got'), sent = by('sent');
@@ -102,109 +116,110 @@ function List({ id, link }: { id: FriendId; link: FriendLink | null }) {
   const unit = settings.profile.unit ?? 'km';
   const totalM = records.reduce((a, r) => a + r.distanceM, 0);
 
+  /** 레인에 세울 친구: 많이 뛴 다섯 명. 많이 뛸수록 오른쪽 */
+  const lane = [...friends].sort((a, b) => (a.stats?.totalM ?? 0) - (b.stats?.totalM ?? 0)).slice(-5);
+
   return (
-    <ScrollView contentContainerStyle={styles.wrap} keyboardShouldPersistTaps="handled" refreshControl={<RefreshControl refreshing={false} onRefresh={() => void load()} />}>
-      <T w="heavy" size={22}>친구</T>
-      {error && <Muted>{error}</Muted>}
-
-      {link && <FromLink id={id} link={link} busy={busy} onAdd={() => { router.setParams({ add: undefined, t: undefined }); add(link, ''); }} />}
-
-      <Pressable accessibilityRole="button" accessibilityLabel="내 프로필 바꾸기" onPress={() => router.push('/profile')} style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}>
-        <Card style={styles.row}>
-          <Avatar icon={settings.icon} code={id.code} size={56} />
+    <ScrollView contentContainerStyle={{ paddingBottom: 40 }} keyboardShouldPersistTaps="handled" refreshControl={<RefreshControl refreshing={false} onRefresh={() => void load()} tintColor={c.ink} />}>
+      <Hero style={{ paddingTop: insets.top + 8, paddingHorizontal: 20, paddingBottom: 20 }}>
+        <T w="heavy" size={21} style={{ marginBottom: 12 }}>친구</T>
+        <Pressable accessibilityRole="button" accessibilityLabel="내 프로필 바꾸기" onPress={() => router.push('/profile')} style={({ pressed }) => [styles.row, { gap: 14, opacity: pressed ? 0.7 : 1 }]}>
+          <Avatar icon={settings.icon} code={id.code} size={68} />
           <View style={{ flex: 1 }}>
-            <T w="heavy" size={20} numberOfLines={1}>{settings.nickname}</T>
-            <Muted size={13}>{formatDistance(totalM, unit, 1)}{unit} · {settings.shareStats ? '친구에게 기록 보임' : '친구에게 기록 안 보임'}</Muted>
+            <T w="heavy" size={24} numberOfLines={1}>{settings.nickname}</T>
+            <T size={15} w="semibold">{formatDistance(totalM, unit, 1)}{unit}, {settings.shareStats ? '친구에게 기록 보임' : '친구에게 기록 안 보임'}</T>
           </View>
-          <Muted size={13}>프로필 바꾸기</Muted>
-        </Card>
-      </Pressable>
+          <Icon name="next" size={22} />
+        </Pressable>
+      </Hero>
 
-      <Pressable accessibilityRole="button" onPress={() => router.push('/friend')} style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}>
-        <Card style={styles.row}>
-          <View style={{ flex: 1 }}>
-            <T w="bold" size={17}>친구 목록{me ? ` ${friends.length}명` : ''}</T>
-            {running > 0 ? <T w="bold" size={13} color={c.live}>지금 {running}명 뛰는 중</T> : <Muted size={13}>{me && !friends.length ? '아직 친구가 없어요' : '지금 뛰는 친구는 없어요'}</Muted>}
+      <View style={styles.wrap}>
+        {error && <Muted>{error}</Muted>}
+        {link && <FromLink id={id} link={link} busy={busy} onAdd={() => { router.setParams({ add: undefined, t: undefined }); add(link, ''); }} />}
+
+        <Pressable accessibilityRole="button" onPress={() => router.push('/friend')} style={({ pressed }) => ({ gap: 10, opacity: pressed ? 0.7 : 1 })}>
+          <View style={styles.row}>
+            <T w="heavy" size={22} style={{ flex: 1 }}>친구{me ? ` ${friends.length}명` : ''}</T>
+            <T w="heavy" size={15} color={running ? c.live : c.mute}>{running ? `지금 ${running}명 뛰는 중` : me && !friends.length ? '아직 친구가 없어요' : '목록 보기'}</T>
+            <Icon name="next" size={20} />
           </View>
-          <View style={{ flexDirection: 'row' }}>
-            {friends.slice(0, 4).map((f, i) => (
-              <View key={f.code} style={[styles.stack, { marginLeft: i ? -12 : 0, borderColor: c.card, zIndex: 4 - i }]}>
-                <Avatar icon={f.icon} code={f.code} size={36} live={f.running} ring={c.card} />
+          {lane.length > 0 && (
+            <Lane height={150}>
+              {lane.map((f, i) => (
+                <View key={f.code} style={{ position: 'absolute', left: `${4 + (i * 78) / Math.max(1, lane.length - 1)}%`, top: i % 2 ? 14 : 80, opacity: f.running ? 1 : 0.6 }}>
+                  <Avatar icon={f.icon} code={f.code} size={56} live={f.running} ring="#000000" />
+                </View>
+              ))}
+            </Lane>
+          )}
+        </Pressable>
+
+        {got.map((f) => (
+          <Card key={f.code} style={{ gap: 14 }}>
+            <View style={styles.row}>
+              <Avatar icon={f.icon} code={f.code} size={52} ring={c.card} />
+              <T w="heavy" size={17} style={{ flex: 1 }}>{f.name}님이 친구 하자고 해요</T>
+            </View>
+            <View style={styles.row}>
+              <Button style={{ flex: 1, backgroundColor: '#3a3a3a', minHeight: 60 }} title="거절" disabled={busy} onPress={() => void act(() => removeFriend(id, f.code))} />
+              <Button kind="white" style={{ flex: 1 }} title="수락" disabled={busy} onPress={() => void act(() => addFriend(id, f))} />
+            </View>
+          </Card>
+        ))}
+
+        <View style={{ gap: 12 }}>
+          <T w="heavy" size={22}>친구 추가</T>
+          <Button kind="go" title="QR로 바로 친구" onPress={() => router.push('/qr')} />
+          <View style={styles.row}>
+            <Button style={{ flex: 1, paddingHorizontal: 6 }} title="친구 링크 보내기" onPress={share} disabled={!me} />
+            <Button style={{ flex: 1, paddingHorizontal: 6 }} title="링크 붙여넣기" onPress={() => void paste()} disabled={busy} />
+          </View>
+          <View style={styles.row}>
+            <Field accessibilityLabel="친구 코드" style={{ flex: 1, fontSize: 16 }} value={code} onChangeText={setCode} placeholder="친구 코드 8글자" autoCapitalize="none" autoCorrect={false} />
+            <Button style={{ minHeight: 56, width: 76 }} title="추가" onPress={() => add(parseFriendLink(code), '코드는 영어와 숫자 8글자예요.')} disabled={busy || !code.trim()} />
+          </View>
+          <Muted>QR을 찍거나 링크를 열면 수락 없이 바로 친구가 돼요.</Muted>
+          {sent.map((f) => (
+            <View key={f.code} style={styles.row}>
+              <Muted style={{ flex: 1 }}>{f.name}님이 수락하기를 기다리는 중</Muted>
+              <TextLink title="취소" onPress={() => void act(() => removeFriend(id, f.code))} />
+            </View>
+          ))}
+        </View>
+
+        {people.length > 0 && (
+          <View>
+            <T w="heavy" size={22} style={{ marginBottom: 10 }}>알 수도 있는 친구</T>
+            {people.map((p) => (
+              <View key={p.code} style={[styles.row, styles.person, { borderTopColor: c.line }]}>
+                <Avatar code={p.code} size={48} />
+                <View style={{ flex: 1 }}>
+                  <T w="heavy" size={17}>{p.name}</T>
+                  <Muted size={13}>{p.via.join(', ')}{p.mutual > p.via.length ? ` 외 ${p.mutual - p.via.length}명` : ''}의 친구</Muted>
+                </View>
+                <TextLink title="숨기기" size={13} onPress={() => void act(() => hideSuggestion(id, p.code))} />
+                <Button style={{ backgroundColor: '#ffffff', minHeight: 46 }} fg="#000000" title="친구 신청" disabled={busy} onPress={() => add(p, '')} />
               </View>
             ))}
           </View>
-          <T w="bold" size={20} color={c.mute}>›</T>
-        </Card>
-      </Pressable>
-
-      {got.map((f) => (
-        <Card key={f.code} style={{ gap: 10 }}>
-          <View style={styles.row}>
-            <Avatar icon={f.icon} code={f.code} ring={c.card} />
-            <T w="bold" size={17} style={{ flex: 1 }}>{f.name} · 친구 신청이 왔어요</T>
-          </View>
-          <View style={styles.row}>
-            <Button style={{ flex: 1, backgroundColor: c.bg }} title="거절" disabled={busy} onPress={() => void act(() => removeFriend(id, f.code))} />
-            <Button style={{ flex: 1, backgroundColor: c.acc }} fg={c.onAcc} title="수락" disabled={busy} onPress={() => void act(() => addFriend(id, f))} />
-          </View>
-        </Card>
-      ))}
-
-      <Card style={{ gap: 10 }}>
-        <T w="bold" size={17}>친구 추가</T>
-        <Button kind="go" title="QR로 바로 친구" onPress={() => router.push('/qr')} />
-        <View style={styles.row}>
-          <Button style={{ flex: 1, backgroundColor: c.bg, paddingHorizontal: 6 }} title="친구 링크 보내기" onPress={share} disabled={!me} />
-          <Button style={{ flex: 1, backgroundColor: c.bg, paddingHorizontal: 6 }} title="링크 붙여넣기" onPress={() => void paste()} disabled={busy} />
-        </View>
-        <Muted>QR을 찍거나 링크를 열면 수락 없이 바로 친구가 돼요.</Muted>
-        <View style={styles.row}>
-          <View style={{ flex: 1 }}><Input value={code} onChangeText={setCode} placeholder="코드로 신청" autoCapitalize="none" autoCorrect={false} /></View>
-          <Button style={{ backgroundColor: c.bg }} title="추가" onPress={() => add(parseFriendLink(code), '코드는 영어와 숫자 8글자예요.')} disabled={busy || !code.trim()} />
-        </View>
-        {sent.map((f) => (
-          <View key={f.code} style={styles.row}>
-            <Muted style={{ flex: 1 }}>{f.name} · 수락 기다리는 중</Muted>
-            <Pressable accessibilityRole="button" hitSlop={10} onPress={() => void act(() => removeFriend(id, f.code))}><Muted style={{ textDecorationLine: 'underline' }}>취소</Muted></Pressable>
-          </View>
-        ))}
-      </Card>
-
-      {people.length > 0 && (
-        <Card style={{ gap: 12 }}>
-          <T w="bold" size={17}>알 수도 있는 친구</T>
-          {people.map((p) => (
-            <View key={p.code} style={styles.row}>
-              <View style={{ flex: 1 }}>
-                <T w="bold">{p.name}</T>
-                <Muted size={13}>{p.via.join(', ')}{p.mutual > p.via.length ? ` 외 ${p.mutual - p.via.length}명` : ''}의 친구</Muted>
-              </View>
-              <Button style={{ backgroundColor: c.acc }} fg={c.onAcc} title="친구 신청" disabled={busy} onPress={() => add(p, '')} />
-              <Pressable accessibilityRole="button" accessibilityLabel={`${p.name} 추천 숨기기`} hitSlop={8} onPress={() => void act(() => hideSuggestion(id, p.code))}><Muted size={13} style={{ textDecorationLine: 'underline' }}>숨기기</Muted></Pressable>
-            </View>
-          ))}
-        </Card>
-      )}
-
-      <Card style={{ gap: 10 }}>
-        <T w="bold" size={17}>페이스 바꾸기 링크</T>
-        <Muted>친구가 아니어도, 앱이 없어도 들어와서 내 페이스를 바꿔요. 한 번 바뀌면 1분 동안은 아무도 못 바꿔요.</Muted>
-        <Muted>오늘 탭에서 ‘방해받으며 뛰기’로 시작할 때만 열려요. 들어온 사람에게는 이름, 기어, 페이스, 거리, 시간과 지금 뛰는 동네(예: 강남구 역삼동)가 보여요. 정확한 위치와 경로는 안 보이지만, 지금 밖에서 뛰는 중이라는 건 링크를 아는 누구나 알 수 있어요.</Muted>
-        <Button style={{ backgroundColor: c.bg }} title="링크 보내기 · 인스타에 올리기" onPress={() => router.push('/invite')} />
-      </Card>
-
-      <Card style={{ gap: 10 }}>
-        {me && (
-          <>
-            <View style={styles.row}>
-              <T style={{ flex: 1 }}>친구의 친구에게 나를 추천</T>
-              <Switch value={me.suggest} onValueChange={(on) => { patch({ suggest: on }); void act(() => setSuggest(id, on)); }} trackColor={{ true: c.acc }} />
-            </View>
-            <Muted>내 이름과 같이 아는 친구 이름이 보여요. 신청은 내가 수락해야 친구가 돼요.</Muted>
-          </>
         )}
-        <Pressable accessibilityRole="button" hitSlop={8} onPress={quit}><Muted size={13} style={{ textDecorationLine: 'underline' }}>내 링크 없애고 정보 지우기</Muted></Pressable>
-      </Card>
+
+        <View style={{ gap: 10 }}>
+          <Pressable accessibilityRole="button" onPress={() => router.push('/invite')} style={({ pressed }) => [styles.row, styles.invite, { backgroundColor: c.acc, opacity: pressed ? 0.8 : 1 }]}>
+            <View style={{ flex: 1 }}>
+              <T w="heavy" size={20} color="#000000">페이스 바꾸기 링크</T>
+              <T size={15} w="semibold" color="#000000">앱이 없어도 들어와서 내 페이스를 바꿔요</T>
+            </View>
+            <Icon name="share" size={26} color="#000000" />
+          </Pressable>
+          <Muted>‘방해받으며 뛰기’로 시작할 때만 열려요. 한 번 바뀌면 1분 동안은 아무도 못 바꿔요. 들어온 사람에게는 이름, 기어, 페이스, 거리, 시간과 지금 뛰는 동네(예: 강남구 역삼동)가 보여요. 정확한 위치와 경로는 안 보이지만, 지금 밖에서 뛰는 중이라는 건 링크를 아는 누구나 알 수 있어요.</Muted>
+        </View>
+
+        <View>
+          {me && <SwitchRow title="친구의 친구에게 나를 추천" about="내 이름과 같이 아는 친구 이름이 보여요. 신청은 내가 수락해야 친구가 돼요." value={me.suggest} onChange={(on) => { patch({ suggest: on }); void act(() => setSuggest(id, on)); }} />}
+          <TextLink title="내 링크 없애고 정보 지우기" onPress={quit} style={{ alignSelf: 'flex-start' }} />
+        </View>
+      </View>
     </ScrollView>
   );
 }
@@ -221,20 +236,16 @@ function FromLink({ id, link, busy, onAdd }: { id: FriendId; link: FriendLink; b
   if (who?.status === 'ok') return <Card><T w="bold" size={17}>{who.name}님과는 이미 친구예요</T></Card>;
   return (
     <Card style={{ gap: 12 }}>
-      <T w="bold" size={20}>{who ? `${who.name}님과 친구 할까요?` : error || '친구 찾는 중…'}</T>
+      <T w="heavy" size={24}>{who ? `${who.name}님과 친구 할까요?` : error || '친구 찾는 중…'}</T>
       {who && <Button kind="go" title={link.invite ? '친구 하기' : '친구 신청'} disabled={busy} onPress={onAdd} />}
     </Card>
   );
 }
 
-function Input(props: React.ComponentProps<typeof TextInput>) {
-  const c = usePalette();
-  return <TextInput placeholderTextColor={c.mute} {...props} style={[styles.input, { color: c.ink, borderColor: c.line, backgroundColor: c.bg }]} />;
-}
-
 const styles = StyleSheet.create({
-  wrap: { padding: 18, gap: 14, paddingBottom: 40 },
+  wrap: { paddingHorizontal: 20, paddingTop: 10, gap: 28 },
+  faces: { position: 'absolute', left: 24, right: 24, top: '30%', flexDirection: 'row', justifyContent: 'space-between' },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  stack: { borderWidth: 2, borderRadius: 20 },
-  input: { borderWidth: 1.5, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12, fontSize: 16 },
+  person: { minHeight: 72, borderTopWidth: StyleSheet.hairlineWidth },
+  invite: { borderRadius: 18, padding: 18 },
 });

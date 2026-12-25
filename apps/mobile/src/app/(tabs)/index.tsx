@@ -7,6 +7,7 @@ import { useCallback, useMemo, useState } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, Switch, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { ask } from '@/components/ask';
 import { FreeRun } from '@/components/free-run';
 import { hasIcon, Icon } from '@/components/icon';
 import { Face, Fade, Pose, Runner, Scene } from '@/components/night';
@@ -41,10 +42,10 @@ export default function Today() {
   const run = () => start(engine.chase(who, { now: Date.now(), seed: Math.floor(Math.random() * 1e9) }));
   const chase = () => {
     if (settings.exConfirmed) { run(); return; }
-    Alert.alert('마음 단단히 먹어요', '끝까지 비웃고 옛날 일을 들춰요. 칭찬은 없고, 듣기 힘든 말이 있어요. 진짜 힘든 날이면 다른 걸로 뛰어요.', [
-      { text: '취소', style: 'cancel' },
-      { text: '그래도 뛸래', onPress: () => { void updateSettings({ exConfirmed: true }); run(); } },
-    ]);
+    ask({
+      title: '마음 단단히 먹어요', body: '끝까지 비웃고 옛날 일을 들춰요. 칭찬은 없고, 듣기 힘든 말이 있어요. 진짜 힘든 날이면 다른 걸로 뛰어요.', art: { face: who },
+      acts: [{ title: '그래도 뛸래', onPress: () => { void updateSettings({ exConfirmed: true }); run(); } }, { title: '취소' }],
+    });
   };
   const seeToday = () => router.push({ pathname: '/theme/[id]', params: { id: 'today' } });
   const go = mode === 'free'
@@ -174,10 +175,10 @@ function Unfinished() {
       setBusy(false);
     } finally { clearSession(); }
   };
-  const drop = () => Alert.alert('이 러닝을 버릴까요?', `${what} 기록이 사라지고 되돌릴 수 없어요.`, [
-    { text: '취소', style: 'cancel' },
-    { text: '버리기', style: 'destructive', onPress: () => void dropUnfinished() },
-  ]);
+  const drop = () => ask({
+    title: '이 러닝을 버릴까요?', body: `${what} 기록이 사라지고 되돌릴 수 없어요.`, art: { pose: 'lie' },
+    acts: [{ title: '안 버릴래', kind: 'white' }, { title: '버리기', onPress: () => void dropUnfinished() }],
+  });
 
   return (
     <Card style={{ gap: 10 }}>

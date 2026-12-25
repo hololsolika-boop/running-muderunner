@@ -1,10 +1,11 @@
-import { formatDuration, formatPace, formatScore, runTitle, unitM } from '@mirun/pace-engine';
+import { formatDuration, formatPace, formatScore, isExVoice, runTitle, unitM } from '@mirun/pace-engine';
 import { useApp } from '@/lib/store';
 import { routeArt, routeBox } from '@mirun/track-art';
 import { useMemo, type ComponentRef, type Ref } from 'react';
 import { StyleSheet, Text, View, type TextStyle } from 'react-native';
 import Svg, { Circle, G, Path } from 'react-native-svg';
 
+import { Face } from '@/components/night';
 import type { SavedRun } from '@/lib/storage';
 import { font } from '@/lib/theme';
 
@@ -49,6 +50,8 @@ export function TrackSticker({ run, theme, layout, quote, ref }: TrackStickerPro
   const pace = r.distanceM > 0 ? formatPace(r.durationS / (r.distanceM / 1000), unit) : '-';
   const time = formatDuration(r.durationS);
   const title = runTitle(r);
+  /** 전 애인 모드면 앱과 똑같은 노란 말풍선 */
+  const ex = isExVoice(run.voice) ? run.voice : null;
 
   const art = useMemo(() => {
     const h = layout === 'route' ? routeBox(run.track, W, 220, 380) : routeBox(run.track, W, 150, 300);
@@ -94,21 +97,31 @@ export function TrackSticker({ run, theme, layout, quote, ref }: TrackStickerPro
         </View>
       ) : (
         <Text style={[...txt(styles.oneLine), { marginTop: 6 }]} numberOfLines={1}>
-          {dist.toFixed(2)}{unit}  ·  {time}  ·  {pace}/{unit}
+          {dist.toFixed(2)}{unit}  {time}  {pace}/{unit}
         </Text>
       )}
 
-      {quote && (
+      {quote && (ex ? (
+        <View style={styles.exRow}>
+          <Face name={ex} size={42} />
+          <View style={{ flexShrink: 1, gap: 3 }}>
+            <Text style={txt(styles.exName)}>{ex === 'exf' ? '전여친' : '전남친'}</Text>
+            <View style={styles.exBubble}>
+              <Text style={[styles.quote, { fontFamily: font.heavy, color: '#000000' }]} numberOfLines={3} lineBreakStrategyIOS="hangul-word">{quote}</Text>
+            </View>
+          </View>
+        </View>
+      ) : (
         <View style={styles.quoteWrap}>
           <View style={[styles.tail, { backgroundColor: th.bubble }]} />
           <View style={[styles.bubble, { backgroundColor: th.bubble }]}>
             <Text style={[styles.quote, { color: th.bubbleText }]} numberOfLines={3} lineBreakStrategyIOS="hangul-word">{quote}</Text>
           </View>
         </View>
-      )}
+      ))}
 
       <Text style={[...txt(styles.foot), { color: th.sub }]} numberOfLines={1}>
-        미친런닝  ·  {stamp(r.startedAt)}
+        미친런닝, {stamp(r.startedAt)}
       </Text>
     </View>
   );
@@ -148,6 +161,9 @@ const styles = StyleSheet.create({
   unit: { fontFamily: font.heavy, fontSize: 18 },
   oneLine: { fontFamily: font.num, fontSize: 30, lineHeight: 34, textAlign: 'center' },
   quoteWrap: { marginTop: 14, paddingHorizontal: 10 },
+  exRow: { flexDirection: 'row', gap: 10, marginTop: 14, paddingHorizontal: 10 },
+  exName: { fontFamily: font.semibold, fontSize: 13, lineHeight: 18 },
+  exBubble: { alignSelf: 'flex-start', backgroundColor: '#ffdd33', borderRadius: 18, borderTopLeftRadius: 4, paddingHorizontal: 14, paddingVertical: 10 },
   tail: { position: 'absolute', top: -6, left: 34, width: 16, height: 16, borderRadius: 3, transform: [{ rotate: '45deg' }] },
   bubble: { borderRadius: 18, paddingHorizontal: 16, paddingVertical: 11 },
   quote: { fontFamily: font.bold, fontSize: 17, lineHeight: 24 },

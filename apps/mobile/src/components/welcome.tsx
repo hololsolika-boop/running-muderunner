@@ -1,9 +1,11 @@
 import * as AppleAuthentication from 'expo-apple-authentication';
 import * as WebBrowser from 'expo-web-browser';
 import { useEffect, useState } from 'react';
-import { Alert, Pressable, StyleSheet, View } from 'react-native';
+import { Alert, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Fade, Runner, Scene } from '@/components/night';
+import { TextLink } from '@/components/parts';
 import { Button, Muted, T } from '@/components/ui';
 import { askCloudBackup } from '@/lib/cloud/ask-backup';
 import { appleAvailable, signInWithApple, signInWithOAuth } from '@/lib/cloud/auth';
@@ -20,6 +22,7 @@ import { usePalette } from '@/lib/theme';
 export function Welcome() {
   const c = usePalette();
   const insets = useSafeAreaInsets();
+  const { height } = useWindowDimensions();
   const { session, settings } = useApp();
   const [apple, setApple] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -47,25 +50,26 @@ export function Welcome() {
   };
 
   return (
-    <View accessibilityViewIsModal style={[StyleSheet.absoluteFill, styles.wrap, { backgroundColor: c.bg, paddingTop: insets.top + 24, paddingBottom: insets.bottom + 16 }]}>
-      <View style={styles.head}>
-        <T w="heavy" size={40}>미친런닝</T>
-        <Muted>가입하면 폰을 바꿔도 러닝 기록이 따라와요</Muted>
+    <View accessibilityViewIsModal style={[StyleSheet.absoluteFill, { backgroundColor: c.bg }]}>
+      {/* 앱 이름은 그림 속 트랙에 칠해져 있다 */}
+      <View accessible accessibilityLabel="미친런닝" style={{ height: height * 0.7 }}>
+        <Scene name="painted" />
+        <Runner size={Math.round(height * 0.16)} pace={240} style={{ position: 'absolute', right: 24, top: insets.top }} />
+        <Fade style={{ top: '62%', bottom: 0 }} />
       </View>
-      <View style={styles.buttons}>
+      <View style={[styles.buttons, { paddingBottom: insets.bottom + 8 }]}>
+        <T w="semibold" style={{ textAlign: 'center', marginBottom: 6 }}>가입하면 폰을 바꿔도 기록이 따라와요</T>
         {apple && (
           <AppleAuthentication.AppleAuthenticationButton
             buttonType={AppleAuthentication.AppleAuthenticationButtonType.CONTINUE}
             buttonStyle={AppleAuthentication.AppleAuthenticationButtonStyle.WHITE}
-            cornerRadius={14}
-            style={{ height: 48 }}
+            cornerRadius={18}
+            style={{ height: 58 }}
             onPress={() => void login('apple')}
           />
         )}
-        <Button title="구글로 계속하기" onPress={() => void login('google')} disabled={busy} />
-        <Pressable accessibilityRole="button" onPress={done} disabled={busy} style={styles.skip}>
-          <Muted style={{ textDecorationLine: 'underline' }}>가입 없이 시작하기</Muted>
-        </Pressable>
+        <Button kind="dark" title="Google로 계속하기" onPress={() => void login('google')} disabled={busy} />
+        <TextLink title="가입 없이 시작하기" size={16} color={c.ink} onPress={done} disabled={busy} style={{ alignSelf: 'center' }} />
         <View style={styles.links}>
           <Link label="개인정보 처리방침" url={LINKS.privacy} />
           <Link label="위치기반서비스 이용약관" url={LINKS.location} />
@@ -85,9 +89,6 @@ function Link({ label, url }: { label: string; url: string }) {
 }
 
 const styles = StyleSheet.create({
-  wrap: { paddingHorizontal: 24, justifyContent: 'space-between' },
-  head: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 8 },
-  buttons: { gap: 10 },
-  skip: { minHeight: 44, alignItems: 'center', justifyContent: 'center' },
+  buttons: { position: 'absolute', left: 20, right: 20, bottom: 0, gap: 8 },
   links: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 14 },
 });

@@ -1,13 +1,17 @@
 import type { Cue, Goal } from '@mirun/pace-engine';
 import type * as Speech from 'expo-speech';
 import { router } from 'expo-router';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, Switch, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useEffect, useRef, useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AccountSection } from '@/components/account-section';
+import { ask } from '@/components/ask';
 import { Avatar } from '@/components/avatar';
-import { Button, Card, Muted, Segmented, T } from '@/components/ui';
+import { Icon } from '@/components/icon';
+import { Bubble, Hero } from '@/components/night';
+import { Section, SwitchRow, TextLink } from '@/components/parts';
+import { Button, Muted, Segmented, T } from '@/components/ui';
 import type { Settings } from '@/lib/storage';
 import { updateSettings, useApp } from '@/lib/store';
 import { usePalette } from '@/lib/theme';
@@ -31,6 +35,7 @@ type IntervalKey = keyof typeof INTERVALS;
 export default function Me() {
   const c = usePalette();
   const { settings } = useApp();
+  const insets = useSafeAreaInsets();
   const p = settings.profile;
   const [voices, setVoices] = useState<Speech.Voice[]>([]);
   const preview = useRef<TtsSpeaker | null>(null);
@@ -47,10 +52,10 @@ export default function Me() {
 
   const pickVoice = (v: Voice) => {
     if (v === 'spicy' && !settings.adultConfirmed) {
-      Alert.alert('욕 모드 (19+)', '코치가 욕을 섞어서 말해요. 사람을 깎아내리는 욕은 안 하고, 상황에 대한 감탄사만 써요. 만 19세 이상이고 켜는 데 동의해요?', [
-        { text: '취소', style: 'cancel' },
-        { text: '19세 이상, 켤게요', onPress: () => void updateSettings({ adultConfirmed: true, voice: 'spicy' }) },
-      ]);
+      ask({
+        title: '욕 모드, 19세 이상만', body: '코치가 욕을 섞어서 말해요. 사람을 깎아내리는 욕은 안 하고, 상황에 대한 감탄사만 써요. 만 19세 이상이고 켜는 데 동의해요?', art: { icon: 'devil' },
+        acts: [{ title: '19세 이상, 켤게요', onPress: () => void updateSettings({ adultConfirmed: true, voice: 'spicy' }) }, { title: '취소' }],
+      });
       return;
     }
     void updateSettings({ voice: v });
@@ -58,77 +63,44 @@ export default function Me() {
 
   const intervalKey = (Object.keys(INTERVALS) as IntervalKey[]).find((k) => INTERVALS[k].mild === settings.intervals.mild && INTERVALS[k].severe === settings.intervals.severe) ?? 'normal';
 
+  const set = (patch: Partial<Settings>) => void updateSettings(patch);
+
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: c.bg }} edges={['top']}>
-      <ScrollView contentContainerStyle={styles.wrap}>
-        <T w="heavy" size={22}>나</T>
-
-        <Pressable accessibilityRole="button" accessibilityLabel="내 프로필 바꾸기" onPress={() => router.push('/profile')} style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}>
-          <Card style={styles.switchRow}>
-            <Avatar icon={settings.icon} code={settings.friendId?.code ?? ''} size={56} />
-            <T w="heavy" size={20} numberOfLines={1} style={{ flex: 1 }}>{settings.nickname || '이름 없음'}</T>
-            <Muted size={13}>프로필 바꾸기</Muted>
-          </Card>
+    <ScrollView style={{ backgroundColor: c.bg }} contentContainerStyle={{ paddingBottom: 40 }}>
+      <Hero style={{ paddingTop: insets.top + 8, paddingHorizontal: 20, paddingBottom: 16 }}>
+        <T w="heavy" size={21} style={{ marginBottom: 12 }}>나</T>
+        <Pressable accessibilityRole="button" accessibilityLabel="내 프로필 바꾸기" onPress={() => router.push('/profile')} style={({ pressed }) => [styles.me, { opacity: pressed ? 0.7 : 1 }]}>
+          <Avatar icon={settings.icon} code={settings.friendId?.code ?? ''} size={68} />
+          <View style={{ flex: 1 }}>
+            <T w="heavy" size={24} numberOfLines={1}>{settings.nickname || '이름 없음'}</T>
+            <T size={15} w="semibold">프로필 바꾸기</T>
+          </View>
+          <Icon name="next" size={22} />
         </Pressable>
+      </Hero>
 
-        <Section title="코치 말투">
-          <Segmented<Voice>
-            value={settings.voice}
-            onChange={pickVoice}
-            options={[{ value: 'calm', label: '친절' }, { value: 'roast', label: '놀림' }, { value: 'spicy', label: '욕 (19+)' }]}
-          />
+      <View style={{ paddingHorizontal: 20 }}>
+        <Section title="코치 말투" first>
+          <Segmented<Voice> value={settings.voice} onChange={pickVoice} options={[{ value: 'calm', label: '친절' }, { value: 'roast', label: '놀림' }, { value: 'spicy', label: '욕 (19+)' }]} />
+          <Bubble face="coach" name="코치" text={SAMPLE[settings.voice].text} />
           <Muted>
             {settings.voice === 'calm' ? '차분한 코치처럼 말해요.' : settings.voice === 'roast' ? '친구처럼 놀리면서 말해요. 페이스만 놀리고 외모·나이·성별은 안 건드려요.' : '욕을 섞어요. 심박 경고는 욕 없이 진지하게 말해요.'}
           </Muted>
-          <Button title="▶ 미리 듣기" onPress={() => void listen(settings.voice)} />
-          {settings.adultConfirmed && (
-            <Pressable onPress={() => void updateSettings({ adultConfirmed: false })}>
-              <Muted style={{ textDecorationLine: 'underline' }}>욕 모드 동의 취소</Muted>
-            </Pressable>
-          )}
+          <Button kind="white" title="미리 듣기" icon={<Icon name="play" size={20} color="#000000" />} onPress={() => void listen(settings.voice)} />
+          {settings.adultConfirmed && <TextLink title="욕 모드 동의 취소" onPress={() => set({ adultConfirmed: false })} style={{ alignSelf: 'flex-start' }} />}
         </Section>
 
-        <Section title="페이스 교정 간격">
-          <Segmented<IntervalKey>
-            value={intervalKey}
-            onChange={(k) => void updateSettings({ intervals: { ...INTERVALS[k] } })}
-            options={[{ value: 'relaxed', label: '느긋' }, { value: 'normal', label: '기본' }, { value: 'tight', label: '빡빡' }]}
-          />
-          <Muted>
-            목표 페이스 허용 범위 안이면 조용해요. 벗어나면 살짝 {settings.intervals.mild}초 · 좀 {settings.intervals.medium}초 · 많이 {settings.intervals.severe}초마다 다시 말해요.
-          </Muted>
-          <View style={styles.switchRow}>
-            <T style={{ flex: 1 }}>말 앞 효과음 (빨리 ↑ / 천천히 ↓)</T>
-            <Switch value={settings.earcons} onValueChange={(v) => void updateSettings({ earcons: v })} trackColor={{ true: c.acc }} />
-          </View>
-          <View style={styles.switchRow}>
-            <T style={{ flex: 1 }}>코치 소리 끄기 (심박 경고는 그래도 말해요)</T>
-            <Switch value={!!settings.muted} onValueChange={(v) => void updateSettings({ muted: v })} trackColor={{ true: c.acc }} />
-          </View>
+        <Section title="잔소리 간격">
+          <Segmented<IntervalKey> value={intervalKey} onChange={(k) => set({ intervals: { ...INTERVALS[k] } })} options={[{ value: 'relaxed', label: '느긋' }, { value: 'normal', label: '기본' }, { value: 'tight', label: '빡빡' }]} />
+          <Muted>목표 페이스 허용 범위 안이면 조용해요. 벗어나면 살짝 {settings.intervals.mild}초, 좀 {settings.intervals.medium}초, 많이 {settings.intervals.severe}초마다 다시 말해요.</Muted>
+          <SwitchRow title="말 앞 효과음" about="빨리는 올라가는 소리, 천천히는 내려가는 소리" value={settings.earcons} onChange={(earcons) => set({ earcons })} />
+          <SwitchRow title="코치 소리 끄기" about="심박 경고는 그래도 말해요" value={!!settings.muted} onChange={(muted) => set({ muted })} />
         </Section>
 
-        <Section title="오르막·내리막">
-          <View style={styles.switchRow}>
-            <T style={{ flex: 1 }}>경사에 맞춰 목표 페이스 바꾸기</T>
-            <Switch value={settings.hills} onValueChange={(hills) => void updateSettings({ hills })} trackColor={{ true: c.acc }} />
-          </View>
-          <Muted>오르막에선 같은 힘으로 뛸 수 있게 목표를 늦추고, 내리막에선 조금 빨라져도 봐줘요. 폰의 기압계로 재고, 없으면 GPS 고도를 써요.</Muted>
-        </Section>
-
-        <Section title="자동 일시정지">
-          <View style={styles.switchRow}>
-            <T style={{ flex: 1 }}>멈춰 서면 시간도 멈추기</T>
-            <Switch value={settings.autoPause} onValueChange={(autoPause) => void updateSettings({ autoPause })} trackColor={{ true: c.acc }} />
-          </View>
-          <Muted>신호등처럼 6~10초쯤 서 있으면 저절로 멈추고, 다시 움직이면 저절로 이어져요.</Muted>
-        </Section>
-
-        <Section title="기어별 비트">
-          <View style={styles.switchRow}>
-            <T style={{ flex: 1 }}>기어가 바뀌면 비트(BPM)도 바뀌기</T>
-            <Switch value={settings.beats} onValueChange={(v) => void updateSettings({ beats: v })} trackColor={{ true: c.acc }} />
-          </View>
-          <Muted>비트 한 번에 발 한 번. 발걸음을 비트에 맞추면 목표 페이스에 저절로 가까워져요. 코치가 말할 땐 비트가 작아져요. 비트는 앱이 직접 만든 소리예요.</Muted>
+        <Section title="뛸 때 도와주기">
+          <SwitchRow title="경사에 맞춰 목표 바꾸기" about="오르막에선 목표를 늦추고, 내리막에선 조금 빨라져도 봐줘요. 폰의 기압계로 재고, 없으면 GPS 고도를 써요." value={settings.hills} onChange={(hills) => set({ hills })} />
+          <SwitchRow title="멈춰 서면 시간도 멈추기" about="신호등처럼 6~10초쯤 서 있으면 저절로 멈추고, 다시 움직이면 저절로 이어져요." value={settings.autoPause} onChange={(autoPause) => set({ autoPause })} />
+          <SwitchRow title="기어별 비트" about="비트 한 번에 발 한 번. 발걸음을 맞추면 목표 페이스에 저절로 가까워져요. 코치가 말할 땐 작아져요." value={settings.beats} onChange={(beats) => set({ beats })} />
         </Section>
 
         {voices.length > 1 && (
@@ -141,9 +113,10 @@ export default function Me() {
                   key={v.identifier ?? 'auto'}
                   accessibilityRole="button"
                   accessibilityState={{ selected: on }}
-                  onPress={() => { void updateSettings({ voiceId: v.identifier }); void listen(settings.voice, v.identifier); }}
-                  style={[styles.voice, { borderColor: on ? c.acc : c.line }]}>
-                  <T w={on ? 'bold' : 'regular'}>{v.name}{v.quality === 'Enhanced' ? ' · 고품질' : ''}</T>
+                  onPress={() => { set({ voiceId: v.identifier }); void listen(settings.voice, v.identifier); }}
+                  style={[styles.voice, { backgroundColor: on ? '#ffffff' : c.card }]}>
+                  <T w="heavy" color={on ? '#000000' : c.ink} style={{ flex: 1 }}>{v.name}{v.quality === 'Enhanced' ? ', 고품질' : ''}</T>
+                  <Icon name="play" size={20} color={on ? '#000000' : '#ffffff'} />
                 </Pressable>
               );
             })}
@@ -151,40 +124,24 @@ export default function Me() {
         )}
 
         <Section title="거리 단위">
-          <Segmented<'km' | 'mi'>
-            value={p.unit ?? 'km'}
-            onChange={(unit) => void updateSettings({ profile: { ...p, unit } })}
-            options={[{ value: 'km', label: 'km' }, { value: 'mi', label: '마일' }]}
-          />
+          <Segmented<'km' | 'mi'> value={p.unit ?? 'km'} onChange={(unit) => set({ profile: { ...p, unit } })} options={[{ value: 'km', label: 'km' }, { value: 'mi', label: '마일' }]} />
           <Muted>화면, 스티커, 코치가 읽어 주는 숫자가 바뀌어요. 다음 러닝부터 적용돼요.</Muted>
         </Section>
 
-        <Section title="내 정보">
-          <Muted>목표</Muted>
-          <Segmented<Goal> value={p.goal} onChange={(goal) => void updateSettings({ profile: { ...p, goal } })} options={[{ value: 'health', label: '건강' }, { value: '5k', label: '5K' }, { value: '10k', label: '10K' }, { value: 'half', label: '하프' }, { value: 'full', label: '풀' }]} />
-          <Muted>주에 며칠</Muted>
-          <Segmented<number> value={p.daysPerWeek} onChange={(daysPerWeek) => void updateSettings({ profile: { ...p, daysPerWeek } })} options={[2, 3, 4, 5, 6].map((n) => ({ value: n, label: `${n}일` }))} />
+        <Section title="내 목표">
+          <Segmented<Goal> value={p.goal} onChange={(goal) => set({ profile: { ...p, goal } })} options={[{ value: 'health', label: '건강' }, { value: '5k', label: '5K' }, { value: '10k', label: '10K' }, { value: 'half', label: '하프' }, { value: 'full', label: '풀' }]} />
+          <T w="semibold">일주일에 며칠</T>
+          <Segmented<number> value={p.daysPerWeek} onChange={(daysPerWeek) => set({ profile: { ...p, daysPerWeek } })} options={[2, 3, 4, 5, 6].map((n) => ({ value: n, label: `${n}일` }))} />
         </Section>
 
         <AccountSection />
-
         <Muted size={12}>폰트: Pretendard, Barlow Condensed (SIL Open Font License 1.1). 효과음과 비트는 앱에서 직접 만든 소리예요.</Muted>
-      </ScrollView>
-    </SafeAreaView>
-  );
-}
-
-function Section({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <Card style={{ gap: 10 }}>
-      <T w="bold" size={17}>{title}</T>
-      {children}
-    </Card>
+      </View>
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  wrap: { padding: 18, gap: 14, paddingBottom: 40 },
-  switchRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  voice: { borderWidth: 1.5, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12 },
+  me: { flexDirection: 'row', alignItems: 'center', gap: 14 },
+  voice: { flexDirection: 'row', alignItems: 'center', minHeight: 56, borderRadius: 14, paddingHorizontal: 16 },
 });
