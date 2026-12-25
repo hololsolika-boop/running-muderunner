@@ -1,4 +1,4 @@
-import type { Cue, Goal, Voice } from '@mirun/pace-engine';
+import type { Cue, Goal } from '@mirun/pace-engine';
 import type * as Speech from 'expo-speech';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, Switch, View } from 'react-native';
@@ -6,9 +6,12 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AccountSection } from '@/components/account-section';
 import { Button, Card, Muted, Segmented, T } from '@/components/ui';
+import type { Settings } from '@/lib/storage';
 import { updateSettings, useApp } from '@/lib/store';
 import { usePalette } from '@/lib/theme';
 import { listKoreanVoices, TtsSpeaker } from '@/lib/voice';
+
+type Voice = Settings['voice'];
 
 const SAMPLE: Record<Voice, Cue> = {
   calm: { type: 'too_fast', t: 0, text: '조금 빨라요. 숨 고르면서 천천히.', speak: true, tone: 'slow_down', mood: 'chill' },

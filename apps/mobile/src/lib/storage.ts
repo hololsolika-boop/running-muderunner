@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { markDeleted, markDirty } from './cloud/sync';
 import type { FriendId } from './friend';
 import { clearLive } from './run-log';
-import type { FriendSort, Profile, RunRecord, RunReport, SessionType, Voice } from '@mirun/pace-engine';
+import type { ExVoice, FriendSort, Profile, RunRecord, RunReport, SessionType, Voice } from '@mirun/pace-engine';
 
 /** GPS 한 점. 2단계(트랙 모양 인스타 스티커)에서 그대로 쓴다 */
 export interface TrackPoint {
@@ -36,12 +36,13 @@ export interface SavedRun {
   lines: SpokenLine[];
 }
 
-/** 혼자 뛰기의 세 가지: 그냥 뛰기, AI 추천, 전여친 뛰어옴(준비 중) */
+/** 혼자 뛰기의 세 가지: 그냥 뛰기, AI 추천, 전 애인 뛰어옴 */
 export type SoloMode = 'free' | 'ai' | 'ex';
 
 export interface Settings {
   profile: Profile;
-  voice: Voice;
+  /** 전 애인 말투는 전 애인 뛰어옴에서만 쓴다 (플랜이 정한다) */
+  voice: Exclude<Voice, ExVoice>;
   /** 19+ 욕 모드를 켜도 된다고 사용자가 직접 확인했는지 */
   adultConfirmed: boolean;
   /** 말 앞 효과음 */
@@ -70,6 +71,10 @@ export interface Settings {
   freePace?: number;
   /** 그냥 뛰기에서 페이스도 안 정하기 */
   freeAny?: boolean;
+  /** 뒤에서 뛰어오는 사람. 없으면 전여친 */
+  exWho?: ExVoice;
+  /** 전 애인 모드 안내를 보고 직접 켰는지 */
+  exConfirmed?: boolean;
   /** 고른 프로필 아이콘 (lib/icons.ts). 없으면 코드로 정한 그림 */
   icon?: string;
   /** 친구에게 내 기록 요약을 보여 줄지. 친구 탭에서 시작할 때 알려 주고 켠다 */
