@@ -30,7 +30,7 @@ export default function FriendList() {
         keyExtractor={(f) => f.code}
         contentContainerStyle={styles.wrap}
         refreshControl={<RefreshControl refreshing={false} onRefresh={() => void load()} />}
-        ListHeaderComponent={me && (
+        ListHeaderComponent={me ? (
           <View style={styles.head}>
             <View style={{ flex: 1 }}>
               <T w="heavy" size={22}>친구 {friends.length}명</T>
@@ -42,7 +42,7 @@ export default function FriendList() {
               </Pressable>
             ))}
           </View>
-        )}
+        ) : undefined}
         ListEmptyComponent={<Muted>{error ?? (me ? '아직 친구가 없어요. 친구 탭에서 QR이나 링크로 추가해 보세요.' : '불러오는 중…')}</Muted>}
         renderItem={({ item: f }) => (
           <Pressable
