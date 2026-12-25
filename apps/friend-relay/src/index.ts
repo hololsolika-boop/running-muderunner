@@ -16,7 +16,8 @@ import { fakeRun, TEST_CODES, testFriend } from './test-friend';
  * 조종 규칙
  * - 러너가 링크를 연 동안에는 앱이 없어도 링크로 들어온 누구나 페이스를 바꿀 수 있다.
  * - 누가 바꾸면 모두가 같은 제한시간을 기다린다. 제한시간과 안전 규칙은 러너 앱의 페이스 엔진이 정하고 여기서는 보여 주기만 한다.
- * - 러너는 장난이 심한 사람을 그 러닝 동안 막을 수 있다.
+ * - 러너는 장난이 심한 사람을 막을 수 있다. 친구가 아닌 앱 이용자는 다음 러닝에도 막히고, 웹과 친구는 그 러닝 동안만 막힌다.
+ * - 러너는 모르는 사람을 다 내보낼 수 있다. 그 러닝이 끝날 때까지 친구에게만 보이고, 새로 들어와도 안 뛰는 중으로 보인다.
  *
  * GET    /live/:code/:t             인스타 등에 올리는 링크 (웹 페이지). 러너가 새로 만들기 전까지 그대로다. 한 번도 안 바꿨으면 :t가 없다
  * GET    /api/live/:code?t=&v=ID&name= 링크로 들어온 사람의 WebSocket. v = 브라우저가 만든 무작위 값
@@ -314,7 +315,7 @@ export class Room extends DurableObject<Env> {
     await this.kv.put('live', live);
     for (const w of this.guests()) if ((w.deserializeAttachment() as Attachment).id.startsWith('web-')) w.close(4004, 'new link');
     await this.sendLive();
-    this.sendWatching(undefined, await this.gate());
+    await this.sendWatching();
     return live;
   }
 
@@ -448,7 +449,7 @@ export class Room extends DurableObject<Env> {
     const refused = ((await this.kv.get<string[]>('refused')) ?? []).filter((c) => c !== code);
     await this.kv.put('refused', [...refused, code].slice(-MAX_REFUSED));
     await this.sendLive();
-    this.sendWatching(undefined, await this.gate());
+    await this.sendWatching();
   }
 
   async wipe(): Promise<void> {
@@ -515,7 +516,7 @@ export class Room extends DurableObject<Env> {
       server.serializeAttachment({ role: 'guest', id, name: decodeURIComponent(req.headers.get('x-mirun-name') ?? ''), lastPress: 0, link, place } satisfies Attachment);
     }
     await this.sendLive();
-    this.sendWatching(undefined, await this.gate());
+    await this.sendWatching();
     return new Response(null, { status: 101, webSocket: client });
   }
 
@@ -531,7 +532,7 @@ export class Room extends DurableObject<Env> {
 
   async webSocketClose(ws: WebSocket): Promise<void> {
     await this.sendLive(ws);
-    this.sendWatching(ws, await this.gate());
+    await this.sendWatching(ws);
   }
 
   async webSocketError(ws: WebSocket): Promise<void> {
@@ -546,7 +547,7 @@ export class Room extends DurableObject<Env> {
   }
 
   private async clearRun() {
-    await this.kv.delete(['state', 'stateAt', 'last', 'blocked', 'run']);
+    await this.kv.delete(['state', 'stateAt', 'last', 'blocked', 'only', 'run']);
   }
 
   private async fromRunner(msg: RunnerMsg) {
@@ -564,9 +565,18 @@ export class Room extends DurableObject<Env> {
       const sees = await this.gate();
       for (const w of msg.ok ? this.guests().filter(sees) : this.guests(id)) this.send(w, out);
     } else if (msg.t === 'block') {
+      const id = str(msg.id, 60), code = id.startsWith('app-') ? id.slice(4) : '';
       const blocked = (await this.kv.get<string[]>('blocked')) ?? [];
-      await this.kv.put('blocked', [...blocked, str(msg.id, 60)].slice(-100));
+      await this.kv.put('blocked', [...blocked, id].slice(-100));
+      // 앱 이용자는 다음 러닝에도 같은 사람인 걸 안다. 친구는 장난일 수 있어 이번만 막고, 아주 막으려면 친구를 끊는다
+      if (CODE_RE.test(code) && (await this.friends())[code]?.status !== 'ok') await this.refuse(code);
+      else await this.sendLive();
+    } else if (msg.t === 'only') {
+      if (msg.on === true) await this.kv.put('only', true);
+      else await this.kv.delete('only');
       await this.sendLive();
+      this.toldWatching = -1; // 사람 수가 그대로여도 됐다고 알려 준다
+      await this.sendWatching();
     } else if (msg.t === 'end') {
       // 링크가 계속 걸려 있으므로 언제 얼마나 뛰었는지 남기지 않는다
       await this.clearRun();
@@ -598,14 +608,16 @@ export class Room extends DurableObject<Env> {
   /**
    * 이 사람에게 러닝을 보여 줘도 되는지. 웹은 지금 링크로만 들어올 수 있어서 늘 된다.
    * 앱은 친구이거나, 지금 방해 링크로 왔고 내가 거절하거나 끊은 적이 없어야 한다.
+   * 모르는 사람을 다 내보냈으면 친구만 된다.
    */
   private async gate(): Promise<(w: WebSocket) => boolean> {
     const [all, link, refused] = [await this.friends(), await this.liveLink(), (await this.kv.get<string[]>('refused')) ?? []];
+    const only = (await this.kv.get<boolean>('only')) === true;
     return (w) => {
       const a = w.deserializeAttachment() as Attachment;
-      if (!a.id.startsWith('app-')) return true;
+      if (!a.id.startsWith('app-')) return !only;
       const code = a.id.slice(4);
-      return all[code]?.status === 'ok' || (!refused.includes(code) && (a.link ?? '') === link);
+      return all[code]?.status === 'ok' || (!only && !refused.includes(code) && (a.link ?? '') === link);
     };
   }
 
@@ -629,12 +641,13 @@ export class Room extends DurableObject<Env> {
   }
 
   private toldWatching = -1;
-  private sendWatching(gone: WebSocket | undefined, sees: (w: WebSocket) => boolean) {
+  private async sendWatching(gone?: WebSocket) {
+    const [sees, only] = [await this.gate(), (await this.kv.get<boolean>('only')) === true];
     const runner = this.runner(gone);
     const watching = this.guests().filter((w) => w !== gone && sees(w)).length;
     if (!runner || watching === this.toldWatching) return;
     this.toldWatching = watching;
-    this.send(runner, { t: 'crew', watching });
+    this.send(runner, { t: 'crew', watching, only });
   }
 
   private runner(except?: WebSocket): WebSocket | null {

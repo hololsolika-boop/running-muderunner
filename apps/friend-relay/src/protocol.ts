@@ -88,15 +88,18 @@ export interface RunnerState {
 export type RunnerMsg =
   | { t: 'state'; state: RunnerState }
   | { t: 'result'; reqId: string; ok: boolean; text: string }
-  /** 이 사람이 이번 러닝에서 더 못 누르게 막기 */
+  /** 더 못 누르게 막기. 친구가 아닌 앱 이용자는 다음 러닝에도 막힌다 */
   | { t: 'block'; id: string }
+  /** 모르는 사람 다 내보내기(true), 다시 받기(false). 이번 러닝 동안만 */
+  | { t: 'only'; on: boolean }
   | { t: 'end' };
 
 export type GuestMsg = { t: 'press'; move: FriendMove };
 
 export type ToRunner =
   | { t: 'press'; reqId: string; move: FriendMove; name: string }
-  | { t: 'crew'; watching: number };
+  /** only = 모르는 사람을 다 내보내서 친구만 보는 중 */
+  | { t: 'crew'; watching: number; only: boolean };
 
 export type ToGuest =
   | {

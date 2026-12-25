@@ -79,6 +79,8 @@ function RealMap({ track, live, style, center, here }: Props) {
   const start = first ?? center ?? (here ? { lat: here.lat, lng: here.lng } : null);
   return (
     <MapView
+      // 위치를 모른 채 열리면 세계 지도가 나온다. 첫 위치가 잡히면 그 동네로 다시 연다
+      key={start ? 'here' : 'nowhere'}
       ref={ref}
       style={style}
       userInterfaceStyle="dark"

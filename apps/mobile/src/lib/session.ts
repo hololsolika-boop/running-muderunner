@@ -356,8 +356,11 @@ export class RunSession {
     this.changed();
   }
 
-  /** 마지막으로 바꾼 사람을 이번 러닝 동안 막는다 */
+  /** 마지막으로 바꾼 사람을 막는다 */
   blockLast(): Reported | null { return this.room?.blockLast() ?? null; }
+
+  /** 모르는 사람 다 내보내기 / 다시 받기 */
+  friendsOnly(on: boolean): boolean { return this.room?.friendsOnly(on) ?? false; }
 
   private friendAvailable() {
     return this.open && friendEnabled();
