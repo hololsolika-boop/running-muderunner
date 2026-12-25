@@ -118,21 +118,60 @@ test('친구: 서로 신청해야 친구가 되고, 거절하면 다시 안 보�
   assert.equal((await fetch(`http://${BASE}/live/${a.code}`)).status, 404);
 });
 
-test('가상 친구: 코드로 신청하면 바로 친구, 끊었다가 다시 할 수 있고, 추천에 안 나오고, 아무도 못 차지한다', async () => {
+test('가상 친구: 코드로 신청하면 바로 친구, 끊었다가 다시 할 수 있고, 진짜 친구에게 추천되지 않고, 아무도 못 차지한다', async () => {
   const [a, b] = [await person('지훈'), await person('민수')];
   const bot = { code: 'chingu22' };
   assert.deepEqual(await a.api('GET', `/friends/${bot.code}`), { status: null, name: '가상친구' });
   for (let i = 0; i < 2; i++) {
     assert.deepEqual(await a.api('POST', `/friends/${bot.code}`), { status: 'ok', name: '가상친구' });
-    assert.deepEqual(await a.friend(bot), { code: bot.code, status: 'ok', name: '가상친구', running: false });
+    const f = await a.friend(bot);
+    assert.deepEqual([f.status, f.name, f.icon, f.running, f.stats.runs], ['ok', '가상친구', 'dog', true, 42]);
+    assert.match(f.stats.week, /^\d{4}-\d{2}-\d{2}$/);
     await a.api('DELETE', `/friends/${bot.code}`);
     assert.equal(await a.friend(bot), undefined);
   }
   await a.api('POST', `/friends/${bot.code}`);
   await befriend(a, b);
   assert.deepEqual((await b.api('GET', '/suggest')).people, []);
+  assert.deepEqual((await a.api('GET', '/suggest')).people.map((p) => p.name), ['새벽러너', '작심삼일', '장비만풀셋']);
   const steal = await fetch(`http://${BASE}/api/me`, { method: 'PUT', headers: { authorization: `Bearer ${bot.code}.${rand(32)}` }, body: '{"name":"도둑"}' });
   assert.equal(steal.status, 409);
+});
+
+test('가상 친구: 뛰는 척하고, 페이스를 바꾸면 바뀌고 잠긴다', async () => {
+  const a = await person('지훈');
+  const w = await a.watch({ code: 'chingu22' });
+  assert.equal((await w.next((m) => m.t === 'live')).state.no.p5, null);
+  w.send({ t: 'press', move: 'p5' });
+  assert.match((await w.next((m) => m.t === 'event')).text, /지훈의 공격/);
+  const l = await w.next((m) => m.t === 'live' && m.state.gapS > 0);
+  assert.deepEqual([l.state.targetPace, l.last.me], [300, true]);
+  w.send({ t: 'press', move: 'p12' });
+  assert.match((await w.next((m) => m.t === 'say')).text, /초 뒤에/);
+  w.ws.close();
+});
+
+test('프로필: 아이콘은 신청할 때부터, 기록은 서로 친구일 때만 보이고, 끄면 사라진다', async () => {
+  const [a, b] = [await person('지훈'), await person('민수')];
+  const stats = { runs: 4, totalM: 18500, week: '2026-12-14', weekM: 3500, month: '2026-12', monthM: 8500, longestM: 10000, bestPace: 350, score: 85.5, lastRun: '2026-12-15' };
+  assert.equal((await a.api('PUT', '/me/profile', { icon: 'cat', stats: { ...stats, lat: 37.5 } })).status, 200);
+  await a.api('POST', `/friends/${b.code}`);
+  const req = await b.friend(a);
+  assert.deepEqual([req.icon, req.stats, req.since], ['cat', null, undefined]);
+  await b.api('POST', `/friends/${a.code}`);
+  const f = await b.friend(a);
+  assert.deepEqual(f.stats, stats);
+  assert.ok(Math.abs(Date.now() - f.since) < 60_000);
+  assert.deepEqual([(await a.friend(b)).icon, (await a.friend(b)).stats], ['', null]);
+  // 다시 신청해도 친구 된 날은 그대로
+  await a.api('POST', `/friends/${b.code}`);
+  assert.equal((await b.friend(a)).since, f.since);
+
+  await a.api('PUT', '/me/profile', { icon: '<b>', stats: { ...stats, runs: -3, week: 'x', bestPace: 'fast' } });
+  const bad = await b.friend(a);
+  assert.deepEqual([bad.icon, bad.stats.runs, bad.stats.week, bad.stats.bestPace], ['', 0, '', null]);
+  await a.api('PUT', '/me/profile', { icon: 'cat', stats: null });
+  assert.equal((await b.friend(a)).stats, null);
 });
 
 test('친구 링크: 수락 없이 바로 친구, 틀리거나 예전 링크면 신청, 거절한 사람은 링크로도 못 들어온다', async () => {

@@ -2,9 +2,9 @@ import { DurableObject } from 'cloudflare:workers';
 
 import { addPage, getPage, livePage } from './page';
 import { PACES } from './paces';
-import type { FriendInfo, FriendMove, FriendStatus, GuestMsg, MeInfo, RunnerMsg, RunnerState, Suggestion, ToGuest, ToRunner } from './protocol';
+import type { FriendInfo, FriendMove, FriendProfile, FriendStats, FriendStatus, GuestMsg, MeInfo, RunnerMsg, RunnerState, Suggestion, ToGuest, ToRunner } from './protocol';
 import { storeFor } from './store';
-import { TEST_FRIEND } from './test-friend';
+import { fakeRun, TEST_CODES, testFriend } from './test-friend';
 
 /**
  * 페이스 바꾸기 서버: 링크로 들어온 사람의 버튼을 러너에게 전하고, 친구 목록을 보관한다.
@@ -25,6 +25,7 @@ import { TEST_FRIEND } from './test-friend';
  * PUT    /api/me                    {name} 등록 또는 이름 바꾸기
  * GET    /api/me                    내 정보와 친구 목록
  * DELETE /api/me                    전부 지우기
+ * PUT    /api/me/profile            {icon, stats} 친구에게 보일 아이콘과 기록 요약. stats가 null이면 지운다
  * PUT    /api/me/suggest            {on} 친구의 친구에게 나를 추천할지
  * POST   /api/me/invite             친구 링크를 새로 만든다. 예전 링크와 QR로는 바로 친구가 못 된다
  * GET    /api/friends/:code         이름과 지금 사이 (친구 링크를 열었을 때 확인용)
@@ -109,7 +110,7 @@ export default {
     const me = room(code);
 
     if (path === '/api/me' && req.method === 'PUT') {
-      if (code === TEST_FRIEND.code) return fail(409, '이미 쓰는 코드예요.');
+      if (testFriend(code)) return fail(409, '이미 쓰는 코드예요.');
       const name = cleanName((await body(req)).name);
       if (!name) return fail(400, '이름을 적어 주세요.');
       return (await me.register(code, hash, name)) ? json({ ok: true }) : fail(409, '이미 쓰는 코드예요.');
@@ -120,8 +121,11 @@ export default {
     if (path === '/api/me' && req.method === 'GET') {
       const rows = await me.friendRows();
       const friends = await Promise.all(rows.map(async (f): Promise<FriendInfo> => {
-        const p = await room(f.code).peek(code);
-        return { code: f.code, status: f.status, name: p?.name ?? f.name, running: f.status === 'ok' && !!p?.running };
+        const p = testFriend(f.code) ?? await room(f.code).peek(code);
+        return {
+          code: f.code, status: f.status, name: p?.name ?? f.name, icon: p?.icon ?? '', running: f.status === 'ok' && !!p?.running,
+          stats: f.status === 'ok' ? p?.stats ?? null : null, ...(f.since ? { since: f.since } : {}),
+        };
       }));
       return json({ code, name: mine, friends, ...(await me.sharing()) } satisfies MeInfo);
     }
@@ -131,6 +135,11 @@ export default {
       return json({ ok: true });
     }
 
+    if (path === '/api/me/profile' && req.method === 'PUT') {
+      const b = await body(req);
+      await me.setProfile({ icon: cleanIcon(b.icon), stats: cleanStats(b.stats) });
+      return json({ ok: true });
+    }
     if (path === '/api/me/suggest' && req.method === 'PUT') {
       await me.setSuggest((await body(req)).on === true);
       return json({ ok: true });
@@ -153,13 +162,13 @@ export default {
       }
       if (req.method !== 'POST' && req.method !== 'GET') return fail(405, 'GET, POST or DELETE');
       if (other === code) return fail(400, '내 링크예요. 친구 링크나 코드를 넣어 주세요.');
-      const name = other === TEST_FRIEND.code ? TEST_FRIEND.name : await room(other).card();
+      const name = testFriend(other)?.name ?? await room(other).card();
       if (name === null) return fail(404, '없는 친구예요. 링크를 다시 받아 주세요.');
       if (req.method === 'GET') return json({ name, status: (await me.friendRows()).find((f) => f.code === other)?.status ?? null });
       const invite = str((await body(req)).invite, 20);
       const mineNow = await me.outgoing(other, name);
       if (mineNow === 'full') return fail(409, `친구는 ${MAX_FRIENDS}명까지예요.`);
-      const theirs = other === TEST_FRIEND.code ? 'ok' : await room(other).incoming(code, mine, invite);
+      const theirs = testFriend(other) ? 'ok' : await room(other).incoming(code, mine, invite);
       if (theirs === 'full') { await me.forget(other); return fail(409, '상대방의 친구 목록이 꽉 찼어요.'); }
       if (theirs === 'ok') await me.accepted(other);
       return json({ status: theirs === 'ok' ? 'ok' : 'sent', name });
@@ -167,6 +176,8 @@ export default {
 
     if (path === '/api/run') return me.fetch(req);
     const watch = path.match(new RegExp(`^/api/watch/(${CODE})$`));
+    const fake = watch && testFriend(watch[1]!);
+    if (fake?.running) return fakeRun(fake.name, mine);
     if (watch) return join(room(watch[1]!), req, `app-${code}`, mine);
     return fail(404, 'not found');
   },
@@ -177,12 +188,18 @@ async function suggest(env: Env, code: string): Promise<Suggestion[]> {
   const room = (c: string) => env.ROOMS.get(env.ROOMS.idFromName(c));
   const [rows, skipped] = await Promise.all([room(code).friendRows(), room(code).skipped()]);
   const known = new Set([code, ...rows.map((f) => f.code), ...skipped]);
-  const lists = await Promise.all(rows.filter((f) => f.status === 'ok').slice(0, SUGGEST_FROM).map((f) => room(f.code).friendsFor(code)));
+  const lists = await Promise.all(rows.filter((f) => f.status === 'ok').slice(0, SUGGEST_FROM).map(async (f) => {
+    const fake = testFriend(f.code);
+    if (fake) return { name: fake.name, codes: TEST_CODES };
+    const l = await room(f.code).friendsFor(code);
+    // 가상 친구는 가상 친구를 통해서만 추천한다
+    return l && { ...l, codes: l.codes.filter((c) => !testFriend(c)) };
+  }));
   const via = new Map<string, string[]>();
   for (const l of lists) for (const c of l?.codes ?? []) if (!known.has(c)) via.set(c, [...(via.get(c) ?? []), l!.name]);
   // 추천을 꺼 둔 사람이 섞여 있을 수 있어 넉넉히 물어본다
   const top = [...via].sort((a, b) => b[1].length - a[1].length).slice(0, MAX_SUGGEST * 3);
-  const names = await Promise.all(top.map(([c]) => room(c).suggestable(code)));
+  const names = await Promise.all(top.map(([c]) => testFriend(c)?.name ?? room(c).suggestable(code)));
   return top.flatMap(([c, v], i) => (names[i] ? [{ code: c, name: names[i]!, via: v.slice(0, 2), mutual: v.length }] : [])).slice(0, MAX_SUGGEST);
 }
 
@@ -194,7 +211,7 @@ function join(room: DurableObjectStub<Room>, req: Request, id: string, name: str
   return room.fetch(new Request(req, { headers }));
 }
 
-interface Friend { name: string; status: FriendStatus }
+interface Friend { name: string; status: FriendStatus; since?: number }
 interface Attachment { role: 'runner' | 'guest'; id: string; name: string; lastPress: number }
 interface Last { id: string; name: string; move: FriendMove }
 
@@ -225,11 +242,18 @@ export class Room extends DurableObject<Env> {
     return Object.entries(await this.friends()).map(([code, f]) => ({ code, ...f }));
   }
 
-  async peek(by: string): Promise<{ name: string; running: boolean } | null> {
+  async setProfile(p: FriendProfile): Promise<void> {
+    await this.kv.put('profile', p);
+  }
+
+  /** by의 친구 목록에 보일 내 모습. 기록은 서로 친구일 때만 */
+  async peek(by: string): Promise<({ name: string; running: boolean } & FriendProfile) | null> {
     const name = await this.card();
     const f = (await this.friends())[by];
     if (name === null || !f) return null;
-    return { name, running: f.status === 'ok' && (await this.liveState()) !== null };
+    const p = await this.kv.get<FriendProfile>('profile');
+    const ok = f.status === 'ok';
+    return { name, icon: p?.icon ?? '', stats: ok ? p?.stats ?? null : null, running: ok && (await this.liveState()) !== null };
   }
 
   /** 친구 링크 값과 추천 설정 */
@@ -478,7 +502,9 @@ export class Room extends DurableObject<Env> {
   }
 
   private async saveFriend(code: string, f: Friend) {
-    await this.kv.put('friends', { ...(await this.friends()), [code]: f });
+    const all = await this.friends();
+    const since = f.status === 'ok' ? all[code]?.since ?? (all[code]?.status === 'ok' ? undefined : Date.now()) : undefined;
+    await this.kv.put('friends', { ...all, [code]: { name: f.name, status: f.status, ...(since ? { since } : {}) } });
   }
 
   private send(ws: WebSocket, msg: ToGuest | ToRunner) {
@@ -504,6 +530,23 @@ async function body(req: Request): Promise<Record<string, unknown>> {
 
 const str = (v: unknown, max: number) => String(v ?? '').slice(0, max);
 const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : 0);
+
+const cleanIcon = (v: unknown) => (/^[a-z]{1,12}$/.test(String(v)) ? String(v) : '');
+
+/** 앱이 보낸 요약에서 아는 칸만, 말이 되는 값만 남긴다 */
+function cleanStats(v: unknown): FriendStats | null {
+  if (!v || typeof v !== 'object') return null;
+  const s = v as Record<string, unknown>;
+  const pos = (x: unknown, max: number) => Math.min(max, Math.max(0, num(x)));
+  const date = (x: unknown, re: RegExp) => (typeof x === 'string' && re.test(x) ? x : '');
+  const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
+  const M = 1e9;
+  return {
+    runs: pos(s.runs, 1e6), totalM: pos(s.totalM, M), longestM: pos(s.longestM, M),
+    week: date(s.week, DAY_RE), weekM: pos(s.weekM, M), month: date(s.month, /^\d{4}-\d{2}$/), monthM: pos(s.monthM, M),
+    bestPace: pos(s.bestPace, 36_000) || null, score: typeof s.score === 'number' ? pos(s.score, 100) : null, lastRun: date(s.lastRun, DAY_RE) || null,
+  };
+}
 
 function sanitizeState(s: RunnerState): RunnerState {
   const no = (s.no ?? {}) as Partial<RunnerState['no']>;

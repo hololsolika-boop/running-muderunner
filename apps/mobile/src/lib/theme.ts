@@ -9,6 +9,8 @@ const light = {
   line: '#e2e2de',
   acc: '#ff5a1f',
   sup: '#1b2cc1',
+  /** 지금 뛰는 중 */
+  live: '#0b8043',
   onAcc: '#ffffff',
 };
 const dark: typeof light = {
@@ -19,6 +21,7 @@ const dark: typeof light = {
   line: '#2b2c33',
   acc: '#ff5a1f',
   sup: '#7d8bff',
+  live: '#3ddc84',
   onAcc: '#ffffff',
 };
 

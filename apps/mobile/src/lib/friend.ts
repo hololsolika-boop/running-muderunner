@@ -1,5 +1,5 @@
 import { getRandomBytes } from 'expo-crypto';
-import type { FriendMove } from '@mirun/pace-engine';
+import type { FriendMove, FriendStats } from '@mirun/pace-engine';
 
 /**
  * 서버(apps/friend-relay)와 이야기하는 곳: 링크로 들어온 사람의 조종, 친구 추가.
@@ -18,7 +18,14 @@ export interface FriendInfo {
   code: string;
   name: string;
   status: 'sent' | 'got' | 'ok';
+  /** 링크를 열고 뛰는 중 */
   running: boolean;
+  /** 고른 아이콘. 안 골랐으면 빈 글자 */
+  icon: string;
+  /** null이면 안 보여 주기로 한 친구 */
+  stats: FriendStats | null;
+  /** 친구가 된 때 */
+  since?: number;
 }
 export interface MeInfo {
   code: string;
@@ -120,6 +127,7 @@ export async function register(name: string): Promise<FriendId> {
   }
 }
 export const rename = (id: FriendId, name: string) => call(id, 'PUT', '/me', { name });
+export const setProfile = (id: FriendId, profile: { icon: string; stats: FriendStats | null }) => call(id, 'PUT', '/me/profile', profile);
 export const loadMe = (id: FriendId) => call<MeInfo>(id, 'GET', '/me');
 export const deleteMe = (id: FriendId) => call(id, 'DELETE', '/me');
 export const addFriend = (id: FriendId, to: FriendLink) => call<{ status: 'ok' | 'sent'; name: string }>(id, 'POST', `/friends/${to.code}`, { invite: to.invite });
