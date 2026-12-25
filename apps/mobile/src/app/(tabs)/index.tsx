@@ -1,45 +1,105 @@
-import { createPaceEngine, formatDuration, formatPace, GEAR_INFO, SESSION_LABEL, type Plan, type SessionType, formatDistance, perUnit } from '@mirun/pace-engine';
+import { createPaceEngine, formatDistance, formatDuration, FREE_PACE, RUN_THEMES, SESSION_LABEL, type RunTheme } from '@mirun/pace-engine';
 import { router, useFocusEffect } from 'expo-router';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo, useState, type ReactNode } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Button, Card, Muted, Num, Segmented, T, Tag } from '@/components/ui';
+import { FreeRun } from '@/components/free-run';
+import { planSize, Reasons, Segments, StartBar } from '@/components/plan-view';
+import { Button, Card, Muted, Segmented, T, Tag } from '@/components/ui';
 import { friendEnabled } from '@/lib/friend';
 import { readyToOpen } from '@/lib/open-run';
-import { beginSession, clearSession, restoreSession } from '@/lib/session';
-import { dropUnfinished, getApp, liveSummary, refreshRecords, refreshUnfinished, updateSettings, useApp } from '@/lib/store';
+import { clearSession, restoreSession } from '@/lib/session';
+import { canStart, startRun } from '@/lib/start-run';
+import type { SoloMode } from '@/lib/storage';
+import { dropUnfinished, liveSummary, refreshRecords, refreshUnfinished, updateSettings, useApp } from '@/lib/store';
 import { usePalette } from '@/lib/theme';
-
-type Mode = 'ai' | 'chaos';
 
 export default function Today() {
   const c = usePalette();
-  const { settings, records, unfinished } = useApp();
-  const [picked, setPicked] = useState<Mode>('ai');
-  const [busy, setBusy] = useState(false);
-  // 페이스를 바꾸는 건 시간으로 끊기는 룰렛에서만 된다
-  const open = friendEnabled() && settings.friendLive;
-  const mode = open ? 'chaos' : picked;
-  const [seed, setSeed] = useState(() => Math.floor(Math.random() * 1e9));
-  const [force, setForce] = useState<SessionType | undefined>();
+  const { settings, unfinished } = useApp();
   // 플랜 기준 시각: 화면에 돌아올 때마다 새로
   const [now, setNow] = useState(() => Date.now());
   useFocusEffect(useCallback(() => { setNow(Date.now()); }, []));
+  const open = friendEnabled() && settings.friendLive;
 
-  const plan: Plan = useMemo(() => {
-    const engine = createPaceEngine(settings.profile, records);
-    const weekday = new Date(now).getDay();
-    return mode === 'chaos'
-      ? engine.chaos({ now, weekday, seed })
-      : engine.plan({ now, weekday, forceType: force });
-  }, [settings.profile, records, mode, seed, force, now]);
+  const top = (
+    <>
+      <View style={styles.header}>
+        <T w="heavy" size={22}>미친런닝</T>
+        <Muted>{new Date(now).toLocaleDateString('ko-KR', { month: 'long', day: 'numeric', weekday: 'short' })}</Muted>
+      </View>
+      {unfinished && <Unfinished key={unfinished.meta.id} />}
+      {friendEnabled() && (
+        <View style={styles.pair}>
+          <Choice on={!open} emoji="🏃" title="혼자 뛰기" about="아무도 못 건드려요" onPress={() => void updateSettings({ friendLive: false })} />
+          <Choice on={open} emoji="😈" title="방해받으며 뛰기" about="남이 내 페이스를 바꿔요" onPress={() => void updateSettings({ friendLive: true })} />
+        </View>
+      )}
+    </>
+  );
+  return (
+    <SafeAreaView style={{ flex: 1, backgroundColor: c.bg }} edges={['top']}>
+      {open ? <Open top={top} now={now} /> : <Solo top={top} now={now} />}
+    </SafeAreaView>
+  );
+}
 
-  const go = () => {
-    const app = getApp(); // 방금 만든 링크까지 들어간 설정
-    beginSession(plan, { ...app.settings, friendLive: open }, app.records);
-    router.push('/run');
+/** 혼자 뛰기: 그냥 뛰기 / AI 추천 / 전여친 뛰어옴 */
+function Solo({ top, now }: { top: ReactNode; now: number }) {
+  const { settings, records } = useApp();
+  const mode = settings.soloMode ?? 'free';
+  const unit = settings.profile.unit ?? 'km';
+  const [valid, setValid] = useState(true);
+  const engine = useMemo(() => createPaceEngine(settings.profile, records), [settings.profile, records]);
+  const today = useMemo(() => engine.plan({ now, weekday: new Date(now).getDay() }), [engine, now]);
+
+  const start = () => {
+    if (canStart()) startRun(engine.free(settings.freeAny ? null : settings.freePace ?? FREE_PACE.start, { now: Date.now() }), false);
   };
+
+  return (
+    <>
+      <ScrollView contentContainerStyle={styles.wrap} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">
+        {top}
+        <Segmented<SoloMode>
+          value={mode}
+          onChange={(soloMode) => void updateSettings({ soloMode })}
+          options={[{ value: 'free', label: '그냥 뛰기' }, { value: 'ai', label: 'AI 추천' }, { value: 'ex', label: '전여친 뛰어옴' }]}
+        />
+        {mode === 'free' && <FreeRun key={unit} onValid={setValid} />}
+        {mode === 'ai' && (
+          <>
+            <ThemeCard wide emoji="✨" name="오늘의 추천" about={today.type === 'rest' ? '오늘은 쉬는 날이에요' : `${SESSION_LABEL[today.type]} · ${planSize(today, unit)}`} onPress={() => router.push({ pathname: '/theme/[id]', params: { id: 'today' } })} />
+            <Muted>아니면 오늘 기분대로 골라요. 페이스와 거리는 내 기록에 맞춰요.</Muted>
+            <View style={styles.grid}>
+              {RUN_THEMES.map((t) => <ThemeCard key={t.id} {...t} onPress={() => router.push({ pathname: '/theme/[id]', params: { id: t.id } })} />)}
+            </View>
+          </>
+        )}
+        {mode === 'ex' && (
+          <Card style={{ gap: 6 }}>
+            <T size={40} style={{ lineHeight: 52 }}>💃</T>
+            <T w="heavy" size={24}>전여친이 신발 끈 묶는 중</T>
+            <Muted>아직 준비 중이에요. 준비되면 뒤에서 뛰어와요.</Muted>
+          </Card>
+        )}
+      </ScrollView>
+      {mode === 'free' && <StartBar title={settings.freeAny ? '그냥 시작' : '이 페이스로 시작'} disabled={!valid && !settings.freeAny} onPress={start} />}
+    </>
+  );
+}
+
+/** 방해받으며 뛰기: 페이스를 바꾸는 건 시간으로 끊기는 룰렛에서만 된다 */
+function Open({ top, now }: { top: ReactNode; now: number }) {
+  const c = usePalette();
+  const { settings, records } = useApp();
+  const [busy, setBusy] = useState(false);
+  const [seed, setSeed] = useState(() => Math.floor(Math.random() * 1e9));
+  const plan = useMemo(
+    () => createPaceEngine(settings.profile, records).chaos({ now, weekday: new Date(now).getDay(), seed }),
+    [settings.profile, records, seed, now],
+  );
   /** 링크가 준비된 뒤에 할 일 */
   const withLink = async (then: () => void) => {
     if (busy) return;
@@ -49,90 +109,42 @@ export default function Today() {
     } finally { setBusy(false); }
   };
 
-  const start = () => {
-    if (unfinished) {
-      Alert.alert('못 끝낸 러닝이 있어요', '맨 위에서 이어서 뛸지, 저장할지 먼저 골라 주세요.');
-      return;
-    }
-    if (open) void withLink(go); else go();
-  };
-
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: c.bg }} edges={['top']}>
+    <>
       <ScrollView contentContainerStyle={styles.wrap}>
-        <View style={styles.header}>
-          <T w="heavy" size={22}>미친런닝</T>
-          <Muted>{new Date(now).toLocaleDateString('ko-KR', { month: 'long', day: 'numeric', weekday: 'short' })}</Muted>
-        </View>
-
-        {unfinished && <Unfinished key={unfinished.meta.id} />}
-
-        {friendEnabled() && (
-          <View style={styles.pair}>
-            <Choice on={!open} emoji="🏃" title="혼자 뛰기" about="아무도 못 건드려요" onPress={() => void updateSettings({ friendLive: false })} />
-            <Choice on={open} emoji="😈" title="방해받으며 뛰기" about="남이 내 페이스를 바꿔요" onPress={() => void updateSettings({ friendLive: true })} />
-          </View>
-        )}
-        {open ? (
-          <Card style={{ gap: 10 }}>
-            <Muted>시작하면 내 링크가 열려요. 링크로 들어온 사람은 앱이 없어도 페이스를 바꿀 수 있어요.</Muted>
-            <Button style={{ backgroundColor: c.bg }} title="링크 미리 보내기" disabled={busy} onPress={() => void withLink(() => router.push('/invite'))} />
-          </Card>
-        ) : (
-          <Segmented<Mode>
-            value={picked}
-            onChange={setPicked}
-            options={[{ value: 'ai', label: 'AI 추천' }, { value: 'chaos', label: '미친 페이스 룰렛' }]}
-          />
-        )}
-
-        <View style={{ gap: 6, marginTop: 8 }}>
-          <Tag alt={mode === 'chaos'}>{mode === 'chaos' ? '룰렛' : SESSION_LABEL[plan.type]}</Tag>
-          {plan.type === 'rest' ? (
-            <>
-              <T w="heavy" size={32}>오늘은 쉬는 날</T>
-              <Muted>몸이 회복할 시간을 주는 것도 훈련이에요.</Muted>
-              <Button title="그래도 가볍게 뛸래" onPress={() => setForce('recovery')} />
-            </>
-          ) : (
-            <>
-              <T w="heavy" size={32} style={{ letterSpacing: -0.8 }}>
-                {formatDistance(plan.totalDistanceM, settings.profile.unit, 1)}{settings.profile.unit ?? 'km'} · 약 {Math.round(plan.estDurationS / 60)}분
-              </T>
-              <Muted>
-                {mode === 'chaos' ? '기어가 랜덤으로 바뀌어요. 페이스는 누구한테나 똑같아요.' : `편한 페이스 ${formatPace(plan.fitness.easyPace, settings.profile.unit)}/${settings.profile.unit ?? 'km'} 기준`}
-              </Muted>
-            </>
-          )}
-        </View>
-
-        {plan.type !== 'rest' && (
-          <View>
-            {plan.segments.map((s, i) => (
-              <View key={i} style={[styles.seg, { borderTopColor: c.line }]}>
-                <View style={{ flex: 1 }}>
-                  <T w="bold">{s.gear ? `${GEAR_INFO[s.gear].emoji} ${GEAR_INFO[s.gear].name}` : s.label}</T>
-                  <Muted>{s.durationS ? formatDuration(s.durationS) : `${formatDistance(s.distanceM, settings.profile.unit)}${settings.profile.unit ?? 'km'}`} · ±{Math.round(perUnit(s.tolerance, settings.profile.unit))}초</Muted>
-                </View>
-                <Num size={26}>{formatPace(s.pace, settings.profile.unit)}</Num>
-              </View>
-            ))}
-          </View>
-        )}
-
-        {mode === 'chaos' && <Button title="🎲 다시 돌리기" onPress={() => setSeed(Math.floor(Math.random() * 1e9))} />}
-
-        <Card>
-          <T w="bold" size={15}>왜 이 페이스예요?</T>
-          {plan.reasons.map((r, i) => (
-            <T key={i} size={15} style={{ marginTop: 6 }}>· {r.text}</T>
-          ))}
+        {top}
+        <Card style={{ gap: 10 }}>
+          <Muted>시작하면 내 링크가 열려요. 링크로 들어온 사람은 앱이 없어도 페이스를 바꿀 수 있어요.</Muted>
+          <Button style={{ backgroundColor: c.bg }} title="링크 미리 보내기" disabled={busy} onPress={() => void withLink(() => router.push('/invite'))} />
         </Card>
-
-        {plan.type !== 'rest' && <Button kind="go" title={!friendEnabled() ? '시작' : open ? (busy ? '링크 여는 중…' : '방해받으며 시작') : '혼자 시작'} disabled={busy} onPress={start} />}
-        <Muted size={12} style={{ textAlign: 'center' }}>운동 가이드예요. 의료 조언이 아니에요. 몸이 이상하면 바로 멈추세요.</Muted>
+        <View style={{ gap: 6, marginTop: 8 }}>
+          <Tag alt>룰렛</Tag>
+          <T w="heavy" size={32} style={{ letterSpacing: -0.8 }}>{planSize(plan, settings.profile.unit)}</T>
+          <Muted>기어가 랜덤으로 바뀌어요. 페이스는 누구한테나 똑같아요.</Muted>
+        </View>
+        <Segments plan={plan} />
+        <Button title="🎲 다시 돌리기" onPress={() => setSeed(Math.floor(Math.random() * 1e9))} />
+        <Reasons plan={plan} />
       </ScrollView>
-    </SafeAreaView>
+      <StartBar title={busy ? '링크 여는 중…' : '방해받으며 시작'} disabled={busy} onPress={() => { if (canStart()) void withLink(() => startRun(plan, true)); }} />
+    </>
+  );
+}
+
+function ThemeCard({ emoji, name, about, wide, onPress }: Pick<RunTheme, 'emoji' | 'name' | 'about'> & { wide?: boolean; onPress: () => void }) {
+  const c = usePalette();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      onPress={onPress}
+      style={({ pressed }) => [wide ? styles.wide : styles.theme, { backgroundColor: c.card, opacity: pressed ? 0.7 : 1 }]}>
+      <T size={wide ? 32 : 28}>{emoji}</T>
+      <View style={wide ? { flex: 1 } : undefined}>
+        <T w="bold" size={17}>{name}</T>
+        <Muted size={13}>{about}</Muted>
+      </View>
+      {wide && <T w="bold" size={20} color={c.mute}>›</T>}
+    </Pressable>
   );
 }
 
@@ -191,9 +203,11 @@ function Unfinished() {
 }
 
 const styles = StyleSheet.create({
-  wrap: { padding: 18, gap: 14, paddingBottom: 40 },
+  wrap: { padding: 18, gap: 14, paddingBottom: 24 },
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
   pair: { flexDirection: 'row', gap: 10 },
   choice: { flex: 1, borderWidth: 2.5, borderRadius: 18, padding: 14, gap: 2 },
-  seg: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, borderTopWidth: StyleSheet.hairlineWidth },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
+  theme: { flexGrow: 1, flexBasis: '45%', borderRadius: 18, padding: 14, gap: 4 },
+  wide: { flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: 18, padding: 16 },
 });

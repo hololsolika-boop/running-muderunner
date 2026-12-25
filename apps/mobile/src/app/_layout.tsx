@@ -44,6 +44,7 @@ function Screens({ dark }: { dark: boolean }) {
         <Stack.Screen name="history/[id]" options={{ headerShown: true, title: '기록', headerBackTitle: '뒤로' }} />
         <Stack.Screen name="invite" options={{ headerShown: true, title: '페이스 바꾸기 링크', headerBackTitle: '뒤로' }} />
         <Stack.Screen name="qr" options={{ headerShown: true, title: 'QR로 친구 추가', headerBackTitle: '뒤로' }} />
+        <Stack.Screen name="theme/[id]" options={{ headerShown: true, title: 'AI 추천', headerBackTitle: '뒤로' }} />
         <Stack.Screen name="friend/index" options={{ headerShown: true, title: '친구 목록', headerBackTitle: '뒤로' }} />
         <Stack.Screen name="friend/[code]" options={{ headerShown: true, title: '친구', headerBackTitle: '뒤로' }} />
         <Stack.Screen name="profile" options={{ headerShown: true, title: '내 프로필', headerBackTitle: '뒤로' }} />

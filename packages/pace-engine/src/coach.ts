@@ -211,7 +211,7 @@ export class LiveCoach {
     const seg = this.plan.segments[this.seg]!;
     if (cur !== null && Math.abs(cur - this.aim(cur)) <= seg.tolerance) st.inRangeT += dt;
     this.scorer.push({
-      t, d, seg: this.seg, pace: this.targets[this.seg]!, band: this.okBand(), tolerance: seg.tolerance, free: seg.kind === 'jog' || allOut(seg),
+      t, d, seg: this.seg, pace: this.targets[this.seg]!, band: this.okBand(), tolerance: seg.tolerance, free: seg.kind === 'jog' || allOut(seg) || !!seg.anyPace,
       lax: seg.kind === 'warmup' || seg.kind === 'cooldown' || seg.gear === 'crawl',
     });
 
@@ -224,7 +224,7 @@ export class LiveCoach {
       this.splits.push(Math.round(split));
       cues.push(this.cue('split', t, this.splitLine(split), { km: this.splitsDone, split: Math.round(split) }));
     }
-    if (!this.halfwayDone && this.progress(t, d) >= 0.5 && this.plan.totalDistanceM >= 3000) {
+    if (!this.halfwayDone && this.plan.mode !== 'free' && this.progress(t, d) >= 0.5 && this.plan.totalDistanceM >= 3000) {
       this.halfwayDone = true;
       cues.push(this.cue('halfway', t, this.say('halfway')));
     }
@@ -311,11 +311,12 @@ export class LiveCoach {
   private hillCues(t: number, dd: number): Cue[] {
     const g = this.grade;
     const target = this.targets[this.seg]!;
-    const jog = this.plan.segments[this.seg]!.kind === 'jog'; // 회복 조깅은 페이스가 자유
+    const cur = this.plan.segments[this.seg]!;
+    const jog = cur.kind === 'jog' || cur.anyPace; // 회복 조깅은 페이스가 자유
     const out: Cue[] = [];
     const emit = (moment: 'hill_up' | 'hill_top' | 'hill_down', to: number | null) => {
       this.lastHillT = t;
-      out.push(this.cue('hill', t, this.say(moment, { after: to === null || jog ? null : INFO.target(to) }), { kind: moment, gradePct: Math.round(g * 100) }));
+      out.push(this.cue('hill', t, this.say(moment, { after: to === null || jog ? null : INFO.target(to, this.o.unit) }), { kind: moment, gradePct: Math.round(g * 100) }));
     };
     const h = this.hill;
     if (h) {
@@ -340,7 +341,7 @@ export class LiveCoach {
     const out: Cue[] = [];
     const sinceStartT = t - this.segStartT, sinceStartD = d - this.segStartD;
     if (cur === null || (sinceStartT < this.o.graceS && sinceStartD < this.o.graceM)) return out;
-    if (seg.kind === 'jog') return out; // 회복 조깅은 걷든 뛰든 자유
+    if (seg.kind === 'jog' || seg.anyPace) return out; // 회복 조깅은 걷든 뛰든 자유
 
     const target = this.aim(cur); // 언덕이면 경사를 반영한 목표
     const diff = cur - target; // +면 느림
@@ -376,12 +377,13 @@ export class LiveCoach {
     }
 
     // 힘들어하면 목표를 살짝 늦춘다 (절대 빠르게 올리지 않음: 안전 우선)
-    if (this.o.autoAdjust && this.plan.mode !== 'chaos' && (seg.kind === 'steady' || seg.kind === 'work') && st.slowT >= 120 && st.adjusted < 2 && dir === 'slow') {
+    // 룰렛은 누구에게나 같은 페이스고, 그냥 뛰기는 직접 정한 페이스라 안 건드린다
+    if (this.o.autoAdjust && !this.plan.mode && (seg.kind === 'steady' || seg.kind === 'work') && st.slowT >= 120 && st.adjusted < 2 && dir === 'slow') {
       const add = Math.round(clamp(diff / 2, 4, 12));
       this.targets[this.seg] = flat + add;
       st.adjusted++;
       st.slowT = 0;
-      out.push(this.cue('adjusted', t, this.say('adjusted', { after: INFO.target(flat + add) }), { from: flat, to: flat + add }));
+      out.push(this.cue('adjusted', t, this.say('adjusted', { after: INFO.target(flat + add, this.o.unit) }), { from: flat, to: flat + add }));
     }
     return out;
   }
@@ -433,12 +435,13 @@ export class LiveCoach {
   }
 
   private startLine(s: PlanSegment, i: number): Said {
+    if (this.plan.mode === 'free') return this.say('start_free', { after: s.anyPace ? null : INFO.target(this.targets[i]!, this.o.unit) });
     const edge = s.kind === 'warmup' || s.kind === 'cooldown';
     const moment: Moment = this.plan.mode !== 'chaos' ? `start_${s.kind}`
       : edge ? `chaos_${s.kind as 'warmup' | 'cooldown'}`
       : `gear_${s.gear ?? (s.kind === 'work' ? 'fast' : 'easy')}`;
     // 회복 조깅은 페이스가 자유라 목표를 말하지 않는다
-    return this.say(moment, { after: s.kind === 'jog' ? null : INFO.target(this.targets[i]!) });
+    return this.say(moment, { after: s.kind === 'jog' ? null : INFO.target(this.targets[i]!, this.o.unit) });
   }
 
   /** 벗어났을 때 첫마디. 느릴 때는 숫자를 말하지 않고, 여러 번 느려지면 더 세게가 아니라 더 부드럽게 */
@@ -689,12 +692,13 @@ export class LiveCoach {
       const r: SegmentReport = {
         kind: s.kind, label: s.label, targetPace: s.pace, actualPace: Math.round(actual),
         deltaS: Math.round(actual - aim), inRange: st.t ? Math.round((st.inRangeT / st.t) * 100) / 100 : 0,
-        ...(Math.abs(aim - s.pace) > 3 ? { hillTargetPace: Math.round(aim) } : {}),
+        ...(s.anyPace ? { anyPace: true } : {}),
+        ...(!s.anyPace && Math.abs(aim - s.pace) > 3 ? { hillTargetPace: Math.round(aim) } : {}),
       };
       return { r, seg: s, d: st.d };
     }).filter((x) => x.r.actualPace > 0);
     const segs = rows.map((x) => x.r);
-    const scored = rows.filter((x) => x.seg.kind !== 'jog' && !allOut(x.seg));
+    const scored = rows.filter((x) => x.seg.kind !== 'jog' && !allOut(x.seg) && !x.seg.anyPace);
     const wsum = scored.reduce((a, x) => a + x.d, 0) || 1;
     let compliance = 0;
     for (const { r, seg, d } of scored) {
@@ -739,7 +743,7 @@ export class LiveCoach {
   /** 지금까지의 페이스 점수. 채점할 만큼 안 뛰었으면 null */
   score(): PaceScore | null {
     const last = this.samples[this.samples.length - 1] ?? { t: 0, d: 0 };
-    return this.scorer.result(this.done ? 1 : this.progress(last.t, last.d));
+    return this.scorer.result(this.done || this.plan.mode === 'free' ? 1 : this.progress(last.t, last.d));
   }
 
   private estimateEffort(): Effort {
@@ -768,13 +772,14 @@ export class LiveCoach {
     const last = this.samples[this.samples.length - 1] ?? { t: 0, d: 0 };
     const segments: SegmentResult[] = this.plan.segments.map((s, i) => {
       const st = this.stats[i]!;
-      return { kind: s.kind, distanceM: Math.round(st.d), durationS: Math.round(st.t), targetPace: st.d > 0 ? Math.round(this.segAim(i, s.pace, st.t / (st.d / 1000))) : s.pace, ...(Math.abs(st.flatD - st.d) > st.d * 0.01 ? { flatDistanceM: Math.round(st.flatD) } : {}), avgHr: st.hrT ? Math.round(st.hrSum / st.hrT) : undefined };
+      return { kind: s.kind, distanceM: Math.round(st.d), durationS: Math.round(st.t), ...(s.anyPace ? {} : { targetPace: st.d > 0 ? Math.round(this.segAim(i, s.pace, st.t / (st.d / 1000))) : s.pace }), ...(Math.abs(st.flatD - st.d) > st.d * 0.01 ? { flatDistanceM: Math.round(st.flatD) } : {}), avgHr: st.hrT ? Math.round(st.hrSum / st.hrT) : undefined };
     }).filter((s) => s.distanceM > 0);
     const hrs = this.samples.filter((s) => s.hr).map((s) => s.hr!);
     return {
       id: meta.id,
       startedAt: meta.startedAt,
       type: this.plan.type,
+      ...(this.plan.theme ? { theme: this.plan.theme } : {}),
       distanceM: Math.round(last.d),
       durationS: Math.round(last.t),
       effort: meta.effort ?? this.estimateEffort(),

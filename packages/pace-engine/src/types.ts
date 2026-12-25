@@ -13,6 +13,7 @@ export type SessionType =
   | 'interval' // 인터벌(VO2max)
   | 'progression' // 점점 빠르게
   | 'chaos' // 미친 페이스 룰렛: 한 러닝 안에서 기어가 계속 바뀜
+  | 'free' // 그냥 뛰기: 끝도 구간도 없이
   | 'rest'; // 쉬는 날 권장
 
 /** 미친 페이스 모드의 기어. 느린 순서. 실제 페이스는 내 체력 존에서 나온다. */
@@ -72,6 +73,8 @@ export interface RunRecord {
   elevationLossM?: number;
   /** 페이스 점수 0.00~100.00 */
   paceScore?: number;
+  /** AI 추천의 테마 런이면 그 id (themes.ts) */
+  theme?: string;
   temperatureC?: number;
   /** 'race' 같은 전력 질주 기록이면 true. 체력 추정에 가장 강하게 쓰인다. */
   isRace?: boolean;
@@ -132,6 +135,8 @@ export interface PlanSegment {
   durationS?: number;
   /** 링크로 들어온 사람이 고른 페이스 */
   move?: FriendMove;
+  /** 페이스를 안 정한 구간. pace는 자리만 채운 값이라 보여 주거나 채점하지 않는다 */
+  anyPace?: boolean;
 }
 
 export type ReasonCode =
@@ -151,6 +156,7 @@ export type ReasonCode =
   | 'heat'
   | 'cold'
   | 'goal'
+  | 'theme_soft'
   | 'chaos_intro';
 
 export interface Reason {
@@ -167,8 +173,10 @@ export interface Plan {
   reasons: Reason[];
   fitness: FitnessEstimate;
   load: LoadState;
-  /** 'chaos'면 미친 페이스 룰렛 플랜 */
-  mode?: 'chaos';
+  /** 'chaos' = 미친 페이스 룰렛, 'free' = 그냥 뛰기 */
+  mode?: 'chaos' | 'free';
+  /** AI 추천의 테마 런이면 그 id */
+  theme?: string;
   /** 플랜을 만든 난수 시드 (같은 시드 = 같은 플랜) */
   seed?: number;
 }
@@ -259,6 +267,8 @@ export interface SegmentReport {
   hillTargetPace?: number;
   actualPace: number;
   deltaS: number;
+  /** 페이스를 안 정한 구간. targetPace와 deltaS는 뜻이 없다 */
+  anyPace?: boolean;
   /** 목표 오차 안에 있었던 시간 비율 */
   inRange: number;
 }

@@ -1,4 +1,4 @@
-import { formatDuration, formatPace, SESSION_LABEL, formatDistance, formatHeight } from '@mirun/pace-engine';
+import { formatDuration, formatPace, runTitle, formatDistance, formatHeight } from '@mirun/pace-engine';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Alert, ScrollView, StyleSheet, View } from 'react-native';
@@ -33,7 +33,7 @@ export default function RunDetail() {
     <ScrollView style={{ backgroundColor: c.bg }} contentContainerStyle={{ paddingBottom: 40 }}>
       {run.track.some((s) => s.length > 1) ? <RouteMap track={run.track} style={{ height: 300 }} /> : null}
       <View style={styles.pad}>
-        <T w="heavy" size={26}>{run.mode === 'chaos' ? '미친 페이스 룰렛' : SESSION_LABEL[r.type]}</T>
+        <T w="heavy" size={26}>{runTitle(r)}</T>
         <Muted>{new Date(r.startedAt).toLocaleString('ko-KR')}</Muted>
         <Button kind="go" title="인스타 스티커 만들기" onPress={() => router.push(`/sticker/${r.id}`)} />
         <View style={styles.row}>
@@ -70,8 +70,8 @@ export default function RunDetail() {
           {run.report.segments.map((s, i) => (
             <View key={i} style={styles.split}>
               <T style={{ flex: 1 }} numberOfLines={1}>{s.label}</T>
-              <Muted>{s.hillTargetPace ? '언덕 반영 목표' : '목표'} {formatPace(s.hillTargetPace ?? s.targetPace, unit)} → </Muted>
-              <Num size={22} color={Math.abs(s.deltaS) > 15 ? c.acc : c.ink}>{formatPace(s.actualPace, unit)}</Num>
+              {!s.anyPace && <Muted>{s.hillTargetPace ? '언덕 반영 목표' : '목표'} {formatPace(s.hillTargetPace ?? s.targetPace, unit)} → </Muted>}
+              <Num size={22} color={!s.anyPace && Math.abs(s.deltaS) > 15 ? c.acc : c.ink}>{formatPace(s.actualPace, unit)}</Num>
             </View>
           ))}
         </Card>

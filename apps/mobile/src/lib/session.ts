@@ -188,7 +188,7 @@ export class RunSession {
       await tts.init();
       if (this.is('finished')) { tts.stop(); return; }
       this.speaker = tts;
-      if (this.settings.beats) {
+      if (this.settings.beats && !this.plan.segments[0]?.anyPace) { // 페이스를 안 정했으면 맞출 비트도 없다
         this.beats = new BeatPlayer();
         this.beats.init();
       }
