@@ -12,7 +12,7 @@ export interface FriendPace {
   pace: number;
   emoji: string;
   name: string;
-  /** 러닝을 모르는 사람도 어떤 속도인지 알게 하는 한 줄 */
+  /** 러닝을 몰라도 어떤 속도인지 바로 떠오르는 상황 한 줄 */
   about: string;
   /** 앱을 깐 사람만 누를 수 있다. 막는 건 친구 서버가 한다 */
   appOnly: boolean;
@@ -24,12 +24,12 @@ const pick = (move: FriendMove, gear: Gear, about: string, appOnly = false): Fri
 };
 
 export const FRIEND_PACES: readonly FriendPace[] = [
-  pick('p3', 'sprint', '욕먹을 각오 하고 누르세요', true),
-  pick('p4', 'fast', '말 걸면 숨소리로 대답해요'),
-  pick('p5', 'tempo', '멋있는 척, 딱 30초짜리'),
-  pick('p6', 'cruise', '힘든데 안 힘든 척하는 속도'),
-  pick('p7', 'easy', '노래도 해요. 더 괴롭혀요'),
-  pick('p12', 'crawl', '진짜 아기 거북이요. 욕 아님'),
+  pick('p3', 'sprint', '급똥인데 화장실이 1km 앞', true),
+  pick('p4', 'fast', '막차 문 닫히는 소리 들림'),
+  pick('p5', 'tempo', '가스불 켜고 나온 거 생각남'),
+  pick('p6', 'cruise', '짝사랑이 보고 있어서 못 걸음'),
+  pick('p7', 'easy', '횡단보도에서 차한테 미안해서 뛰는 척'),
+  pick('p12', 'crawl', '월요일 아침 출근길 발걸음'),
 ];
 
 export const friendPace = (move: FriendMove): FriendPace | undefined => FRIEND_PACES.find((p) => p.move === move);

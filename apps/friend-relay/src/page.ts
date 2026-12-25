@@ -103,7 +103,7 @@ ${name === null ? `  <section id="off"><h1>없는 링크예요</h1><p class="mut
 ${PACES.map((p) => {
     const body = `<span class="e">${p.emoji}</span><b>${p.name}</b><i data-pace="${p.pace}">${p.pace / 60}분 페이스</i>`;
     return p.appOnly
-      ? `      <a class="lock" href="/get" target="_blank" rel="noopener">${body}<small>🔒 앱 깐 사람 전용</small></a>`
+      ? `      <a class="lock" href="/get" target="_blank" rel="noopener">${body}<small>${p.about}</small><small>🔒 앱 깐 사람 전용</small></a>`
       : `      <button data-move="${p.move}">${body}<small>${p.about}</small></button>`;
   }).join('\n')}
     </div>
