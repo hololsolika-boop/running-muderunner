@@ -5,6 +5,7 @@ import { activePacks, helloMoment, LinePicker, MOMENTS, type LinePack, type Mome
 import { bandTarget, GradeMeter, paceBand, paceFactor, type PaceBand } from './grade';
 import { FRIEND_PACES, friendPace, segmentTitle } from './friend-pace';
 import { INFO, type Info } from './lines/info';
+import { PACE_RULES, PaceMeter, SteadyPace } from './pace-meter';
 import * as R from './roast';
 import { PaceScorer } from './score';
 import type {
@@ -24,8 +25,6 @@ export interface CoachOptions {
   graceM?: number;
   /** 벗어난 상태가 이만큼 지속돼야 경고(초) */
   sustainS?: number;
-  /** 현재 페이스 계산 창(초) */
-  windowS?: number;
   /** 힘들어할 때 목표를 자동으로 늦춰줄지 */
   autoAdjust?: boolean;
   /** 말투. 미친 페이스 플랜이면 기본 roast */
@@ -132,13 +131,21 @@ export class LiveCoach {
   private lines: LinePicker;
   private corr: PaceCorrector;
   private meter = new GradeMeter();
+  /** 페이스를 평균하는 동안 지나온 경사 (페이스 1에 대한 범위) */
+  private slopes: Array<PaceBand & { t: number }> = [];
   private hill: { dir: 'up' | 'down'; rise: number; said: boolean } | null = null;
   private lastHillT = -Infinity;
   private scorer = new PaceScorer();
   /** 거리가 마지막으로 늘어난 시각 (GPS가 끊겼다 돌아온 것과 튄 것을 가르는 데 쓴다) */
   private movedT = 0;
-  /** 이 시각 전 샘플은 지금 페이스 계산에 안 넣는다 (멈춰 서 있던 몇 초 때문에 다시 뛰자마자 느리다고 하지 않게) */
-  private paceFrom = 0;
+  /** 러닝 내내 이어서 재는 페이스 (화면용) */
+  private live = new PaceMeter();
+  private shown: SteadyPace;
+  private shownPace: number | null = null;
+  /** 이번 구간에서만 잰 페이스 (코치의 판단용). 앞 구간의 페이스가 섞이지 않는다 */
+  private inSeg: PaceMeter;
+  /** 이 시각 전 샘플은 구간 페이스에 안 넣는다 */
+  private segFrom = 0;
   private friendAttacks = 0;
   private lastFriendT = -Infinity;
   private lastLazyT = -Infinity;
@@ -150,17 +157,19 @@ export class LiveCoach {
     this.plan = { ...plan, segments: [...plan.segments] };
     const chaos = plan.mode === 'chaos';
     const feedback: FeedbackMode = opts.feedback ?? 'adaptive';
-    // adaptive: 짧은 창(10~12초)으로 지금 페이스를 보고 바로바로 교정
+    // adaptive: 벗어나면 바로바로 교정
     // 미친 페이스는 구간이 짧아서(전력질주 10~30초) 더 빠르게
     const base = feedback === 'classic'
-      ? { cueCooldownS: 45, graceS: 45, graceM: 150, sustainS: 15, windowS: 30 }
+      ? { cueCooldownS: 45, graceS: 45, graceM: 150, sustainS: 15 }
       : chaos
-        ? { cueCooldownS: 20, graceS: 8, graceM: 30, sustainS: 3, windowS: 10 }
-        : { cueCooldownS: 30, graceS: 10, graceM: 40, sustainS: 3, windowS: 12 };
+        ? { cueCooldownS: 20, graceS: 8, graceM: 30, sustainS: 3 }
+        : { cueCooldownS: 30, graceS: 10, graceM: 40, sustainS: 5 };
     this.o = {
       ...base, voice: plan.voice ?? (chaos ? 'roast' : 'calm'), countdownS: (chaos && !plan.surprise) || plan.custom ? 10 : 0, feedback, corrector: {},
       unit: opts.profile?.unit ?? 'km', autoAdjust: true, hills: true, seed: plan.seed ?? 1, startHour: -1, packs: opts.packs ?? activePacks(new Date()), ...opts,
     };
+    this.shown = new SteadyPace(this.o.unit);
+    this.inSeg = new PaceMeter(chaos ? PACE_RULES.shortS : PACE_RULES.slowS);
     this.corr = new PaceCorrector({ firstDelayS: this.o.sustainS, ...this.o.corrector });
     this.lines = new LinePicker(this.o.packs, this.o.voice, makeRng(this.o.seed + 7));
     let acc = 0;
@@ -195,6 +204,9 @@ export class LiveCoach {
     }
     if (!prev || sample.d > prev.d) this.movedT = sample.t;
     this.samples.push(sample);
+    this.live.push(sample.t, sample.d);
+    this.shownPace = this.shown.update(this.live.pace());
+    if (sample.t >= this.segFrom) this.inSeg.push(sample.t, sample.d);
     if (this.samples.length > 2000) this.samples.splice(0, 1000);
     // 플랜이 끝난 뒤에 더 뛰어도 거리와 시간은 기록에 남긴다. 말과 채점은 없다
     if (this.done) { this.passSplits(sample.d); return []; }
@@ -208,6 +220,7 @@ export class LiveCoach {
     const dd = prev ? sample.d - prev.d : 0;
     if (this.o.hills) this.meter.push(d, sample.alt, sample.altSource);
     const unit = paceBand(1, this.grade);
+    this.slopes = [...this.slopes.filter((s) => t - s.t < PACE_RULES.slowS), { ...unit, t }];
     st.t += dt; st.d += dd;
     st.fastK += dd * unit.fast; st.slowK += dd * unit.slow; st.flatD += dd * paceFactor(this.grade);
     if (sample.hr) { st.hrSum += sample.hr * dt; st.hrT += dt; }
@@ -238,6 +251,7 @@ export class LiveCoach {
       this.warned = false;
       this.hrHighSince = null;
       this.corr.reset();
+      this.newSegPace();
       if (this.seg >= this.plan.segments.length) {
         this.done = true;
         // 러닝머신처럼 GPS 거리가 거의 없으면 평균 페이스가 뜻이 없다 (0으로 나누기도 막는다)
@@ -289,8 +303,17 @@ export class LiveCoach {
   /** 지금 경사 (비율). 평지거나 고도를 모르면 0 */
   private get grade(): number { return this.o.hills ? this.meter.grade : 0; }
 
-  /** 지금 구간에서 cur와 견줄 목표. 평지면 목표 그대로 */
-  private aim(cur: number): number { return bandTarget(cur, this.okBand()); }
+  /**
+   * 지금 구간에서 cur와 견줄 목표. 평지면 목표 그대로.
+   * cur는 지난 몇 초의 평균이라, 그동안 지나온 경사 중 어느 것에라도 맞으면 봐준다 (언덕을 막 넘었을 때 느리다고 하지 않게)
+   */
+  private aim(cur: number): number {
+    const target = this.targets[this.seg]!, now = this.okBand();
+    return bandTarget(cur, {
+      fast: Math.min(now.fast, ...this.slopes.map((s) => s.fast * target)),
+      slow: Math.max(now.slow, ...this.slopes.map((s) => s.slow * target)),
+    });
+  }
 
   /** 지금 맞다고 볼 페이스 범위 */
   private okBand(): PaceBand {
@@ -310,9 +333,14 @@ export class LiveCoach {
   /** 일시정지했다가 다시 뛸 때: 그 사이 고도가 달라졌을 수 있으니 경사를 처음부터 잰다 */
   breakTrack(): void {
     this.meter.reset();
+    this.slopes = [];
     this.hill = null;
     this.movedT = this.lastT();
-    this.paceFrom = this.lastT();
+    // 멈춰 서 있던 몇 초 때문에 다시 뛰자마자 느리다고 하지 않게
+    this.live.reset();
+    this.shown.reset();
+    this.shownPace = null;
+    this.inSeg.reset();
     this.corr.reset();
     this.offSince = { dir: null, t: this.lastT() };
     this.scorer.resume(this.lastT());
@@ -496,39 +524,17 @@ export class LiveCoach {
     return { type, t, text: said.text, clips: said.clips, speak: true, data, tone, mood: this.o.voice === 'calm' && mood !== 'urgent' ? 'neutral' : mood, interrupt: INTERRUPTS.has(type) };
   }
 
-  /** 이번 구간 시작 3초 뒤부터, 최근 windowS 초 동안의 페이스 (최소 6초·25m) */
-  segmentPace(): number | null {
-    const s = this.samples;
-    const last = s[s.length - 1];
-    if (!last) return null;
-    const from = Math.max(this.segStartT + 3, this.paceFrom);
-    for (let i = s.length - 2; i >= 0; i--) {
-      const p = s[i]!;
-      if (p.t < from) break;
-      const dt = last.t - p.t, dd = last.d - p.d;
-      if (dt >= this.o.windowS && dd >= 25) return dt / (dd / 1000);
-    }
-    // 창을 다 못 채웠으면 구간 안에서 가장 긴 범위로
-    const first = s.find((p) => p.t >= from);
-    if (!first || first === last) return null;
-    const dt = last.t - first.t, dd = last.d - first.d;
-    return dt >= 6 && dd >= 25 ? dt / (dd / 1000) : null;
+  /** 구간이 바뀌면 3초 뒤부터 새로 잰다 */
+  private newSegPace(): void {
+    this.inSeg.reset();
+    this.segFrom = this.segStartT + 3;
   }
 
-  /** 최근 windowS 초(최소 60m) 동안의 페이스 */
-  currentPace(): number | null {
-    const s = this.samples;
-    const last = s[s.length - 1];
-    if (!last) return null;
-    for (let i = s.length - 2; i >= 0; i--) {
-      const p = s[i]!;
-      if (p.t < this.paceFrom) break;
-      const dt = last.t - p.t, dd = last.d - p.d;
-      if (dt >= this.o.windowS && dd >= 60) return dt / (dd / 1000);
-      if (dd >= 250) return dt / (dd / 1000);
-    }
-    return null; // 아직 판단할 데이터 부족 (또는 멈춰 있음)
-  }
+  /** 이번 구간의 페이스. 아직 모르거나 서 있으면 null */
+  segmentPace(): number | null { return this.inSeg.pace(); }
+
+  /** 지금 페이스 */
+  currentPace(): number | null { return this.live.pace(); }
 
   /** 거리 d에 도달한 시각을 샘플 사이 선형보간으로 */
   private interpTime(d: number): number {
@@ -617,6 +623,7 @@ export class LiveCoach {
     this.offSince = { dir: null, t };
     this.warned = false;
     this.corr.reset();
+    this.newSegPace();
   }
 
   /** 거리가 아니라 시간으로 끝나는 구간. 목표를 못 따라가는 사람도 같은 시간만 뛰게 */
@@ -696,7 +703,7 @@ export class LiveCoach {
       targetPace: this.targets[i]!,
       grade: this.grade,
       paceBand: paceBand(this.targets[i]!, this.grade),
-      currentPace: this.currentPace(),
+      currentPace: this.shownPace,
       avgPace: last.d > 50 ? last.t / (last.d / 1000) : null,
       distanceM: last.d,
       elapsedS: last.t,

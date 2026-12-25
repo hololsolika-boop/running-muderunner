@@ -1,7 +1,7 @@
 import * as Haptics from 'expo-haptics';
 import { AppState } from 'react-native';
 import {
-  AltitudeTrack, beatFor, climb, createPaceEngine, DISTANCE_RULES, DistanceMeter, FRIEND_PACES, hillPace, isExVoice, QuickPace, replay, roast, segmentTitle, StopDetector,
+  AltitudeTrack, beatFor, climb, createPaceEngine, DISTANCE_RULES, DistanceMeter, FRIEND_PACES, hillPace, isExVoice, QuickPace, replay, roast, segmentTitle, SteadyPace, StopDetector,
   type BeatChoice, type Cue, type Effort, type FriendMove, type FriendRefusal, type LiveCoach, type LiveState, type PaceEngine, type Plan, type RunRecord, type RunReport, type Voice,
 } from '@mirun/pace-engine';
 
@@ -39,7 +39,7 @@ export interface RunSnapshot {
   elapsedS: number;
   distanceM: number;
   live: LiveState;
-  /** 막 출발해서 페이스를 빠르게 어림한 값인지. 아직 맞다 틀리다 하지 않는다 */
+  /** 막 출발했거나 구간이 막 바뀐 때인지. 아직 맞다 틀리다 하지 않는다 */
   paceSettling: boolean;
   track: TrackPoint[][];
   lastCue: Cue | null;
@@ -66,8 +66,8 @@ export interface RunSnapshot {
 
 const MAX_ACCURACY_M = 35;
 const COUNTDOWN_S = 3;
-/** 출발하거나 다시 뛴 뒤 이만큼은 기기 속도로 바로 페이스를 보여 준다(초). 그 뒤엔 60m 평균이라 덜 흔들린다 */
-const QUICK_PACE_S = 30;
+/** GPS 점이 이만큼 안 오면 1초 시계가 대신 코치에게 시간을 알린다(초). 점이 잘 올 때도 시계가 끼어들면 페이스가 출렁인다 */
+const CLOCK_AFTER_S = 2;
 /** 링크에 보일 동네 이름은 이만큼 지나고 이만큼 움직였을 때만 다시 찾는다 (폰의 주소 찾기는 자주 부르면 막힌다) */
 const AREA_RULES = { everyMs: 60_000, movedM: 100 };
 /** 이보다 오래된 위치는 폰이 기억하던 것이라 GPS를 잡았다고 보지 않는다 */
@@ -92,8 +92,7 @@ export class RunSession {
   private autoPaused = false;
   private stopper = new StopDetector();
   private quick = new QuickPace();
-  /** 마지막으로 출발하거나 다시 뛴 시각 (경과 초) */
-  private paceFromT = 0;
+  private quickShown: SteadyPace;
   private locatedTs = 0;
   private countEndsAt = 0;
   private countdown: number | null = null;
@@ -143,6 +142,7 @@ export class RunSession {
     this.open = live ? !!live.meta.open : settings.friendLive;
     this.voice = plan.voice ?? (settings.voice === 'spicy' && !settings.adultConfirmed ? 'roast' : settings.voice);
     this.muted = !!settings.muted;
+    this.quickShown = new SteadyPace(settings.profile.unit);
     this.engine = createPaceEngine(settings.profile, history);
     this.coach = this.engine.coach(plan, {
       voice: this.voice,
@@ -262,7 +262,6 @@ export class RunSession {
     this.countdown = null;
     this.status = 'running';
     this.resumedAt = Date.now();
-    this.paceFromT = this.activeMs / 1000;
     if (!this.restored) this.startedAt = this.resumedAt;
     const { profile, voice, intervals, hills } = this.settings;
     this.log = new RunLog({
@@ -275,12 +274,19 @@ export class RunSession {
     } else this.handle(this.coach.start());
     // 앱이 뒤로 가면 언제 꺼질지 모르니 바로 저장
     this.appState = AppState.addEventListener('change', (s) => { if (s !== 'active') this.log?.flush(); });
-    this.ticker = setInterval(() => this.push(this.elapsedAt(Date.now())), 1000);
+    this.ticker = setInterval(() => this.tick(), 1000);
     const me = this.settings.friendId;
     // 되살린 러닝은 링크를 닫아 둔 채였을 수 있어서 저절로 안 연다. 러닝 화면에서 다시 열 수 있다
     if (this.open && !this.restored && me) this.openLink(me);
     if (this.settings.showRunning && me && friendEnabled()) this.presence = new Presence(me);
     this.changed();
+  }
+
+  /** 1초 시계. GPS 점이 잘 오고 있으면 화면의 시간만 바꾼다 */
+  private tick() {
+    const t = this.elapsedAt(Date.now());
+    if (t - this.lastPushT >= CLOCK_AFTER_S) this.push(t);
+    else this.changed();
   }
 
   /** 멈췄다 다시 갈 때: 경로를 끊고, 멈춘 동안의 고도·페이스를 이어 붙이지 않는다 */
@@ -323,7 +329,6 @@ export class RunSession {
     this.autoPaused = false;
     this.resumedAt = ts;
     this.status = 'running';
-    this.paceFromT = this.activeMs / 1000;
     this.breakTrack();
     this.beats?.resume();
   }
@@ -610,13 +615,13 @@ export class RunSession {
     this.room.sendState(state);
   }
 
-  /** 화면에 보여 줄 페이스. 출발 직후에는 기기 속도로 바로, 그 뒤에는 코치가 잰 값으로 */
+  /** 화면에 보여 줄 페이스. 코치가 아직 못 쟀을 때(출발하고 몇 초)만 기기 속도로 어림한다 */
   private withPace(live: LiveState): { live: LiveState; paceSettling: boolean } {
     if (this.status !== 'running') return { live, paceSettling: false };
-    const early = this.elapsedAt(Date.now()) - this.paceFromT < QUICK_PACE_S;
-    if (!early && live.currentPace !== null) return { live, paceSettling: false };
-    const quick = Date.now() - this.lastFixAt < 4000 ? this.quick.pace() : null;
-    return { live: { ...live, currentPace: quick ?? live.currentPace }, paceSettling: quick !== null && this.coach.segmentPace() === null };
+    // 구간이 막 바뀌었으면 숫자에 앞 구간 페이스가 남아 있으니 아직 맞다 틀리다 하지 않는다
+    if (live.currentPace !== null) return { live, paceSettling: this.coach.segmentPace() === null };
+    const quick = this.quickShown.update(Date.now() - this.lastFixAt < 4000 ? this.quick.pace() : null);
+    return { live: { ...live, currentPace: quick }, paceSettling: quick !== null };
   }
 
   private makeSnapshot(): RunSnapshot {

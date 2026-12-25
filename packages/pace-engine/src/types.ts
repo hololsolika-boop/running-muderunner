@@ -258,6 +258,7 @@ export interface LiveState {
   grade: number;
   /** 경사를 반영한, 맞다고 볼 페이스 범위. 평지면 둘 다 targetPace */
   paceBand: PaceBand;
+  /** 화면에 보여 줄 지금 페이스 (5초 단위, 자잘하게 안 바뀜) */
   currentPace: number | null;
   avgPace: number | null;
   distanceM: number;
