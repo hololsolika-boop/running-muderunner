@@ -423,6 +423,74 @@ test('방해 링크 새로 만들기: 예전 주소와 들어와 있던 사람�
   runner.ws.close();
 });
 
+test('모르는 사람 다 내보내기: 친구만 남고, 새로 들어와도 안 보이고, 다시 받을 수 있고, 다음 러닝엔 풀린다', async () => {
+  const [a, pal, other] = await Promise.all(['지훈', '수지', '영호'].map(person));
+  await befriend(a, pal);
+  const runner = a.run();
+  await runner.opened;
+  runner.send({ t: 'state', state: { ...state, area: '강남구 역삼동' } });
+  const web = await a.visit('strangerweb'), app = await other.watch(a), friend = await pal.watch(a);
+  for (const w of [web, app, friend]) await w.next((m) => m.t === 'live' && m.state && m.watching === 3);
+  await runner.next((m) => m.t === 'crew' && m.watching === 3 && m.only === false);
+
+  runner.send({ t: 'only', on: true });
+  await runner.next((m) => m.t === 'crew' && m.watching === 1 && m.only);
+  for (const w of [web, app]) await w.next((m) => m.t === 'live' && !m.state && !m.online && !m.blocked);
+  const back = await a.visit('strangernew');
+  assert.equal((await back.next((m) => m.t === 'live')).state, null);
+  back.send({ t: 'press', move: 'p5' });
+  app.send({ t: 'press', move: 'p5' });
+  await assert.rejects(runner.next((m) => m.t === 'press', 400));
+  friend.send({ t: 'press', move: 'p5' });
+  assert.equal((await runner.next((m) => m.t === 'press')).name, '수지');
+
+  // 앱이 끊겼다 다시 붙어도 그대로
+  runner.ws.close();
+  const again = a.run();
+  await again.opened;
+  await again.next((m) => m.t === 'crew' && m.only);
+  again.send({ t: 'only', on: false });
+  await again.next((m) => m.t === 'crew' && m.watching === 4 && !m.only);
+  await back.next((m) => m.t === 'live' && m.state);
+
+  again.send({ t: 'only', on: true });
+  await again.next((m) => m.t === 'crew' && m.only);
+  again.send({ t: 'end' });
+  again.ws.close();
+  const next = a.run('run2');
+  await next.opened;
+  next.send({ t: 'state', state: { ...state, elapsedS: 5 } });
+  await back.next((m) => m.t === 'live' && m.state?.elapsedS === 5);
+  for (const x of [web, app, friend, back, next]) x.ws.close();
+});
+
+test('막은 앱 이용자: 친구가 아니면 다음 러닝에도 안 보이고, 친구는 이번 러닝만', async () => {
+  const [a, pal, other] = await Promise.all(['지훈', '수지', '영호'].map(person));
+  await befriend(a, pal);
+  const runner = a.run();
+  await runner.opened;
+  runner.send({ t: 'state', state });
+  const app = await other.watch(a), friend = await pal.watch(a);
+  for (const w of [app, friend]) await w.next((m) => m.t === 'live' && m.state);
+  runner.send({ t: 'block', id: `app-${other.code}` });
+  runner.send({ t: 'block', id: `app-${pal.code}` });
+  await app.next((m) => m.t === 'live' && !m.state);
+  await friend.next((m) => m.t === 'live' && m.state && m.blocked);
+  runner.send({ t: 'end' });
+  runner.ws.close();
+
+  const next = a.run('run2');
+  await next.opened;
+  next.send({ t: 'state', state: { ...state, elapsedS: 5 } });
+  await friend.next((m) => m.t === 'live' && m.state?.elapsedS === 5 && !m.blocked);
+  const retry = await other.watch(a);
+  assert.equal((await retry.next((m) => m.t === 'live')).state, null);
+  retry.send({ t: 'press', move: 'p5' });
+  await assert.rejects(next.next((m) => m.t === 'press', 400));
+  assert.equal((await a.friend(pal)).status, 'ok');
+  for (const x of [app, friend, retry, next]) x.ws.close();
+});
+
 test('도배: 한 곳에서 신청을 쏟아부어도 진짜 친구의 신청은 도착한다', async () => {
   const [a, real] = await Promise.all(['지훈', '진짜친구'].map(person));
   const ask = async (name, ip) => {

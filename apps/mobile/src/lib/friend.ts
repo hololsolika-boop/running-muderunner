@@ -61,7 +61,7 @@ export interface RunnerState {
 
 type ToRunner =
   | { t: 'press'; reqId: string; move: FriendMove; name: string }
-  | { t: 'crew'; watching: number };
+  | { t: 'crew'; watching: number; only?: boolean };
 
 export interface LiveInfo {
   name: string;
@@ -221,13 +221,15 @@ export class Presence {
 export interface CrewInfo {
   online: boolean;
   watching: number;
+  /** 모르는 사람을 다 내보내서 친구만 보는 중. 서버가 됐다고 알려 줘야 켜진다 */
+  only: boolean;
   /** 마지막으로 페이스를 바꾼 사람 */
   last: { id: string; name: string; move: FriendMove } | null;
 }
 
 /** 러너 쪽. 들어온 사람이 누른 버튼을 엔진에 넘기고(받아줄지는 엔진의 안전 규칙이 정함) 결과와 지금 상태를 돌려준다 */
 export class RunRoom {
-  info: CrewInfo = { online: false, watching: 0, last: null };
+  info: CrewInfo = { online: false, watching: 0, only: false, last: null };
   private link: Link<ToRunner>;
   private lastState = '';
   private lastStatus = '';
@@ -242,7 +244,7 @@ export class RunRoom {
           const r = onPress(m.move, m.name, who);
           this.link.send({ t: 'result', reqId: m.reqId, ok: r.ok, text: r.text });
           if (r.ok) this.set({ last: { id: who, name: m.name, move: m.move } });
-        } else if (m.t === 'crew') this.set({ watching: m.watching });
+        } else if (m.t === 'crew') this.set({ watching: m.watching, only: m.only === true });
       },
     });
     this.link.open();
@@ -256,7 +258,10 @@ export class RunRoom {
     if (this.link.send(json)) { this.lastState = json; this.lastStatus = state.status; this.lastSentAt = now; }
   }
 
-  /** 마지막으로 바꾼 사람을 이번 러닝 동안 막는다. 막은 사람을 돌려준다 (연결이 끊겨서 못 막았으면 null) */
+  /** 모르는 사람을 다 내보내거나 다시 받는다. 연결이 끊겨서 못 보냈으면 false */
+  friendsOnly(on: boolean): boolean { return this.link.send({ t: 'only', on }); }
+
+  /** 마지막으로 바꾼 사람을 막는다 (친구와 웹은 이번 러닝만). 막은 사람을 돌려준다 (연결이 끊겨서 못 막았으면 null) */
   blockLast(): Reported | null {
     const who = this.info.last;
     if (!who || !this.link.send({ t: 'block', id: who.id })) return null;

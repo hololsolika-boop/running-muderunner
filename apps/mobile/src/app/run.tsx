@@ -232,14 +232,25 @@ function Live({ session }: { session: RunSession }) {
   const shareLink = async (code: string) => {
     await Share.share({ message: `나 지금 뛰는 중. 내 페이스 네가 바꿔 봐. 앱 없이 바로 돼\n${liveUrl(code, getApp().settings.liveLink)}` }).catch(() => undefined);
   };
+  /** 되돌릴 수 있으니 뛰면서 한 번에 되게 묻지 않는다 */
+  const friendsOnly = (on: boolean) => {
+    tap();
+    if (!session.friendsOnly(on)) Alert.alert('연결이 잠깐 끊겼어요', '조금 뒤에 다시 눌러 주세요.');
+  };
   const linkPressed = async () => {
     const code = getApp().settings.friendId?.code;
     if (s.crew && code) {
-      Alert.alert('링크가 열려 있어요', '링크로 들어온 누구나 페이스를 바꿀 수 있고, 지금 뛰는 동네 이름을 볼 수 있어요.', [
-        { text: '링크 보내기', onPress: () => void shareLink(code) },
-        { text: '이번 러닝은 닫기', style: 'destructive', onPress: () => session.closeLink() },
-        { text: '취소', style: 'cancel' },
-      ]);
+      const { only } = s.crew;
+      setQuestion({
+        title: only ? '친구만 보는 중이에요' : '링크가 열려 있어요', art: { pose: 'look' },
+        body: only ? '모르는 사람에게는 안 뛰는 중으로 보여요. 이번 러닝이 끝나면 풀려요.' : '링크로 들어온 누구나 페이스를 바꿀 수 있고, 지금 뛰는 동네 이름을 볼 수 있어요.',
+        acts: [
+          only ? { title: '모르는 사람도 다시 받기', onPress: () => friendsOnly(false) } : { title: '모르는 사람 다 내보내기', onPress: () => friendsOnly(true) },
+          { title: '링크 보내기', kind: 'white', onPress: () => void shareLink(code) },
+          { title: '이번 러닝은 링크 닫기', kind: 'white', onPress: () => session.closeLink() },
+          { title: '취소', kind: 'plain' },
+        ],
+      });
       return;
     }
     if (opening) return;
@@ -278,7 +289,7 @@ function Live({ session }: { session: RunSession }) {
         sub: hill === 'up' ? `${formatPace(s.live.targetPace, unit)}에서 ${formatPace(target, unit)}로 늦춤` : `목표 ${formatPace(target, unit)} ±${Math.round(perUnit(seg.tolerance, unit))}초`,
       };
   const gps = s.gpsWeak ? (s.here ? 'GPS가 약해요. 하늘이 보이는 곳으로 가 주세요' : 'GPS 잡는 중이에요. 하늘이 보이는 곳으로 가 주세요')
-    : s.crew ? (s.crew.online ? `${s.crew.watching}명 보는 중` : '링크 연결 중') : 'GPS 정상';
+    : s.crew ? (s.crew.online ? `${s.crew.only ? '친구만 ' : ''}${s.crew.watching}명 보는 중` : '링크 연결 중') : 'GPS 정상';
   const small = height < 740;
   const digits = Math.round(Math.min(small ? 132 : 180, width * 0.46));
 
@@ -301,7 +312,7 @@ function Live({ session }: { session: RunSession }) {
         </View>
         {tool('pin', showMap ? '지도 닫기' : '지도 보기', showMap, () => { setShowMap(!showMap); void updateSettings({ hideRunMap: showMap }); })}
         {tool(s.muted ? 'mute' : 'sound', s.muted ? '코치 소리 켜기' : '코치 소리 끄기', s.muted, () => { session.setMuted(!s.muted); void updateSettings({ muted: !s.muted }); })}
-        {s.friendAvailable && tool('share', s.crew ? '내 링크 보내기' : opening ? '링크 여는 중' : '링크 다시 열기', false, () => void linkPressed())}
+        {s.friendAvailable && tool('share', s.crew ? '내 링크 관리' : opening ? '링크 여는 중' : '링크 다시 열기', false, () => void linkPressed())}
       </View>
 
       <View style={[styles.plate, { backgroundColor: plate.color, minHeight: small ? 60 : 74 }]}>
@@ -331,17 +342,27 @@ function Live({ session }: { session: RunSession }) {
 
       <View style={styles.talk}>
         <View style={{ flex: 1 }}><Bubble {...talk} text={cue?.text ?? '출발!'} narrow={!!s.crew?.last || !!blocked} /></View>
-        {s.crew?.last && (
-          <Pressable accessibilityRole="button" accessibilityLabel={`${s.crew.last.name}님 막기`} onPress={() => setBlocked(session.blockLast())} style={[styles.block, { backgroundColor: c.card }]}>
-            <T w="bold" size={13} numberOfLines={1}>{s.crew.last.name}</T>
-            <T w="bold" size={13} color={c.accText}>막기</T>
-          </Pressable>
-        )}
-        {!s.crew?.last && blocked && (
-          <Pressable accessibilityRole="button" accessibilityLabel={`막은 ${blocked.name}님 신고하기`} onPress={() => reportOne(blocked)} style={[styles.block, { backgroundColor: c.card }]}>
-            <T w="bold" size={13} color={c.mute}>막았어요</T>
-            <T w="bold" size={13} color={c.accText}>신고</T>
-          </Pressable>
+        {(s.crew?.last || blocked) && (
+          <View style={{ gap: 8 }}>
+            {s.crew?.last && (
+              <Pressable accessibilityRole="button" accessibilityLabel={`${s.crew.last.name}님 막기`} onPress={() => setBlocked(session.blockLast())} style={[styles.block, { backgroundColor: c.card }]}>
+                <T w="bold" size={13} numberOfLines={1}>{s.crew.last.name}</T>
+                <T w="bold" size={13} color={c.accText}>막기</T>
+              </Pressable>
+            )}
+            {!s.crew?.last && blocked && (
+              <Pressable accessibilityRole="button" accessibilityLabel={`막은 ${blocked.name}님 신고하기`} onPress={() => reportOne(blocked)} style={[styles.block, { backgroundColor: c.card }]}>
+                <T w="bold" size={13} color={c.mute}>막았어요</T>
+                <T w="bold" size={13} color={c.accText}>신고</T>
+              </Pressable>
+            )}
+            {s.crew && !s.crew.only && (
+              <Pressable accessibilityRole="button" accessibilityLabel="모르는 사람 다 내보내기" onPress={() => friendsOnly(true)} style={[styles.block, { backgroundColor: c.card }]}>
+                <T w="bold" size={13}>모르는 사람</T>
+                <T w="bold" size={13} color={c.accText}>다 내보내기</T>
+              </Pressable>
+            )}
+          </View>
         )}
       </View>
 
@@ -407,5 +428,5 @@ const styles = StyleSheet.create({
   stats: { flexDirection: 'row', paddingHorizontal: 20, paddingTop: 8 },
   talk: { minHeight: 104, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 20, paddingVertical: 6 },
   person: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 50, borderTopWidth: StyleSheet.hairlineWidth, marginTop: 6 },
-  block: { minHeight: 48, maxWidth: 84, borderRadius: 14, paddingHorizontal: 12, alignItems: 'center', justifyContent: 'center' },
+  block: { minHeight: 48, maxWidth: 96, borderRadius: 14, paddingHorizontal: 10, alignItems: 'center', justifyContent: 'center' },
 });
