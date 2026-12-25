@@ -51,6 +51,8 @@ export interface Settings {
   earcons: boolean;
   /** 코치 말·효과음 끄기 (심박 경고는 그래도 말한다) */
   muted?: boolean;
+  /** 달리는 화면에서 지도 대신 졸라맨 레인을 본다 (없으면 지도) */
+  hideRunMap?: boolean;
   /** 고른 기기 음성 (없으면 자동으로 제일 좋은 한국어 음성) */
   voiceId?: string;
   /** 벗어났을 때 다시 말하는 간격(초) */
