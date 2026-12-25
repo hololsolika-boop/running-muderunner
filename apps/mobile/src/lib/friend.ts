@@ -275,11 +275,11 @@ export class RunRoom {
   }
 }
 
-/** 친구 쪽. 달리는 친구를 보고 조종한다. link는 친구가 아닌데 방해 링크에서 앱으로 넘어왔을 때만 */
-export function watchFriend(id: FriendId, code: string, link: string, on: {
+/** 친구 쪽. 달리는 친구를 보고 조종한다. via(방해 링크 값)는 친구가 아닌데 방해 링크에서 앱으로 넘어왔을 때만 */
+export function watchFriend(id: FriendId, code: string, via: string, on: {
   live: (l: LiveInfo) => void; event: (e: { name: string; ok: boolean; text: string }) => void; say: (text: string) => void; status: (online: boolean) => void;
 }) {
-  const link = new Link<ToGuest>(id, `/watch/${code}?t=${link}`, {
+  const link = new Link<ToGuest>(id, `/watch/${code}?t=${via}`, {
     status: on.status,
     message: (m) => { if (m.t === 'live') on.live(m); else if (m.t === 'event') on.event(m); else if (m.t === 'say') on.say(m.text); },
   });
