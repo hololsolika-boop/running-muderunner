@@ -2,10 +2,10 @@ import { formatDuration, formatPace, formatScore, isExVoice, unitM } from '@miru
 import { useApp } from '@/lib/store';
 import { routeArt, routeBox } from '@mirun/track-art';
 import { useMemo, type ComponentRef, type Ref } from 'react';
-import { Image, StyleSheet, Text as RNText, View, type TextProps, type TextStyle } from 'react-native';
+import { StyleSheet, Text as RNText, View, type TextProps, type TextStyle } from 'react-native';
 import Svg, { Circle, G, Path } from 'react-native-svg';
 
-import { Face } from '@/components/night';
+import { Face, Logo } from '@/components/night';
 import type { SavedRun } from '@/lib/storage';
 import { font } from '@/lib/theme';
 
@@ -24,10 +24,6 @@ export type StickerTheme = 'fire' | 'white' | 'ink';
 export type StickerLayout = 'full' | 'route';
 
 export const STICKER_WIDTH = 320;
-
-/** logo.png는 1200x268 */
-const LOGO_W = 300;
-const LOGO_H = Math.round((LOGO_W * 268) / 1200);
 
 const THEMES: Record<StickerTheme, { route: string; text: string; sub: string; bubble: string; bubbleText: string; shadow: boolean }> = {
   fire: { route: '#ff5a1f', text: '#ffffff', sub: 'rgba(255,255,255,0.86)', bubble: '#ff5a1f', bubbleText: '#ffffff', shadow: true },
@@ -70,7 +66,7 @@ export function TrackSticker({ run, theme, layout, quote, ref }: TrackStickerPro
 
   return (
     <View ref={ref} collapsable={false} style={[styles.root, { width: W }]}>
-      <Image source={require('../../assets/images/night/logo.png')} accessibilityLabel="MIRUN" fadeDuration={0} style={styles.logo} />
+      <Logo width={300} style={styles.logo} />
       {art && (
         <Svg width={art.width} height={art.height} viewBox={`0 0 ${art.width} ${art.height}`}>
           {th.shadow && (
@@ -158,7 +154,7 @@ function stamp(ms: number): string {
 
 const styles = StyleSheet.create({
   root: { alignItems: 'stretch', paddingHorizontal: 4, paddingVertical: 6 },
-  logo: { width: LOGO_W, height: LOGO_H, alignSelf: 'center', marginBottom: 2 },
+  logo: { alignSelf: 'center', marginBottom: 2 },
   stats: { paddingHorizontal: 14, marginTop: 2 },
   big: { flexDirection: 'row', alignItems: 'baseline', gap: 4 },
   bigNum: { fontFamily: font.num, fontSize: 84, lineHeight: 88, letterSpacing: -1 },

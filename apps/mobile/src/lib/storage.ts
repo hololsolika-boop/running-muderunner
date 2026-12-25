@@ -103,6 +103,8 @@ export interface Settings {
   friendLive: boolean;
   /** 링크를 열면 뛰는 동네도 보인다는 안내를 확인했는지 */
   areaNoticed?: boolean;
+  /** 방해받으며 뛰기 전 안전 안내를 확인했는지 */
+  safetyNoticed?: boolean;
 }
 
 /** 지금 동의받아야 하는 약관 판 */
