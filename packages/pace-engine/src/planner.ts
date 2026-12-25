@@ -40,6 +40,8 @@ const REASON_TEXT: Record<ReasonCode, (p: Record<string, any>) => string> = {
   cold: (p) => `기온이 ${p.t}°C로 추워서 워밍업을 조금 길게 잡았어요.`,
   goal: (p) => `목표(${p.g})에 맞춰 ${eulReul(p.t)} 넣었어요.`,
   theme_soft: () => `그래서 빠른 구간을 평소보다 살살 잡았어요.`,
+  interval_pace: (p) => `뛰는 페이스 ${p.p}/${p.u}는 지금 체력으로 버틸 수 있는 인터벌 페이스예요${p.c < 100 ? ` (내 데이터 반영 ${p.c}%)` : ''}.`,
+  interval_own: (p) => `페이스는 직접 정한 거예요. 내 기록으로 보면 ${p.p}/${p.u} 정도가 맞아요.`,
   chaos_intro: (p) => `오늘은 ${p.m}분 동안 기어 ${p.n}번 바뀌어요. 가장 느린 ${p.slow}부터 가장 빠른 ${p.fast}까지, 누구한테나 똑같은 페이스예요.`,
 };
 

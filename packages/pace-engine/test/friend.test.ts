@@ -196,10 +196,51 @@ describe('친구 조종 모드', () => {
     expect(['hard_cap', 'hard_now', 'recovering', 'warmup']).toContain(st.no.p3);
   });
 
-  it('미친 페이스 룰렛이 아니면 못 쓴다', () => {
-    const p = planToday(hist, mid, { now: NOW, forceType: 'easy' });
-    const coach = createPaceEngine(mid, hist).coach(p);
-    expect(coach.friend('p3', '민수', 500).reason).toBe('not_chaos');
+  it('AI 추천에서도 된다: 30초 뒤 돌아오고, 뛰기로 한 거리는 안 늘어난다', () => {
+    for (const type of ['easy', 'interval', 'long'] as const) for (const move of ['p3', 'p6', 'p12'] as const) {
+      const p = planToday(hist, mid, { now: NOW, forceType: type });
+      const coach = createPaceEngine(mid, hist).coach(p);
+      const r = runner(coach);
+      const at = `${type} ${move}`;
+      for (let k = 0; k < 2000 && coach.friendStatus().no[move] !== null; k++) r.step(1);
+      const was = coach.state();
+      expect(coach.friend(move, '민수', r.t).ok, at).toBe(true);
+      expect(coach.state().segment.move, at).toBe(move);
+      r.step(31);
+      expect(coach.state().segment.move, at).toBeUndefined();
+      if (move === 'p3') { expect(coach.state().segment.gear, at).toBe('crawl'); r.step(62); }
+      expect([coach.state().segment.label, coach.state().targetPace], at).toEqual([was.segment.label, was.targetPace]);
+      r.step(20000);
+      expect(coach.state().finished, at).toBe(true);
+      expect(Math.abs(coach.state().distanceM - p.totalDistanceM), at).toBeLessThan(120);
+      const rec = coach.toRunRecord({ id: 'a', startedAt: NOW });
+      expect(rec.segments!.filter((s) => s.kind === 'work').length, at).toBeLessThanOrEqual(p.segments.filter((s) => s.kind === 'work').length + 1);
+    }
+  });
+
+  it('그냥 뛰기에서도 된다. 페이스를 안 정했으면 지금 속도보다 빠를 때 공격이고, 끝나면 다시 조용하다', () => {
+    const e = createPaceEngine(mid, hist);
+    for (const pace of [330, null]) {
+      const coach = e.coach(e.free(pace));
+      let t = 0, d = 0;
+      const cues: Cue[] = [];
+      const go = (sec: number, real: number) => { for (let k = 0; k < sec; k++) { t++; d += 1000 / real; cues.push(...coach.push({ t, d })); } };
+      go(100, 330);
+      expect(coach.friend('p5', '민수', t).reason).toBe('warmup');
+      go(100, 330);
+      expect(coach.friend('p5', '민수', t).text).toContain('민수의 공격!');
+      go(29, 330);
+      expect(coach.state().targetPace).toBe(300);
+      cues.length = 0;
+      go(120, 330);
+      expect(coach.state().segment.anyPace).toBe(pace === null ? true : undefined);
+      expect(cues.filter((c) => c.text.includes('출발.'))).toEqual([]);
+      if (pace === null) {
+        cues.length = 0;
+        go(200, 250);
+        expect(cues.filter((c) => c.type === 'too_fast')).toEqual([]);
+      } else expect(coach.state().targetPace).toBe(330);
+    }
   });
 
   it('calm 말투에서도 친구 이름을 말한다', () => {

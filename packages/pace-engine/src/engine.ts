@@ -5,7 +5,7 @@ import { estimateFitness } from './fitness';
 import type { ExVoice } from './lines';
 import { computeLoad } from './load';
 import { planToday } from './planner';
-import { planFree, planTheme } from './themes';
+import { planFree, planInterval, planTheme, type IntervalSetup } from './themes';
 import type { Effort, Plan, PlanContext, Profile, RunRecord } from './types';
 import { predictRaceTime } from './vdot';
 
@@ -28,6 +28,8 @@ export function createPaceEngine(profile: Profile, runs: RunRecord[] = []) {
     chaos: (ctx: Partial<ChaosContext> = {}): Plan => planChaos(history, profile, { now: Date.now(), ...ctx }),
     /** AI 추천의 테마 런 (themes.ts) */
     theme: (id: string, ctx: Partial<PlanContext> = {}): Plan | null => planTheme(history, profile, { now: Date.now(), ...ctx }, id),
+    /** 인터벌런: 거리, 쉬는 시간, 횟수, 페이스를 직접 */
+    interval: (setup: IntervalSetup, ctx: Partial<PlanContext> = {}): Plan => planInterval(history, profile, { now: Date.now(), ...ctx }, setup),
     /** 전 애인 뛰어옴: 2분쯤마다 확 튀는 랜덤 (chase.ts) */
     chase: (who: ExVoice, ctx: Partial<PlanContext> & { seed: number }): Plan => planChase(history, profile, { now: Date.now(), ...ctx }, who),
     /** 그냥 뛰기. pace(초/km)가 null이면 페이스도 안 정한다 */

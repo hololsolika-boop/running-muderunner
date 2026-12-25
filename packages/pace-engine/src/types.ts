@@ -131,7 +131,7 @@ export interface PlanSegment {
   tolerance: number;
   /** 미친 페이스 모드의 기어 */
   gear?: Gear;
-  /** 계획한 구간 시간(초). 미친 페이스 모드는 거리가 아니라 이 시간이 다 되면 끝난다 */
+  /** 구간 시간(초). 있으면 거리가 아니라 이 시간이 다 되면 끝난다 (룰렛, 인터벌의 쉬는 시간, 링크로 바꾼 30초) */
   durationS?: number;
   /** 링크로 들어온 사람이 고른 페이스 */
   move?: FriendMove;
@@ -157,6 +157,8 @@ export type ReasonCode =
   | 'cold'
   | 'goal'
   | 'theme_soft'
+  | 'interval_pace'
+  | 'interval_own'
   | 'chaos_intro';
 
 export interface Reason {
@@ -181,6 +183,8 @@ export interface Plan {
   voice?: Voice;
   /** 다음 구간을 미리 안 알려 준다 */
   surprise?: boolean;
+  /** 사용자가 직접 짠 플랜. 힘들어해도 목표를 안 바꾸고, 구간이 바뀌기 10초 전에 알려 준다 */
+  custom?: boolean;
   /** 플랜을 만든 난수 시드 (같은 시드 = 같은 플랜) */
   seed?: number;
 }
@@ -306,7 +310,8 @@ export interface RunReport {
 export type FriendMove = 'p3' | 'p4' | 'p5' | 'p6' | 'p7' | 'p12';
 
 export type FriendRefusal =
-  | 'not_chaos' | 'warmup' | 'cooldown' | 'finished' | 'hard_now' | 'recovering'
+  /** 지금 없는 버튼 */
+  | 'unknown' | 'warmup' | 'cooldown' | 'finished' | 'hard_now' | 'recovering'
   | 'hr_high' | 'hard_cap' | 'limit' | 'too_soon' | 'paused';
 
 export interface FriendResult {

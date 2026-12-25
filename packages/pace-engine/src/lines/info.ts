@@ -35,6 +35,8 @@ function pace(sec: number): VoiceClip[] | null {
 
 export const INFO = {
   target: (p: number, u: Unit = 'km'): Info => ({ text: `목표 ${spokenPace(p, u)}.`, clips: join([c('info.target')], pace(perUnit(p, u))) }),
+  /** 시간으로 끝나는 쉬는 구간. 녹음 클립이 없어서 기기 음성으로 읽는다 */
+  rest: (sec: number): Info => ({ text: `${sec < 60 ? `${sec}초` : spokenPace(sec)} 쉬기.`, clips: null }),
   finish: (avg: number, u: Unit = 'km'): Info => ({ text: `완주! 평균 ${spokenPace(avg, u)}.`, clips: join([c('info.average')], pace(perUnit(avg, u))) }),
   /** n번째 km(또는 마일). 마일 녹음 클립은 없어서 기기 음성으로 읽는다 */
   split: (n: number, p: number, u: Unit = 'km'): Info => u === 'mi'
