@@ -1,3 +1,4 @@
+import { CHASE_TITLE } from './chase';
 import { estimateFitness } from './fitness';
 import { computeLoad } from './load';
 import { chooseDistance, planToday, reason, SESSION_LABEL } from './planner';
@@ -120,7 +121,7 @@ export const runTheme = (id: string | undefined): RunTheme | undefined => RUN_TH
 
 /** 기록과 스티커에 쓰는 러닝 이름 */
 export function runTitle(r: { type: SessionType; theme?: string }): string {
-  return runTheme(r.theme)?.name ?? SESSION_LABEL[r.type];
+  return CHASE_TITLE[r.theme as keyof typeof CHASE_TITLE] ?? runTheme(r.theme)?.name ?? SESSION_LABEL[r.type];
 }
 
 const TOLERANCE: Record<SegmentKind, number> = { warmup: 20, build: 12, steady: 10, work: 8, jog: 40, cooldown: 25 };

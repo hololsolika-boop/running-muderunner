@@ -1,8 +1,8 @@
 import * as Haptics from 'expo-haptics';
 import { AppState } from 'react-native';
 import {
-  AltitudeTrack, beatFor, climb, createPaceEngine, DISTANCE_RULES, DistanceMeter, FRIEND_PACES, hillPace, QuickPace, replay, roast, segmentTitle, StopDetector,
-  type BeatChoice, type Cue, type Effort, type FriendMove, type FriendRefusal, type LiveCoach, type LiveState, type PaceEngine, type Plan, type RunRecord, type RunReport,
+  AltitudeTrack, beatFor, climb, createPaceEngine, DISTANCE_RULES, DistanceMeter, FRIEND_PACES, hillPace, isExVoice, QuickPace, replay, roast, segmentTitle, StopDetector,
+  type BeatChoice, type Cue, type Effort, type FriendMove, type FriendRefusal, type LiveCoach, type LiveState, type PaceEngine, type Plan, type RunRecord, type RunReport, type Voice,
 } from '@mirun/pace-engine';
 
 import { watchAltitude } from './barometer';
@@ -72,6 +72,8 @@ const FRESH_FIX_MS = 5000;
 
 export class RunSession {
   readonly plan: Plan;
+  /** 이번 러닝의 말투. 전 애인 뛰어옴이면 설정과 다르다 */
+  readonly voice: Voice;
   readonly coach: LiveCoach;
   startedAt = Date.now();
   id = `${this.startedAt.toString(36)}${Math.random().toString(36).slice(2, 6)}`;
@@ -133,10 +135,11 @@ export class RunSession {
     if (live) { this.id = live.meta.id; this.startedAt = live.meta.startedAt; this.startHour = live.meta.startHour; }
     this.plan = plan;
     this.open = live ? !!live.meta.open : settings.friendLive;
+    this.voice = plan.voice ?? (settings.voice === 'spicy' && !settings.adultConfirmed ? 'roast' : settings.voice);
     this.muted = !!settings.muted;
     this.engine = createPaceEngine(settings.profile, history);
     this.coach = this.engine.coach(plan, {
-      voice: settings.voice === 'spicy' && !settings.adultConfirmed ? 'roast' : settings.voice,
+      voice: this.voice,
       corrector: { intervals: settings.intervals },
       startHour: this.startHour,
       hills: settings.hills,
@@ -184,7 +187,7 @@ export class RunSession {
       }
       // 비트·효과음이 하나라도 울리기 전에 '다른 앱 음악과 섞기' 모드를 먼저 건다 (안 그러면 음악이 멈춤)
       await configureAudio();
-      const tts = new TtsSpeaker({ earcons: this.settings.earcons, voiceId: this.settings.voiceId, muted: this.muted, onTalk: (on) => this.beats?.duck(on) });
+      const tts = new TtsSpeaker({ earcons: this.settings.earcons, voiceId: this.settings.voiceId, voice: this.voice, muted: this.muted, onTalk: (on) => this.beats?.duck(on) });
       await tts.init();
       if (this.is('finished')) { tts.stop(); return; }
       this.speaker = tts;
@@ -253,7 +256,7 @@ export class RunSession {
     }, this.logNext);
     if (this.restored) {
       this.breakTrack();
-      this.announce(this.settings.voice === 'calm' ? '이어서 달릴게요.' : '어디까지 했더라. 아, 여기. 다시 간다!');
+      this.announce(this.say3('이어서 달릴게요.', '어디까지 했더라. 아, 여기. 다시 간다!', '중간에 껐네. 너답다.'));
     } else this.handle(this.coach.start());
     // 앱이 뒤로 가면 언제 꺼질지 모르니 바로 저장
     this.appState = AppState.addEventListener('change', (s) => { if (s !== 'active') this.log?.flush(); });
@@ -308,6 +311,11 @@ export class RunSession {
     this.paceFromT = this.activeMs / 1000;
     this.breakTrack();
     this.beats?.resume();
+  }
+
+  /** 말투별 안내: 친절 / 그 밖 / 전 애인 */
+  private say3(calm: string, roasting: string, ex: string): string {
+    return this.voice === 'calm' ? calm : isExVoice(this.voice) ? ex : roasting;
   }
 
   /** 코치 플랜과 상관없는 짧은 안내 */
@@ -392,7 +400,7 @@ export class RunSession {
       track: this.track.filter((s) => s.length > 0),
       planType: this.plan.type,
       mode: this.plan.mode,
-      voice: this.settings.voice,
+      voice: this.voice,
       lines: this.lines,
     };
     return { saved, report };
@@ -460,11 +468,11 @@ export class RunSession {
       if (this.is('paused')) {
         if (!this.autoPaused || this.stopper.push(f) !== 'go') continue;
         this.unhalt(f.ts);
-        this.announce(this.settings.voice === 'calm' ? '다시 출발할게요.' : '다시 간다!');
+        this.announce(this.say3('다시 출발할게요.', '다시 간다!', '이제 가?'));
       } else if (this.settings.autoPause && this.stopper.push(f) === 'stop') {
         this.halt(f.ts);
         this.autoPaused = true;
-        this.announce(this.settings.voice === 'calm' ? '멈췄네요. 시간도 멈춰 둘게요.' : '멈췄네? 시계도 세워 둘게.');
+        this.announce(this.say3('멈췄네요. 시간도 멈춰 둘게요.', '멈췄네? 시계도 세워 둘게.', '벌써 멈췄어?'));
         continue;
       }
       const t = this.elapsedAt(f.ts);

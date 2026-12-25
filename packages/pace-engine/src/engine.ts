@@ -1,6 +1,8 @@
 import { planChaos, type ChaosContext } from './chaos';
+import { planChase } from './chase';
 import { LiveCoach, type CoachOptions } from './coach';
 import { estimateFitness } from './fitness';
+import type { ExVoice } from './lines';
 import { computeLoad } from './load';
 import { planToday } from './planner';
 import { planFree, planTheme } from './themes';
@@ -26,6 +28,8 @@ export function createPaceEngine(profile: Profile, runs: RunRecord[] = []) {
     chaos: (ctx: Partial<ChaosContext> = {}): Plan => planChaos(history, profile, { now: Date.now(), ...ctx }),
     /** AI 추천의 테마 런 (themes.ts) */
     theme: (id: string, ctx: Partial<PlanContext> = {}): Plan | null => planTheme(history, profile, { now: Date.now(), ...ctx }, id),
+    /** 전 애인 뛰어옴: 2분쯤마다 확 튀는 랜덤 (chase.ts) */
+    chase: (who: ExVoice, ctx: Partial<PlanContext> & { seed: number }): Plan => planChase(history, profile, { now: Date.now(), ...ctx }, who),
     /** 그냥 뛰기. pace(초/km)가 null이면 페이스도 안 정한다 */
     free: (pace: number | null, ctx: Partial<PlanContext> = {}): Plan => planFree(history, profile, { now: Date.now(), ...ctx }, pace),
     coach: (plan: Plan, opts: Omit<CoachOptions, 'profile'> = {}) => new LiveCoach(plan, { ...opts, profile }),

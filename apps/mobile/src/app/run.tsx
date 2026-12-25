@@ -33,7 +33,7 @@ const EFFORTS: { v: Effort; label: string }[] = [
 function Live({ session }: { session: RunSession }) {
   useKeepAwake();
   const c = usePalette();
-  const { settings: { profile: { unit = 'km' }, voice } } = useApp();
+  const { settings: { profile: { unit = 'km' } } } = useApp();
   const s = useSyncExternalStore(session.subscribe, session.getSnapshot);
   const [opening, setOpening] = useState(false);
   const [ending, setEnding] = useState(false);
@@ -274,7 +274,7 @@ function Live({ session }: { session: RunSession }) {
           </Pressable>
         </View>
       </SafeAreaView>
-      {s.status === 'paused' && <PauseScreen s={s} unit={unit} voice={voice} onResume={() => { tap(); session.resume(); }} onEnd={end} />}
+      {s.status === 'paused' && <PauseScreen s={s} unit={unit} voice={session.voice} onResume={() => { tap(); session.resume(); }} onEnd={end} />}
     </View>
   );
 }

@@ -8,6 +8,7 @@ export * from './chaos';
 export * from './friend-pace';
 export * from './friend-stats';
 export * from './themes';
+export * from './chase';
 export * from './corrector';
 export * from './grade';
 export * from './score';
