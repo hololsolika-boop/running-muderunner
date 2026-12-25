@@ -4,6 +4,7 @@ import { addPage, getPage, livePage } from './page';
 import { PACES } from './paces';
 import type { FriendInfo, FriendMove, FriendStatus, GuestMsg, MeInfo, RunnerMsg, RunnerState, Suggestion, ToGuest, ToRunner } from './protocol';
 import { storeFor } from './store';
+import { TEST_FRIEND } from './test-friend';
 
 /**
  * 페이스 바꾸기 서버: 링크로 들어온 사람의 버튼을 러너에게 전하고, 친구 목록을 보관한다.
@@ -108,6 +109,7 @@ export default {
     const me = room(code);
 
     if (path === '/api/me' && req.method === 'PUT') {
+      if (code === TEST_FRIEND.code) return fail(409, '이미 쓰는 코드예요.');
       const name = cleanName((await body(req)).name);
       if (!name) return fail(400, '이름을 적어 주세요.');
       return (await me.register(code, hash, name)) ? json({ ok: true }) : fail(409, '이미 쓰는 코드예요.');
@@ -151,13 +153,13 @@ export default {
       }
       if (req.method !== 'POST' && req.method !== 'GET') return fail(405, 'GET, POST or DELETE');
       if (other === code) return fail(400, '내 링크예요. 친구 링크나 코드를 넣어 주세요.');
-      const name = await room(other).card();
+      const name = other === TEST_FRIEND.code ? TEST_FRIEND.name : await room(other).card();
       if (name === null) return fail(404, '없는 친구예요. 링크를 다시 받아 주세요.');
       if (req.method === 'GET') return json({ name, status: (await me.friendRows()).find((f) => f.code === other)?.status ?? null });
       const invite = str((await body(req)).invite, 20);
       const mineNow = await me.outgoing(other, name);
       if (mineNow === 'full') return fail(409, `친구는 ${MAX_FRIENDS}명까지예요.`);
-      const theirs = await room(other).incoming(code, mine, invite);
+      const theirs = other === TEST_FRIEND.code ? 'ok' : await room(other).incoming(code, mine, invite);
       if (theirs === 'full') { await me.forget(other); return fail(409, '상대방의 친구 목록이 꽉 찼어요.'); }
       if (theirs === 'ok') await me.accepted(other);
       return json({ status: theirs === 'ok' ? 'ok' : 'sent', name });

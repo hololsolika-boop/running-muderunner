@@ -118,6 +118,23 @@ test('친구: 서로 신청해야 친구가 되고, 거절하면 다시 안 보�
   assert.equal((await fetch(`http://${BASE}/live/${a.code}`)).status, 404);
 });
 
+test('가상 친구: 코드로 신청하면 바로 친구, 끊었다가 다시 할 수 있고, 추천에 안 나오고, 아무도 못 차지한다', async () => {
+  const [a, b] = [await person('지훈'), await person('민수')];
+  const bot = { code: 'chingu22' };
+  assert.deepEqual(await a.api('GET', `/friends/${bot.code}`), { status: null, name: '가상친구' });
+  for (let i = 0; i < 2; i++) {
+    assert.deepEqual(await a.api('POST', `/friends/${bot.code}`), { status: 'ok', name: '가상친구' });
+    assert.deepEqual(await a.friend(bot), { code: bot.code, status: 'ok', name: '가상친구', running: false });
+    await a.api('DELETE', `/friends/${bot.code}`);
+    assert.equal(await a.friend(bot), undefined);
+  }
+  await a.api('POST', `/friends/${bot.code}`);
+  await befriend(a, b);
+  assert.deepEqual((await b.api('GET', '/suggest')).people, []);
+  const steal = await fetch(`http://${BASE}/api/me`, { method: 'PUT', headers: { authorization: `Bearer ${bot.code}.${rand(32)}` }, body: '{"name":"도둑"}' });
+  assert.equal(steal.status, 409);
+});
+
 test('친구 링크: 수락 없이 바로 친구, 틀리거나 예전 링크면 신청, 거절한 사람은 링크로도 못 들어온다', async () => {
   const [a, b, d, e] = await Promise.all(['지훈', '민수', '수지', '영호'].map(person));
   const { invite } = await a.api('GET', '/me');
