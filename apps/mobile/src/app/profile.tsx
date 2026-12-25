@@ -5,7 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Avatar } from '@/components/avatar';
 import { Card, Muted, T } from '@/components/ui';
-import { rename } from '@/lib/friend';
+import { rename, setRunning } from '@/lib/friend';
 import { ICONS, iconFor } from '@/lib/icons';
 import { publishProfile, updateSettings, useApp } from '@/lib/store';
 import { usePalette } from '@/lib/theme';
@@ -22,6 +22,10 @@ export default function Profile() {
   const change = async (patch: { icon?: string; shareStats?: boolean }) => {
     await updateSettings(patch);
     if (!(await publishProfile())) Alert.alert('친구에게는 아직 안 바뀌었어요', '인터넷이 연결되면 친구 탭을 열 때 다시 보내요.');
+  };
+  const showRunning = async (on: boolean) => {
+    await updateSettings({ showRunning: on });
+    if (!on) await setRunning(id, false).catch(() => undefined); // 남아 있어도 10분이면 저절로 꺼진다
   };
   const saveName = async () => {
     const nickname = name.trim();
@@ -75,6 +79,14 @@ export default function Profile() {
             <Switch value={settings.shareStats} onValueChange={(shareStats) => void change({ shareStats })} trackColor={{ true: c.acc }} />
           </View>
           <Muted>총 거리, 이번 주·이번 달 거리, 러닝 횟수, 제일 긴 거리, 제일 빠른 평균 페이스, 평균 페이스 점수, 마지막으로 뛴 날짜가 친구에게만 보여요. 경로와 위치는 안 보내요. 끄면 서버에서도 지워요.</Muted>
+        </Card>
+
+        <Card style={{ gap: 10 }}>
+          <View style={styles.row}>
+            <T style={{ flex: 1 }}>뛰는 중일 때 친구에게 알리기</T>
+            <Switch value={settings.showRunning} onValueChange={(on) => void showRunning(on)} trackColor={{ true: c.acc }} />
+          </View>
+          <Muted>혼자 뛰어도 친구 목록에 초록색 ‘지금 뛰는 중’이 떠요. 어디서 뛰는지는 안 보이지만, 지금 밖에 있다는 건 친구 모두가 알 수 있어요. 끄면 방해받으며 뛸 때만 보여요.</Muted>
         </Card>
       </ScrollView>
     </SafeAreaView>

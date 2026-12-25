@@ -67,7 +67,9 @@ export interface Settings {
   shareStats: boolean;
   /** 친구 목록 정렬 */
   friendSort?: FriendSort;
-  /** 룰렛을 시작하면 링크를 저절로 열지. 끄면 러닝 화면에서 직접 연다 */
+  /** 링크를 안 열고 뛰어도 친구에게 '뛰는 중'으로 보일지 */
+  showRunning: boolean;
+  /** 오늘 탭에서 마지막에 고른 것: true면 방해받으며 뛰기(시작하면 링크가 열린다), false면 혼자 뛰기 */
   friendLive: boolean;
   /** 링크를 열면 뛰는 동네도 보인다는 안내를 확인했는지 */
   areaNoticed?: boolean;
@@ -86,6 +88,7 @@ export const DEFAULT_SETTINGS: Settings = {
   beats: false,
   nickname: '',
   shareStats: false,
+  showRunning: false,
   friendLive: false,
 };
 

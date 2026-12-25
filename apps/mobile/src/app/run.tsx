@@ -10,8 +10,8 @@ import { PauseScreen } from '@/components/pause-screen';
 import { PaceScoreCard } from '@/components/pace-score';
 import { RouteMap } from '@/components/route-map';
 import { Button, Card, Muted, Num, T } from '@/components/ui';
-import { noticeArea } from '@/lib/area-notice';
-import { liveUrl, register } from '@/lib/friend';
+import { liveUrl } from '@/lib/friend';
+import { readyToOpen } from '@/lib/open-run';
 import { clearSession, getSession, type RunSession } from '@/lib/session';
 import { getApp, refreshRecords, refreshUnfinished, updateSettings, useApp } from '@/lib/store';
 import { usePalette } from '@/lib/theme';
@@ -163,10 +163,8 @@ function Live({ session }: { session: RunSession }) {
     await Share.share({ message: `나 지금 뛰는 중. 내 페이스 네가 바꿔 봐 😈 앱 없이 바로 돼\n${liveUrl(code)}` }).catch(() => undefined);
   };
   const linkPressed = async () => {
-    const { settings } = getApp();
-    let id = settings.friendId;
-    if (s.crew && id) {
-      const { code } = id;
+    const code = getApp().settings.friendId?.code;
+    if (s.crew && code) {
       Alert.alert('링크가 열려 있어요', '링크로 들어온 누구나 페이스를 바꿀 수 있고, 지금 뛰는 동네 이름을 볼 수 있어요.', [
         { text: '링크 보내기', onPress: () => void shareLink(code) },
         { text: '이번 러닝은 닫기', style: 'destructive', onPress: () => session.closeLink() },
@@ -177,12 +175,7 @@ function Live({ session }: { session: RunSession }) {
     if (opening) return;
     setOpening(true);
     try {
-      await noticeArea();
-      if (!id) {
-        const nickname = settings.nickname.trim().slice(0, 8) || '러너';
-        id = await register(nickname);
-        await updateSettings({ friendId: id, nickname });
-      }
+      const id = await readyToOpen();
       session.openLink(id);
       await shareLink(id.code);
     } catch (e) {
@@ -234,7 +227,7 @@ function Live({ session }: { session: RunSession }) {
             {s.friendAvailable && (
               <Pressable accessibilityRole="button" onPress={() => void linkPressed()} style={[styles.chip, { borderColor: c.acc }]}>
                 <T w="bold" size={13} color={c.acc}>
-                  {!s.crew ? (opening ? '여는 중…' : '😈 링크로 페이스 맡기기') : s.crew.online ? `😈 ${s.crew.watching}명 보는 중 · 링크` : '😈 링크 연결 중'}
+                  {!s.crew ? (opening ? '여는 중…' : '😈 링크 다시 열기') : s.crew.online ? `😈 ${s.crew.watching}명 보는 중 · 링크` : '😈 링크 연결 중'}
                 </T>
               </Pressable>
             )}

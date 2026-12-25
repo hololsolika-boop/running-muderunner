@@ -36,8 +36,10 @@ export interface FriendInfo extends FriendProfile {
   code: string;
   name: string;
   status: FriendStatus;
-  /** 친구가 지금 러닝을 열어 뒀는지 */
+  /** 친구가 지금 뛰는 중인지. 링크를 열었거나, 친구에게 알리기를 켜고 뛰는 중 */
   running: boolean;
+  /** 링크를 열어 둬서 페이스를 바꿀 수 있는지 */
+  open: boolean;
   /** 친구가 된 때. 이 값을 남기기 전에 친구가 됐으면 없다 */
   since?: number;
 }

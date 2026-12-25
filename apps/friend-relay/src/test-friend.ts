@@ -8,7 +8,7 @@ import type { FriendProfile, FriendStats, GuestMsg, RunnerState, ToGuest } from 
  *
  * 출시 전에 이 파일과 index.ts에서 쓰는 곳을 지운다.
  */
-interface TestFriend extends FriendProfile { name: string; running: boolean }
+interface TestFriend extends FriendProfile { name: string; running: boolean; open: boolean }
 
 const DAY = 86_400_000;
 /** 한국 날짜 (YYYY-MM-DD) */
@@ -25,10 +25,10 @@ export const TEST_CODES = ['chingu22', 'chingu33', 'chingu44', 'chingu55'];
 
 export function testFriend(code: string): TestFriend | null {
   switch (code) {
-    case 'chingu22': return { name: '가상친구', icon: 'dog', running: true, stats: stats(42, 231.4, 12.3, 48.9, 15.2, 318, 87.31, 0) };
-    case 'chingu33': return { name: '새벽러너', icon: 'ghost', running: false, stats: stats(188, 1204.7, 31.5, 126.2, 42.2, 271, 93.08, 1) };
-    case 'chingu44': return { name: '작심삼일', icon: 'sloth', running: false, stats: stats(3, 6.1, 0, 0, 2.8, 455, 41.9, 38) };
-    case 'chingu55': return { name: '장비만풀셋', icon: '', running: false, stats: null };
+    case 'chingu22': return { name: '가상친구', icon: 'dog', running: true, open: true, stats: stats(42, 231.4, 12.3, 48.9, 15.2, 318, 87.31, 0) };
+    case 'chingu33': return { name: '새벽러너', icon: 'ghost', running: true, open: false, stats: stats(188, 1204.7, 31.5, 126.2, 42.2, 271, 93.08, 0) };
+    case 'chingu44': return { name: '작심삼일', icon: 'sloth', running: false, open: false, stats: stats(3, 6.1, 0, 0, 2.8, 455, 41.9, 38) };
+    case 'chingu55': return { name: '장비만풀셋', icon: '', running: false, open: false, stats: null };
     default: return null;
   }
 }
