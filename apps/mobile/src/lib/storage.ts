@@ -49,7 +49,7 @@ export interface Settings {
   adultConfirmed: boolean;
   /** 말 앞 효과음 */
   earcons: boolean;
-  /** 코치 말·효과음 끄기 (심박 경고는 그래도 말한다) */
+  /** 코치 말·효과음 끄기 */
   muted?: boolean;
   /** 고른 기기 음성 (없으면 자동으로 제일 좋은 한국어 음성) */
   voiceId?: string;
@@ -61,6 +61,8 @@ export interface Settings {
   autoPause: boolean;
   /** 로그인했을 때 러닝 기록(GPS 경로 포함)을 클라우드에 백업할지. 켤 때 따로 동의를 받는다 */
   cloudBackup: boolean;
+  /** 만 14세 이상 확인과 약관 동의. 약관이 크게 바뀌면 AGREEMENT를 올려서 다시 받는다 */
+  agreed?: { version: number; at: number };
   /** 첫 실행 가입 화면을 지나갔는지 (가입했거나 '나중에'를 눌렀거나) */
   welcomed?: boolean;
   /** 처음 화면에서 이름·성별·아이콘을 만들었는지 */
@@ -98,6 +100,9 @@ export interface Settings {
   /** 링크를 열면 뛰는 동네도 보인다는 안내를 확인했는지 */
   areaNoticed?: boolean;
 }
+
+/** 지금 동의받아야 하는 약관 판 */
+export const AGREEMENT = 1;
 
 export const DEFAULT_SETTINGS: Settings = {
   profile: { goal: 'health', daysPerWeek: 3 },

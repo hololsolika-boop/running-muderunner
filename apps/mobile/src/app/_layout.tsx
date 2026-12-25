@@ -8,6 +8,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 
 import { AskHost } from '@/components/ask';
+import { Consent } from '@/components/consent';
 import { Intro } from '@/components/intro';
 import { Pose } from '@/components/night';
 import { ProfileSetup } from '@/components/profile-setup';
@@ -35,6 +36,7 @@ export default function RootLayout() {
       {loaded && <AskHost />}
       {loaded && <ProfileSetup />}
       {loaded && <Welcome />}
+      {loaded && <Consent />}
       {!(loaded && introDone) && <Intro onShown={hideNative} onDone={endIntro} />}
     </View>
   );

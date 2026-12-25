@@ -1,7 +1,7 @@
 import * as AppleAuthentication from 'expo-apple-authentication';
 import * as WebBrowser from 'expo-web-browser';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Alert, Linking, Pressable, StyleSheet, View } from 'react-native';
 
 import { ask } from '@/components/ask';
 import { Section, SwitchRow, TextLink } from '@/components/parts';
@@ -11,7 +11,7 @@ import { cloudEnabled } from '@/lib/cloud/supabase';
 import { resetSync } from '@/lib/cloud/sync';
 import { askCloudBackup } from '@/lib/cloud/ask-backup';
 import { deleteMe } from '@/lib/friend';
-import { LINKS } from '@/lib/links';
+import { CONTACT_EMAIL, LINKS } from '@/lib/links';
 import { wipeLocal } from '@/lib/storage';
 import { cloudSync, hydrate, refreshRecords, updateSettings, useApp } from '@/lib/store';
 import { usePalette } from '@/lib/theme';
@@ -114,14 +114,15 @@ export function AccountSection() {
         <Link label="개인정보 처리방침" url={LINKS.privacy} />
         <Link label="위치기반서비스 이용약관" url={LINKS.location} />
         <Link label="이용약관" url={LINKS.terms} />
+        {!!CONTACT_EMAIL && <Link label="문의하기" onPress={() => void Linking.openURL(`mailto:${CONTACT_EMAIL}`).catch(() => Alert.alert('문의하기', CONTACT_EMAIL))} />}
       </View>
     </Section>
   );
 }
 
-function Link({ label, url }: { label: string; url: string }) {
+function Link({ label, url = '', onPress }: { label: string; url?: string; onPress?: () => void }) {
   return (
-    <Pressable accessibilityRole="link" onPress={() => void WebBrowser.openBrowserAsync(url)}>
+    <Pressable accessibilityRole="link" onPress={onPress ?? (() => void WebBrowser.openBrowserAsync(url))}>
       <Muted size={13} style={{ textDecorationLine: 'underline' }}>{label}</Muted>
     </Pressable>
   );

@@ -8,6 +8,7 @@ import { ask } from '@/components/ask';
 import { Avatar } from '@/components/avatar';
 import { Hero, Lane } from '@/components/night';
 import { Big, Stat, TextLink } from '@/components/parts';
+import { reportQuestion } from '@/components/report';
 import { Button, Muted, Num, T } from '@/components/ui';
 import { removeFriend } from '@/lib/friend';
 import { iconFor } from '@/lib/icons';
@@ -58,7 +59,10 @@ export default function FriendScreen() {
           {f.running && !f.open && <Muted style={{ textAlign: 'center' }}>혼자 뛰는 중이라 페이스는 못 바꿔요.</Muted>}
           {f.open && <Button kind="go" title="페이스 바꾸기" onPress={() => router.push({ pathname: '/control/[code]', params: { code: f.code } })} />}
           {f.stats ? <Stats f={f} s={f.stats} mine={friendStats(records, at)} me={<Avatar icon={settings.icon} code={id.code} size={52} />} at={at} unit={unit} /> : <Muted style={{ textAlign: 'center' }}>{f.name}님은 기록을 안 보여 주고 있어요.</Muted>}
-          <TextLink title="친구 끊기" disabled={busy} onPress={unfriend} style={{ alignSelf: 'center' }} />
+          <View style={styles.links}>
+            <TextLink title="친구 끊기" disabled={busy} onPress={unfriend} />
+            <TextLink title="신고하기" disabled={busy} onPress={() => ask(reportQuestion(id, { id: `app-${f.code}`, name: f.name }, '신고하면 친구도 바로 끊겨요.', () => void leave()))} />
+          </View>
         </View>
       </ScrollView>
     </SafeAreaView>
@@ -110,6 +114,7 @@ const styles = StyleSheet.create({
   empty: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
   top: { alignItems: 'center', paddingTop: 16, paddingBottom: 12 },
   wrap: { paddingHorizontal: 20, paddingTop: 8, gap: 26 },
+  links: { flexDirection: 'row', justifyContent: 'center', gap: 28 },
   racer: { position: 'absolute', flexDirection: 'row', alignItems: 'center', gap: 8 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 20 },
   cell: { flexGrow: 1, flexBasis: '44%' },

@@ -139,6 +139,10 @@ export const loadSuggestions = async (id: FriendId) => (await call<{ people: Sug
 export const hideSuggestion = (id: FriendId, code: string) => call(id, 'DELETE', `/suggest/${code}`);
 export const setSuggest = (id: FriendId, on: boolean) => call(id, 'PUT', '/me/suggest', { on });
 export const newInvite = (id: FriendId) => call<{ invite: string }>(id, 'POST', '/me/invite');
+export type ReportReason = 'name' | 'threat' | 'other';
+/** 신고할 사람. id는 서버가 붙인 값: app-코드(앱 이용자) 또는 web-무작위 값(웹으로 들어온 사람) */
+export interface Reported { id: string; name: string }
+export const report = (id: FriendId, who: Reported, reason: ReportReason) => call(id, 'POST', '/report', { target: who.id, name: who.name, reason });
 export const removeFriend = (id: FriendId, code: string) => call(id, 'DELETE', `/friends/${code}`);
 
 // ── 러닝 중 연결
@@ -225,14 +229,15 @@ export class RunRoom {
   private lastStatus = '';
   private lastSentAt = 0;
 
-  constructor(id: FriendId, runId: string, onPress: (move: FriendMove, name: string) => { ok: boolean; text: string }, private onChange: () => void) {
+  constructor(id: FriendId, runId: string, onPress: (move: FriendMove, name: string, who: string) => { ok: boolean; text: string }, private onChange: () => void) {
     this.link = new Link<ToRunner>(id, `/run?run=${runId}`, {
       status: (online) => { this.lastState = ''; this.set({ online }); },
       message: (m) => {
         if (m.t === 'press') {
-          const r = onPress(m.move, m.name);
+          const who = m.reqId.split(':')[0]!;
+          const r = onPress(m.move, m.name, who);
           this.link.send({ t: 'result', reqId: m.reqId, ok: r.ok, text: r.text });
-          if (r.ok) this.set({ last: { id: m.reqId.split(':')[0]!, name: m.name, move: m.move } });
+          if (r.ok) this.set({ last: { id: who, name: m.name, move: m.move } });
         } else if (m.t === 'crew') this.set({ watching: m.watching });
       },
     });
@@ -247,9 +252,12 @@ export class RunRoom {
     if (this.link.send(json)) { this.lastState = json; this.lastStatus = state.status; this.lastSentAt = now; }
   }
 
-  /** 마지막으로 바꾼 사람을 이번 러닝 동안 막는다 */
-  blockLast(): void {
-    if (this.info.last && this.link.send({ t: 'block', id: this.info.last.id })) this.set({ last: null });
+  /** 마지막으로 바꾼 사람을 이번 러닝 동안 막는다. 막은 사람을 돌려준다 (연결이 끊겨서 못 막았으면 null) */
+  blockLast(): Reported | null {
+    const who = this.info.last;
+    if (!who || !this.link.send({ t: 'block', id: who.id })) return null;
+    this.set({ last: null });
+    return { id: who.id, name: who.name };
   }
 
   end(): void {

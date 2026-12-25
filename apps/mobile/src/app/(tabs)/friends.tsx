@@ -10,6 +10,7 @@ import { Avatar } from '@/components/avatar';
 import { Icon } from '@/components/icon';
 import { Hero, Lane, Runner } from '@/components/night';
 import { Field, SwitchRow, TextLink } from '@/components/parts';
+import { reportQuestion } from '@/components/report';
 import { Button, Card, Muted, T } from '@/components/ui';
 import {
   addFriend, addUrl, deleteMe, hideSuggestion, loadSuggestions, lookUp, parseFriendLink, register, removeFriend, setSuggest,
@@ -164,6 +165,7 @@ function List({ id, link }: { id: FriendId; link: FriendLink | null }) {
               <Button style={{ flex: 1, backgroundColor: '#3a3a3a', minHeight: 60 }} title="거절" disabled={busy} onPress={() => void act(() => removeFriend(id, f.code))} />
               <Button kind="white" style={{ flex: 1 }} title="수락" disabled={busy} onPress={() => void act(() => addFriend(id, f))} />
             </View>
+            <TextLink title="신고하기" size={13} disabled={busy} onPress={() => ask(reportQuestion(id, { id: `app-${f.code}`, name: f.name }, '신고하면 이 신청은 거절돼요.', () => void act(() => removeFriend(id, f.code))))} style={{ alignSelf: 'center' }} />
           </Card>
         ))}
 
