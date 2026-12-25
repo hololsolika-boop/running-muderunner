@@ -100,6 +100,7 @@ npx eas-cli@latest submit -p ios                            # TestFlight로 올�
 
 ## 6. 출시 직전
 
+- ✅ 시험용 '50m 제한 없음'과 예시 스티커는 스토어용 빌드에서 저절로 꺼짐 (`apps/mobile/src/lib/testing.ts`). production으로 `eas update`를 할 때는 `EXPO_PUBLIC_RELEASE=1`을 같이 넣기
 - [ ] 🔧 출시 전에 가상 친구(`chingu22` 등) 빼기: `apps/friend-relay/src/test-friend.ts`와 `index.ts`에서 쓰는 곳
 - [ ] 🔧 스토어 주소가 나오면 `apps/friend-relay/src/store.ts` 두 줄 채우기 (친구 링크의 '나도 당해 보기' 버튼이 스토어로 연결됨. 비어 있으면 '곧 나와요')
 - [ ] 실제 폰으로 5km 이상 야외 테스트 (iOS·안드로이드 각각), 화면 끈 상태 포함
