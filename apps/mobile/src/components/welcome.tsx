@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { Alert, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Fade, Runner, Scene } from '@/components/night';
+import { Fade, Logo, Scene } from '@/components/night';
 import { TextLink } from '@/components/parts';
 import { Button, Muted, T } from '@/components/ui';
 import { askCloudBackup } from '@/lib/cloud/ask-backup';
@@ -22,7 +22,7 @@ import { usePalette } from '@/lib/theme';
 export function Welcome() {
   const c = usePalette();
   const insets = useSafeAreaInsets();
-  const { height } = useWindowDimensions();
+  const { height, width } = useWindowDimensions();
   const { session, settings } = useApp();
   const [apple, setApple] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -51,10 +51,10 @@ export function Welcome() {
 
   return (
     <View accessibilityViewIsModal style={[StyleSheet.absoluteFill, { backgroundColor: c.bg }]}>
-      {/* 앱 이름은 그림 속 트랙에 칠해져 있다 */}
+      {/* 한글 이름은 그림 속 트랙에 칠해져 있고, 그 위에 로고를 얹는다 */}
       <View accessible accessibilityLabel="미친런닝" style={{ height: height * 0.7 }}>
         <Scene name="painted" />
-        <Runner size={Math.round(height * 0.16)} pace={240} style={{ position: 'absolute', right: 24, top: insets.top }} />
+        <Logo width={Math.min(312, Math.round(width * 0.8))} style={{ position: 'absolute', alignSelf: 'center', top: insets.top + 8 }} />
         <Fade style={{ top: '62%', bottom: 0 }} />
       </View>
       <View style={[styles.buttons, { paddingBottom: insets.bottom + 8 }]}>

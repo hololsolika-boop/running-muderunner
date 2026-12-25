@@ -63,7 +63,7 @@ FACEBOOK_APP_ID=... GOOGLE_MAPS_ANDROID_API_KEY=... npx eas-cli@latest build --p
 
 ### 친구 조종 서버 배포
 
-폰만으로 하려면 [docs/phone-test.md](docs/phone-test.md)의 '친구 조종 모드 켜기'를 따라 하면 돼요 (Cloudflare 토큰 하나 → GitHub 시크릿 `CLOUDFLARE_API_TOKEN` → Actions의 **친구 조종 서버 켜기**). 서버 주소는 expo.dev preview 환경 변수 `EXPO_PUBLIC_FRIEND_URL`에 자동으로 들어가요.
+폰만으로 하려면 [docs/phone-test.md](docs/phone-test.md)의 '친구 조종 모드 켜기'를 따라 하면 돼요 (Cloudflare 토큰 하나 → GitHub 시크릿 `CLOUDFLARE_API_TOKEN` → Actions의 **친구 조종 서버 켜기**). 서버 주소는 expo.dev preview, production 환경 변수 `EXPO_PUBLIC_FRIEND_URL`에 자동으로 들어가요.
 
 컴퓨터에서는 `cd apps/friend-relay && npx wrangler login && npx wrangler deploy`, 로컬 시험은 `npm test` (링크로 들어온 사람의 조종과 친구 추가).
 

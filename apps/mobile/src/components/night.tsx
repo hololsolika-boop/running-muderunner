@@ -1,5 +1,5 @@
 import { useEffect, useId, type ReactNode } from 'react';
-import { Image, StyleSheet, View, type ImageSourcePropType, type StyleProp, type ViewStyle } from 'react-native';
+import { Image, StyleSheet, View, type ImageSourcePropType, type ImageStyle, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { cancelAnimation, Easing, useAnimatedStyle, useSharedValue, withRepeat, withTiming, ZoomIn } from 'react-native-reanimated';
 import Svg, { Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 
@@ -112,6 +112,11 @@ export function Pose({ name, size, low, style }: { name: keyof typeof POSES; siz
       <Image source={POSES[name]} fadeDuration={0} style={[img, styles.cell]} />
     </View>
   );
+}
+
+/** MIRUN 로고. logo.png는 1200x268이고, 검은 테두리가 있어서 어떤 배경에서도 안 묻힌다 */
+export function Logo({ width, style }: { width: number; style?: StyleProp<ImageStyle> }) {
+  return <Image source={require('../../assets/images/night/logo.png')} accessible={false} fadeDuration={0} style={[{ width, height: Math.round((width * 268) / 1200) }, style]} />;
 }
 
 const FACES = {

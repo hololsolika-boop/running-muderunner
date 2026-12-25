@@ -21,6 +21,7 @@ import { liveUrl, type Reported } from '@/lib/friend';
 import { readyToOpen } from '@/lib/open-run';
 import { clearSession, getSession, type RunSession } from '@/lib/session';
 import { getApp, refreshRecords, refreshUnfinished, updateSettings, useApp } from '@/lib/store';
+import { MIN_RUN_M } from '@/lib/testing';
 import { usePalette } from '@/lib/theme';
 
 export default function RunScreen() {
@@ -107,7 +108,7 @@ function Live({ session }: { session: RunSession }) {
         <Stage pose="look" />
         <View style={[styles.sheet, { paddingBottom: insets.bottom + 16 }]}>
           <T w="heavy" size={28} style={styles.tight}>너무 짧아서 저장 안 했어요</T>
-          <T w="semibold" size={17}>50m 넘게 뛰면 기록돼요.</T>
+          <T w="semibold" size={17}>{MIN_RUN_M}m 넘게 뛰면 기록돼요.</T>
           <Button kind="go" title="닫기" onPress={() => void close()} style={{ marginTop: 16 }} />
         </View>
       </View>

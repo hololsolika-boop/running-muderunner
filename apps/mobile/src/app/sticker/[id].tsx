@@ -10,6 +10,7 @@ import { STICKER_WIDTH, TrackSticker, type StickerLayout, type StickerTheme } fr
 import { Button, Muted, Segmented, T } from '@/components/ui';
 import { captureSticker, captureStory, copySticker, saveStickerToPhotos, shareStickerSheet, shareToInstagramStory } from '@/lib/share-sticker';
 import { loadRun, type SavedRun } from '@/lib/storage';
+import { needsSample, withSample } from '@/lib/testing';
 import { usePalette } from '@/lib/theme';
 
 /**
@@ -37,6 +38,8 @@ export default function StickerScreen() {
   if (run === undefined) return <View style={[styles.fill, { backgroundColor: c.bg }]} />;
   if (run === null) return <View style={[styles.fill, styles.pad, { backgroundColor: c.bg }]}><Muted>기록을 찾을 수 없어요.</Muted></View>;
 
+  /** 시험할 때만: 거의 안 뛴 기록은 예시 경로와 숫자로 보여 준다 */
+  const sample = needsSample(run);
   const quotes = rankFunnyLines(run.lines ?? []);
   const quote = showQuote && quotes.length > 0 ? stickerQuote(quotes[quoteIdx % quotes.length]!) : null;
 
@@ -115,11 +118,12 @@ export default function StickerScreen() {
             theme === 'ink' ? <View style={[StyleSheet.absoluteFill, { backgroundColor: '#e9e7e2' }]} /> : <Scene name="floor" />
           )}
           <View onLayout={(e) => { size.current = e.nativeEvent.layout; }}>
-            <TrackSticker ref={ref} run={run} theme={theme} layout={layout} quote={quote} />
+            <TrackSticker ref={ref} run={sample ? withSample(run) : run} theme={theme} layout={layout} quote={quote} />
           </View>
         </View>
 
         <View style={styles.pad}>
+          {sample && <T size={14}>시험용이에요. 거의 안 뛴 기록이라 예시 경로와 숫자로 보여 줘요.</T>}
           <Muted size={13}>{bg ? '보이는 그대로, 사진까지 한 장으로 저장돼요.' : '스티커만 투명 배경으로 저장돼요. 배경 사진을 고르면 사진까지 한 장으로 저장돼요.'}</Muted>
           <Segmented value={theme} onChange={setTheme} options={[
             { value: 'fire', label: '불꽃' }, { value: 'white', label: '화이트' }, { value: 'ink', label: '블랙' },
@@ -147,7 +151,7 @@ export default function StickerScreen() {
             <Button style={{ flex: 1 }} title="공유" onPress={share} disabled={!!busy} />
           </View>
           {busy && <ActivityIndicator color={c.acc} />}
-          {!run.track.some((s) => s.length > 1) && <T size={14} color={c.mute}>GPS 경로가 없는 기록이라 기록만 들어가요.</T>}
+          {!sample && !run.track.some((s) => s.length > 1) && <T size={14} color={c.mute}>GPS 경로가 없는 기록이라 기록만 들어가요.</T>}
         </View>
       </ScrollView>
     </SafeAreaView>
