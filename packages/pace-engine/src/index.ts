@@ -6,6 +6,7 @@ export * from './planner';
 export * from './coach';
 export * from './chaos';
 export * from './friend-pace';
+export * from './friend-stats';
 export * from './corrector';
 export * from './grade';
 export * from './score';

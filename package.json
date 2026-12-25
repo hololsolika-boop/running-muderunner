@@ -7,7 +7,7 @@
   ],
   "scripts": {
     "start": "npm --workspace apps/mobile run start",
-    "test": "npm --workspace packages/pace-engine test && npm --workspace packages/track-art test",
-    "typecheck": "npm --workspace packages/pace-engine run typecheck && npm --workspace packages/track-art run typecheck && npm --workspace apps/mobile run typecheck"
+    "test": "npm --workspace packages/pace-engine test && npm --workspace packages/track-art test && npm --workspace apps/friend-relay test",
+    "typecheck": "npm --workspace packages/pace-engine run typecheck && npm --workspace packages/track-art run typecheck && npm --workspace apps/friend-relay run typecheck && npm --workspace apps/mobile run typecheck"
   }
 }

@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { markDeleted, markDirty } from './cloud/sync';
 import type { FriendId } from './friend';
 import { clearLive } from './run-log';
-import type { Profile, RunRecord, RunReport, SessionType, Voice } from '@mirun/pace-engine';
+import type { FriendSort, Profile, RunRecord, RunReport, SessionType, Voice } from '@mirun/pace-engine';
 
 /** GPS 한 점. 2단계(트랙 모양 인스타 스티커)에서 그대로 쓴다 */
 export interface TrackPoint {
@@ -61,6 +61,12 @@ export interface Settings {
   nickname: string;
   /** 친구 기능을 시작했으면 내 코드와 비밀 키 */
   friendId?: FriendId;
+  /** 고른 프로필 아이콘 (lib/icons.ts). 없으면 코드로 정한 그림 */
+  icon?: string;
+  /** 친구에게 내 기록 요약을 보여 줄지. 친구 탭에서 시작할 때 알려 주고 켠다 */
+  shareStats: boolean;
+  /** 친구 목록 정렬 */
+  friendSort?: FriendSort;
   /** 룰렛을 시작하면 링크를 저절로 열지. 끄면 러닝 화면에서 직접 연다 */
   friendLive: boolean;
   /** 링크를 열면 뛰는 동네도 보인다는 안내를 확인했는지 */
@@ -79,6 +85,7 @@ export const DEFAULT_SETTINGS: Settings = {
   // 자기 음악 들으면서 뛰는 사람이 많아서 기본은 끔 (나 탭에서 켬)
   beats: false,
   nickname: '',
+  shareStats: false,
   friendLive: false,
 };
 

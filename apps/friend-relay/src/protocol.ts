@@ -7,12 +7,39 @@ export type FriendMove = 'p3' | 'p4' | 'p5' | 'p6' | 'p7' | 'p12';
 /** sent = 내가 신청함, got = 신청 받음, ok = 친구 */
 export type FriendStatus = 'sent' | 'got' | 'ok';
 
-export interface FriendInfo {
+/**
+ * 친구에게 보여 주는 기록 요약. 앱이 계산해서 보낸다. 경로, 위치, 뛴 시각은 없다.
+ * 앱 쪽 같은 모양과 설명: packages/pace-engine/src/friend-stats.ts
+ */
+export interface FriendStats {
+  runs: number;
+  totalM: number;
+  week: string;
+  weekM: number;
+  month: string;
+  monthM: number;
+  longestM: number;
+  bestPace: number | null;
+  score: number | null;
+  lastRun: string | null;
+}
+
+/** 이름 말고 친구 화면에 보이는 것 */
+export interface FriendProfile {
+  /** 앱에 있는 아이콘 이름. 안 골랐으면 빈 글자 */
+  icon: string;
+  /** null이면 안 보여 주기로 한 것 */
+  stats: FriendStats | null;
+}
+
+export interface FriendInfo extends FriendProfile {
   code: string;
   name: string;
   status: FriendStatus;
   /** 친구가 지금 러닝을 열어 뒀는지 */
   running: boolean;
+  /** 친구가 된 때. 이 값을 남기기 전에 친구가 됐으면 없다 */
+  since?: number;
 }
 
 export interface MeInfo {
