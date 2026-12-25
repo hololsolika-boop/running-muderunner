@@ -46,7 +46,7 @@ function Live({ session }: { session: RunSession }) {
   const [opening, setOpening] = useState(false);
   const [ending, setEnding] = useState(false);
   const [discarding, setDiscarding] = useState(false);
-  const [showMap, setShowMap] = useState(false);
+  const [showMap, setShowMap] = useState(() => !getApp().settings.hideRunMap);
   /** 방금 막은 사람. 막기 자리에 신고가 잠깐 남는다 */
   const [blocked, setBlocked] = useState<Reported | null>(null);
   const [question, setQuestion] = useState<Question | null>(null);
@@ -299,7 +299,7 @@ function Live({ session }: { session: RunSession }) {
           <T w="heavy" size={17} numberOfLines={1}>{runTitle(session.plan)}</T>
           <T size={13} w={s.gpsWeak ? 'bold' : 'regular'} color={s.gpsWeak ? c.accText : c.mute} numberOfLines={2}>{gps}</T>
         </View>
-        {tool('pin', showMap ? '지도 닫기' : '지도 보기', showMap, () => setShowMap(!showMap))}
+        {tool('pin', showMap ? '지도 닫기' : '지도 보기', showMap, () => { setShowMap(!showMap); void updateSettings({ hideRunMap: showMap }); })}
         {tool(s.muted ? 'mute' : 'sound', s.muted ? '코치 소리 켜기' : '코치 소리 끄기', s.muted, () => { session.setMuted(!s.muted); void updateSettings({ muted: !s.muted }); })}
         {s.friendAvailable && tool('share', s.crew ? '내 링크 보내기' : opening ? '링크 여는 중' : '링크 다시 열기', false, () => void linkPressed())}
       </View>
@@ -317,7 +317,7 @@ function Live({ session }: { session: RunSession }) {
         <Num size={digits} style={{ textAlign: 'center', letterSpacing: -4 }}>{restS !== null ? formatDuration(restS) : formatPace(pace ?? NaN, unit)}</Num>
       </View>
 
-      <View style={styles.view}>
+      <View style={[styles.view, showMap && { maxHeight: 420 }]}>
         {showMap
           ? <RouteMap track={s.track} live here={s.here} style={styles.fill} />
           : <PaceTrack pace={pace} target={target} tolerance={seg.tolerance} mode={restS !== null ? 'rest' : loose || seg.kind === 'jog' ? 'free' : 'target'} />}
