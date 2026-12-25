@@ -1,4 +1,4 @@
-import { formatDuration, formatPace, formatScore, isExVoice, runTitle, unitM } from '@mirun/pace-engine';
+import { formatDuration, formatPace, formatScore, isExVoice, unitM } from '@mirun/pace-engine';
 import { useApp } from '@/lib/store';
 import { routeArt, routeBox } from '@mirun/track-art';
 import { useMemo, type ComponentRef, type Ref } from 'react';
@@ -57,7 +57,6 @@ export function TrackSticker({ run, theme, layout, quote, ref }: TrackStickerPro
   const dist = r.distanceM / unitM(unit);
   const pace = r.distanceM > 0 ? formatPace(r.durationS / (r.distanceM / 1000), unit) : '-';
   const time = formatDuration(r.durationS);
-  const title = runTitle(r);
   /** 전 애인 모드면 앱과 똑같은 노란 말풍선 */
   const ex = isExVoice(run.voice) ? run.voice : null;
 
@@ -92,7 +91,6 @@ export function TrackSticker({ run, theme, layout, quote, ref }: TrackStickerPro
 
       {layout === 'full' ? (
         <View style={styles.stats}>
-          <Text style={txt(styles.kicker)} numberOfLines={1}>{title.toUpperCase()}</Text>
           <View style={styles.big}>
             <Text style={txt(styles.bigNum)}>{dist.toFixed(2)}</Text>
             <Text style={txt(styles.bigUnit)}>{unit}</Text>
@@ -131,7 +129,7 @@ export function TrackSticker({ run, theme, layout, quote, ref }: TrackStickerPro
       ))}
 
       <Text style={[...txt(styles.foot), { color: th.sub }]} numberOfLines={1}>
-        미친런닝, {stamp(r.startedAt)}
+        {stamp(r.startedAt)}
       </Text>
     </View>
   );
@@ -162,7 +160,6 @@ const styles = StyleSheet.create({
   root: { alignItems: 'stretch', paddingHorizontal: 4, paddingVertical: 6 },
   logo: { width: LOGO_W, height: LOGO_H, alignSelf: 'center', marginBottom: 2 },
   stats: { paddingHorizontal: 14, marginTop: 2 },
-  kicker: { fontFamily: font.heavy, fontSize: 13, letterSpacing: 1.2 },
   big: { flexDirection: 'row', alignItems: 'baseline', gap: 4 },
   bigNum: { fontFamily: font.num, fontSize: 84, lineHeight: 88, letterSpacing: -1 },
   bigUnit: { fontFamily: font.num, fontSize: 30, lineHeight: 34 },
