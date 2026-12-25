@@ -58,9 +58,13 @@ export function AccountSection() {
     ],
   });
   const doDelete = (wipe: boolean) => run(async () => {
+    // 폰 기록을 지우면 비밀 키도 사라지므로, 친구 서버의 내 정보를 먼저 지운다.
+    // 계정보다도 먼저 한다: 여기서 인터넷이 끊기면 처음부터 다시 할 수 있다 (계정이 먼저 지워지면 이 버튼도 사라진다)
+    if (wipe && settings.friendId) {
+      await deleteMe(settings.friendId);
+      await updateSettings({ friendId: undefined, friendLive: false });
+    }
     await deleteAccount();
-    // 폰 기록을 지우면 비밀 키도 사라지므로, 친구 서버의 내 정보를 먼저 지운다
-    if (wipe && settings.friendId) await deleteMe(settings.friendId);
     if (wipe) { await wipeLocal(); await hydrate(); }
     await resetSync();
     await updateSettings({ cloudBackup: false });

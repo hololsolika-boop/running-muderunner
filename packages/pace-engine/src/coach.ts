@@ -72,6 +72,8 @@ export function toMiles(text: string): string {
 }
 
 const MAX_SPEED = 11; // m/s. 이보다 빠르면 GPS 튐으로 보고 무시
+/** 초/km. 이보다 느린 평균은 거리가 제대로 안 잡힌 것이라 읽어 주지 않는다 */
+const MAX_AVG_PACE = 1800;
 
 /**
  * 링크로 들어온 사람이 페이스를 바꿀 때의 안전 규칙. 누가 눌러도 이 규칙이 먼저다.
@@ -182,7 +184,6 @@ export class LiveCoach {
   }
 
   push(raw: Sample): Cue[] {
-    if (this.done) return [];
     const prev = this.samples[this.samples.length - 1];
     let sample = raw;
     if (prev) {
@@ -195,6 +196,8 @@ export class LiveCoach {
     if (!prev || sample.d > prev.d) this.movedT = sample.t;
     this.samples.push(sample);
     if (this.samples.length > 2000) this.samples.splice(0, 1000);
+    // 플랜이 끝난 뒤에 더 뛰어도 거리와 시간은 기록에 남긴다. 말과 채점은 없다
+    if (this.done) { this.passSplits(sample.d); return []; }
 
     const cues: Cue[] = [];
     const dt = prev ? sample.t - prev.t : 0;
@@ -218,14 +221,7 @@ export class LiveCoach {
     });
 
     // km(마일) 스플릿
-    const step = unitM(this.o.unit);
-    while (d >= (this.splitsDone + 1) * step) {
-      this.splitsDone++;
-      const split = this.interpTime(this.splitsDone * step) - this.lastSplitT;
-      this.lastSplitT += split;
-      this.splits.push(Math.round(split));
-      cues.push(this.cue('split', t, this.splitLine(split), { km: this.splitsDone, split: Math.round(split) }));
-    }
+    this.passSplits(d, (split) => cues.push(this.cue('split', t, this.splitLine(split), { km: this.splitsDone, split: Math.round(split) })));
     if (!this.halfwayDone && this.plan.mode !== 'free' && this.progress(t, d) >= 0.5 && this.plan.totalDistanceM >= 3000) {
       this.halfwayDone = true;
       cues.push(this.cue('halfway', t, this.say('halfway')));
@@ -244,10 +240,11 @@ export class LiveCoach {
       this.corr.reset();
       if (this.seg >= this.plan.segments.length) {
         this.done = true;
-        const avg = t / (d / 1000);
+        // 러닝머신처럼 GPS 거리가 거의 없으면 평균 페이스가 뜻이 없다 (0으로 나누기도 막는다)
+        const avg = d > 0 && t / (d / 1000) <= MAX_AVG_PACE ? t / (d / 1000) : null;
         const c = this.report().compliance;
-        const said = this.say(c >= 75 ? 'finish_good' : c >= 45 ? 'finish_mid' : 'finish_hard', { before: INFO.finish(avg, this.o.unit) });
-        cues.push(this.cue('finish', t, said, { avg: Math.round(avg) }));
+        const said = this.say(c >= 75 ? 'finish_good' : c >= 45 ? 'finish_mid' : 'finish_hard', { before: avg === null ? null : INFO.finish(avg, this.o.unit) });
+        cues.push(this.cue('finish', t, said, avg === null ? {} : { avg: Math.round(avg) }));
         return cues;
       }
       const n = this.plan.segments[this.seg]!;
@@ -275,6 +272,18 @@ export class LiveCoach {
     cues.push(...this.hrCues(t, sample.hr));
     cues.push(...this.hillCues(t, dd));
     return cues;
+  }
+
+  /** 새로 지난 km(마일)마다 걸린 시간을 남긴다 */
+  private passSplits(d: number, each?: (split: number) => void): void {
+    const step = unitM(this.o.unit);
+    while (d >= (this.splitsDone + 1) * step) {
+      this.splitsDone++;
+      const split = this.interpTime(this.splitsDone * step) - this.lastSplitT;
+      this.lastSplitT += split;
+      this.splits.push(Math.round(split));
+      each?.(split);
+    }
   }
 
   /** 지금 경사 (비율). 평지거나 고도를 모르면 0 */

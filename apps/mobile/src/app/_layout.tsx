@@ -19,11 +19,11 @@ import { configureAudio } from '@/lib/voice';
 SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
-  const [fontsLoaded] = useFonts(FONT_FILES);
+  const [fontsLoaded, fontError] = useFonts(FONT_FILES);
   const { ready } = useApp();
 
   useEffect(() => { void stopStaleTracking(); void configureAudio(); void hydrate(); }, []);
-  const loaded = fontsLoaded && ready;
+  const loaded = (fontsLoaded || !!fontError) && ready; // 글꼴을 못 읽으면 기본 글꼴로라도 연다
   const [introDone, setIntroDone] = useState(false);
   const hideNative = useCallback(() => { void SplashScreen.hideAsync(); }, []);
   const endIntro = useCallback(() => setIntroDone(true), []);

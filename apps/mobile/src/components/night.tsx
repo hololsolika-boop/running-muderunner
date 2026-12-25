@@ -126,12 +126,14 @@ export function Face({ name, size = 52 }: { name: FaceName; size?: number }) {
 }
 
 /** 말풍선. 노란색은 전 애인만 쓴다. 심박 경고처럼 꼭 봐야 하는 말은 alert(주황) */
-export function Bubble({ face, name, text, tone = 'plain', nameColor, avatar }: {
+export function Bubble({ face, name, text, tone = 'plain', nameColor, avatar, narrow }: {
+  /** 옆에 버튼이 있어서 좁을 때. 글씨를 줄여 끝까지 보이게 한다 */ narrow?: boolean;
   face?: FaceName; /** 얼굴 대신 넣을 그림 (친구 아이콘) */ avatar?: ReactNode; name: string; text: string; tone?: 'ex' | 'plain' | 'alert'; nameColor?: string;
 }) {
   const c = usePalette();
   const bg = tone === 'ex' ? c.say : tone === 'alert' ? c.acc : '#ffffff';
-  const size = text.length > 44 ? 17 : text.length > 24 ? 20 : text.length > 12 ? 22 : 26;
+  const n = text.length;
+  const size = narrow ? (n > 40 ? 15 : n > 24 ? 17 : n > 12 ? 20 : 24) : n > 44 ? 17 : n > 24 ? 20 : n > 12 ? 22 : 26;
   return (
     <View style={styles.bubbleRow} accessible accessibilityLabel={`${name}: ${text}`} accessibilityLiveRegion="polite">
       {avatar ?? (face && <Face name={face} />)}
@@ -141,7 +143,7 @@ export function Bubble({ face, name, text, tone = 'plain', nameColor, avatar }: 
         <Animated.View key={text} entering={ZoomIn.duration(220)} style={{ alignSelf: 'flex-start' }}>
           <Svg width={16} height={16} viewBox="0 0 16 16" style={styles.tail}><Path d="M0 0H16V16Q10 4 0 0Z" fill={bg} /></Svg>
           <View style={[styles.bubble, { backgroundColor: bg }]}>
-            <T w="heavy" size={size} color="#000000" numberOfLines={3} lineBreakStrategyIOS="hangul-word" style={{ lineHeight: Math.round(size * 1.32), letterSpacing: -0.4 }}>{text}</T>
+            <T w="heavy" size={size} color="#000000" numberOfLines={4} maxFontSizeMultiplier={1} lineBreakStrategyIOS="hangul-word" style={{ lineHeight: Math.round(size * 1.32), letterSpacing: -0.4 }}>{text}</T>
           </View>
         </Animated.View>
       </View>

@@ -144,21 +144,33 @@ export async function loadRun(id: string): Promise<SavedRun | null> {
   return raw ? (JSON.parse(raw) as SavedRun) : null;
 }
 
-/** 기기에만 저장 (클라우드에서 받아온 기록을 넣을 때) */
-export async function saveRunLocal(run: SavedRun): Promise<void> {
-  const index = (await loadRecords()).filter((r) => r.id !== run.record.id);
-  index.push(run.record);
-  index.sort((a, b) => a.startedAt - b.startedAt);
-  await AsyncStorage.multiSet([
-    [kRun(run.record.id), JSON.stringify(run)],
-    [K_INDEX, JSON.stringify(index)],
-  ]);
+// 목록은 읽어서 고친 뒤 통째로 다시 쓴다. 클라우드에서 받는 중에 러닝이 끝나도 서로 덮어쓰지 않게 하나씩 한다
+let queue: Promise<unknown> = Promise.resolve();
+function inOrder<R>(fn: () => Promise<R>): Promise<R> {
+  const p = queue.then(fn);
+  queue = p.catch(() => undefined);
+  return p;
 }
 
-export async function deleteRunLocal(id: string): Promise<void> {
-  const index = (await loadRecords()).filter((r) => r.id !== id);
-  await AsyncStorage.setItem(K_INDEX, JSON.stringify(index));
-  await AsyncStorage.removeItem(kRun(id));
+/** 기기에만 저장 (클라우드에서 받아온 기록을 넣을 때) */
+export function saveRunLocal(run: SavedRun): Promise<void> {
+  return inOrder(async () => {
+    const index = (await loadRecords()).filter((r) => r.id !== run.record.id);
+    index.push(run.record);
+    index.sort((a, b) => a.startedAt - b.startedAt);
+    await AsyncStorage.multiSet([
+      [kRun(run.record.id), JSON.stringify(run)],
+      [K_INDEX, JSON.stringify(index)],
+    ]);
+  });
+}
+
+export function deleteRunLocal(id: string): Promise<void> {
+  return inOrder(async () => {
+    const index = (await loadRecords()).filter((r) => r.id !== id);
+    await AsyncStorage.setItem(K_INDEX, JSON.stringify(index));
+    await AsyncStorage.removeItem(kRun(id));
+  });
 }
 
 /** 저장 + 클라우드에 보낼 목록에 올림 (보내는 건 store.ts가 로그인·백업 설정을 보고 함) */

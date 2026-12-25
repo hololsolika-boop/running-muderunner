@@ -17,13 +17,13 @@ export const InviteCard = forwardRef<ComponentRef<typeof View>, { name: string; 
       <Scene name="track" />
       <View style={[StyleSheet.absoluteFill, styles.dim]} />
       <View>
-        <View style={styles.who}><Avatar icon={icon} code={code} size={32} /><T w="heavy" size={16} numberOfLines={1}>{name}</T></View>
-        <T w="heavy" size={40} color="#fff" style={styles.title}>{'내 페이스\n네가 바꿔 봐'}</T>
+        <View style={styles.who}><Avatar icon={icon} code={code} size={32} /><T maxFontSizeMultiplier={1} w="heavy" size={16} numberOfLines={1}>{name}</T></View>
+        <T maxFontSizeMultiplier={1} w="heavy" size={40} color="#fff" style={styles.title}>{'내 페이스\n네가 바꿔 봐'}</T>
       </View>
-      <View style={styles.slot}><T w="bold" size={14} color="#fff">여기 눌러서 바꾸기</T></View>
+      <View style={styles.slot}><T maxFontSizeMultiplier={1} w="bold" size={14} color="#fff">여기 눌러서 바꾸기</T></View>
       <View>
-        <T w="heavy" size={22} color="#fff">앱 없이 바로</T>
-        <T w="bold" size={13} color="#fff">미친런닝</T>
+        <T maxFontSizeMultiplier={1} w="heavy" size={22} color="#fff">앱 없이 바로</T>
+        <T maxFontSizeMultiplier={1} w="bold" size={13} color="#fff">미친런닝</T>
       </View>
     </View>
   );

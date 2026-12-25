@@ -40,13 +40,14 @@ export default function Me() {
   const [voices, setVoices] = useState<Speech.Voice[]>([]);
   const preview = useRef<TtsSpeaker | null>(null);
 
-  useEffect(() => { void listKoreanVoices().then(setVoices); return () => preview.current?.stop(); }, []);
+  useEffect(() => { void listKoreanVoices().then(setVoices); return () => { preview.current?.stop(); preview.current = null; }; }, []);
 
   const listen = async (voice: Voice, voiceId = settings.voiceId) => {
     preview.current?.stop();
     const s = new TtsSpeaker({ earcons: settings.earcons, voiceId });
     preview.current = s;
     await s.init();
+    if (preview.current !== s) { s.stop(); return; } // 준비하는 동안 다른 목소리를 눌렀거나 화면을 나갔다
     s.say(SAMPLE[voice]);
   };
 

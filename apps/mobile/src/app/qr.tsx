@@ -67,9 +67,9 @@ function Mine({ id, name, icon }: { id: FriendId; name: string; icon?: string })
   return (
     <>
       <View ref={card} collapsable={false} style={styles.card}>
-        <View style={styles.who}><Avatar icon={icon} code={id.code} size={40} /><T w="heavy" size={22} color="#000000" numberOfLines={1}>{name}</T></View>
+        <View style={styles.who}><Avatar icon={icon} code={id.code} size={40} /><T maxFontSizeMultiplier={1} w="heavy" size={22} color="#000000" numberOfLines={1}>{name}</T></View>
         <QrCode value={url} size={232} />
-        <T w="bold" size={14} color="#000000">찍으면 바로 친구, 미친런닝</T>
+        <T maxFontSizeMultiplier={1} w="bold" size={14} color="#000000">찍으면 바로 친구, 미친런닝</T>
       </View>
       <T w="semibold" style={{ textAlign: 'center' }}>폰 기본 카메라로 찍어도 돼요. 찍은 사람은 수락 없이 바로 친구가 돼요.</T>
       <Button kind="go" title="친구 링크 보내기" disabled={busy} onPress={() => void run(() => Share.share({ message: `미친런닝에서 친구 하자. 링크만 열면 바로 친구야\n${url}` }))} />

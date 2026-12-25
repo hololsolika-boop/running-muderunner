@@ -1,8 +1,8 @@
 import { formatDuration, formatPace, friendPace, hillPace, isExVoice, runTitle, segmentTitle, type Effort, type RunReport, formatDistance, perUnit } from '@mirun/pace-engine';
 import * as Haptics from 'expo-haptics';
 import { useKeepAwake } from 'expo-keep-awake';
-import { Redirect, router } from 'expo-router';
-import { useEffect, useState, useSyncExternalStore } from 'react';
+import { Redirect, router, useFocusEffect } from 'expo-router';
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { Alert, BackHandler, Linking, Pressable, ScrollView, Share, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -48,16 +48,21 @@ function Live({ session }: { session: RunSession }) {
   const [result, setResult] = useState<{ report: RunReport; id: string } | null | 'short'>(null);
 
   useEffect(() => { void session.start(); }, [session]);
-  // 안드로이드 뒤로 가기로 달리는 화면이 닫혀 버리지 않게
-  useEffect(() => {
+  // 안드로이드 뒤로 가기로 달리는 화면이 닫혀 버리지 않게. 위에 다른 화면이 떠 있으면 그 화면은 닫힌다
+  useFocusEffect(useCallback(() => {
     const sub = BackHandler.addEventListener('hardwareBackPress', () => true);
     return () => sub.remove();
-  }, []);
+  }, []));
 
+  const closing = useRef(false);
   const close = async (goTo?: string) => {
+    if (closing.current) return; // 두 번 누르면 화면이 두 번 닫힌다
+    closing.current = true;
     clearSession();
-    await refreshRecords();
-    await refreshUnfinished();
+    try {
+      await refreshRecords();
+      await refreshUnfinished();
+    } catch { /* 목록을 못 읽어도 화면은 닫는다 */ }
     router.back();
     if (goTo) router.push(goTo as '/history/[id]' | '/sticker/[id]');
   };
@@ -225,8 +230,10 @@ function Live({ session }: { session: RunSession }) {
   // 그냥 뛰기는 끝이 없고, 전 애인 뛰어옴은 언제 바뀔지 비밀이라 진행 막대가 없다
   const noBar = session.plan.mode === 'free' || session.plan.surprise;
   /** 인터벌의 쉬는 시간이면 남은 초 */
-  const restS = seg.kind === 'jog' && seg.durationS !== undefined ? Math.ceil(seg.durationS * (1 - s.live.segmentProgress)) : null;
-  const off = !seg.anyPace && seg.kind !== 'jog' && pace != null && !s.paceSettling && (pace < band.fast - seg.tolerance || pace > band.slow + seg.tolerance);
+  const restS = !s.planDone && seg.kind === 'jog' && seg.durationS !== undefined ? Math.ceil(seg.durationS * (1 - s.live.segmentProgress)) : null;
+  /** 맞출 페이스가 없음: 안 정했거나, 플랜을 다 뛰고 더 뛰는 중 */
+  const loose = !!seg.anyPace || s.planDone;
+  const off = !loose && seg.kind !== 'jog' && pace != null && !s.paceSettling && (pace < band.fast - seg.tolerance || pace > band.slow + seg.tolerance);
   const pct = Math.round(Math.abs(grade) * 100);
   const hill = pct >= 2 ? (grade > 0 ? 'up' : 'down') : null;
   /** 언덕을 반영한 지금 목표 */
@@ -235,7 +242,7 @@ function Live({ session }: { session: RunSession }) {
 
   /** 맨 위 색 판: 지금 뭘 하면 되는지 한마디. 주황 = 벗어남, 하늘 = 괜찮음, 하양 = 맞출 게 없음 */
   const plate = restS !== null ? { color: c.sup, text: '걸어도 돼요', top: '다시 뛰기까지', sub: '서 있어도 돼요' }
-    : seg.anyPace ? { color: '#ffffff', text: hill ? `${hill === 'up' ? '오르막' : '내리막'} ${pct}%` : '마음대로 뛰는 중', top: '목표 없음', sub: `1${unit}마다 기록만` }
+    : loose ? { color: '#ffffff', text: hill ? `${hill === 'up' ? '오르막' : '내리막'} ${pct}%` : '마음대로 뛰는 중', top: '목표 없음', sub: `1${unit}마다 기록만` }
       : {
         ...(off ? { color: c.acc, text: `${gap}초 ${pace > target ? '느려요' : '빨라요'}` }
           : hill ? { color: c.sup, text: `${hill === 'up' ? '오르막' : '내리막'} ${pct}%` }
@@ -287,7 +294,7 @@ function Live({ session }: { session: RunSession }) {
       <View style={styles.view}>
         {showMap
           ? <RouteMap track={s.track} live here={s.here} style={styles.fill} />
-          : <PaceTrack pace={pace} target={target} tolerance={seg.tolerance} mode={restS !== null ? 'rest' : seg.anyPace || seg.kind === 'jog' ? 'free' : 'target'} />}
+          : <PaceTrack pace={pace} target={target} tolerance={seg.tolerance} mode={restS !== null ? 'rest' : loose || seg.kind === 'jog' ? 'free' : 'target'} />}
       </View>
 
       <View style={styles.stats}>
@@ -297,7 +304,7 @@ function Live({ session }: { session: RunSession }) {
       </View>
 
       <View style={styles.talk}>
-        <View style={{ flex: 1 }}><Bubble {...talk} text={cue?.text ?? '출발!'} /></View>
+        <View style={{ flex: 1 }}><Bubble {...talk} text={cue?.text ?? '출발!'} narrow={!!s.crew?.last} /></View>
         {s.crew?.last && (
           <Pressable accessibilityRole="button" accessibilityLabel={`${s.crew.last.name}님 막기`} onPress={() => session.blockLast()} style={[styles.block, { backgroundColor: c.card }]}>
             <T w="bold" size={13} numberOfLines={1}>{s.crew.last.name}</T>
@@ -362,7 +369,8 @@ const styles = StyleSheet.create({
   tool: { width: 46, height: 46, borderRadius: 23, alignItems: 'center', justifyContent: 'center' },
   plate: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 20, overflow: 'hidden' },
   progress: { position: 'absolute', left: 0, bottom: 0, height: 6, backgroundColor: '#000000' },
-  view: { flex: 1, minHeight: 110, maxHeight: 260, overflow: 'hidden' },
+  // 말풍선이 네 줄이 되면 레인이 줄어들어서 아래 버튼이 화면 밖으로 안 밀린다
+  view: { flex: 1, minHeight: 60, maxHeight: 260, overflow: 'hidden' },
   stats: { flexDirection: 'row', paddingHorizontal: 20, paddingTop: 8 },
   talk: { minHeight: 104, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 20, paddingVertical: 6 },
   block: { minHeight: 48, maxWidth: 84, borderRadius: 14, paddingHorizontal: 12, alignItems: 'center', justifyContent: 'center' },

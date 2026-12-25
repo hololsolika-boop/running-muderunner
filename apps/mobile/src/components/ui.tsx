@@ -5,16 +5,19 @@ import { font, usePalette } from '@/lib/theme';
 
 type Weight = 'regular' | 'semibold' | 'bold' | 'heavy';
 
+/** 폰의 글자 크기를 크게 해 둔 사람도 버튼이 화면 밖으로 안 밀리게, 커지는 데 한도를 둔다 */
+const MAX_SCALE = 1.3;
+
 export function T({ w = 'regular', size = 16, color, style, ...rest }: TextProps & { w?: Weight; size?: number; color?: string }) {
   const c = usePalette();
-  return <Text {...rest} style={[{ fontFamily: font[w], fontSize: size, color: color ?? c.ink, lineHeight: Math.round(size * 1.4) }, style]} />;
+  return <Text maxFontSizeMultiplier={MAX_SCALE} {...rest} style={[{ fontFamily: font[w], fontSize: size, color: color ?? c.ink, lineHeight: Math.round(size * 1.4) }, style]} />;
 }
 
 /** 숫자: 페이스·거리·시간 */
 export function Num({ size = 44, color, style, children }: { size?: number; color?: string; style?: StyleProp<TextStyle>; children: ReactNode }) {
   const c = usePalette();
   return (
-    <Text style={[{ fontFamily: font.num, fontSize: size, color: color ?? c.ink, lineHeight: Math.round(size * 1.02), letterSpacing: -0.3 }, style]} numberOfLines={1}>
+    <Text style={[{ fontFamily: font.num, fontSize: size, color: color ?? c.ink, lineHeight: Math.round(size * 1.02), letterSpacing: -0.3 }, style]} numberOfLines={1} maxFontSizeMultiplier={1}>
       {children}
     </Text>
   );

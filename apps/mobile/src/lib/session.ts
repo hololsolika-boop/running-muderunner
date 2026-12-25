@@ -75,6 +75,8 @@ export class RunSession {
   /** 이번 러닝의 말투. 전 애인 뛰어옴이면 설정과 다르다 */
   readonly voice: Voice;
   readonly coach: LiveCoach;
+  /** 이 객체를 만든 때 (시작 버튼을 두 번 누른 것을 가려내는 데 쓴다) */
+  readonly madeAt = Date.now();
   startedAt = Date.now();
   id = `${this.startedAt.toString(36)}${Math.random().toString(36).slice(2, 6)}`;
   private startHour = new Date().getHours();
@@ -197,7 +199,7 @@ export class RunSession {
       }
       // 기압계 권한 창이나 응답을 기다리느라 러닝 시작이 늦어지지 않게 따로 켠다
       void watchAltitude((alt) => this.altitude.onBaro(alt, Date.now())).then((stop) => {
-        if (this.is('finished')) stop();
+        if (!this.active) stop(); // 그 사이 끝났거나 시작에 실패했다
         else this.stopBaro = stop;
       });
       this.status = 'locating';
@@ -226,6 +228,9 @@ export class RunSession {
     const seg = this.coach.state().segment;
     return seg.kind === 'jog' && seg.durationS !== undefined;
   }
+
+  /** GPS를 잡기 시작해서 아직 안 끝난 러닝인지 */
+  get active(): boolean { return this.status !== 'ready' && this.status !== 'finished'; }
 
   private is(s: RunStatus): boolean { return this.status === s; }
 
@@ -400,6 +405,9 @@ export class RunSession {
       elevationGainM: Math.round(climbs.reduce((a, x) => a + x.gainM, 0)),
       elevationLossM: Math.round(climbs.reduce((a, x) => a + x.lossM, 0)),
     });
+    // 마지막 1초쯤은 아직 코치에게 안 넘어가서 모자랄 수 있다. 결과 화면에 보인 거리, 시간과 똑같이 남긴다
+    record.distanceM = Math.max(record.distanceM, Math.round(this.dist));
+    record.durationS = Math.max(record.durationS, Math.round(this.activeMs / 1000));
     const saved: SavedRun = {
       record,
       report,

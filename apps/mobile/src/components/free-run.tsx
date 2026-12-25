@@ -1,5 +1,5 @@
 import { FREE_PACE, unitM } from '@mirun/pace-engine';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 
 import { Icon, type IconName } from '@/components/icon';
@@ -40,6 +40,8 @@ export function FreeRun({ onValid }: { onValid: (ok: boolean) => void }) {
     change(String(Math.floor(to / 60)), two(to % 60));
   };
   const bad = read(min, sec) === null;
+  // 잘못 적고 다른 모드에 갔다 오면 칸은 저장된 값으로 돌아오므로, 시작 버튼도 같이 돌려놓는다
+  useEffect(() => { onValid(true); }, [onValid]);
   const digits = (t: string) => t.replace(/\D/g, '').slice(0, 2);
   const box = [styles.num, { color: bad ? c.acc : c.ink }];
   const round = (icon: IconName, name: string, by: number) => (
@@ -67,9 +69,9 @@ export function FreeRun({ onValid }: { onValid: (ok: boolean) => void }) {
       <View style={styles.pace}>
         {round('minus', '5초 빠르게', -1)}
         <View style={styles.time}>
-          <TextInput accessibilityLabel="분" value={min} onChangeText={(t) => change(digits(t), sec)} keyboardType="number-pad" maxLength={2} selectTextOnFocus style={[box, { width: min.length > 1 ? 100 : 60, textAlign: 'right' }]} />
+          <TextInput accessibilityLabel="분" maxFontSizeMultiplier={1} value={min} onChangeText={(t) => change(digits(t), sec)} keyboardType="number-pad" maxLength={2} selectTextOnFocus style={[box, { width: min.length > 1 ? 100 : 60, textAlign: 'right' }]} />
           <Num size={104} color={bad ? c.acc : c.ink}>{"'"}</Num>
-          <TextInput accessibilityLabel="초" value={sec} onChangeText={(t) => change(min, digits(t))} onEndEditing={() => { if (/^\d?$/.test(sec)) setSec(two(Number(sec))); }} keyboardType="number-pad" maxLength={2} selectTextOnFocus style={[box, { width: 104 }]} />
+          <TextInput accessibilityLabel="초" maxFontSizeMultiplier={1} value={sec} onChangeText={(t) => change(min, digits(t))} onEndEditing={() => { if (/^\d?$/.test(sec)) setSec(two(Number(sec))); }} keyboardType="number-pad" maxLength={2} selectTextOnFocus style={[box, { width: 104 }]} />
           <Num size={104} color={bad ? c.acc : c.ink}>{'"'}</Num>
         </View>
         {round('plus', '5초 느리게', 1)}

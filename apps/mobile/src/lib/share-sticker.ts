@@ -38,14 +38,14 @@ export const STICKER_PX = 1080;
 
 export async function captureSticker(view: ComponentRef<typeof View>, size: { width: number; height: number }, result: 'tmpfile' | 'base64' = 'tmpfile'): Promise<string> {
   // 폭만 주면 일부 플랫폼에서 비율이 찌그러져서 높이도 같이 준다
-  const width = STICKER_PX;
-  const height = Math.round((STICKER_PX * size.height) / size.width);
+  // view-shot의 width/height는 화면 배율이 곱해져 나온다. 안 나누면 3배 폰에서 폭이 3240px이나 된다
+  const width = STICKER_PX / PixelRatio.get();
+  const height = (width * size.height) / size.width;
   return captureRef(view, { format: 'png', result, width, height });
 }
 
 /** 배경 사진 위에 스티커를 올린 화면을 통째로 한 장(1080x1920 JPG)으로. 사진은 투명할 필요가 없어서 JPG가 훨씬 가볍다 */
 export async function captureStory(view: ComponentRef<typeof View>, result: 'tmpfile' | 'base64' = 'tmpfile'): Promise<string> {
-  // view-shot의 width/height는 화면 배율이 곱해져 나온다
   const k = PixelRatio.get();
   return captureRef(view, { format: 'jpg', quality: 0.95, result, width: STICKER_PX / k, height: (STICKER_PX * 16) / 9 / k });
 }

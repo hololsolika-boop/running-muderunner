@@ -41,11 +41,14 @@ export function getApp(): AppData {
   return state;
 }
 
+let listening = false;
 export async function hydrate(): Promise<void> {
-  const [settings, records, session, sync] = await Promise.all([loadSettings(), loadRecords(), getSession(), syncStatus()]);
+  // 로그인 상태나 동기화 정보를 못 읽어도 앱은 열려야 한다
+  const [settings, records, session, sync] = await Promise.all([loadSettings(), loadRecords(), getSession().catch(() => null), syncStatus().catch((): SyncStatus => ({ pending: 0 }))]);
   await refreshUnfinished(); // 새 러닝을 시작할 수 있게 되기 전에 확인한다 (못 끝낸 기록을 덮어쓰지 않게)
   set({ ready: true, settings, records, session, sync });
-  if (cloudEnabled) {
+  if (cloudEnabled && !listening) { // 기록을 전부 지운 뒤에도 불리므로 한 번만 건다
+    listening = true;
     onSessionChange((s) => {
       const changed = s?.user.id !== state.session?.user.id;
       set({ session: s });

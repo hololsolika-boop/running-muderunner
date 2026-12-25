@@ -2,7 +2,7 @@ import { formatDuration, formatPace, formatScore, isExVoice, runTitle, unitM } f
 import { useApp } from '@/lib/store';
 import { routeArt, routeBox } from '@mirun/track-art';
 import { useMemo, type ComponentRef, type Ref } from 'react';
-import { StyleSheet, Text, View, type TextStyle } from 'react-native';
+import { StyleSheet, Text as RNText, View, type TextProps, type TextStyle } from 'react-native';
 import Svg, { Circle, G, Path } from 'react-native-svg';
 
 import { Face } from '@/components/night';
@@ -31,6 +31,9 @@ const THEMES: Record<StickerTheme, { route: string; text: string; sub: string; b
 };
 
 const SHADOW: TextStyle = { textShadowColor: 'rgba(0,0,0,0.45)', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 6 };
+
+/** 그림으로 나가는 글씨라, 폰의 글자 크기 설정이 커도 똑같이 그린다 */
+function Text(props: TextProps) { return <RNText allowFontScaling={false} {...props} />; }
 
 export interface TrackStickerProps {
   run: SavedRun;

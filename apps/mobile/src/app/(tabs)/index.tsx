@@ -15,7 +15,7 @@ import { SwitchRow } from '@/components/parts';
 import { StartBar } from '@/components/plan-view';
 import { Button, Card, Muted, Num, Segmented, T } from '@/components/ui';
 import { friendEnabled } from '@/lib/friend';
-import { clearSession, restoreSession } from '@/lib/session';
+import { clearSession, getSession, restoreSession } from '@/lib/session';
 import { useStart } from '@/lib/start-run';
 import type { RunMode } from '@/lib/storage';
 import { dropUnfinished, liveSummary, refreshRecords, refreshUnfinished, updateSettings, useApp } from '@/lib/store';
@@ -29,7 +29,10 @@ export default function Today() {
   const { open, busy, withLink, start } = useStart();
   // 플랜 기준 시각: 화면에 돌아올 때마다 새로
   const [now, setNow] = useState(() => Date.now());
-  useFocusEffect(useCallback(() => { setNow(Date.now()); }, []));
+  useFocusEffect(useCallback(() => {
+    if (getSession()?.active) router.push('/run'); // 링크를 누르다 달리는 화면을 벗어났으면 되돌아간다
+    setNow(Date.now());
+  }, []));
   const [valid, setValid] = useState(true);
 
   const mode = settings.runMode ?? 'free';
@@ -179,7 +182,7 @@ function Unfinished() {
     <Card style={{ gap: 10 }}>
       <T w="heavy" size={18}>아까 뛰던 거 이어갈래요?</T>
       <Muted>앱이 꺼졌지만 {what}까지 남아 있어요. 꺼져 있던 시간은 안 세요.</Muted>
-      <Button kind="go" title="이어서 뛰기" disabled={busy} onPress={() => { restoreSession(unfinished, settings, records); router.push('/run'); }} />
+      <Button kind="go" title="이어서 뛰기" disabled={busy} onPress={() => { if (getSession()) return; restoreSession(unfinished, settings, records); router.push('/run'); }} />
       <View style={{ flexDirection: 'row', gap: 10 }}>
         <Button style={{ flex: 1 }} title="여기까지 저장" disabled={busy} onPress={() => void save()} />
         <Button style={{ flex: 1 }} title="버리기" disabled={busy} onPress={drop} />
