@@ -21,7 +21,7 @@ export function useStart() {
     if (busy) return;
     setBusy(true);
     try { await readyToOpen(); then(); } catch (e) {
-      Alert.alert('링크를 못 만들었어요', `${e instanceof Error ? e.message : String(e)} 급하면 혼자 뛰기로 시작해요.`);
+      Alert.alert('링크를 못 만들었어요', `${e instanceof Error ? e.message : String(e)} 급하면 ‘페이스 방해받기’를 끄고 시작해요.`);
     } finally { setBusy(false); }
   };
 

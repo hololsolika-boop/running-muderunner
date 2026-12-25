@@ -4,13 +4,14 @@ import {
 } from '@mirun/pace-engine';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, Switch, useWindowDimensions, View } from 'react-native';
+import { Alert, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ask } from '@/components/ask';
 import { FreeRun } from '@/components/free-run';
 import { hasIcon, Icon } from '@/components/icon';
 import { Face, Fade, Pose, Runner, Scene } from '@/components/night';
+import { SwitchRow } from '@/components/parts';
 import { StartBar } from '@/components/plan-view';
 import { Button, Card, Muted, Num, Segmented, T } from '@/components/ui';
 import { friendEnabled } from '@/lib/friend';
@@ -98,13 +99,7 @@ export default function Today() {
             options={[{ value: 'free', label: '그냥 뛰기' }, { value: 'ai', label: 'AI 추천' }, { value: 'ex', label: CHASE_TITLE[who] }]}
           />
           {friendEnabled() && (
-            <View style={styles.row}>
-              <View style={{ flex: 1 }}>
-                <T w="heavy" size={17}>{open ? '방해받으며 뛰기' : '혼자 뛰기'}</T>
-                <Muted>{open ? '링크를 받은 사람이 30초씩 페이스를 바꿔요' : '켜면 남이 내 페이스를 바꿀 수 있어요'}</Muted>
-              </View>
-              <Switch accessibilityLabel="방해받으며 뛰기" value={open} onValueChange={(friendLive) => void updateSettings({ friendLive })} trackColor={{ true: c.acc }} />
-            </View>
+            <SwitchRow title="페이스 방해받기" about="링크를 받은 사람이 30초씩 내 페이스를 바꿔요" value={open} onChange={(friendLive) => void updateSettings({ friendLive })} />
           )}
           {mode === 'ex' && <Ex who={who} tired={engine.load(now).readiness < 45} />}
           {mode === 'ai' && <Themes />}
@@ -200,6 +195,5 @@ const styles = StyleSheet.create({
   main: { minHeight: 146, paddingHorizontal: 20, paddingBottom: 12, alignItems: 'center', justifyContent: 'flex-end' },
   big: { flexDirection: 'row', alignItems: 'baseline', gap: 4 },
   wrap: { paddingHorizontal: 20, paddingTop: 4, gap: 12 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 52 },
   theme: { flexDirection: 'row', alignItems: 'center', gap: 16, minHeight: 64, borderTopWidth: StyleSheet.hairlineWidth },
 });

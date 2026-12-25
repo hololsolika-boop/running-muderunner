@@ -18,7 +18,7 @@ export default function ThemeScreen() {
   const c = usePalette();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { settings: { profile, interval }, records } = useApp();
-  const { open, busy, start } = useStart();
+  const { busy, start } = useStart();
   const setup = interval ?? INTERVAL.start;
   const [now] = useState(() => Date.now());
   const [force, setForce] = useState<SessionType | undefined>();
@@ -49,7 +49,7 @@ export default function ThemeScreen() {
           {rest && <Button kind="white" title="그래도 가볍게 뛸래" onPress={() => setForce('recovery')} style={{ marginTop: 14 }} />}
         </View>
       </ScrollView>
-      {!rest && <StartBar title={busy ? '링크 여는 중…' : `${open ? '방해받으며 ' : ''}${theme ? `${theme.name} ` : ''}시작`} disabled={busy} onPress={() => start(plan)} />}
+      {!rest && <StartBar title={busy ? '링크 여는 중…' : `${theme ? `${theme.name} ` : ''}시작`} disabled={busy} onPress={() => start(plan)} />}
     </SafeAreaView>
   );
 }

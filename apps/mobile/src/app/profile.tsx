@@ -54,7 +54,7 @@ export default function Profile() {
         {id && (
           <Section title="친구에게 보이는 것">
             <SwitchRow title="내 기록 보여 주기" about="총 거리, 이번 주·이번 달 거리, 횟수, 제일 긴 거리, 평균 페이스와 점수, 마지막으로 뛴 날짜가 친구에게만 보여요. 경로와 위치는 안 보내요. 끄면 서버에서도 지워요." value={!!settings.shareStats} onChange={(shareStats) => void change({ shareStats })} />
-            <SwitchRow title="뛰는 중일 때 알리기" about="혼자 뛰어도 친구 목록에 초록색 ‘지금 뛰는 중’이 떠요. 어디서 뛰는지는 안 보이지만, 지금 밖에 있다는 건 친구 모두가 알 수 있어요. 끄면 방해받으며 뛸 때만 보여요." value={!!settings.showRunning} onChange={(on) => void showRunning(on)} />
+            <SwitchRow title="뛰는 중일 때 알리기" about="혼자 뛰어도 친구 목록에 초록색 ‘지금 뛰는 중’이 떠요. 어디서 뛰는지는 안 보이지만, 지금 밖에 있다는 건 친구 모두가 알 수 있어요. 끄면 페이스 방해받기를 켜고 뛸 때만 보여요." value={!!settings.showRunning} onChange={(on) => void showRunning(on)} />
           </Section>
         )}
       </ScrollView>
