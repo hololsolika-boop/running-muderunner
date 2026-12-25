@@ -2,7 +2,7 @@ import { formatDuration, formatPace, formatScore, isExVoice, runTitle, unitM } f
 import { useApp } from '@/lib/store';
 import { routeArt, routeBox } from '@mirun/track-art';
 import { useMemo, type ComponentRef, type Ref } from 'react';
-import { StyleSheet, Text as RNText, View, type TextProps, type TextStyle } from 'react-native';
+import { Image, StyleSheet, Text as RNText, View, type TextProps, type TextStyle } from 'react-native';
 import Svg, { Circle, G, Path } from 'react-native-svg';
 
 import { Face } from '@/components/night';
@@ -15,6 +15,7 @@ import { font } from '@/lib/theme';
  *
  * 경로는 실제 GPS 트랙을 북쪽이 위인 진짜 모양 그대로 그려서 러닝마다 모양이 다르다.
  * 상자 높이도 코스 모양을 따라 바뀐다(동서로 긴 코스는 납작, 남북으로 긴 코스는 길쭉).
+ * 맨 위에는 MIRUN 로고가 들어간다. 검은 테두리가 있어서 트랙이든 밝은 사진이든 묻히지 않는다.
  *
  * 글꼴: Pretendard(한글), Barlow Condensed(숫자) 둘 다 OFL이라 상업 이용 가능.
  * 이모지는 넣지 않는다(기기 이모지 폰트를 이미지로 구워 배포하지 않기 위해).
@@ -23,6 +24,10 @@ export type StickerTheme = 'fire' | 'white' | 'ink';
 export type StickerLayout = 'full' | 'route';
 
 export const STICKER_WIDTH = 320;
+
+/** logo.png는 1200x268 */
+const LOGO_W = 300;
+const LOGO_H = Math.round((LOGO_W * 268) / 1200);
 
 const THEMES: Record<StickerTheme, { route: string; text: string; sub: string; bubble: string; bubbleText: string; shadow: boolean }> = {
   fire: { route: '#ff5a1f', text: '#ffffff', sub: 'rgba(255,255,255,0.86)', bubble: '#ff5a1f', bubbleText: '#ffffff', shadow: true },
@@ -57,7 +62,8 @@ export function TrackSticker({ run, theme, layout, quote, ref }: TrackStickerPro
   const ex = isExVoice(run.voice) ? run.voice : null;
 
   const art = useMemo(() => {
-    const h = layout === 'route' ? routeBox(run.track, W, 220, 380) : routeBox(run.track, W, 150, 300);
+    // 9:16 스토리 한 장에 다 들어가게, 로고 자리만큼 경로의 최대 높이를 줄여 둔다
+    const h = layout === 'route' ? routeBox(run.track, W, 220, 310) : routeBox(run.track, W, 150, 230);
     return routeArt(run.track, { width: W, height: h, padding: 18 });
   }, [run.track, layout, W]);
 
@@ -65,6 +71,7 @@ export function TrackSticker({ run, theme, layout, quote, ref }: TrackStickerPro
 
   return (
     <View ref={ref} collapsable={false} style={[styles.root, { width: W }]}>
+      <Image source={require('../../assets/images/night/logo.png')} accessibilityLabel="MIRUN" fadeDuration={0} style={styles.logo} />
       {art && (
         <Svg width={art.width} height={art.height} viewBox={`0 0 ${art.width} ${art.height}`}>
           {th.shadow && (
@@ -153,6 +160,7 @@ function stamp(ms: number): string {
 
 const styles = StyleSheet.create({
   root: { alignItems: 'stretch', paddingHorizontal: 4, paddingVertical: 6 },
+  logo: { width: LOGO_W, height: LOGO_H, alignSelf: 'center', marginBottom: 2 },
   stats: { paddingHorizontal: 14, marginTop: 2 },
   kicker: { fontFamily: font.heavy, fontSize: 13, letterSpacing: 1.2 },
   big: { flexDirection: 'row', alignItems: 'baseline', gap: 4 },
