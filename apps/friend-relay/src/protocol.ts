@@ -96,10 +96,13 @@ export type RunnerMsg =
 
 export type GuestMsg = { t: 'press'; move: FriendMove };
 
+/** 지금 보고 있는 사람. id는 app-코드 또는 web-무작위 값, 웹에서 온 이름은 직접 적은 것 */
+export interface Watcher { id: string; name: string; friend: boolean; blocked: boolean }
+
 export type ToRunner =
   | { t: 'press'; reqId: string; move: FriendMove; name: string }
   /** only = 모르는 사람을 다 내보내서 친구만 보는 중 */
-  | { t: 'crew'; watching: number; only: boolean };
+  | { t: 'crew'; watching: number; only: boolean; who: Watcher[] };
 
 export type ToGuest =
   | {

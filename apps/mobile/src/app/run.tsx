@@ -16,6 +16,7 @@ import { TextLink } from '@/components/parts';
 import { reportQuestion } from '@/components/report';
 import { RouteMap } from '@/components/route-map';
 import { Button, Muted, Num, T } from '@/components/ui';
+import { Watchers } from '@/components/watchers';
 import { liveUrl, type Reported } from '@/lib/friend';
 import { readyToOpen } from '@/lib/open-run';
 import { clearSession, getSession, type RunSession } from '@/lib/session';
@@ -49,6 +50,7 @@ function Live({ session }: { session: RunSession }) {
   const [showMap, setShowMap] = useState(() => !getApp().settings.hideRunMap);
   /** 방금 막은 사람. 막기 자리에 신고가 잠깐 남는다 */
   const [blocked, setBlocked] = useState<Reported | null>(null);
+  const [showWho, setShowWho] = useState(false);
   const [question, setQuestion] = useState<Question | null>(null);
   const [result, setResult] = useState<{ report: RunReport; id: string } | null | 'short'>(null);
 
@@ -59,6 +61,7 @@ function Live({ session }: { session: RunSession }) {
     return () => sub.remove();
   }, []));
 
+  const closeWho = useCallback(() => setShowWho(false), []);
   const closing = useRef(false);
   const close = async (goTo?: string) => {
     if (closing.current) return; // 두 번 누르면 화면이 두 번 닫힌다
@@ -289,7 +292,7 @@ function Live({ session }: { session: RunSession }) {
         sub: hill === 'up' ? `${formatPace(s.live.targetPace, unit)}에서 ${formatPace(target, unit)}로 늦춤` : `목표 ${formatPace(target, unit)} ±${Math.round(perUnit(seg.tolerance, unit))}초`,
       };
   const gps = s.gpsWeak ? (s.here ? 'GPS가 약해요. 하늘이 보이는 곳으로 가 주세요' : 'GPS 잡는 중이에요. 하늘이 보이는 곳으로 가 주세요')
-    : s.crew ? (s.crew.online ? `${s.crew.only ? '친구만 ' : ''}${s.crew.watching}명 보는 중` : '링크 연결 중') : 'GPS 정상';
+    : s.crew ? (s.crew.online ? `${s.crew.only ? '친구만 ' : ''}${s.crew.watching}명 보는 중, 누군지 보기` : '링크 연결 중') : 'GPS 정상';
   const small = height < 740;
   const digits = Math.round(Math.min(small ? 132 : 180, width * 0.46));
 
@@ -306,10 +309,12 @@ function Live({ session }: { session: RunSession }) {
   return (
     <View style={[styles.fill, { backgroundColor: c.bg, paddingTop: insets.top, paddingBottom: insets.bottom + 8 }]}>
       <View style={styles.head}>
-        <View style={{ flex: 1 }}>
+        <Pressable
+          accessibilityRole={s.crew ? 'button' : undefined} accessibilityHint={s.crew ? '누가 보고 있는지 보기' : undefined}
+          disabled={!s.crew} onPress={() => setShowWho(true)} style={({ pressed }) => [{ flex: 1, minHeight: 46, justifyContent: 'center' }, pressed && { opacity: 0.6 }]}>
           <T w="heavy" size={17} numberOfLines={1}>{runTitle(session.plan)}</T>
-          <T size={13} w={s.gpsWeak ? 'bold' : 'regular'} color={s.gpsWeak ? c.accText : c.mute} numberOfLines={2}>{gps}</T>
-        </View>
+          <T size={13} w={s.gpsWeak ? 'bold' : 'regular'} color={s.gpsWeak ? c.accText : c.mute} numberOfLines={2} style={s.crew?.online && !s.gpsWeak && styles.underline}>{gps}</T>
+        </Pressable>
         {tool('pin', showMap ? '지도 닫기' : '지도 보기', showMap, () => { setShowMap(!showMap); void updateSettings({ hideRunMap: showMap }); })}
         {tool(s.muted ? 'mute' : 'sound', s.muted ? '코치 소리 켜기' : '코치 소리 끄기', s.muted, () => { session.setMuted(!s.muted); void updateSettings({ muted: !s.muted }); })}
         {s.friendAvailable && tool('share', s.crew ? '내 링크 관리' : opening ? '링크 여는 중' : '링크 다시 열기', false, () => void linkPressed())}
@@ -379,6 +384,12 @@ function Live({ session }: { session: RunSession }) {
         <Button kind="white" style={{ flex: 2 }} title="멈추기" disabled={s.status !== 'running'} onPress={() => { tap(); session.pause(); }} />
         <Button kind="dark" style={styles.fill} title="끝내기" onPress={end} />
       </View>
+      {showWho && s.crew && (
+        <Watchers
+          crew={s.crew} onClose={closeWho} onReport={reportOne} onFriendsOnly={friendsOnly}
+          onBlock={(p) => { tap(); if (!session.block(p)) Alert.alert('연결이 잠깐 끊겼어요', '조금 뒤에 다시 눌러 주세요.'); }}
+        />
+      )}
       {s.status === 'paused' && <PauseScreen s={s} unit={unit} voice={voice} onResume={() => { tap(); session.resume(); }} onEnd={end} />}
       {reportSheet}
     </View>

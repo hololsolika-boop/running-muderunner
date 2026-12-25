@@ -464,6 +464,23 @@ test('모르는 사람 다 내보내기: 친구만 남고, 새로 들어와도 �
   for (const x of [web, app, friend, back, next]) x.ws.close();
 });
 
+test('누가 보는지: 러너에게만 이름이 보이고, 친구가 위로, 나가면 빠지고, 막으면 표시된다', async () => {
+  const [a, pal] = await Promise.all(['지훈', '수지'].map(person));
+  await befriend(a, pal);
+  const runner = a.run();
+  await runner.opened;
+  runner.send({ t: 'state', state });
+  const web = await a.visit('watcherweb', '영희'), friend = await pal.watch(a);
+  const { who } = await runner.next((m) => m.t === 'crew' && m.who.length === 2);
+  assert.deepEqual(who.map((p) => [p.name, p.friend, p.blocked]), [['수지', true, false], ['영희', false, false]]);
+  assert.equal((await web.next((m) => m.t === 'live' && m.watching === 2)).who, undefined);
+  runner.send({ t: 'block', id: who[1].id });
+  await runner.next((m) => m.t === 'crew' && m.who[1]?.blocked);
+  web.ws.close();
+  await runner.next((m) => m.t === 'crew' && m.watching === 1 && m.who[0]?.name === '수지');
+  for (const x of [friend, runner]) x.ws.close();
+});
+
 test('막은 앱 이용자: 친구가 아니면 다음 러닝에도 안 보이고, 친구는 이번 러닝만', async () => {
   const [a, pal, other] = await Promise.all(['지훈', '수지', '영호'].map(person));
   await befriend(a, pal);

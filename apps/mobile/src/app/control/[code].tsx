@@ -87,6 +87,7 @@ export default function Control() {
             <View style={{ flex: 1 }}>
               <T w="heavy" size={24} style={{ letterSpacing: -1 }}>{live.name}의 러닝</T>
               <T size={14} w="semibold">{status}, {live.watching}명 보는 중</T>
+              <T size={13} color={c.mute}>러너에게 내 이름이 보여요</T>
             </View>
           </View>
           <View style={styles.stats}>
