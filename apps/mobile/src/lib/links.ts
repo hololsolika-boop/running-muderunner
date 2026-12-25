@@ -8,4 +8,4 @@ export const LINKS = {
 };
 
 /** 문의받는 이메일. 채우면 나 탭에 '문의하기'가 생긴다 (App Store 1.2, 1.5: 연락처가 있어야 함). 웹 쪽은 apps/friend-relay/src/store.ts */
-export const CONTACT_EMAIL: string = '';
+export const CONTACT_EMAIL: string = 'gibaekk09@gmail.com';
