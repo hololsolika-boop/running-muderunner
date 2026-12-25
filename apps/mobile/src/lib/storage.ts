@@ -39,6 +39,8 @@ export interface SavedRun {
 /** 혼자든 방해받으며든 고르는 세 가지: 그냥 뛰기, AI 추천, 전 애인 뛰어옴 */
 export type RunMode = 'free' | 'ai' | 'ex';
 
+export type Gender = 'm' | 'f';
+
 export interface Settings {
   profile: Profile;
   /** 전 애인 말투는 전 애인 뛰어옴에서만 쓴다 (플랜이 정한다) */
@@ -61,6 +63,10 @@ export interface Settings {
   cloudBackup: boolean;
   /** 첫 실행 가입 화면을 지나갔는지 (가입했거나 '나중에'를 눌렀거나) */
   welcomed?: boolean;
+  /** 처음 화면에서 이름·성별·아이콘을 만들었는지 */
+  profiled?: boolean;
+  /** 성별. 안 밝혔으면 없음. 폰에만 두고 어디에도 안 보낸다 */
+  gender?: Gender;
   /** 기어별 비트: 기어마다 BPM이 다른 드럼 비트를 깐다 */
   beats: boolean;
   /** 링크로 들어온 사람과 친구에게 보일 내 이름. 코치가 소리 내어 읽으므로 8글자까지 */

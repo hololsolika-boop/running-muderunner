@@ -1,10 +1,12 @@
 import type { Cue, Goal } from '@mirun/pace-engine';
 import type * as Speech from 'expo-speech';
+import { router } from 'expo-router';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, Switch, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AccountSection } from '@/components/account-section';
+import { Avatar } from '@/components/avatar';
 import { Button, Card, Muted, Segmented, T } from '@/components/ui';
 import type { Settings } from '@/lib/storage';
 import { updateSettings, useApp } from '@/lib/store';
@@ -60,6 +62,14 @@ export default function Me() {
     <SafeAreaView style={{ flex: 1, backgroundColor: c.bg }} edges={['top']}>
       <ScrollView contentContainerStyle={styles.wrap}>
         <T w="heavy" size={22}>나</T>
+
+        <Pressable accessibilityRole="button" accessibilityLabel="내 프로필 바꾸기" onPress={() => router.push('/profile')} style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}>
+          <Card style={styles.switchRow}>
+            <Avatar icon={settings.icon} code={settings.friendId?.code ?? ''} size={56} />
+            <T w="heavy" size={20} numberOfLines={1} style={{ flex: 1 }}>{settings.nickname || '이름 없음'}</T>
+            <Muted size={13}>프로필 바꾸기</Muted>
+          </Card>
+        </Pressable>
 
         <Section title="코치 말투">
           <Segmented<Voice>
