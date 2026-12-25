@@ -1,15 +1,16 @@
 import { FREE_PACE, unitM } from '@mirun/pace-engine';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Switch, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 
-import { Card, Muted, T } from '@/components/ui';
+import { Icon, type IconName } from '@/components/icon';
+import { Num, T } from '@/components/ui';
 import { updateSettings, useApp } from '@/lib/store';
 import { font, usePalette } from '@/lib/theme';
 
 const STEP_S = 5;
 const two = (n: number) => String(n).padStart(2, '0');
 
-/** 그냥 뛰기: 페이스 하나만 적으면 끝. 스위치를 켜면 그것도 안 적는다 */
+/** 그냥 뛰기: 큰 숫자를 눌러 적거나 +, -로 바꾼다. 페이스를 아예 안 정할 수도 있다 */
 export function FreeRun({ onValid }: { onValid: (ok: boolean) => void }) {
   const c = usePalette();
   const { settings } = useApp();
@@ -40,56 +41,50 @@ export function FreeRun({ onValid }: { onValid: (ok: boolean) => void }) {
   };
   const bad = read(min, sec) === null;
   const digits = (t: string) => t.replace(/\D/g, '').slice(0, 2);
-  const box = [styles.num, { color: bad ? c.acc : c.ink, borderColor: c.line, backgroundColor: c.bg }];
-  const round = (label: string, name: string, by: number) => (
-    <Pressable accessibilityRole="button" accessibilityLabel={name} hitSlop={6} onPress={() => step(by)} style={({ pressed }) => [styles.round, { backgroundColor: c.bg, opacity: pressed ? 0.6 : 1 }]}>
-      <T w="bold" size={26} style={{ lineHeight: 30 }}>{label}</T>
+  const box = [styles.num, { color: bad ? c.acc : c.ink }];
+  const round = (icon: IconName, name: string, by: number) => (
+    <Pressable accessibilityRole="button" accessibilityLabel={name} hitSlop={6} onPress={() => step(by)} style={({ pressed }) => [styles.round, { opacity: pressed ? 0.6 : 1 }]}>
+      <Icon name={icon} size={26} color="#000000" width={3.4} />
+    </Pressable>
+  );
+  const swap = (freeAny: boolean, title: string) => (
+    <Pressable accessibilityRole="button" hitSlop={8} onPress={() => void updateSettings({ freeAny })} style={styles.swap}>
+      <T w="semibold" style={{ textDecorationLine: 'underline' }}>{title}</T>
     </Pressable>
   );
 
+  if (any) {
+    return (
+      <>
+        <T w="heavy" size={54} style={{ letterSpacing: -2.5 }}>그냥 뛰어요</T>
+        <T w="semibold">잔소리 없이 1{unit}마다 기록만 알려 줘요</T>
+        {swap(false, '페이스 정하고 뛰기')}
+      </>
+    );
+  }
   return (
-    <Card style={{ gap: 14 }}>
-      {any ? (
-        <View style={{ gap: 4 }}>
-          <T w="heavy" size={24}>그냥 뛰어요</T>
-          <Muted>빠르다 느리다 잔소리 안 해요. 1{unit}마다 기록만 알려 줘요.</Muted>
+    <>
+      <View style={styles.pace}>
+        {round('minus', '5초 빠르게', -1)}
+        <View style={styles.time}>
+          <TextInput accessibilityLabel="분" value={min} onChangeText={(t) => change(digits(t), sec)} keyboardType="number-pad" maxLength={2} selectTextOnFocus style={[box, { width: min.length > 1 ? 100 : 60, textAlign: 'right' }]} />
+          <Num size={104} color={bad ? c.acc : c.ink}>{"'"}</Num>
+          <TextInput accessibilityLabel="초" value={sec} onChangeText={(t) => change(min, digits(t))} onEndEditing={() => { if (/^\d?$/.test(sec)) setSec(two(Number(sec))); }} keyboardType="number-pad" maxLength={2} selectTextOnFocus style={[box, { width: 104 }]} />
+          <Num size={104} color={bad ? c.acc : c.ink}>{'"'}</Num>
         </View>
-      ) : (
-        <>
-          <Muted>1{unit}를 몇 분에 뛸까요?</Muted>
-          <View style={styles.pace}>
-            {round('−', '5초 빠르게', -1)}
-            <View style={styles.time}>
-              <TextInput accessibilityLabel="분" value={min} onChangeText={(t) => change(digits(t), sec)} keyboardType="number-pad" maxLength={2} selectTextOnFocus style={box} />
-              <T w="bold" size={18}>분</T>
-              <TextInput accessibilityLabel="초" value={sec} onChangeText={(t) => change(min, digits(t))} onEndEditing={() => { if (/^\d?$/.test(sec)) setSec(two(Number(sec))); }} keyboardType="number-pad" maxLength={2} selectTextOnFocus style={box} />
-              <T w="bold" size={18}>초</T>
-            </View>
-            {round('+', '5초 느리게', 1)}
-          </View>
-          <Muted size={13} style={{ textAlign: 'center' }}>
-            {bad ? `${Math.ceil((FREE_PACE.min * per) / 60)}분에서 ${Math.floor((FREE_PACE.max * per) / 60)}분 사이로 적어 주세요.` : '워밍업도 끝나는 거리도 없어요. 벗어나면 코치가 잡아 줘요.'}
-          </Muted>
-        </>
-      )}
-      <View style={[styles.any, { borderTopColor: c.line }]}>
-        <Muted style={{ flex: 1 }}>페이스 안 정하고 뛰기</Muted>
-        <Switch
-          accessibilityLabel="페이스 안 정하고 뛰기"
-          value={any}
-          onValueChange={(freeAny) => void updateSettings({ freeAny })}
-          trackColor={{ true: c.acc }}
-          style={{ transform: [{ scale: 0.8 }] }}
-        />
+        {round('plus', '5초 느리게', 1)}
       </View>
-    </Card>
+      {bad && <T w="bold" color={c.accText}>{`${Math.ceil((FREE_PACE.min * per) / 60)}분에서 ${Math.floor((FREE_PACE.max * per) / 60)}분 사이로 적어 주세요`}</T>}
+      {!bad && unit === 'mi' && <T w="semibold">1마일을 뛰는 시간이에요</T>}
+      {swap(true, '페이스 안 정하고 뛰기')}
+    </>
   );
 }
 
 const styles = StyleSheet.create({
-  pace: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  time: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  num: { fontFamily: font.num, fontSize: 48, width: 76, height: 72, textAlign: 'center', borderWidth: 1.5, borderRadius: 14, padding: 0 },
-  round: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center' },
-  any: { flexDirection: 'row', alignItems: 'center', borderTopWidth: StyleSheet.hairlineWidth, paddingTop: 10 },
+  pace: { alignSelf: 'stretch', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  time: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
+  num: { fontFamily: font.num, fontSize: 104, height: 112, padding: 0, letterSpacing: -2 },
+  round: { width: 52, height: 52, borderRadius: 26, backgroundColor: '#ffffff', alignItems: 'center', justifyContent: 'center' },
+  swap: { minHeight: 34, justifyContent: 'center' },
 });

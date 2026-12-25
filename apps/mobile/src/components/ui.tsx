@@ -25,22 +25,35 @@ export function Muted(props: TextProps & { size?: number }) {
   return <T size={14} color={c.mute} {...props} />;
 }
 
-export function Button({ title, onPress, kind = 'plain', disabled, style, fg: fgOverride }: {
-  title: string; onPress: () => void; kind?: 'go' | 'plain' | 'sup' | 'danger'; disabled?: boolean; style?: StyleProp<ViewStyle>; fg?: string;
+type Kind = 'go' | 'white' | 'dark' | 'plain' | 'sup' | 'danger';
+
+/** 아래에 두께가 있어서 누르면 쑥 들어가는 버튼: go(주황, 화면마다 하나), white, dark. 나머지는 납작하다 */
+export function Button({ title, onPress, kind = 'plain', disabled, style, fg: fgOverride, icon, label }: {
+  title: string; onPress: () => void; kind?: Kind; disabled?: boolean; style?: StyleProp<ViewStyle>; fg?: string; icon?: ReactNode; /** 화면 읽기 프로그램이 읽을 말 */ label?: string;
 }) {
   const c = usePalette();
-  const bg = kind === 'go' ? c.acc : kind === 'sup' ? c.sup : c.card;
-  const fg = fgOverride ?? (kind === 'plain' ? c.ink : c.onAcc);
+  const [bg, edge, ink] = ({
+    go: [c.acc, c.accEdge, c.onAcc], white: ['#ffffff', '#8c8c8c', '#000000'], dark: ['#383838', '#1c1c1c', c.ink],
+    sup: [c.sup, null, c.onAcc], plain: ['#2a2a2a', null, c.ink], danger: ['#2a2a2a', null, c.ink],
+  } as const)[kind];
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityLabel={label}
       onPress={onPress}
       disabled={disabled}
-      style={({ pressed }) => [styles.btn, { backgroundColor: bg, opacity: disabled ? 0.4 : pressed ? 0.8 : 1, minHeight: kind === 'go' ? 58 : 48 }, style]}>
-      <T w="bold" size={kind === 'go' ? 18 : 16} color={fg}>{title}</T>
+      style={({ pressed }) => [
+        styles.btn,
+        { backgroundColor: bg, opacity: disabled ? 0.4 : pressed && !edge ? 0.7 : 1, minHeight: edge ? 60 : 50, borderRadius: edge ? 18 : 14 },
+        edge && { marginBottom: EDGE, boxShadow: pressed ? `0px 0px 0px ${edge}` : `0px ${EDGE}px 0px ${edge}`, transform: [{ translateY: pressed ? EDGE : 0 }] },
+        style,
+      ]}>
+      {icon}
+      <T w={edge ? 'heavy' : 'bold'} size={edge ? 20 : 16} color={fgOverride ?? ink} style={edge ? { letterSpacing: -0.4 } : undefined}>{title}</T>
     </Pressable>
   );
 }
+const EDGE = 6;
 
 export function Card({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
   const c = usePalette();
@@ -72,8 +85,8 @@ export function Segmented<V extends string | number>({ value, options, onChange 
             accessibilityState={{ selected: on, disabled: o.disabled }}
             disabled={o.disabled}
             onPress={() => onChange(o.value)}
-            style={[styles.segItem, on && { backgroundColor: c.bg }, o.disabled && { opacity: 0.4 }]}>
-            <T w={on ? 'bold' : 'semibold'} size={15} color={on ? c.acc : c.mute}>{o.label}</T>
+            style={[styles.segItem, on && { backgroundColor: '#ffffff' }, o.disabled && { opacity: 0.4 }]}>
+            <T w="heavy" size={15} color={on ? '#000000' : '#d0d0d0'} numberOfLines={1} adjustsFontSizeToFit>{o.label}</T>
           </Pressable>
         );
       })}
@@ -82,7 +95,7 @@ export function Segmented<V extends string | number>({ value, options, onChange 
 }
 
 const styles = StyleSheet.create({
-  btn: { borderRadius: 14, paddingHorizontal: 18, alignItems: 'center', justifyContent: 'center' },
-  seg: { flexDirection: 'row', borderRadius: 14, padding: 4, gap: 4 },
-  segItem: { flex: 1, minHeight: 44, borderRadius: 10, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 },
+  btn: { flexDirection: 'row', gap: 8, paddingHorizontal: 14, alignItems: 'center', justifyContent: 'center' },
+  seg: { flexDirection: 'row', borderRadius: 16, padding: 4, gap: 4 },
+  segItem: { flex: 1, minHeight: 46, borderRadius: 12, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 },
 });

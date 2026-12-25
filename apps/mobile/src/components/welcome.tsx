@@ -1,7 +1,7 @@
 import * as AppleAuthentication from 'expo-apple-authentication';
 import * as WebBrowser from 'expo-web-browser';
 import { useEffect, useState } from 'react';
-import { Alert, Pressable, StyleSheet, useColorScheme, View } from 'react-native';
+import { Alert, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button, Muted, T } from '@/components/ui';
@@ -19,7 +19,6 @@ import { usePalette } from '@/lib/theme';
  */
 export function Welcome() {
   const c = usePalette();
-  const dark = useColorScheme() === 'dark';
   const insets = useSafeAreaInsets();
   const { session, settings } = useApp();
   const [apple, setApple] = useState(false);
@@ -57,7 +56,7 @@ export function Welcome() {
         {apple && (
           <AppleAuthentication.AppleAuthenticationButton
             buttonType={AppleAuthentication.AppleAuthenticationButtonType.CONTINUE}
-            buttonStyle={dark ? AppleAuthentication.AppleAuthenticationButtonStyle.WHITE : AppleAuthentication.AppleAuthenticationButtonStyle.BLACK}
+            buttonStyle={AppleAuthentication.AppleAuthenticationButtonStyle.WHITE}
             cornerRadius={14}
             style={{ height: 48 }}
             onPress={() => void login('apple')}

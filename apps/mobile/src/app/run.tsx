@@ -1,15 +1,18 @@
-import { formatDuration, formatPace, friendPace, hillPace, segmentTitle, type Effort, type RunReport, formatDistance, perUnit } from '@mirun/pace-engine';
+import { formatDuration, formatPace, friendPace, hillPace, isExVoice, runTitle, segmentTitle, type Effort, type RunReport, formatDistance, perUnit } from '@mirun/pace-engine';
 import * as Haptics from 'expo-haptics';
 import { useKeepAwake } from 'expo-keep-awake';
 import { Redirect, router } from 'expo-router';
 import { useEffect, useState, useSyncExternalStore } from 'react';
-import { Alert, BackHandler, Linking, Pressable, ScrollView, Share, StyleSheet, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Alert, BackHandler, Linking, Pressable, ScrollView, Share, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Icon, type IconName } from '@/components/icon';
+import { Bubble, Fade, Pose, Scene } from '@/components/night';
+import { PaceTrack } from '@/components/pace-track';
 import { PauseScreen } from '@/components/pause-screen';
 import { PaceScoreCard } from '@/components/pace-score';
 import { RouteMap } from '@/components/route-map';
-import { Button, Card, Muted, Num, T } from '@/components/ui';
+import { Button, Muted, Num, T } from '@/components/ui';
 import { liveUrl } from '@/lib/friend';
 import { readyToOpen } from '@/lib/open-run';
 import { clearSession, getSession, type RunSession } from '@/lib/session';
@@ -23,20 +26,23 @@ export default function RunScreen() {
 }
 
 const EFFORTS: { v: Effort; label: string }[] = [
-  { v: 1, label: '😌 아주 쉬움' },
-  { v: 2, label: '🙂 쉬움' },
-  { v: 3, label: '😤 적당히 힘듦' },
-  { v: 4, label: '🥵 힘듦' },
-  { v: 5, label: '💀 한계' },
+  { v: 1, label: '아주 쉬움' },
+  { v: 2, label: '쉬움' },
+  { v: 3, label: '적당히 힘듦' },
+  { v: 4, label: '힘듦' },
+  { v: 5, label: '한계' },
 ];
 
 function Live({ session }: { session: RunSession }) {
   useKeepAwake();
   const c = usePalette();
+  const insets = useSafeAreaInsets();
+  const { height, width } = useWindowDimensions();
   const { settings: { profile: { unit = 'km' } } } = useApp();
   const s = useSyncExternalStore(session.subscribe, session.getSnapshot);
   const [opening, setOpening] = useState(false);
   const [ending, setEnding] = useState(false);
+  const [showMap, setShowMap] = useState(false);
   const [result, setResult] = useState<{ report: RunReport; id: string } | null | 'short'>(null);
 
   useEffect(() => { void session.start(); }, [session]);
@@ -71,85 +77,117 @@ function Live({ session }: { session: RunSession }) {
 
   const discard = () => Alert.alert(
     '정말 버릴까요?',
-    `${formatDistance(s.distanceM, unit)}${unit} · ${formatDuration(s.elapsedS)} 기록이 사라지고 되돌릴 수 없어요.`,
+    `${formatDistance(s.distanceM, unit)}${unit}, ${formatDuration(s.elapsedS)} 기록이 사라지고 되돌릴 수 없어요.`,
     [
       { text: '취소', style: 'cancel' },
       { text: '버리기', style: 'destructive', onPress: () => { session.discard(); void close(); } },
     ],
   );
 
-  if (result) {
+  const voice = session.voice;
+  const ex = isExVoice(voice);
+  const speaker = { face: ex ? voice : 'coach', name: !ex ? '코치' : voice === 'exf' ? '전여친' : '전남친', tone: ex ? 'ex' : 'plain' } as const;
+
+  if (result === 'short') {
     return (
-      <SafeAreaView style={[styles.fill, { backgroundColor: c.bg }]}>
-        <ScrollView contentContainerStyle={styles.pad}>
-          {result === 'short' ? (
-            <>
-              <T w="heavy" size={28}>너무 짧아서 저장 안 했어요</T>
-              <Muted>50m 넘게 뛰면 기록돼요.</Muted>
-              <Button kind="go" title="닫기" onPress={() => void close()} />
-            </>
-          ) : (
-            <>
-              <T w="heavy" size={28}>수고했어요</T>
-              <View style={styles.row}>
-                <Stat label="거리" value={formatDistance(s.distanceM, unit)} unit={unit} />
-                <Stat label="시간" value={formatDuration(s.elapsedS)} />
-              </View>
-              {result.report.score ? <PaceScoreCard score={result.report.score} /> : <Muted>{s.live.segment.anyPace ? '페이스를 안 정하고 뛰어서 점수는 없어요.' : '페이스 점수는 3분 넘게 뛰어야 나와요.'}</Muted>}
-              <Card style={{ gap: 6 }}>
-                {result.report.highlights.map((h, i) => <T key={i}>· {h}</T>)}
-              </Card>
-              <Button kind="go" title="인스타 스티커 만들기" onPress={() => void close(`/sticker/${result.id}`)} />
-              <Button title="기록 보기" onPress={() => void close(`/history/${result.id}`)} />
-              <Button title="닫기" onPress={() => void close()} />
-            </>
-          )}
-        </ScrollView>
-      </SafeAreaView>
+      <View style={[styles.fill, { backgroundColor: c.bg }]}>
+        <Stage pose="look" />
+        <View style={[styles.sheet, { paddingBottom: insets.bottom + 16 }]}>
+          <T w="heavy" size={28} style={styles.tight}>너무 짧아서 저장 안 했어요</T>
+          <T w="semibold" size={17}>50m 넘게 뛰면 기록돼요.</T>
+          <Button kind="go" title="닫기" onPress={() => void close()} style={{ marginTop: 16 }} />
+        </View>
+      </View>
+    );
+  }
+  if (result) {
+    const last = s.lastCue?.type === 'finish' ? s.lastCue.text : null;
+    return (
+      <ScrollView style={{ backgroundColor: c.bg }} contentContainerStyle={{ paddingBottom: insets.bottom + 20 }}>
+        <View style={{ paddingTop: insets.top + 8 }}>
+          <Scene name="floor" />
+          <Fade style={{ top: '40%', bottom: 0 }} />
+          <T w="heavy" size={21} style={{ paddingHorizontal: 20 }}>수고했어요</T>
+          <Pose name="lie" size={210} style={{ alignSelf: 'center', marginTop: -6 }} />
+          <View style={styles.finish}>
+            <View style={[styles.baseline, { flexShrink: 1 }]}>
+              <Num size={s.distanceM >= 10_000 ? 104 : 128}>{formatDistance(s.distanceM, unit)}</Num>
+              <Num size={42}>{unit}</Num>
+            </View>
+            <View style={{ alignItems: 'flex-end' }}>
+              <Muted>시간</Muted><Num size={32}>{formatDuration(s.elapsedS)}</Num>
+              <Muted>평균</Muted><Num size={32}>{formatPace(s.live.avgPace ?? NaN, unit)}</Num>
+            </View>
+          </View>
+        </View>
+        <View style={styles.pad}>
+          {result.report.score ? <PaceScoreCard score={result.report.score} /> : <Muted>{s.live.segment.anyPace ? '페이스를 안 정하고 뛰어서 점수는 없어요.' : '페이스 점수는 3분 넘게 뛰어야 나와요.'}</Muted>}
+          {result.report.highlights.map((h, i) => <T key={i} w="semibold">{h}</T>)}
+          {last && <Bubble {...speaker} text={last} />}
+          <Button kind="go" title="인스타 스티커 만들기" onPress={() => void close(`/sticker/${result.id}`)} style={{ marginTop: 10 }} />
+          <View style={styles.row}>
+            <Button style={styles.fill} title="기록 보기" onPress={() => void close(`/history/${result.id}`)} />
+            <Button style={styles.fill} title="닫기" onPress={() => void close()} />
+          </View>
+        </View>
+      </ScrollView>
     );
   }
 
   if (s.status === 'ready' || s.status === 'locating' || s.status === 'countdown') {
     // 되살린 러닝은 여기서 그만둬도 저장해 둔 기록이 남는다
     const cancel = () => { if (s.restored) session.leave(); else session.discard(); void close(); };
-    return (
-      <SafeAreaView style={[styles.fill, { backgroundColor: c.bg }]}>
-        {s.countdown !== null ? (
-          <View style={styles.center}>
-            <Num size={220} color={c.acc}>{s.countdown}</Num>
-            <Muted>{s.restored ? '이어서 출발!' : '곧 출발!'}</Muted>
+    if (s.countdown !== null) {
+      return (
+        <View style={[styles.fill, { backgroundColor: c.bg }]} accessible accessibilityLiveRegion="assertive" accessibilityLabel={`${s.countdown}`}>
+          <Scene name={s.countdown >= 3 ? 'count3' : s.countdown === 2 ? 'count2' : 'count1'} />
+          <View style={[styles.sheet, { alignItems: 'center', paddingBottom: insets.bottom + 12 }]}>
+            <Pose name="set" size={Math.round(Math.min(280, height * 0.33))} />
+            <T w="heavy" size={26}>{s.restored ? '이어서 출발!' : '곧 출발!'}</T>
+            <Pressable accessibilityRole="button" onPress={cancel} style={styles.under}><T w="semibold" style={styles.underline}>취소</T></Pressable>
           </View>
-        ) : (
-          <View style={styles.center}>
-            <T w="heavy" size={28} style={{ textAlign: 'center' }}>{s.error ? '출발을 못 했어요' : 'GPS 잡는 중'}</T>
-            <Muted style={{ textAlign: 'center' }}>
-              {s.error ?? (s.here?.acc != null ? `지금 오차 ±${Math.round(s.here.acc)}m. 35m 안으로 들어오면 바로 출발해요.` : '하늘이 보이는 곳이면 더 빨라요. 시간은 아직 안 가요.')}
-            </Muted>
-          </View>
-        )}
-        <View style={styles.pad}>
-          {s.error && <Button kind="go" title="다시 시도" onPress={() => void session.start()} />}
-          {s.error && <Button title="설정 열기" onPress={() => void Linking.openSettings()} />}
-          {s.status === 'locating' && <Button title="기다리지 않고 출발" onPress={() => session.skipLocating()} />}
-          <Button title="취소" onPress={cancel} />
         </View>
-      </SafeAreaView>
+      );
+    }
+    return (
+      <View style={[styles.fill, { backgroundColor: c.bg }]}>
+        <Stage pose="look" />
+        <View style={[styles.sheet, { paddingBottom: insets.bottom + 16 }]}>
+          <T w="heavy" size={40} style={styles.tight}>{s.error ? '출발을 못 했어요' : 'GPS 잡는 중'}</T>
+          <T w="semibold" size={17}>
+            {s.error ?? (s.here?.acc != null ? `지금 오차 ${Math.round(s.here.acc)}m예요. 35m 안으로 들어오면 바로 출발해요. 시간은 아직 안 가요.` : '하늘이 보이는 곳이면 더 빨라요. 시간은 아직 안 가요.')}
+          </T>
+          <View style={{ height: 8 }} />
+          {s.error && <Button kind="go" title="다시 시도" onPress={() => void session.start()} />}
+          <View style={styles.row}>
+            {s.error && <Button style={styles.fill} title="설정 열기" onPress={() => void Linking.openSettings()} />}
+            {!s.error && s.status === 'locating' && <Button kind="white" style={{ flex: 2 }} title="기다리지 않고 출발" onPress={() => session.skipLocating()} />}
+            <Button style={[styles.fill, !s.error && { minHeight: 60 }]} title="취소" onPress={cancel} />
+          </View>
+        </View>
+      </View>
     );
   }
 
   if (ending) {
     return (
       <SafeAreaView style={[styles.fill, { backgroundColor: c.bg }]}>
-        <View style={styles.pad}>
-          <T w="heavy" size={28}>오늘 얼마나 힘들었어요?</T>
-          <Muted>다음 플랜이 여기에 맞춰져요.</Muted>
-          {EFFORTS.map((e) => <Button key={e.v} title={e.label} onPress={() => void finish(e.v)} />)}
-          <Button title="모르겠어요 (AI가 추정)" onPress={() => void finish()} />
+        <ScrollView contentContainerStyle={styles.pad}>
+          <T w="heavy" size={34} style={styles.tight}>{'오늘 얼마나\n힘들었어요?'}</T>
+          <T w="semibold" color={c.mute}>다음 추천이 여기에 맞춰져요.</T>
+          {EFFORTS.map((e) => (
+            <Pressable key={e.v} accessibilityRole="button" accessibilityLabel={`${e.label}, 5단계 중 ${e.v}`} onPress={() => void finish(e.v)} style={({ pressed }) => [styles.effort, { backgroundColor: c.card, opacity: pressed ? 0.6 : 1 }]}>
+              <View style={[styles.effortBar, { width: `${e.v * 20}%`, backgroundColor: c.acc }]} />
+              <T w="heavy" size={20}>{e.label}</T>
+              <Num size={34}>{e.v}</Num>
+            </Pressable>
+          ))}
+          <Pressable accessibilityRole="button" onPress={() => void finish()} style={styles.under}><T w="semibold" style={styles.underline}>모르겠어요, 알아서 추정해 줘요</T></Pressable>
           <View style={styles.row}>
-            <Button style={{ flex: 1 }} title="계속 뛸래" onPress={() => { setEnding(false); session.resume(); }} />
-            <Button style={{ flex: 1 }} kind="danger" title="저장 안 하고 버리기" onPress={discard} />
+            <Button style={styles.fill} title="계속 뛸래" onPress={() => { setEnding(false); session.resume(); }} />
+            <Button style={styles.fill} title="저장 안 하고 버리기" onPress={discard} />
           </View>
-        </View>
+        </ScrollView>
       </SafeAreaView>
     );
   }
@@ -157,10 +195,9 @@ function Live({ session }: { session: RunSession }) {
   const seg = s.live.segment;
   const lastPick = s.crew?.last && friendPace(s.crew.last.move);
   const cue = s.lastCue;
-  const warn = cue?.type === 'too_fast' || cue?.type === 'too_slow' || cue?.type === 'hr_high' || cue?.type === 'friend';
 
   const shareLink = async (code: string) => {
-    await Share.share({ message: `나 지금 뛰는 중. 내 페이스 네가 바꿔 봐 😈 앱 없이 바로 돼\n${liveUrl(code)}` }).catch(() => undefined);
+    await Share.share({ message: `나 지금 뛰는 중. 내 페이스 네가 바꿔 봐. 앱 없이 바로 돼\n${liveUrl(code)}` }).catch(() => undefined);
   };
   const linkPressed = async () => {
     const code = getApp().settings.friendId?.code;
@@ -183,129 +220,148 @@ function Live({ session }: { session: RunSession }) {
     } finally { setOpening(false); }
   };
   const { currentPace: pace, paceBand: band, grade } = s.live;
-  const free = session.plan.mode === 'free'; // 끝이 없어서 진행 막대도 없다
+  // 그냥 뛰기는 끝이 없고, 전 애인 뛰어옴은 언제 바뀔지 비밀이라 진행 막대가 없다
+  const noBar = session.plan.mode === 'free' || session.plan.surprise;
   /** 인터벌의 쉬는 시간이면 남은 초 */
   const restS = seg.kind === 'jog' && seg.durationS !== undefined ? Math.ceil(seg.durationS * (1 - s.live.segmentProgress)) : null;
   const off = !seg.anyPace && seg.kind !== 'jog' && pace != null && !s.paceSettling && (pace < band.fast - seg.tolerance || pace > band.slow + seg.tolerance);
   const pct = Math.round(Math.abs(grade) * 100);
   const hill = pct >= 2 ? (grade > 0 ? 'up' : 'down') : null;
+  /** 언덕을 반영한 지금 목표 */
+  const target = hill === 'up' ? hillPace(band) : s.live.targetPace;
+  const gap = pace === null ? 0 : Math.round(perUnit(Math.abs(pace - target), unit));
+
+  /** 맨 위 색 판: 지금 뭘 하면 되는지 한마디. 주황 = 벗어남, 하늘 = 괜찮음, 하양 = 맞출 게 없음 */
+  const plate = restS !== null ? { color: c.sup, text: '걸어도 돼요', top: '다시 뛰기까지', sub: '서 있어도 돼요' }
+    : seg.anyPace ? { color: '#ffffff', text: hill ? `${hill === 'up' ? '오르막' : '내리막'} ${pct}%` : '마음대로 뛰는 중', top: '목표 없음', sub: `1${unit}마다 기록만` }
+      : {
+        ...(off ? { color: c.acc, text: `${gap}초 ${pace > target ? '느려요' : '빨라요'}` }
+          : hill ? { color: c.sup, text: `${hill === 'up' ? '오르막' : '내리막'} ${pct}%` }
+            : pace === null || s.paceSettling ? { color: '#ffffff', text: '페이스 재는 중' }
+              : { color: c.sup, text: seg.kind === 'jog' ? '편하게 가요' : '딱 좋아요' }),
+        top: segmentTitle(seg).name,
+        sub: hill === 'up' ? `${formatPace(s.live.targetPace, unit)}에서 ${formatPace(target, unit)}로 늦춤` : `목표 ${formatPace(target, unit)} ±${Math.round(perUnit(seg.tolerance, unit))}초`,
+      };
+  const gps = s.gpsWeak ? (s.here ? 'GPS가 약해요. 하늘이 보이는 곳으로 가 주세요' : 'GPS 잡는 중이에요. 하늘이 보이는 곳으로 가 주세요')
+    : s.crew ? (s.crew.online ? `${s.crew.watching}명 보는 중` : '링크 연결 중') : 'GPS 정상';
+  const small = height < 740;
+  const digits = Math.round(Math.min(small ? 132 : 180, width * 0.46));
+
+  const byFriend = cue?.type === 'friend' && s.crew?.last;
+  const talk = cue?.type === 'hr_high' ? { face: 'coach', name: '심박 경고', tone: 'alert' } as const
+    : byFriend ? { face: 'coach', name: `${byFriend.name}님이 바꿨어요`, tone: 'plain' } as const : speaker;
+
+  const tool = (icon: IconName, name: string, on: boolean, press: () => void) => (
+    <Pressable accessibilityRole="button" accessibilityLabel={name} onPress={press} style={({ pressed }) => [styles.tool, on && { backgroundColor: '#ffffff' }, pressed && { opacity: 0.6 }]}>
+      <Icon name={icon} size={25} color={on ? '#000000' : '#ffffff'} />
+    </Pressable>
+  );
 
   return (
-    <View style={[styles.fill, { backgroundColor: c.bg }]}>
-      <View style={styles.map}>
-        <RouteMap track={s.track} live here={s.here} style={styles.fill} />
-        {/* 아래 버튼이 화면 밖으로 밀리지 않게 지도 위에 띄운다 */}
+    <View style={[styles.fill, { backgroundColor: c.bg, paddingTop: insets.top, paddingBottom: insets.bottom + 8 }]}>
+      <View style={styles.head}>
+        <View style={{ flex: 1 }}>
+          <T w="heavy" size={17} numberOfLines={1}>{runTitle(session.plan)}</T>
+          <T size={13} w={s.gpsWeak ? 'bold' : 'regular'} color={s.gpsWeak ? c.accText : c.mute} numberOfLines={2}>{gps}</T>
+        </View>
+        {tool('pin', showMap ? '지도 닫기' : '지도 보기', showMap, () => setShowMap(!showMap))}
+        {tool(s.muted ? 'mute' : 'sound', s.muted ? '코치 소리 켜기' : '코치 소리 끄기', s.muted, () => { session.setMuted(!s.muted); void updateSettings({ muted: !s.muted }); })}
+        {s.friendAvailable && tool('share', s.crew ? '내 링크 보내기' : opening ? '링크 여는 중' : '링크 다시 열기', false, () => void linkPressed())}
+      </View>
+
+      <View style={[styles.plate, { backgroundColor: plate.color, minHeight: small ? 60 : 74 }]}>
+        <T w="heavy" size={small ? 27 : 32} color="#000000" numberOfLines={1} adjustsFontSizeToFit style={{ flex: 1, letterSpacing: -1.2 }}>{plate.text}</T>
+        <View style={{ alignItems: 'flex-end', flexShrink: 1 }}>
+          <T w="heavy" size={15} color="#000000" numberOfLines={1}>{plate.top}</T>
+          <T w="semibold" size={14} color="#000000" numberOfLines={1}>{plate.sub}</T>
+        </View>
+        {!noBar && <View style={[styles.progress, { width: `${Math.round(s.live.segmentProgress * 100)}%` }]} />}
+      </View>
+
+      <View accessible accessibilityLabel={restS !== null ? `다시 뛰기까지 ${restS}초` : `지금 페이스 ${formatPace(pace ?? NaN, unit)}`}>
+        <Num size={digits} style={{ textAlign: 'center', letterSpacing: -4 }}>{restS !== null ? formatDuration(restS) : formatPace(pace ?? NaN, unit)}</Num>
+      </View>
+
+      <View style={styles.view}>
+        {showMap
+          ? <RouteMap track={s.track} live here={s.here} style={styles.fill} />
+          : <PaceTrack pace={pace} target={target} tolerance={seg.tolerance} mode={restS !== null ? 'rest' : seg.anyPace || seg.kind === 'jog' ? 'free' : 'target'} />}
+      </View>
+
+      <View style={styles.stats}>
+        <Stat label={`거리 (${unit})`} value={formatDistance(s.distanceM, unit)} />
+        <Stat label="시간" value={formatDuration(s.elapsedS)} />
+        <Stat label="평균" value={formatPace(s.live.avgPace ?? NaN, unit)} />
+      </View>
+
+      <View style={styles.talk}>
+        <View style={{ flex: 1 }}><Bubble {...talk} text={cue?.text ?? '출발!'} /></View>
         {s.crew?.last && (
-          <View style={[styles.crew, { backgroundColor: c.bg }]}>
-            <T w="bold" size={15} style={{ flex: 1 }} numberOfLines={1}>{lastPick ? `${lastPick.emoji} ${lastPick.name} · ` : ''}{s.crew.last.name}</T>
-            <Pressable accessibilityRole="button" onPress={() => session.blockLast()} style={[styles.small, { backgroundColor: c.card }]}>
-              <T w="bold" size={14}>이 사람 막기</T>
-            </Pressable>
-          </View>
+          <Pressable accessibilityRole="button" accessibilityLabel={`${s.crew.last.name}님 막기`} onPress={() => session.blockLast()} style={[styles.block, { backgroundColor: c.card }]}>
+            <T w="bold" size={13} numberOfLines={1}>{s.crew.last.name}</T>
+            <T w="bold" size={13} color={c.accText}>막기</T>
+          </Pressable>
         )}
       </View>
-      <SafeAreaView edges={['bottom']} style={styles.panel}>
-        <View style={styles.segHead}>
-          <T w="bold" size={17} numberOfLines={1} style={{ flex: 1 }}>
-            {`${segmentTitle(seg).emoji} ${segmentTitle(seg).name}`.trim()}
-          </T>
-          <Muted>{restS !== null ? '걸어도, 서 있어도 돼요' : seg.anyPace ? '목표 없음' : <>목표 {formatPace(hill === 'up' ? hillPace(band) : s.live.targetPace, unit)} ±{Math.round(perUnit(seg.tolerance, unit))}초</>}</Muted>
-        </View>
-        <Pressable
-          accessibilityRole="switch"
-          accessibilityState={{ checked: !s.muted }}
-          onPress={() => { session.setMuted(!s.muted); void updateSettings({ muted: !s.muted }); }}
-          style={[styles.chip, { borderColor: c.acc, alignSelf: 'flex-end' }]}>
-          <T w="bold" size={13} color={c.acc}>{s.muted ? '🔇 코치 소리 꺼짐' : '🔊 코치 소리 켜짐'}</T>
-        </Pressable>
-        {hill && (
-          <T w="bold" size={14} color={c.sup}>
-            {seg.anyPace ? (hill === 'up' ? `↗ 오르막 ${pct}%` : `↘ 내리막 ${pct}%`) : hill === 'up' ? `↗ 오르막 ${pct}% · 평지 목표 ${formatPace(s.live.targetPace, unit)}에서 늦췄어요` : `↘ 내리막 ${pct}% · 조금 빨라져도 괜찮아요`}
-          </T>
-        )}
-        {(s.beat || s.friendAvailable) && (
-          <View style={styles.row}>
-            {s.beat && <Muted size={13}>🥁 {s.beat.bpm} BPM · 발을 비트에 맞춰요</Muted>}
-            <View style={{ flex: 1 }} />
-            {s.friendAvailable && (
-              <Pressable accessibilityRole="button" onPress={() => void linkPressed()} style={[styles.chip, { borderColor: c.acc }]}>
-                <T w="bold" size={13} color={c.acc}>
-                  {!s.crew ? (opening ? '여는 중…' : '😈 링크 다시 열기') : s.crew.online ? `😈 ${s.crew.watching}명 보는 중 · 링크` : '😈 링크 연결 중'}
-                </T>
-              </Pressable>
-            )}
-          </View>
-        )}
-        {!free && (
-          <View style={[styles.bar, { backgroundColor: c.card }]}>
-            <View style={{ width: `${Math.round(s.live.segmentProgress * 100)}%`, backgroundColor: c.acc, borderRadius: 99 }} />
-          </View>
-        )}
 
-        <View>
-          <Muted>{restS !== null ? '다시 뛰기까지' : '지금 페이스'}</Muted>
-          <Num size={96} color={off ? c.acc : c.ink}>{restS !== null ? formatDuration(restS) : formatPace(s.live.currentPace ?? NaN, unit)}</Num>
-        </View>
-        <View style={styles.row}>
-          <Stat label="거리" value={formatDistance(s.distanceM, unit)} unit={unit} />
-          <Stat label="시간" value={formatDuration(s.elapsedS)} />
-          <Stat label="평균" value={formatPace(s.live.avgPace ?? NaN, unit)} />
-        </View>
+      {(s.planDone || s.trackingMode === 'foreground' || s.beat || lastPick) && (
+        <T size={13} w="semibold" color={s.planDone ? c.sup : c.mute} numberOfLines={1} style={{ paddingHorizontal: 20 }}>
+          {s.planDone ? '오늘 플랜 끝! 더 뛰어도 되고, 끝내도 돼요.'
+            : s.trackingMode === 'foreground' ? '이 기기에선 화면이 켜져 있어야 기록돼요.'
+              : lastPick && s.crew?.last ? `마지막으로 바꾼 사람: ${s.crew.last.name}, ${lastPick.name}`
+                : s.beat ? `${s.beat.bpm} BPM, 발을 비트에 맞춰요` : ''}
+        </T>
+      )}
 
-        <View style={[styles.cue, { backgroundColor: warn ? c.acc : c.ink }]}>
-          <T w="bold" size={18} color={warn ? c.onAcc : c.bg}>
-            {cue?.text ?? '출발!'}
-          </T>
-        </View>
-        {s.gpsWeak && (
-          <Muted>
-            {s.here ? `GPS가 약해요${s.here.acc != null ? ` (오차 ±${Math.round(s.here.acc)}m)` : ''}. 실내에선 대략적인 위치만 보여요. 거리는 하늘이 보이는 곳에서 다시 재기 시작해요.` : 'GPS 잡는 중이에요. 하늘이 보이는 곳으로 가 주세요.'}
-          </Muted>
-        )}
-        {s.trackingMode === 'foreground' && <Muted>이 기기에선 화면이 켜져 있어야 기록돼요.</Muted>}
-        {s.planDone && <T w="bold" color={c.acc}>오늘 플랜 끝! 더 뛰어도 되고, 끝내도 돼요.</T>}
-
-        <View style={styles.row}>
-          <Button style={styles.pause} title="⏸ 멈추기" disabled={s.status !== 'running'} onPress={() => { tap(); session.pause(); }} />
-          <Pressable
-            accessibilityRole="button"
-            onPress={end}
-            onLongPress={end}
-            style={[styles.stop, { backgroundColor: c.acc }]}>
-            <T w="bold" size={16} color={c.onAcc}>끝내기</T>
-          </Pressable>
-        </View>
-      </SafeAreaView>
-      {s.status === 'paused' && <PauseScreen s={s} unit={unit} voice={session.voice} onResume={() => { tap(); session.resume(); }} onEnd={end} />}
+      <View style={[styles.row, { paddingHorizontal: 20 }]}>
+        <Button kind="white" style={{ flex: 2 }} title="멈추기" disabled={s.status !== 'running'} onPress={() => { tap(); session.pause(); }} />
+        <Button kind="dark" style={styles.fill} title="끝내기" onPress={end} />
+      </View>
+      {s.status === 'paused' && <PauseScreen s={s} unit={unit} voice={voice} onResume={() => { tap(); session.resume(); }} onEnd={end} />}
     </View>
   );
 }
 
-function Stat({ label, value, unit }: { label: string; value: string; unit?: string }) {
+/** 밤 트랙 위에 졸라맨이 서 있는 배경 (GPS 기다릴 때, 너무 짧을 때) */
+function Stage({ pose }: { pose: 'look' }) {
+  const { height, width } = useWindowDimensions();
+  const size = Math.round(Math.min(300, height * 0.36));
+  return (
+    <>
+      <Scene name="track" />
+      <Pose name={pose} size={size} style={{ position: 'absolute', top: height * 0.16, left: (width - size) / 2 }} />
+      <Fade style={{ top: '48%', bottom: 0 }} />
+    </>
+  );
+}
+
+function Stat({ label, value }: { label: string; value: string }) {
   return (
     <View style={{ flex: 1 }}>
-      <Muted size={13}>{label}</Muted>
-      <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 2 }}>
-        <Num size={40}>{value}</Num>
-        {unit && <Muted>{unit}</Muted>}
-      </View>
+      <Muted>{label}</Muted>
+      <Num size={42}>{value}</Num>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  pad: { padding: 18, gap: 12 },
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 12 },
-  map: { height: '34%' },
-  panel: { flex: 1, paddingHorizontal: 18, paddingTop: 12, gap: 10 },
-  segHead: { flexDirection: 'row', alignItems: 'baseline', gap: 8 },
-  bar: { height: 10, borderRadius: 99, overflow: 'hidden', flexDirection: 'row' },
-  row: { flexDirection: 'row', gap: 10, alignItems: 'center' },
-  cue: { borderRadius: 18, paddingHorizontal: 16, paddingVertical: 14, minHeight: 58, justifyContent: 'center' },
-  chip: { borderWidth: 1.5, borderRadius: 99, paddingHorizontal: 10, paddingVertical: 5 },
-  crew: { position: 'absolute', left: 12, right: 12, bottom: 10, flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: 14, paddingLeft: 14, paddingRight: 6, paddingVertical: 6 },
-  small: { minHeight: 44, borderRadius: 10, paddingHorizontal: 14, justifyContent: 'center' },
-  pause: { flex: 2, minHeight: 64 },
-  stop: { flex: 1, minHeight: 64, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  pad: { padding: 20, gap: 12 },
+  sheet: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 20, gap: 8 },
+  tight: { letterSpacing: -1.5 },
+  row: { flexDirection: 'row', gap: 12, alignItems: 'center' },
+  baseline: { flexDirection: 'row', alignItems: 'baseline', gap: 5 },
+  finish: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', paddingHorizontal: 20, marginTop: -30 },
+  effort: { height: 64, borderRadius: 16, overflow: 'hidden', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20 },
+  effortBar: { position: 'absolute', left: 0, bottom: 0, height: 7 },
+  under: { minHeight: 44, alignSelf: 'center', justifyContent: 'center' },
+  underline: { textDecorationLine: 'underline' },
+  head: { flexDirection: 'row', alignItems: 'center', paddingLeft: 20, paddingRight: 10, minHeight: 54 },
+  tool: { width: 46, height: 46, borderRadius: 23, alignItems: 'center', justifyContent: 'center' },
+  plate: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 20, overflow: 'hidden' },
+  progress: { position: 'absolute', left: 0, bottom: 0, height: 6, backgroundColor: '#000000' },
+  view: { flex: 1, minHeight: 110, maxHeight: 260, overflow: 'hidden' },
+  stats: { flexDirection: 'row', paddingHorizontal: 20, paddingTop: 8 },
+  talk: { minHeight: 104, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 20, paddingVertical: 6 },
+  block: { minHeight: 48, maxWidth: 84, borderRadius: 14, paddingHorizontal: 12, alignItems: 'center', justifyContent: 'center' },
 });

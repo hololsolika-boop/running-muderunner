@@ -1,34 +1,32 @@
-import { useColorScheme } from 'react-native';
-
-/** 프로토타입(index.html)과 같은 색 */
-const light = {
-  bg: '#ffffff',
-  card: '#f3f3f1',
-  ink: '#121212',
-  mute: '#62625e',
-  line: '#e2e2de',
+/**
+ * 야간 트랙 스타일. 폰이 밝은 화면이어도 앱은 언제나 검은 바탕이다.
+ * 색의 뜻: 주황 = 누르는 것과 벗어남, 하늘 = 딱 맞음, 노랑 = 전 애인이 하는 말, 초록 = 친구가 뛰는 중
+ */
+const night = {
+  bg: '#000000',
+  card: '#1f1f1f',
+  ink: '#ffffff',
+  mute: '#bdbdbd',
+  line: '#333333',
   acc: '#ff5a1f',
-  sup: '#1b2cc1',
+  /** 주황 버튼 아래의 두께 */
+  accEdge: '#9e2f06',
+  /** 검은 바탕에 작은 글씨로 쓰는 주황 */
+  accText: '#ff7a47',
+  sup: '#8fe3ff',
+  /** 전 애인 말풍선 */
+  say: '#ffdd33',
   /** 지금 뛰는 중 */
-  live: '#0b8043',
-  onAcc: '#ffffff',
-};
-const dark: typeof light = {
-  bg: '#0f1013',
-  card: '#1b1c21',
-  ink: '#f4f4f2',
-  mute: '#a3a3a8',
-  line: '#2b2c33',
-  acc: '#ff5a1f',
-  sup: '#7d8bff',
   live: '#3ddc84',
-  onAcc: '#ffffff',
+  /** 주황, 하늘, 노랑 위의 글씨 */
+  onAcc: '#000000',
 };
 
-export type Palette = typeof light;
+export type Palette = typeof night;
 
+/** 색은 여기 한 곳만 고치면 모든 화면이 같이 바뀐다 */
 export function usePalette(): Palette {
-  return useColorScheme() === 'dark' ? dark : light;
+  return night;
 }
 
 /** useFonts 키 = fontFamily 이름. 둘 다 OFL(상업 이용 가능), 라이선스는 assets/fonts/*.txt */
