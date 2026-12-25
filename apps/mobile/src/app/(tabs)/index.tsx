@@ -1,4 +1,4 @@
-import { createPaceEngine, formatDuration, formatPace, GEAR_INFO, SESSION_LABEL, type Goal, type Plan, type SessionType, formatDistance, perUnit } from '@mirun/pace-engine';
+import { createPaceEngine, formatDuration, formatPace, GEAR_INFO, SESSION_LABEL, type Plan, type SessionType, formatDistance, perUnit } from '@mirun/pace-engine';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
 import { Alert, ScrollView, StyleSheet, View } from 'react-native';
@@ -6,7 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button, Card, Muted, Num, Segmented, T, Tag } from '@/components/ui';
 import { beginSession, clearSession, restoreSession } from '@/lib/session';
-import { dropUnfinished, liveSummary, refreshRecords, refreshUnfinished, updateSettings, useApp } from '@/lib/store';
+import { dropUnfinished, liveSummary, refreshRecords, refreshUnfinished, useApp } from '@/lib/store';
 import { usePalette } from '@/lib/theme';
 
 type Mode = 'ai' | 'chaos';
@@ -47,7 +47,6 @@ export default function Today() {
         </View>
 
         {unfinished && <Unfinished key={unfinished.meta.id} />}
-        {!settings.onboarded && <Onboarding />}
 
         <Segmented<Mode>
           value={mode}
@@ -140,19 +139,6 @@ function Unfinished() {
         <Button style={{ flex: 1 }} title="여기까지 저장" disabled={busy} onPress={() => void save()} />
         <Button style={{ flex: 1 }} title="버리기" disabled={busy} onPress={drop} />
       </View>
-    </Card>
-  );
-}
-
-function Onboarding() {
-  const { settings } = useApp();
-  const [goal, setGoal] = useState<Goal>(settings.profile.goal);
-  return (
-    <Card style={{ gap: 10 }}>
-      <T w="heavy" size={18}>처음이에요? 왜 뛰는지만 골라 주세요</T>
-      <Muted>시작은 누구나 똑같아요. AI 추천은 기록이 쌓이면 내 몸에 맞춰져요.</Muted>
-      <Segmented<Goal> value={goal} onChange={setGoal} options={[{ value: 'health', label: '건강' }, { value: '5k', label: '5K' }, { value: '10k', label: '10K' }, { value: 'half', label: '하프' }]} />
-      <Button kind="sup" title="좋아" onPress={() => void updateSettings({ onboarded: true, profile: { ...settings.profile, goal } })} />
     </Card>
   );
 }
