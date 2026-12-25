@@ -2,7 +2,7 @@ import { DurableObject } from 'cloudflare:workers';
 
 import { addPage, getPage, livePage } from './page';
 import { PACES } from './paces';
-import type { FriendInfo, FriendMove, FriendProfile, FriendStats, FriendStatus, GuestMsg, MeInfo, RunnerMsg, RunnerState, Suggestion, ToGuest, ToRunner } from './protocol';
+import type { FriendInfo, FriendMove, FriendProfile, FriendStats, FriendStatus, GuestMsg, MeInfo, RunnerMsg, RunnerState, Suggestion, ToGuest, ToRunner, Watcher } from './protocol';
 import { REASONS, REPORT_RULES, reportsPage, type Reason, type Report } from './reports';
 import { storeFor } from './store';
 import { fakeRun, TEST_CODES, testFriend } from './test-friend';
@@ -64,6 +64,8 @@ const MAX_GUESTS = 300;
 /** 한 곳(IP)에서 한 러너에게. 같은 통신사나 와이파이를 쓰는 사람은 IP가 같을 수 있어서 넉넉히 둔다 */
 const FROM_ONE_PLACE = { guests: 40, asksPerDay: 10 };
 const MAX_REFUSED = 300;
+/** 러너에게 이름까지 보여 주는 사람 수. 넘으면 몇 명인지만 */
+const MAX_WHO = 50;
 /** 추천을 만들 때 살펴볼 친구 수와 보여 줄 사람 수 */
 const SUGGEST_FROM = 50;
 const MAX_SUGGEST = 10;
@@ -502,7 +504,7 @@ export class Room extends DurableObject<Env> {
       for (const old of this.ctx.getWebSockets('runner')) old.close(4000, 'replaced');
       this.ctx.acceptWebSocket(server, ['runner']);
       server.serializeAttachment({ role: 'runner', id: '', name: '', lastPress: 0 } satisfies Attachment);
-      this.toldWatching = -1;
+      this.told = '';
     } else {
       if ((await this.card()) === null) return fail(404, '없는 링크예요.');
       const id = req.headers.get('x-mirun-guest') ?? '';
@@ -570,12 +572,11 @@ export class Room extends DurableObject<Env> {
       await this.kv.put('blocked', [...blocked, id].slice(-100));
       // 앱 이용자는 다음 러닝에도 같은 사람인 걸 안다. 친구는 장난일 수 있어 이번만 막고, 아주 막으려면 친구를 끊는다
       if (CODE_RE.test(code) && (await this.friends())[code]?.status !== 'ok') await this.refuse(code);
-      else await this.sendLive();
+      else { await this.sendLive(); await this.sendWatching(); }
     } else if (msg.t === 'only') {
       if (msg.on === true) await this.kv.put('only', true);
       else await this.kv.delete('only');
       await this.sendLive();
-      this.toldWatching = -1; // 사람 수가 그대로여도 됐다고 알려 준다
       await this.sendWatching();
     } else if (msg.t === 'end') {
       // 링크가 계속 걸려 있으므로 언제 얼마나 뛰었는지 남기지 않는다
@@ -640,14 +641,23 @@ export class Room extends DurableObject<Env> {
     }
   }
 
-  private toldWatching = -1;
+  /** 러너에게 마지막으로 알려 준 것. 바뀐 게 없으면 또 안 보낸다 */
+  private told = '';
   private async sendWatching(gone?: WebSocket) {
-    const [sees, only] = [await this.gate(), (await this.kv.get<boolean>('only')) === true];
+    const [sees, only, blocked, friends] = [await this.gate(), (await this.kv.get<boolean>('only')) === true, (await this.kv.get<string[]>('blocked')) ?? [], await this.friends()];
     const runner = this.runner(gone);
-    const watching = this.guests().filter((w) => w !== gone && sees(w)).length;
-    if (!runner || watching === this.toldWatching) return;
-    this.toldWatching = watching;
-    this.send(runner, { t: 'crew', watching, only });
+    if (!runner) return;
+    const all = this.guests().filter((w) => w !== gone && sees(w)).map((w): Watcher => {
+      const { id, name } = w.deserializeAttachment() as Attachment;
+      return { id, name, friend: id.startsWith('app-') && friends[id.slice(4)]?.status === 'ok', blocked: blocked.includes(id) };
+    });
+    // 친구가 위로 온다
+    const who = all.sort((a, b) => Number(b.friend) - Number(a.friend)).slice(0, MAX_WHO);
+    const msg: ToRunner = { t: 'crew', watching: all.length, only, who };
+    const now = JSON.stringify(msg);
+    if (now === this.told) return;
+    this.told = now;
+    this.send(runner, msg);
   }
 
   private runner(except?: WebSocket): WebSocket | null {

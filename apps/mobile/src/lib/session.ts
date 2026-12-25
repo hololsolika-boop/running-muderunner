@@ -359,6 +359,9 @@ export class RunSession {
   /** 마지막으로 바꾼 사람을 막는다 */
   blockLast(): Reported | null { return this.room?.blockLast() ?? null; }
 
+  /** 보고 있는 사람 하나를 막는다. 연결이 끊겨서 못 막았으면 null */
+  block(who: Reported): Reported | null { return this.room?.block(who) ?? null; }
+
   /** 모르는 사람 다 내보내기 / 다시 받기 */
   friendsOnly(on: boolean): boolean { return this.room?.friendsOnly(on) ?? false; }
 

@@ -95,7 +95,7 @@ ${name === null ? `  <section id="off"><h1>없는 링크예요</h1><p class="mut
     <div class="card turn">
       <div id="status" aria-live="polite"></div>
       <label>내 이름<input id="name" maxlength="8" autocomplete="nickname" placeholder="안 쓰면 익명"></label>
-      <p class="mut">버튼을 누르면 코치가 이 이름을 불러요.</p>
+      <p class="mut">버튼을 누르면 코치가 이 이름을 불러요. 보고만 있어도 러너에게 이 이름이 보여요.</p>
       <div class="bar" id="bar"><i id="fill"></i></div>
     </div>
     <p class="mut">숫자가 작을수록 빨라요. 뭘 누르든 30초 뒤에 풀려요.</p>

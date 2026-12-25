@@ -59,9 +59,12 @@ export interface RunnerState {
   area?: string;
 }
 
+/** 지금 보고 있는 사람. id는 app-코드 또는 web-무작위 값, 웹에서 온 이름은 직접 적은 것 */
+export interface Watcher { id: string; name: string; friend: boolean; blocked: boolean }
+
 type ToRunner =
   | { t: 'press'; reqId: string; move: FriendMove; name: string }
-  | { t: 'crew'; watching: number; only?: boolean };
+  | { t: 'crew'; watching: number; only?: boolean; who?: Watcher[] };
 
 export interface LiveInfo {
   name: string;
@@ -223,13 +226,15 @@ export interface CrewInfo {
   watching: number;
   /** 모르는 사람을 다 내보내서 친구만 보는 중. 서버가 됐다고 알려 줘야 켜진다 */
   only: boolean;
+  /** 보고 있는 사람 (최대 50명, 친구 먼저) */
+  who: Watcher[];
   /** 마지막으로 페이스를 바꾼 사람 */
   last: { id: string; name: string; move: FriendMove } | null;
 }
 
 /** 러너 쪽. 들어온 사람이 누른 버튼을 엔진에 넘기고(받아줄지는 엔진의 안전 규칙이 정함) 결과와 지금 상태를 돌려준다 */
 export class RunRoom {
-  info: CrewInfo = { online: false, watching: 0, only: false, last: null };
+  info: CrewInfo = { online: false, watching: 0, only: false, who: [], last: null };
   private link: Link<ToRunner>;
   private lastState = '';
   private lastStatus = '';
@@ -244,7 +249,7 @@ export class RunRoom {
           const r = onPress(m.move, m.name, who);
           this.link.send({ t: 'result', reqId: m.reqId, ok: r.ok, text: r.text });
           if (r.ok) this.set({ last: { id: who, name: m.name, move: m.move } });
-        } else if (m.t === 'crew') this.set({ watching: m.watching, only: m.only === true });
+        } else if (m.t === 'crew') this.set({ watching: m.watching, only: m.only === true, who: m.who ?? [] });
       },
     });
     this.link.open();
@@ -263,9 +268,12 @@ export class RunRoom {
 
   /** 마지막으로 바꾼 사람을 막는다 (친구와 웹은 이번 러닝만). 막은 사람을 돌려준다 (연결이 끊겨서 못 막았으면 null) */
   blockLast(): Reported | null {
-    const who = this.info.last;
-    if (!who || !this.link.send({ t: 'block', id: who.id })) return null;
-    this.set({ last: null });
+    return this.info.last && this.block(this.info.last);
+  }
+
+  block(who: Reported): Reported | null {
+    if (!this.link.send({ t: 'block', id: who.id })) return null;
+    if (this.info.last?.id === who.id) this.set({ last: null });
     return { id: who.id, name: who.name };
   }
 
