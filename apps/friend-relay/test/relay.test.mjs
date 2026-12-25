@@ -345,3 +345,98 @@ test('신고: 앱 이용자만 보내고, 열쇠가 있어야 보이고, 내보�
   for (let i = 0; i < 25; i++) await a.api('POST', '/report', { target: `web-${String(i).padStart(12, '0')}`, name: 'x', reason: 'other' });
   assert.equal((await a.api('POST', '/report', { target: 'web-zzzzzzzzzzzz', name: 'x', reason: 'other' })).status, 429);
 });
+
+test('끊은 친구: 앱에서는 안 뛰는 것처럼 보이고, 못 누르고, 예전 친구 링크로 새 계정을 만들어도 못 돌아온다', async () => {
+  const [a, ex, pal, back] = await Promise.all(['지훈', '전애인', '수지', '새이름'].map(person));
+  const { invite } = await a.api('GET', '/me');
+  for (const p of [ex, pal]) assert.equal((await p.api('POST', `/friends/${a.code}`, { invite })).status, 'ok');
+  const [bad, good, runner] = [await ex.watch(a), await pal.watch(a), a.run()];
+  await runner.opened;
+  runner.send({ t: 'state', state: { ...state, area: '강남구 역삼동' } });
+  await bad.next((m) => m.t === 'live' && m.state && m.watching === 2);
+
+  // 보고 있는 중에 끊으면 바로 사라지고, 구경꾼 수에서도 빠진다
+  await a.api('DELETE', `/friends/${ex.code}`);
+  const gone = await bad.next((m) => m.t === 'live' && !m.state && m.watching === 0);
+  assert.deepEqual([gone.online, gone.blocked], [false, false]);
+  await runner.next((m) => m.t === 'crew' && m.watching === 1);
+  bad.send({ t: 'press', move: 'p4' });
+  const again = await ex.watch(a); // 다시 들어와도
+  assert.equal((await again.next((m) => m.t === 'live')).state, null);
+  again.send({ t: 'press', move: 'p3' });
+  await assert.rejects(runner.next((m) => m.t === 'press', 500));
+  good.send({ t: 'press', move: 'p4' }); // 남은 친구는 그대로
+  const press = await runner.next((m) => m.t === 'press');
+  assert.equal(press.name, '수지');
+  runner.send({ t: 'result', reqId: press.reqId, ok: true, text: '수지의 공격!' });
+  await good.next((m) => m.t === 'event');
+  await assert.rejects(again.next((m) => m.t === 'event' || (m.t === 'live' && m.state), 300));
+
+  const now = (await a.api('GET', '/me')).invite;
+  assert.notEqual(now, invite);
+  assert.equal((await back.api('POST', `/friends/${a.code}`, { invite })).status, 'sent');
+  assert.equal((await a.friend(back)).status, 'got');
+
+  // 내가 다시 신청하면 풀린다
+  await a.api('POST', `/friends/${ex.code}`);
+  await ex.api('POST', `/friends/${a.code}`);
+  const ok = await ex.watch(a);
+  assert.equal((await ok.next((m) => m.t === 'live')).state.area, '강남구 역삼동');
+  for (const x of [bad, again, good, ok, runner]) x.ws.close();
+});
+
+test('방해 링크 새로 만들기: 예전 주소와 들어와 있던 사람은 끊기고, 친구와 새 주소는 된다', async () => {
+  const [a, pal, other] = await Promise.all(['지훈', '수지', '영호'].map(person));
+  await befriend(a, pal);
+  const old = await a.visit('oldvisitor');
+  const closed = new Promise((ok) => { old.ws.onclose = (e) => ok(e.code); });
+  assert.equal((await a.api('GET', '/me')).live, '');
+  const { live } = await a.api('POST', '/me/live');
+  assert.match(live, /^[a-f0-9]{12}$/);
+  assert.equal(await closed, 4004);
+  assert.equal((await a.api('GET', '/me')).live, live);
+
+  const page = async (path) => (await fetch(`http://${BASE}${path}`)).status;
+  assert.deepEqual([await page(`/live/${a.code}`), await page(`/live/${a.code}/000000000000`), await page(`/live/${a.code}/${live}`)], [404, 404, 200]);
+  const v = rand(16);
+  assert.equal(await refused(`/api/live/${a.code}?v=${v}`), true);
+  assert.equal(await refused(`/api/live/${a.code}?t=${live}&v=${v}`), false);
+
+  const runner = a.run();
+  await runner.opened;
+  runner.send({ t: 'state', state });
+  const sees = async (who, t = '') => {
+    const w = client(`${who.watchPath(a)}&t=${t}`);
+    await w.opened;
+    const m = await w.next((x) => x.t === 'live');
+    w.ws.close();
+    return !!m.state;
+  };
+  await (await pal.watch(a)).next((m) => m.t === 'live' && m.state);
+  assert.deepEqual([await sees(pal), await sees(other), await sees(other, live)], [true, false, true]);
+
+  // 예전 친구 링크 페이지는 새 방해 링크를 안 알려 준다
+  const { invite } = await a.api('GET', '/me');
+  const text = async (i) => (await fetch(`http://${BASE}/add/${a.code}/${i}`)).text();
+  assert.ok((await text(invite)).includes(`/live/${a.code}/${live}`));
+  assert.ok(!(await text('000000000000')).includes(live));
+  runner.ws.close();
+});
+
+test('도배: 한 곳에서 신청을 쏟아부어도 진짜 친구의 신청은 도착한다', async () => {
+  const [a, real] = await Promise.all(['지훈', '진짜친구'].map(person));
+  const ask = async (name, ip) => {
+    const [code, key] = [rand(8), rand(32)];
+    const send = (method, path, body) => fetch(`http://${BASE}/api${path}`, { method, headers: { authorization: `Bearer ${code}.${key}`, 'cf-connecting-ip': ip }, body: JSON.stringify(body) });
+    await send('PUT', '/me', { name });
+    return (await send('POST', `/friends/${a.code}`, {})).status;
+  };
+  const one = [];
+  for (let i = 0; i < 12; i++) one.push(await ask(`봇${i}`, '203.0.113.7'));
+  assert.deepEqual(one, [...Array(10).fill(200), 429, 429]);
+  for (let i = 0; i < 30; i++) assert.equal(await ask(`봇${i}`, `198.51.100.${i}`), 200);
+  assert.equal((await real.api('POST', `/friends/${a.code}`)).status, 'sent');
+  const got = (await a.api('GET', '/me')).friends;
+  assert.equal(got.length, 30);
+  assert.ok(got.some((f) => f.code === real.code));
+});

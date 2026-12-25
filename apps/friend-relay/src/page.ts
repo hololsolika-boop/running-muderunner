@@ -7,7 +7,8 @@ import { CONTACT_EMAIL, STORE } from './store';
  */
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
-export function livePage(code: string, name: string | null): string {
+/** link = 방해 링크 끝에 붙는 값 (빈 글자일 수 있다) */
+export function livePage(code: string, link: string, name: string | null): string {
   const who = esc(name ?? '');
   return `<!DOCTYPE html>
 <html lang="ko">
@@ -111,10 +112,10 @@ ${PACES.map((p) => {
   </section>
   <a class="get" href="/get" target="_blank" rel="noopener"><b>나도 당해 보기</b><small>미친런닝 앱 받기</small></a>
   <ul id="feed"></ul>
-  <footer>미친런닝 앱이 있으면 <a href="mirun://control/${code}">앱에서 열기</a> · <a href="mirun://add/${code}">친구 추가</a><br>코드 <b>${code}</b>${CONTACT_EMAIL ? `<br>신고·문의 <a href="mailto:${esc(CONTACT_EMAIL)}">${esc(CONTACT_EMAIL)}</a>` : ''}</footer>
+  <footer>미친런닝 앱이 있으면 <a href="mirun://control/${code}${link ? `?t=${link}` : ''}">앱에서 열기</a> · <a href="mirun://add/${code}">친구 추가</a><br>코드 <b>${code}</b>${CONTACT_EMAIL ? `<br>신고·문의 <a href="mailto:${esc(CONTACT_EMAIL)}">${esc(CONTACT_EMAIL)}</a>` : ''}</footer>
 <script>
 (function () {
-  var CODE = '${code}', GAP = 60;
+  var CODE = '${code}', LINK = '${link}', GAP = 60;
   var $ = function (id) { return document.getElementById(id); };
   var DID = ${JSON.stringify(Object.fromEntries(PACES.map((p) => [p.move, `${p.emoji} ${p.name}`])))};
   var buttons = Array.prototype.slice.call(document.querySelectorAll('button[data-move]'));
@@ -188,7 +189,7 @@ ${PACES.map((p) => {
   function connect() {
     clearTimeout(timer);
     var proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
-    var sock = ws = new WebSocket(proto + '//' + location.host + '/api/live/' + CODE + '?v=' + me + '&name=' + encodeURIComponent(name));
+    var sock = ws = new WebSocket(proto + '//' + location.host + '/api/live/' + CODE + '?t=' + LINK + '&v=' + me + '&name=' + encodeURIComponent(name));
     sock.onmessage = function (ev) {
       if (ws !== sock) return;
       var m; try { m = JSON.parse(ev.data); } catch (e) { return; }
@@ -200,6 +201,7 @@ ${PACES.map((p) => {
       if (ws !== sock) return;
       ws = null;
       if (ev.code === 4000) { live = null; return off('🪟', '다른 창에서 열려 있어요', '여기서 하려면 새로고침하세요.'); }
+      if (ev.code === 4004) { live = null; return off('🔗', '링크가 바뀌었어요', '새 링크를 받아야 들어올 수 있어요.'); }
       retry = Math.min(retry + 1, 6);
       if (retry > 2) { live = null; off('📡', '지금 들어갈 수 없어요', '사람이 꽉 찼거나 인터넷이 불안해요. 계속 다시 시도하고 있어요.'); }
       timer = setTimeout(connect, 500 * Math.pow(2, retry) * (0.7 + Math.random() * 0.6));
@@ -234,7 +236,7 @@ ${PACES.map((p) => {
  * 친구 링크와 QR로 들어오는 페이지. 폰 기본 카메라로 찍어도 여기로 온다.
  * 앱을 여는 주소(mirun://)는 설치된 앱에서만 되고 Expo Go에서는 안 열려서, 링크 복사도 같이 둔다.
  */
-export function addPage(code: string, invite: string, name: string | null): string {
+export function addPage(code: string, invite: string, name: string | null, live: string | null): string {
   const who = esc(name ?? '');
   return `<!DOCTYPE html>
 <html lang="ko">
@@ -267,7 +269,7 @@ ${name === null ? `  <h1>없는 링크예요</h1><p>링크를 새로 만들었�
   <a class="btn go" href="mirun://add/${code}?t=${invite}">앱에서 친구 하기</a>
   <button id="copy">링크 복사</button>
   <p id="said" aria-live="polite">앱이 안 열리면 링크를 복사한 뒤, 앱 친구 탭에서 ‘링크 붙여넣기’를 누르세요.</p>
-  <p class="live">앱이 없으면 <a href="/live/${code}">${who}님 페이스 바꾸러 가기</a><br><a href="/get">미친런닝 앱 받기</a></p>
+  <p class="live">${live === null ? '' : `앱이 없으면 <a href="/live/${code}${live && `/${live}`}">${who}님 페이스 바꾸러 가기</a><br>`}<a href="/get">미친런닝 앱 받기</a></p>
 <script>
 document.getElementById('copy').onclick = function () {
   var url = location.origin + '/add/${code}/${invite}', said = document.getElementById('said');

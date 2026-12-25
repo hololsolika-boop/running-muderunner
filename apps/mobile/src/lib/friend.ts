@@ -35,6 +35,8 @@ export interface MeInfo {
   friends: FriendInfo[];
   /** 내 친구 링크·QR에 들어가는 값. 이걸 가져온 사람은 수락 없이 바로 친구 */
   invite: string;
+  /** 방해 링크 끝에 붙는 값. 한 번도 새로 안 만들었으면 빈 글자 */
+  live: string;
   /** 친구의 친구에게 나를 추천할지 */
   suggest: boolean;
 }
@@ -80,8 +82,8 @@ type ToGuest =
 const ALPHABET = 'abcdefghijkmnpqrstuvwxyz23456789';
 const randomId = (len: number) => Array.from(getRandomBytes(len), (b) => ALPHABET[b % ALPHABET.length]).join('');
 
-/** 누구나 들어와서 내 페이스를 바꾸는 링크. 주소가 안 바뀐다 */
-export const liveUrl = (code: string) => `${FRIEND_URL}/live/${code}`;
+/** 누구나 들어와서 내 페이스를 바꾸는 링크. link는 새로 만들 때마다 바뀌는 값 (settings.liveLink) */
+export const liveUrl = (code: string, link = '') => `${FRIEND_URL}/live/${code}${link && `/${link}`}`;
 
 /** 친구 링크. QR에도 이 주소가 들어간다. 연 사람은 수락 없이 바로 친구가 된다 */
 export const addUrl = (code: string, invite: string) => `${FRIEND_URL}/add/${code}/${invite}`;
@@ -139,6 +141,8 @@ export const loadSuggestions = async (id: FriendId) => (await call<{ people: Sug
 export const hideSuggestion = (id: FriendId, code: string) => call(id, 'DELETE', `/suggest/${code}`);
 export const setSuggest = (id: FriendId, on: boolean) => call(id, 'PUT', '/me/suggest', { on });
 export const newInvite = (id: FriendId) => call<{ invite: string }>(id, 'POST', '/me/invite');
+/** 방해 링크를 새로 만든다. 예전 주소는 바로 안 열린다 */
+export const newLive = (id: FriendId) => call<{ live: string }>(id, 'POST', '/me/live');
 export type ReportReason = 'name' | 'threat' | 'other';
 /** 신고할 사람. id는 서버가 붙인 값: app-코드(앱 이용자) 또는 web-무작위 값(웹으로 들어온 사람) */
 export interface Reported { id: string; name: string }
@@ -271,11 +275,11 @@ export class RunRoom {
   }
 }
 
-/** 친구 쪽. 달리는 친구를 보고 조종한다 */
-export function watchFriend(id: FriendId, code: string, on: {
+/** 친구 쪽. 달리는 친구를 보고 조종한다. via(방해 링크 값)는 친구가 아닌데 방해 링크에서 앱으로 넘어왔을 때만 */
+export function watchFriend(id: FriendId, code: string, via: string, on: {
   live: (l: LiveInfo) => void; event: (e: { name: string; ok: boolean; text: string }) => void; say: (text: string) => void; status: (online: boolean) => void;
 }) {
-  const link = new Link<ToGuest>(id, `/watch/${code}`, {
+  const link = new Link<ToGuest>(id, `/watch/${code}?t=${via}`, {
     status: on.status,
     message: (m) => { if (m.t === 'live') on.live(m); else if (m.t === 'event') on.event(m); else if (m.t === 'say') on.say(m.text); },
   });

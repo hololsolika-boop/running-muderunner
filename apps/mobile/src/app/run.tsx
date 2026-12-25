@@ -230,7 +230,7 @@ function Live({ session }: { session: RunSession }) {
   const cue = s.lastCue;
 
   const shareLink = async (code: string) => {
-    await Share.share({ message: `나 지금 뛰는 중. 내 페이스 네가 바꿔 봐. 앱 없이 바로 돼\n${liveUrl(code)}` }).catch(() => undefined);
+    await Share.share({ message: `나 지금 뛰는 중. 내 페이스 네가 바꿔 봐. 앱 없이 바로 돼\n${liveUrl(code, getApp().settings.liveLink)}` }).catch(() => undefined);
   };
   const linkPressed = async () => {
     const code = getApp().settings.friendId?.code;

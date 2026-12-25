@@ -62,7 +62,7 @@ export function AccountSection() {
     // 계정보다도 먼저 한다: 여기서 인터넷이 끊기면 처음부터 다시 할 수 있다 (계정이 먼저 지워지면 이 버튼도 사라진다)
     if (wipe && settings.friendId) {
       await deleteMe(settings.friendId);
-      await updateSettings({ friendId: undefined, friendLive: false });
+      await updateSettings({ friendId: undefined, liveLink: undefined, friendLive: false });
     }
     await deleteAccount();
     if (wipe) { await wipeLocal(); await hydrate(); }

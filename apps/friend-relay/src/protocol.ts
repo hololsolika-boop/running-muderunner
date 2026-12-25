@@ -50,6 +50,8 @@ export interface MeInfo {
   friends: FriendInfo[];
   /** 내 친구 링크·QR에 들어가는 값. 이걸 가져온 사람은 수락 없이 바로 친구 */
   invite: string;
+  /** 방해 링크 끝에 붙는 값. 링크를 새로 만들면 바뀌고 예전 주소는 안 열린다. 한 번도 안 바꿨으면 빈 글자 */
+  live: string;
   /** 친구의 친구에게 나를 추천할지 */
   suggest: boolean;
 }
