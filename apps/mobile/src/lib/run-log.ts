@@ -21,6 +21,8 @@ export interface LiveMeta {
   plan: Plan;
   /** 코치를 똑같이 다시 만드는 데 필요한 것만 */
   settings: Pick<Settings, 'profile' | 'voice' | 'intervals' | 'hills'>;
+  /** 방해받으며 뛰기로 시작했는지 */
+  open?: boolean;
 }
 
 export interface LiveRun {

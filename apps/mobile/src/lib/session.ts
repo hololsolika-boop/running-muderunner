@@ -7,7 +7,7 @@ import {
 
 import { watchAltitude } from './barometer';
 import { BeatPlayer } from './beats';
-import { friendEnabled, RunRoom, type CrewInfo, type FriendId, type RunnerState } from './friend';
+import { friendEnabled, Presence, RunRoom, type CrewInfo, type FriendId, type RunnerState } from './friend';
 
 import { areaAt, distanceM, onFixes, requestPermissions, startTracking, stopTracking, type Fix, type TrackingMode } from './location';
 import { clearLive, RunLog, type LiveRun } from './run-log';
@@ -55,7 +55,7 @@ export interface RunSnapshot {
   beat: BeatChoice | null;
   /** 링크로 들어온 사람들 (링크를 안 열었으면 null) */
   crew: CrewInfo | null;
-  /** 친구 조종을 열 수 있는지 (미친 페이스 룰렛 + 서버 주소 설정됨) */
+  /** 방해받으며 뛰기로 시작했는지. 혼자 뛰기면 링크를 아예 안 연다 */
   friendAvailable: boolean;
   /** 마지막 친구 조종 (화면 표시용) */
   lastFriend: { name: string; move: FriendMove; text: string } | null;
@@ -118,6 +118,8 @@ export class RunSession {
   private planDone = false;
   private beats: BeatPlayer | null = null;
   private room: RunRoom | null = null;
+  private readonly open: boolean;
+  private presence: Presence | null = null;
   private lastFriend: RunSnapshot['lastFriend'] = null;
   private area: string | null = null;
   private areaFrom: { lat: number; lng: number; at: number } | null = null;
@@ -130,6 +132,7 @@ export class RunSession {
   constructor(plan: Plan, private settings: Settings, history: RunRecord[], live?: LiveRun) {
     if (live) { this.id = live.meta.id; this.startedAt = live.meta.startedAt; this.startHour = live.meta.startHour; }
     this.plan = plan;
+    this.open = live ? !!live.meta.open : settings.friendLive;
     this.muted = !!settings.muted;
     this.engine = createPaceEngine(settings.profile, history);
     this.coach = this.engine.coach(plan, {
@@ -246,7 +249,7 @@ export class RunSession {
     const { profile, voice, intervals, hills } = this.settings;
     this.log = new RunLog({
       v: 1, id: this.id, startedAt: this.startedAt, startHour: this.startHour, plan: this.plan,
-      settings: { profile, voice, intervals, hills },
+      settings: { profile, voice, intervals, hills }, open: this.open,
     }, this.logNext);
     if (this.restored) {
       this.breakTrack();
@@ -255,7 +258,10 @@ export class RunSession {
     // 앱이 뒤로 가면 언제 꺼질지 모르니 바로 저장
     this.appState = AppState.addEventListener('change', (s) => { if (s !== 'active') this.log?.flush(); });
     this.ticker = setInterval(() => this.push(this.elapsedAt(Date.now())), 1000);
-    if (this.settings.friendLive && this.settings.friendId) this.openLink(this.settings.friendId);
+    const me = this.settings.friendId;
+    // 되살린 러닝은 링크를 닫아 둔 채였을 수 있어서 저절로 안 연다. 러닝 화면에서 다시 열 수 있다
+    if (this.open && !this.restored && me) this.openLink(me);
+    if (this.settings.showRunning && me && friendEnabled()) this.presence = new Presence(me);
     this.changed();
   }
 
@@ -332,7 +338,7 @@ export class RunSession {
   blockLast(): void { this.room?.blockLast(); }
 
   private friendAvailable() {
-    return this.plan.mode === 'chaos' && friendEnabled();
+    return this.open && this.plan.mode === 'chaos' && friendEnabled();
   }
 
   private onFriendPress(move: FriendMove, name: string): { ok: boolean; text: string } {
@@ -413,6 +419,8 @@ export class RunSession {
   private teardown() {
     this.room?.end();
     this.room = null;
+    this.presence?.end();
+    this.presence = null;
     this.beats?.stop();
     this.beats = null;
     if (this.ticker) clearInterval(this.ticker);
@@ -520,6 +528,7 @@ export class RunSession {
     this.snap = this.makeSnapshot();
     this.syncBeat();
     this.syncFriend();
+    this.presence?.keep(); // 뒤에서는 타이머가 안 돌 수 있어서 GPS 점이 올 때도 불린다
     this.listeners.forEach((fn) => fn());
   }
 

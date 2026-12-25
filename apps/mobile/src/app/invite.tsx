@@ -45,7 +45,7 @@ export default function InviteScreen() {
           <T selectable>{url.replace(/^https?:\/\//, '')}</T>
           <Button kind="go" title="링크 보내기" onPress={share} disabled={busy} />
           <Button style={{ backgroundColor: c.bg }} title="링크 복사" onPress={copy} disabled={busy} />
-          <Muted>주소는 안 바뀌어요. 러닝 화면에서 링크를 연 동안에만 바꿀 수 있고 지금 뛰는 동네(예: 강남구 역삼동)도 보여요. 그 밖에는 ‘지금은 안 뛰는 중’으로 보여요. 친구 코드는 {code}예요.</Muted>
+          <Muted>주소는 안 바뀌어요. ‘방해받으며 뛰기’로 뛰는 동안에만 바꿀 수 있고 지금 뛰는 동네(예: 강남구 역삼동)도 보여요. 그 밖에는 ‘지금은 안 뛰는 중’으로 보여요. 친구 코드는 {code}예요.</Muted>
         </Card>
         <Card style={{ gap: 10 }}>
           <T w="bold" size={17}>인스타에 올리기</T>

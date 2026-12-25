@@ -18,8 +18,10 @@ export interface FriendInfo {
   code: string;
   name: string;
   status: 'sent' | 'got' | 'ok';
-  /** 링크를 열고 뛰는 중 */
+  /** 지금 뛰는 중 */
   running: boolean;
+  /** 링크를 열고 뛰어서 페이스를 바꿀 수 있는지 */
+  open: boolean;
   /** 고른 아이콘. 안 골랐으면 빈 글자 */
   icon: string;
   /** null이면 안 보여 주기로 한 친구 */
@@ -128,6 +130,7 @@ export async function register(name: string): Promise<FriendId> {
 }
 export const rename = (id: FriendId, name: string) => call(id, 'PUT', '/me', { name });
 export const setProfile = (id: FriendId, profile: { icon: string; stats: FriendStats | null }) => call(id, 'PUT', '/me/profile', profile);
+export const setRunning = (id: FriendId, on: boolean) => call(id, 'PUT', '/me/running', { on });
 export const loadMe = (id: FriendId) => call<MeInfo>(id, 'GET', '/me');
 export const deleteMe = (id: FriendId) => call(id, 'DELETE', '/me');
 export const addFriend = (id: FriendId, to: FriendLink) => call<{ status: 'ok' | 'sent'; name: string }>(id, 'POST', `/friends/${to.code}`, { invite: to.invite });
@@ -181,6 +184,29 @@ class Link<In> {
     this.ws?.close();
     this.ws = null;
   }
+}
+
+/**
+ * 링크와 상관없이 친구에게 '뛰는 중'으로 보이게 한다. 뛰었다는 것 말고는 아무것도 안 보낸다.
+ * 앱이 갑자기 꺼지면 서버가 10분 뒤에 알아서 끈다.
+ */
+export class Presence {
+  private sentAt = 0;
+  private queue: Promise<unknown> = Promise.resolve();
+  constructor(private id: FriendId) {}
+
+  /** 뛰는 동안 자주 불러도 된다. 3분에 한 번만 보낸다 */
+  keep(): void {
+    const now = Date.now();
+    if (now - this.sentAt < 3 * 60_000) return;
+    this.sentAt = now;
+    this.send(true);
+  }
+
+  end(): void { if (this.sentAt) this.send(false); }
+
+  // 끝났다는 소식이 앞서 보낸 것보다 먼저 도착하지 않게 차례대로
+  private send(on: boolean) { this.queue = this.queue.then(() => setRunning(this.id, on)).catch(() => undefined); }
 }
 
 /** 러닝 화면에 보여 줄 링크 상황 */

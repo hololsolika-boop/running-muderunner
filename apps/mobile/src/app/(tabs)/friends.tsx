@@ -11,7 +11,6 @@ import {
   addFriend, addUrl, deleteMe, hideSuggestion, loadSuggestions, lookUp, parseFriendLink, register, removeFriend, setSuggest,
   type FriendId, type FriendInfo, type FriendLink, type Suggestion,
 } from '@/lib/friend';
-import { noticeArea } from '@/lib/area-notice';
 import { tellAdded } from '@/lib/friend-added';
 import { updateSettings, useApp } from '@/lib/store';
 import { usePalette } from '@/lib/theme';
@@ -41,7 +40,7 @@ function Start({ invited }: { invited: boolean }) {
     setBusy(true);
     try {
       const nickname = name.trim();
-      await updateSettings({ friendId: await register(nickname), nickname, shareStats: true });
+      await updateSettings({ friendId: await register(nickname), nickname, shareStats: true, showRunning: true });
     } catch (e) {
       Alert.alert('시작하지 못했어요', message(e));
     } finally { setBusy(false); }
@@ -52,7 +51,7 @@ function Start({ invited }: { invited: boolean }) {
       <Card style={{ gap: 12 }}>
         <T w="bold" size={20}>{invited ? '이름만 정하면 바로 친구 할 수 있어요' : '링크 하나로 누구나 내 페이스를 바꿔요'}</T>
         <Muted>친구를 추가하면 서로 뛰는 걸 앱에서 볼 수 있어요. 인스타에 링크를 올리면 앱이 없는 사람도 들어와서 내 페이스를 바꿔요.</Muted>
-        <Muted>친구에게는 총 거리 같은 기록 요약도 보여요. 경로와 위치는 안 보내고, 내 프로필에서 끌 수 있어요.</Muted>
+        <Muted>친구에게는 지금 뛰는 중인지와 총 거리 같은 기록 요약이 보여요. 경로와 위치는 안 보내고, 내 프로필에서 끌 수 있어요.</Muted>
         <Input value={name} onChangeText={setName} placeholder="사람들에게 보일 이름 (8글자까지)" maxLength={8} />
         <Button kind="go" title={busy ? '만드는 중…' : '시작하기'} onPress={() => void start()} disabled={busy || !name.trim()} />
       </Card>
@@ -190,15 +189,11 @@ function List({ id, link }: { id: FriendId; link: FriendLink | null }) {
       <Card style={{ gap: 10 }}>
         <T w="bold" size={17}>페이스 바꾸기 링크</T>
         <Muted>친구가 아니어도, 앱이 없어도 들어와서 내 페이스를 바꿔요. 한 번 바뀌면 1분 동안은 아무도 못 바꿔요.</Muted>
+        <Muted>오늘 탭에서 ‘방해받으며 뛰기’로 시작할 때만 열려요. 들어온 사람에게는 이름, 기어, 페이스, 거리, 시간과 지금 뛰는 동네(예: 강남구 역삼동)가 보여요. 정확한 위치와 경로는 안 보이지만, 지금 밖에서 뛰는 중이라는 건 링크를 아는 누구나 알 수 있어요.</Muted>
         <Button style={{ backgroundColor: c.bg }} title="링크 보내기 · 인스타에 올리기" onPress={() => router.push('/invite')} />
       </Card>
 
       <Card style={{ gap: 10 }}>
-        <View style={styles.row}>
-          <T style={{ flex: 1 }}>룰렛 시작하면 링크 저절로 열기</T>
-          <Switch value={settings.friendLive} onValueChange={(friendLive) => void (async () => { if (friendLive) await noticeArea(); await updateSettings({ friendLive }); })()} trackColor={{ true: c.acc }} />
-        </View>
-        <Muted>꺼 두면 러닝 화면에서 누를 때만 열려요. 들어온 사람에게는 이름, 기어, 페이스, 거리, 시간과 지금 뛰는 동네(예: 강남구 역삼동)가 보여요. 정확한 위치와 경로는 안 보이지만, 지금 밖에서 뛰는 중이라는 건 링크를 아는 누구나 알 수 있어요.</Muted>
         {me && (
           <>
             <View style={styles.row}>

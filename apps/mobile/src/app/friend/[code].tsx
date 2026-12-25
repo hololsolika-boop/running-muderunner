@@ -52,7 +52,8 @@ export default function FriendScreen() {
           {days !== null && <Muted size={13}>{days < 1 ? '오늘 친구가 됐어요' : `친구 된 지 ${days}일`}</Muted>}
         </View>
 
-        {f.running && <Button kind="go" title="페이스 바꾸기" onPress={() => router.push({ pathname: '/control/[code]', params: { code: f.code } })} />}
+        {f.running && !f.open && <Muted style={{ textAlign: 'center' }}>혼자 뛰는 중이라 페이스는 못 바꿔요.</Muted>}
+        {f.open && <Button kind="go" title="페이스 바꾸기" onPress={() => router.push({ pathname: '/control/[code]', params: { code: f.code } })} />}
 
         {f.stats ? <Stats name={f.name} s={f.stats} mine={friendStats(records, at)} at={at} unit={unit} /> : (
           <Card><Muted>{f.name}님은 기록을 안 보여 주고 있어요.</Muted></Card>

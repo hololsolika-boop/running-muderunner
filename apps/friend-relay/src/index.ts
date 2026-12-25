@@ -26,6 +26,7 @@ import { fakeRun, TEST_CODES, testFriend } from './test-friend';
  * GET    /api/me                    내 정보와 친구 목록
  * DELETE /api/me                    전부 지우기
  * PUT    /api/me/profile            {icon, stats} 친구에게 보일 아이콘과 기록 요약. stats가 null이면 지운다
+ * PUT    /api/me/running            {on} 링크 없이 뛰어도 친구에게 뛰는 중으로 보이기. 10분 안에 다시 안 보내면 꺼진다
  * PUT    /api/me/suggest            {on} 친구의 친구에게 나를 추천할지
  * POST   /api/me/invite             친구 링크를 새로 만든다. 예전 링크와 QR로는 바로 친구가 못 된다
  * GET    /api/friends/:code         이름과 지금 사이 (친구 링크를 열었을 때 확인용)
@@ -123,7 +124,7 @@ export default {
       const friends = await Promise.all(rows.map(async (f): Promise<FriendInfo> => {
         const p = testFriend(f.code) ?? await room(f.code).peek(code);
         return {
-          code: f.code, status: f.status, name: p?.name ?? f.name, icon: p?.icon ?? '', running: f.status === 'ok' && !!p?.running,
+          code: f.code, status: f.status, name: p?.name ?? f.name, icon: p?.icon ?? '', running: f.status === 'ok' && !!p?.running, open: f.status === 'ok' && !!p?.open,
           stats: f.status === 'ok' ? p?.stats ?? null : null, ...(f.since ? { since: f.since } : {}),
         };
       }));
@@ -138,6 +139,10 @@ export default {
     if (path === '/api/me/profile' && req.method === 'PUT') {
       const b = await body(req);
       await me.setProfile({ icon: cleanIcon(b.icon), stats: cleanStats(b.stats) });
+      return json({ ok: true });
+    }
+    if (path === '/api/me/running' && req.method === 'PUT') {
+      await me.setRunning((await body(req)).on === true);
       return json({ ok: true });
     }
     if (path === '/api/me/suggest' && req.method === 'PUT') {
@@ -177,7 +182,7 @@ export default {
     if (path === '/api/run') return me.fetch(req);
     const watch = path.match(new RegExp(`^/api/watch/(${CODE})$`));
     const fake = watch && testFriend(watch[1]!);
-    if (fake?.running) return fakeRun(fake.name, mine);
+    if (fake?.open) return fakeRun(fake.name, mine);
     if (watch) return join(room(watch[1]!), req, `app-${code}`, mine);
     return fail(404, 'not found');
   },
@@ -246,14 +251,21 @@ export class Room extends DurableObject<Env> {
     await this.kv.put('profile', p);
   }
 
+  async setRunning(on: boolean): Promise<void> {
+    if (on) await this.kv.put('runningAt', Date.now());
+    else await this.kv.delete('runningAt');
+  }
+
   /** by의 친구 목록에 보일 내 모습. 기록은 서로 친구일 때만 */
-  async peek(by: string): Promise<({ name: string; running: boolean } & FriendProfile) | null> {
+  async peek(by: string): Promise<({ name: string; running: boolean; open: boolean } & FriendProfile) | null> {
     const name = await this.card();
     const f = (await this.friends())[by];
     if (name === null || !f) return null;
     const p = await this.kv.get<FriendProfile>('profile');
     const ok = f.status === 'ok';
-    return { name, icon: p?.icon ?? '', stats: ok ? p?.stats ?? null : null, running: ok && (await this.liveState()) !== null };
+    const open = ok && (await this.liveState()) !== null;
+    const running = open || (ok && Date.now() - ((await this.kv.get<number>('runningAt')) ?? 0) < STALE_MS);
+    return { name, icon: p?.icon ?? '', stats: ok ? p?.stats ?? null : null, running, open };
   }
 
   /** 친구 링크 값과 추천 설정 */

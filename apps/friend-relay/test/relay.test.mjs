@@ -151,6 +151,18 @@ test('가상 친구: 뛰는 척하고, 페이스를 바꾸면 바뀌고 잠긴�
   w.ws.close();
 });
 
+test('뛰는 중: 링크를 안 열어도 친구에게만 보이고, 페이스는 못 바꾸고, 끝나면 꺼진다', async () => {
+  const [a, b] = [await person('지훈'), await person('민수')];
+  await a.api('POST', `/friends/${b.code}`);
+  assert.equal((await a.api('PUT', '/me/running', { on: true })).status, 200);
+  const look = async () => { const f = await b.friend(a); return [f.running, f.open]; };
+  assert.deepEqual(await look(), [false, false]);
+  await b.api('POST', `/friends/${a.code}`);
+  assert.deepEqual(await look(), [true, false]);
+  await a.api('PUT', '/me/running', { on: false });
+  assert.deepEqual(await look(), [false, false]);
+});
+
 test('프로필: 아이콘은 신청할 때부터, 기록은 서로 친구일 때만 보이고, 끄면 사라진다', async () => {
   const [a, b] = [await person('지훈'), await person('민수')];
   const stats = { runs: 4, totalM: 18500, week: '2026-12-14', weekM: 3500, month: '2026-12', monthM: 8500, longestM: 10000, bestPace: 350, score: 85.5, lastRun: '2026-12-15' };
