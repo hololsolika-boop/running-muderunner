@@ -8,6 +8,8 @@ import { useCallback, useEffect, useState } from 'react';
 import { ScrollView, Text, useColorScheme, View } from 'react-native';
 
 import { Intro } from '@/components/intro';
+import { ProfileSetup } from '@/components/profile-setup';
+import { Welcome } from '@/components/welcome';
 import { hydrate, useApp } from '@/lib/store';
 import { FONT_FILES } from '@/lib/theme';
 import { configureAudio } from '@/lib/voice';
@@ -29,6 +31,8 @@ export default function RootLayout() {
   return (
     <View style={{ flex: 1 }}>
       {loaded && <Screens dark={scheme === 'dark'} />}
+      {loaded && <ProfileSetup />}
+      {loaded && <Welcome />}
       {!(loaded && introDone) && <Intro onShown={hideNative} onDone={endIntro} />}
     </View>
   );
