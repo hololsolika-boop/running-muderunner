@@ -1,0 +1,35 @@
+[
+ {
+  "file": "ex_exm_start_build_01",
+  "text": "몸부터 풀어. 너 시작만 요란하잖아.",
+  "score": 0.97,
+  "sec": 2.6,
+  "match": 0.93,
+  "heard": "몸부터 풀어. 너 시장만 요란하잖아.",
+  "rate": 6.7,
+  "tail": 0.18,
+  "pitch": 127,
+  "move": 11.3,
+  "end": -7.4,
+  "same": 0.987,
+  "seed": 101
+ },
+ {
+  "file": "num_sec_6",
+  "text": "6초",
+  "score": 1.0,
+  "sec": 0.65,
+  "match": 1.0,
+  "heard": "6초",
+  "seed": 101
+ },
+ {
+  "file": "num_km_6",
+  "text": "6킬로",
+  "score": 1.0,
+  "sec": 0.65,
+  "match": 1.0,
+  "heard": "6kg",
+  "seed": 101
+ }
+]
