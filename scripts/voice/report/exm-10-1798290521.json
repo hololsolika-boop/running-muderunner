@@ -1,0 +1,35 @@
+[
+ {
+  "file": "ex_exm_hill_top_01",
+  "text": "올라왔네. 생색낼 거지?",
+  "score": 1.04,
+  "sec": 2.66,
+  "match": 1.0,
+  "heard": "올라왔네. 생색 낼 거지?",
+  "rate": 5.1,
+  "tail": 0.18,
+  "pitch": 114,
+  "move": 9.5,
+  "end": 6.8,
+  "same": 0.983,
+  "seed": 113
+ },
+ {
+  "file": "num_sec_14",
+  "text": "14초",
+  "score": 1.0,
+  "sec": 0.74,
+  "match": 1.0,
+  "heard": "14초",
+  "seed": 101
+ },
+ {
+  "file": "num_km_9",
+  "text": "9킬로",
+  "score": 1.0,
+  "sec": 0.74,
+  "match": 1.0,
+  "heard": "9킬로",
+  "seed": 101
+ }
+]
