@@ -1,0 +1,47 @@
+# 전여친 음성 뽑기 (무료 Qwen3-TTS). 없는 파일만 만들어 같은 브랜치에 올린다. 비밀 키는 안 쓴다.
+# 대사를 고쳤으면 export-ex-voice.ts를 돌리고, 바뀐 음성 파일을 지운 뒤 claude/ex-voice 브랜치에 올리면 다시 뽑는다.
+name: 전여친 음성 뽑기
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/ex-voice]
+    paths: ['scripts/voice/make_ex.py', 'scripts/voice/ex-voice.json', 'scripts/voice/h4.mp3']
+
+permissions:
+  contents: write
+
+jobs:
+  voice:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
+    env:
+      BRANCH: ${{ github.ref_name }}
+    steps:
+      # SHA-256 형식 저장소라 actions/checkout 대신 git clone (check.yml 참고)
+      - run: git clone --depth 1 --branch "$BRANCH" "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" .
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: sudo apt-get install -y -q ffmpeg sox
+      - run: pip install -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install -q qwen-tts faster-whisper librosa soundfile
+      - run: python scripts/voice/make_ex.py ${{ matrix.shard }} 14
+      - name: 음성 올리기
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add apps/mobile/assets/voice scripts/voice/report
+          git diff --cached --quiet && exit 0
+          git commit -q -m "전여친 음성 ${{ matrix.shard }}"
+          for i in $(seq 1 12); do
+            git pull -q --rebase origin "$BRANCH" && git push -q "https://x-access-token:${GH_TOKEN}@github.com/$GITHUB_REPOSITORY" "HEAD:$BRANCH" && exit 0
+            sleep $((RANDOM % 10 + 2))
+          done
+          exit 1

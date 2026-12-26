@@ -3,6 +3,8 @@ import * as Speech from 'expo-speech';
 import { Platform } from 'react-native';
 import type { Cue, CueMood, CueTone, Voice } from '@mirun/pace-engine';
 
+import { EX_CLIPS } from './ex-clips';
+
 /**
  * 코치 목소리.
  *
@@ -13,7 +15,7 @@ import type { Cue, CueMood, CueTone, Voice } from '@mirun/pace-engine';
  * 3) 기기에 있는 한국어 음성 중 고품질(Enhanced/Premium)을 자동으로 고른다.
  * 4) 교정 말(interrupt)은 하던 말을 끊고 바로, 나머지는 차례로. 밀린 말은 오래되면 버린다.
  *
- * 3단계(성우 녹음)에서는 이 Speaker를 그대로 두고 TTS 대신 녹음 클립을 재생하는 구현으로 바꾸면 된다.
+ * 5) 전여친은 미리 뽑아 둔 음성(ex-clips.ts)을 이어서 재생한다. 파일이 없거나 못 틀면 기기 음성으로 읽는다.
  */
 export interface Speaker {
   say(cue: Cue): void;
@@ -98,12 +100,31 @@ export async function listKoreanVoices(): Promise<Speech.Voice[]> {
 
 interface Pending { cue: Cue; at: number }
 
+/** 이어서 말할 조각: 미리 뽑은 음성 파일이거나, 기기 음성으로 읽을 글(친구 이름 등) */
+type Part = { src: number; ms: number } | { tts: string };
+
+/** 미리 뽑은 음성으로 말할 수 있으면 그 조각들. 하나라도 파일이 없으면 null (통째로 기기 음성) */
+function clipParts(cue: Cue, voice?: Voice): Part[] | null {
+  // 심박 경고는 어느 말투든 연기 없이 기기 음성으로
+  if (voice !== 'exf' || cue.type === 'hr_high' || !cue.clips?.length) return null;
+  const parts: Part[] = [];
+  for (const c of cue.clips) {
+    if ('tts' in c) { parts.push(c); continue; }
+    const clip = EX_CLIPS[c.id];
+    if (!clip) return null;
+    parts.push({ src: clip[0], ms: clip[1] });
+  }
+  return parts.some((p) => 'src' in p) ? parts : null;
+}
+
 export class TtsSpeaker implements Speaker {
   private players = new Map<CueTone, AudioPlayer>();
   private queue: Pending[] = [];
   private busy = false;
   private timers: ReturnType<typeof setTimeout>[] = [];
   private gen = 0;
+  /** 지금 하는 말의 음성 조각들 */
+  private clips: AudioPlayer[] = [];
   private voiceId?: string;
 
   /** onTalk: 말하기 시작(true)·끝(false). 기어별 비트를 줄였다 올리는 데 쓴다 */
@@ -160,7 +181,13 @@ export class TtsSpeaker implements Speaker {
     this.gen++;
     this.clearTimers();
     this.busy = false;
+    this.dropClips();
     void Speech.stop();
+  }
+
+  private dropClips() {
+    for (const p of this.clips) { try { p.pause(); p.remove(); } catch { /* 이미 지워짐 */ } }
+    this.clips = [];
   }
 
   private clearTimers() {
@@ -170,6 +197,7 @@ export class TtsSpeaker implements Speaker {
 
   private next() {
     this.clearTimers();
+    this.dropClips();
     const item = this.queue.shift();
     if (!item) { this.busy = false; this.opts.onTalk?.(false); return; }
     if (Date.now() - item.at > 8000) { this.next(); return; }
@@ -184,11 +212,63 @@ export class TtsSpeaker implements Speaker {
       player.play();
       lead = TONE_LEAD_MS[cue.tone];
     }
-    this.timers.push(setTimeout(() => this.speak(cue, gen, true), lead));
+    const parts = clipParts(cue, this.opts.voice);
+    this.timers.push(setTimeout(() => (parts ? this.playParts(cue, parts, gen) : this.speak(cue, gen, true)), lead));
+  }
+
+  /** 음성 조각을 차례로 재생한다. 첫 조각부터 안 나오면 전체를 기기 음성으로 읽는다 */
+  private playParts(cue: Cue, parts: Part[], gen: number) {
+    if (gen !== this.gen) return;
+    let players: (AudioPlayer | null)[];
+    try {
+      // 조각 사이가 벌어지지 않게 한꺼번에 준비해 둔다
+      players = parts.map((p) => {
+        if (!('src' in p)) return null;
+        const player = createAudioPlayer(p.src, { keepAudioSessionActive: true, updateInterval: 100 });
+        this.clips.push(player);
+        return player;
+      });
+    } catch {
+      this.dropClips();
+      this.speak(cue, gen, true);
+      return;
+    }
+    const step = (i: number) => {
+      if (gen !== this.gen) return;
+      this.clearTimers();
+      const part = parts[i];
+      if (!part) { this.next(); return; }
+      if ('tts' in part) { this.speak({ ...cue, text: part.tts }, gen, true, () => step(i + 1)); return; }
+      const player = players[i]!;
+      let over = false, started = false;
+      const done = () => {
+        if (over || gen !== this.gen) return;
+        over = true;
+        sub.remove();
+        // 재생기가 신호를 보내는 도중에 지우지 않게 한 박자 뒤에
+        this.clearTimers();
+        this.timers.push(setTimeout(() => step(i + 1), 0));
+      };
+      const sub = player.addListener('playbackStatusUpdate', (st) => {
+        if (st.playing || st.currentTime > 0) started = true;
+        if (st.didJustFinish) done();
+      });
+      player.play();
+      // 끝났다는 신호가 안 와도 다음으로. 첫 조각이 아예 시작도 안 했으면 기기 음성으로
+      this.timers.push(setTimeout(() => {
+        if (over || gen !== this.gen) return;
+        if (started || i > 0) { done(); return; }
+        over = true;
+        sub.remove();
+        this.dropClips();
+        this.speak(cue, gen, true);
+      }, part.ms + 1500));
+    };
+    step(0);
   }
 
   /** 앱 소리 통로로 말하고, 아이폰에서 말이 시작되지 않으면 시스템 통로로 한 번 더 해 본다 */
-  private speak(cue: Cue, gen: number, appSession: boolean) {
+  private speak(cue: Cue, gen: number, appSession: boolean, after: () => void = () => this.next()) {
     if (gen !== this.gen) return;
     const text = toSpeech(cue.text);
     // 심박 경고(urgent)는 어느 말투든 연기 없이
@@ -197,7 +277,7 @@ export class TtsSpeaker implements Speaker {
     const done = () => {
       if (over || gen !== this.gen) return;
       over = true;
-      this.next();
+      after();
     };
     Speech.speak(text, {
       language: 'ko-KR',
@@ -217,7 +297,7 @@ export class TtsSpeaker implements Speaker {
         over = true; // 멈추면서 오는 onStopped가 다음 말로 넘기지 않게
         void Speech.stop();
         this.clearTimers();
-        this.speak(cue, gen, false);
+        this.speak(cue, gen, false, after);
       }, START_LIMIT_MS));
     } else this.limit(text, done);
   }
