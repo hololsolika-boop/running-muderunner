@@ -1,0 +1,74 @@
+[
+ {
+  "file": "ex_exf_slow_2_03",
+  "text": "그때도 이랬어. 조용히 느려지다가, 없어지는 거.",
+  "heard": "그때도 이랬어. 조용히 느려지다가 없어지는 거?",
+  "match": 1.0,
+  "sec": 4.71,
+  "seed": 1
+ },
+ {
+  "file": "ex_exf_fast_closing_01",
+  "text": "이제 듣네.",
+  "heard": "이제 듣네",
+  "match": 1.0,
+  "sec": 0.75,
+  "seed": 1
+ },
+ {
+  "file": "ex_exf_gear_fast_01",
+  "text": "자니, 라고 왔네. 새벽 2시에. 지울 거면 빨리 해.",
+  "heard": "쟈니라고 왔네. 새벽 2시에 지울 거면 빨리 해.",
+  "match": 0.94,
+  "sec": 4.67,
+  "seed": 1
+ },
+ {
+  "file": "ex_exf_halfway_02",
+  "text": "반 남았어. 난 못 한다에 걸게.",
+  "heard": "반 남았어? 난 못 한 달 걸게.",
+  "match": 0.86,
+  "sec": 2.67,
+  "seed": 5
+ },
+ {
+  "file": "info_faster",
+  "text": "빠름",
+  "heard": "빠름",
+  "match": 1.0,
+  "sec": 1.28,
+  "seed": 1
+ },
+ {
+  "file": "num_sec_7",
+  "text": "7초",
+  "heard": "7초",
+  "match": 1.0,
+  "sec": 0.58,
+  "seed": 1
+ },
+ {
+  "file": "num_sec_35",
+  "text": "35초",
+  "heard": "35초",
+  "match": 1.0,
+  "sec": 0.87,
+  "seed": 2
+ },
+ {
+  "file": "num_km_3",
+  "text": "3킬로",
+  "heard": "3킬로",
+  "match": 1.0,
+  "sec": 0.73,
+  "seed": 1
+ },
+ {
+  "file": "num_km_31",
+  "text": "31킬로",
+  "heard": "31kg",
+  "match": 1.0,
+  "sec": 1.09,
+  "seed": 1
+ }
+]
