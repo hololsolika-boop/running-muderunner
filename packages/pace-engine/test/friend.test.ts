@@ -266,4 +266,35 @@ describe('친구 조종 모드', () => {
     r.step(400);
     expect(coach.friend('boar' as FriendMove, '민수', r.t).ok).toBe(false);
   });
+
+  describe('남이 바꾼 페이스도 점수에 들어간다', () => {
+    /** 정해진 시각마다 페이스를 바꾸고, 바뀐 구간에서만 목표의 k배로 뛴다 */
+    const play = (move: FriendMove, k: number) => {
+      const coach = new LiveCoach(planToday(hist, mid, { now: NOW, forceType: 'easy' }), { profile: mid });
+      const cues: Cue[] = [...coach.start()];
+      let d = 0, ok = 0;
+      for (let t = 1; t < 5400 && !coach.state().finished; t++) {
+        const seg = coach.state().segment;
+        d += 1000 / (coach.state().targetPace * (seg.move ? k : 1));
+        cues.push(...coach.push({ t, d }));
+        if (t % 240 === 0 && coach.friend(move, '민수', t).ok) ok++;
+      }
+      expect(ok, move).toBeGreaterThan(2);
+      return { total: coach.score()!.total, cues };
+    };
+
+    it('3분부터 12분까지 다 맞추면 100, 느려도 빨라도 깎인다', () => {
+      for (const { move: id } of FRIEND_PACES) {
+        const good = play(id, 1).total;
+        expect(good, id).toBe(100);
+        expect(play(id, 1.35).total, `${id} 느림`).toBeLessThan(80);
+        expect(play(id, 0.75).total, `${id} 빠름`).toBeLessThan(80);
+      }
+    });
+
+    it('3분을 못 따라가면 코치도 잡는다', () => {
+      expect(play('p3', 1).cues.some((c) => c.type === 'too_slow')).toBe(false);
+      expect(play('p3', 1.5).cues.some((c) => c.type === 'too_slow')).toBe(true);
+    });
+  });
 });

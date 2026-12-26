@@ -229,8 +229,9 @@ export class LiveCoach {
     const seg = this.plan.segments[this.seg]!;
     if (cur !== null && Math.abs(cur - this.aim(cur)) <= seg.tolerance) st.inRangeT += dt;
     this.scorer.push({
-      t, d, seg: this.seg, pace: this.targets[this.seg]!, band: this.okBand(), tolerance: seg.tolerance, free: seg.kind === 'jog' || allOut(seg) || !!seg.anyPace,
-      lax: seg.kind === 'warmup' || seg.kind === 'cooldown' || seg.gear === 'crawl',
+      t, d, seg: this.seg, pace: this.targets[this.seg]!, band: this.okBand(), tolerance: seg.tolerance, free: seg.kind === 'jog' || freeFast(seg) || !!seg.anyPace,
+      lax: seg.kind === 'warmup' || seg.kind === 'cooldown' || freeSlow(seg),
+      friend: !!seg.move,
     });
 
     // km(마일) 스플릿
@@ -385,7 +386,7 @@ export class LiveCoach {
     const target = this.aim(cur); // 언덕이면 경사를 반영한 목표
     const diff = cur - target; // +면 느림
     let dir: 'fast' | 'slow' | null = diff < -seg.tolerance ? 'fast' : diff > seg.tolerance ? 'slow' : null;
-    if (dir === 'slow' && (seg.gear === 'crawl' || allOut(seg))) dir = null; // 쉬는 기어와 전력 기어는 느려도 OK
+    if (dir === 'slow' && (freeSlow(seg) || freeFast(seg))) dir = null; // 쉬는 기어와 전력 기어는 느려도 OK
     if (dir !== this.offSince.dir) this.offSince = { dir, t };
     const held = t - this.offSince.t;
     const st = this.stats[this.seg]!;
@@ -393,7 +394,7 @@ export class LiveCoach {
 
     if (this.o.feedback === 'adaptive') {
       // 워밍업·쿨다운·쉬는 기어는 느린 건 괜찮다
-      const chill = seg.kind === 'warmup' || seg.kind === 'cooldown' || seg.gear === 'crawl' || allOut(seg);
+      const chill = seg.kind === 'warmup' || seg.kind === 'cooldown' || freeSlow(seg) || freeFast(seg);
       // 룰렛 워밍업은 5분이나 돼서, 많이 느리면 가끔은 말을 건다
       const lazy = this.plan.mode === 'chaos' && seg.kind === 'warmup';
       const c = this.corr.update(t, cur, target, seg.tolerance, { slow: !chill || lazy });
@@ -731,7 +732,7 @@ export class LiveCoach {
       return { r, seg: s, d: st.d };
     }).filter((x) => x.r.actualPace > 0);
     const segs = rows.map((x) => x.r);
-    const scored = rows.filter((x) => x.seg.kind !== 'jog' && !allOut(x.seg) && !x.seg.anyPace);
+    const scored = rows.filter((x) => x.seg.kind !== 'jog' && !freeFast(x.seg) && !x.seg.anyPace);
     const wsum = scored.reduce((a, x) => a + x.d, 0) || 1;
     let compliance = 0;
     for (const { r, seg, d } of scored) {
@@ -756,7 +757,7 @@ export class LiveCoach {
       if (b > a + perUnit(20, this.o.unit)) highlights.push('후반에 많이 느려졌어요. 초반을 조금 아껴봐요.');
     }
     if (this.plan.mode === 'chaos') {
-      const gears = rows.filter((x) => x.seg.gear && !allOut(x.seg) && x.seg.kind !== 'warmup' && x.seg.kind !== 'cooldown');
+      const gears = rows.filter((x) => x.seg.gear && !freeFast(x.seg) && x.seg.kind !== 'warmup' && x.seg.kind !== 'cooldown');
       const nailed = gears.filter((x) => x.r.inRange >= 0.5 || Math.abs(x.r.deltaS) <= x.seg.tolerance).length;
       if (gears.length) highlights.unshift(`기어 체인지 ${gears.length}번 중 ${nailed}번 성공. ${nailed / gears.length >= 0.75 ? 'W 확정 🏆' : nailed / gears.length >= 0.45 ? '반타작 ⚖️' : '오늘은 기어가 이겼네. 다음에 복수하자 🔥'}`);
       const sprints = rows.filter((x) => x.seg.gear === 'sprint' || x.seg.gear === 'fast');
@@ -848,7 +849,10 @@ const restAfter = (s: PlanSegment, dur: number): number =>
   s.gear === 'sprint' ? Math.max(60, dur * 2) : s.gear ? Math.max(45, dur) : Math.min(120, Math.max(45, dur));
 
 /** 못 따라가는 게 당연한 기어 */
-const allOut = (s: PlanSegment): boolean => !!s.gear && GEAR_INFO[s.gear].allOut;
+/** 못 따라가도 봐주는 3분·4분. 남이 링크로 바꾼 페이스는 3분이어도 맞춰야 한다 */
+const freeFast = (s: PlanSegment): boolean => !!s.gear && !s.move && GEAR_INFO[s.gear].allOut;
+/** 느린 건 봐주는 12분(쉬는 기어). 남이 12분으로 바꿨으면 12분에 맞춰야 한다 */
+const freeSlow = (s: PlanSegment): boolean => s.gear === 'crawl' && !s.move;
 
 const gearData = (s: PlanSegment): Record<string, string | number> =>
   s.gear ? { gear: s.gear, gearName: segmentTitle(s).name, emoji: segmentTitle(s).emoji, pace: s.pace } : { pace: s.pace };
