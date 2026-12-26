@@ -9,14 +9,18 @@ from qwen_tts import Qwen3TTSModel
 shard, shards = int(sys.argv[1]), int(sys.argv[2]); t0 = time.time()
 here = pathlib.Path(__file__).parent; out = here.parent.parent / "apps/mobile/assets/voice/exf"; out.mkdir(parents=True, exist_ok=True)
 rep_dir = here / "report"; rep_dir.mkdir(exist_ok=True)
-todo = [x for x in json.loads((here / "ex-voice.json").read_text())[shard::shards] if not (out / f"{x['file']}.m4a").exists()]
+todo = [x for x in json.loads((here / "ex-voice.json").read_text()) if not (out / f"{x['file']}.m4a").exists()][shard::shards]
 if not todo: sys.exit(0)
 REF = "나 잊으려고, 뛰는 거야? ...난 너 잊는 데, 하루 걸렸는데. ...그게 다야? 힘들어? ...너랑 만난 사람도 있는데. 헤어지길 잘했다는 생각... 오늘만 세 번째야. 다 했네. ...근데, 그걸 왜 내가 알아야 해?"
-m = Qwen3TTSModel.from_pretrained("Qwen/Qwen3-TTS-12Hz-1.7B-Base", device_map="cpu", dtype=torch.bfloat16, attn_implementation="sdpa")
+# bf16 명령이 없는 CPU에서 bfloat16을 쓰면 수십 배 느려진다
+flags = pathlib.Path("/proc/cpuinfo").read_text()
+dtype = torch.bfloat16 if re.search(r"avx512_bf16|amx_bf16", flags) else torch.float32
+print(re.search(r"model name.*", flags).group(), dtype, "할 것", len(todo), flush=True)
+m = Qwen3TTSModel.from_pretrained("Qwen/Qwen3-TTS-12Hz-1.7B-Base", device_map="cpu", dtype=dtype, attn_implementation="sdpa")
 ref, rsr = librosa.load(here / "h4.mp3", sr=24000)
 prompt = m.create_voice_clone_prompt(ref_audio=(ref, rsr), ref_text=REF)
 asr = WhisperModel("small", compute_type="int8")
-norm = lambda s: re.sub(r"[^0-9a-z가-힣]", "", s.lower())
+norm = lambda s: re.sub(r"[^0-9a-z가-힣]", "", re.sub(r"(?<=\d)\s*kg", "킬로", s.lower()))
 rep = []
 for x in todo:
     if time.time() - t0 > 28 * 60: print("시간이 다 돼서 여기까지", flush=True); break
