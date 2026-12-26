@@ -1,0 +1,18 @@
+[
+ {
+  "file": "base_roast_fast_warn_04",
+  "text": "3분 뒤의 네가 살살 하래.",
+  "heard": "3분 뒤에 내가 살살하래",
+  "match": 0.8,
+  "sec": 1.66,
+  "seed": 11
+ },
+ {
+  "file": "name_seg_10",
+  "text": "본게임 · 빗속 질주인 척",
+  "heard": "본 게임, 빗속 질주인 척",
+  "match": 1.0,
+  "sec": 2.01,
+  "seed": 13
+ }
+]
