@@ -1,8 +1,8 @@
 import { DurableObject } from 'cloudflare:workers';
 
-import { addPage, getPage, livePage } from './page';
+import { addPage, getPage, livePage, type Who } from './page';
 import { PACES } from './paces';
-import type { FriendInfo, FriendMove, FriendProfile, FriendStats, FriendStatus, GuestMsg, MeInfo, RunnerMsg, RunnerState, Suggestion, ToGuest, ToRunner, Watcher } from './protocol';
+import type { FriendInfo, FriendMove, FriendProfile, FriendStats, FriendStatus, GuestMsg, MeInfo, Rank, RunnerMsg, RunnerState, Suggestion, ToGuest, ToRunner, Watcher } from './protocol';
 import { REASONS, REPORT_RULES, reportsPage, type Reason, type Report } from './reports';
 import { storeFor } from './store';
 import { fakeRun, TEST_CODES, testFriend } from './test-friend';
@@ -70,6 +70,8 @@ const MAX_WHO = 50;
 const SUGGEST_FROM = 50;
 const MAX_SUGGEST = 10;
 const PRESS_GAP_MS = 2000;
+/** 결과에 '빡세게 뛴 시간'으로 치는 페이스(초/km)와, 한 번 누르면 이어지는 시간(초) */
+const HARD = { pace: 300, holdS: 30 };
 /** '끝내기' 없이 사라진 러닝(앱 꺼짐)은 이만큼 뒤에 끝난 걸로 본다 */
 const STALE_MS = 10 * 60_000;
 /** 신고를 모아 두는 방. 사람 코드는 8글자라 겹치지 않는다 */
@@ -82,7 +84,7 @@ const html = (body: string, status: number) => new Response(body, {
   headers: {
     'content-type': 'text/html; charset=utf-8',
     'cache-control': 'no-store',
-    'content-security-policy': "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; img-src data:",
+    'content-security-policy': "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; img-src 'self'; font-src 'self'",
     'x-content-type-options': 'nosniff',
     'referrer-policy': 'no-referrer',
   },
@@ -102,13 +104,14 @@ export default {
     }
     const live = path.match(new RegExp(`^/live/(${CODE})(?:/(${INVITE}))?$`));
     if (live) {
-      const who = await room(live[1]!).liveCard(live[2] ?? '');
-      return html(livePage(live[1]!, live[2] ?? '', who), who === null ? 404 : 200);
+      const fake = testFriend(live[1]!);
+      const who = fake?.open ? { name: fake.name, icon: fake.icon } : await room(live[1]!).liveCard(live[2] ?? '');
+      return html(livePage(live[1]!, live[2] ?? '', who, url.origin), who === null ? 404 : 200);
     }
     const add = path.match(new RegExp(`^/add/(${CODE})/(${INVITE})$`));
     if (add) {
       const who = await room(add[1]!).addCard(add[2]!);
-      return html(addPage(add[1]!, add[2]!, who?.name ?? null, who?.live ?? null), who === null ? 404 : 200);
+      return html(addPage(add[1]!, add[2]!, who, url.origin), who === null ? 404 : 200);
     }
     if (path === '/reports') return html(reportsPage(), 200);
     if (path === '/api/reports' || path.startsWith('/api/reports/')) return reports(req, env, path);
@@ -120,7 +123,9 @@ export default {
     if (open) {
       const v = url.searchParams.get('v') ?? '';
       if (!/^[a-z0-9]{12,40}$/.test(v)) return fail(400, 'bad id');
-      return join(room(open[1]!), req, `web-${v}`, cleanName(url.searchParams.get('name')) || '익명', url.searchParams.get('t') ?? '');
+      const name = cleanName(url.searchParams.get('name')) || '익명';
+      if (testFriend(open[1]!)?.open) return fakeRun(testFriend(open[1]!)!.name, name, true);
+      return join(room(open[1]!), req, `web-${v}`, name, url.searchParams.get('t') ?? '');
     }
     const auth = (req.headers.get('authorization') ?? '').match(/^Bearer ([a-z0-9]+)\.([a-z0-9]+)$/);
     const code = socket ? url.searchParams.get('me') ?? '' : auth?.[1] ?? '';
@@ -276,6 +281,8 @@ interface Friend { name: string; status: FriendStatus; since?: number }
 /** link = 들어올 때 쓴 방해 링크 값, place = 들어온 곳(IP)을 알아볼 수 없게 바꾼 값 */
 interface Attachment { role: 'runner' | 'guest'; id: string; name: string; lastPress: number; link?: string; place?: string }
 interface Last { id: string; name: string; move: FriendMove }
+/** 이번 러닝에서 누가 몇 번 바꿨는지. 러닝이 끝나면 지운다 */
+type Tally = Record<string, { name: string; n: number; fastS: number }>;
 
 export class Room extends DurableObject<Env> {
   private get kv() { return this.ctx.storage; }
@@ -296,15 +303,20 @@ export class Room extends DurableObject<Env> {
     return (await this.kv.get<string>('name')) ?? null;
   }
 
-  /** 방해 링크로 온 사람에게 보이는 이름. 예전 링크면 null */
-  async liveCard(link: string): Promise<string | null> {
-    return link === await this.liveLink() ? this.card() : null;
+  /** 방해 링크로 온 사람에게 보이는 이름과 아이콘. 예전 링크면 null */
+  async liveCard(link: string): Promise<Who | null> {
+    return link === await this.liveLink() ? this.face() : null;
+  }
+
+  private async face(): Promise<Who | null> {
+    const name = await this.card();
+    return name === null ? null : { name, icon: (await this.kv.get<FriendProfile>('profile'))?.icon ?? '' };
   }
 
   /** 친구 링크로 온 사람에게 보이는 것. 예전 친구 링크면 지금 방해 링크는 안 알려 준다 */
-  async addCard(invite: string): Promise<{ name: string; live: string | null } | null> {
-    const name = await this.card();
-    return name === null ? null : { name, live: invite === (await this.kv.get<string>('invite')) ? await this.liveLink() : null };
+  async addCard(invite: string): Promise<(Who & { live: string | null }) | null> {
+    const who = await this.face();
+    return who && { ...who, live: invite === (await this.kv.get<string>('invite')) ? await this.liveLink() : null };
   }
 
   private async liveLink(): Promise<string> {
@@ -549,7 +561,7 @@ export class Room extends DurableObject<Env> {
   }
 
   private async clearRun() {
-    await this.kv.delete(['state', 'stateAt', 'last', 'blocked', 'only', 'run']);
+    await this.kv.delete(['state', 'stateAt', 'last', 'blocked', 'only', 'run', 'tally']);
   }
 
   private async fromRunner(msg: RunnerMsg) {
@@ -562,14 +574,22 @@ export class Room extends DurableObject<Env> {
       if (!MOVES.includes(move)) return;
       const name = from ? (from.deserializeAttachment() as Attachment).name : '익명';
       const out: ToGuest = { t: 'event', name, move, ok: !!msg.ok, text: str(msg.text, 200) };
-      if (msg.ok) await this.kv.put('last', { id, name, move } satisfies Last);
+      if (msg.ok) {
+        const all = await this.tally(), mine = all[id];
+        const hard = PACES.some((p) => p.move === move && p.pace <= HARD.pace);
+        all[id] = { name, n: (mine?.n ?? 0) + 1, fastS: (mine?.fastS ?? 0) + (hard ? HARD.holdS : 0) };
+        await this.kv.put({ last: { id, name, move } satisfies Last, tally: all });
+      }
       // 성공은 모두에게, 거절은 누른 사람에게만
       const sees = await this.gate();
-      for (const w of msg.ok ? this.guests().filter(sees) : this.guests(id)) this.send(w, out);
+      for (const w of msg.ok ? this.guests().filter(sees) : this.guests(id)) this.send(w, { ...out, me: (w.deserializeAttachment() as Attachment).id === id });
     } else if (msg.t === 'block') {
       const id = str(msg.id, 60), code = id.startsWith('app-') ? id.slice(4) : '';
       const blocked = (await this.kv.get<string[]>('blocked')) ?? [];
       await this.kv.put('blocked', [...blocked, id].slice(-100));
+      // 막은 사람 이름은 순위에도 안 보인다
+      const { [id]: _, ...rest } = await this.tally();
+      await this.kv.put('tally', rest);
       // 앱 이용자는 다음 러닝에도 같은 사람인 걸 안다. 친구는 장난일 수 있어 이번만 막고, 아주 막으려면 친구를 끊는다
       if (CODE_RE.test(code) && (await this.friends())[code]?.status !== 'ok') await this.refuse(code);
       else { await this.sendLive(); await this.sendWatching(); }
@@ -580,8 +600,31 @@ export class Room extends DurableObject<Env> {
       await this.sendWatching();
     } else if (msg.t === 'end') {
       // 링크가 계속 걸려 있으므로 언제 얼마나 뛰었는지 남기지 않는다
+      await this.sendDone();
       await this.clearRun();
       await this.sendLive();
+    }
+  }
+
+  private async tally(): Promise<Tally> {
+    return (await this.kv.get<Tally>('tally')) ?? {};
+  }
+
+  /** 많이 누른 순서. 같으면 먼저 누른 사람이 위 */
+  private ranks(all: Tally, id: string): Rank[] {
+    return Object.entries(all).sort(([, a], [, b]) => b.n - a.n)
+      .map(([who, { name, n }], i) => ({ at: i + 1, name, n, me: who === id })).filter((r) => r.at <= 3 || r.me);
+  }
+
+  /** 끝까지 보고 있던 사람에게 결과를 보낸다 */
+  private async sendDone() {
+    const [state, all, sees] = [await this.liveState(), await this.tally(), await this.gate()];
+    if (!state) return;
+    const presses = Object.values(all).reduce((n, x) => n + x.n, 0);
+    for (const w of this.guests().filter(sees)) {
+      const { id } = w.deserializeAttachment() as Attachment;
+      const mine = all[id];
+      this.send(w, { t: 'done', distanceM: state.distanceM, elapsedS: state.elapsedS, unit: state.unit ?? 'km', presses, top: this.ranks(all, id), mine: { n: mine?.n ?? 0, fastS: mine?.fastS ?? 0 } });
     }
   }
 
@@ -628,7 +671,7 @@ export class Room extends DurableObject<Env> {
     const sees = await this.gate();
     const to = every.filter(sees);
     const [state, last, blocked, name] = [await this.liveState(), await this.kv.get<Last>('last'), (await this.kv.get<string[]>('blocked')) ?? [], (await this.card()) ?? ''];
-    const online = this.runner(gone) !== null;
+    const online = this.runner(gone) !== null, tally = await this.tally();
     // 끊긴 사람에게는 끊겼다고 알리지 않고 안 뛰는 중으로 보인다
     for (const w of every) if (!to.includes(w)) this.send(w, { t: 'live', name, state: null, online: false, watching: 0, last: null, blocked: false });
     for (const w of to) {
@@ -637,6 +680,7 @@ export class Room extends DurableObject<Env> {
         t: 'live', name, state, online, watching: to.length,
         last: last ? { name: last.name, move: last.move, me: last.id === id } : null,
         blocked: blocked.includes(id),
+        top: this.ranks(tally, id),
       });
     }
   }
@@ -741,7 +785,7 @@ function sanitizeState(s: RunnerState): RunnerState {
     no: Object.fromEntries(MOVES.map((m) => [m, no[m] === null ? null : str(no[m] ?? '지금은 못 눌러요.', 80)])) as RunnerState['no'],
     gapS: num(s.gapS),
     unit: s.unit === 'mi' ? 'mi' : 'km',
-    ...(s.area ? { area: str(s.area, 40) } : {}),
+    ...(s.line && typeof s.line === 'object' && s.line.text ? { line: { who: s.line.who === 'exf' || s.line.who === 'exm' ? s.line.who : 'coach', text: str(s.line.text, 120) } } : {}),
   };
 }
 

@@ -13,7 +13,7 @@ import type { Gender } from '@/lib/storage';
 import { publishProfile, updateSettings, useApp } from '@/lib/store';
 import { usePalette } from '@/lib/theme';
 
-/** 맨 처음 한 번: 이름 · 성별 · 아이콘 만들기. 가입 화면이 뜨는 빌드에서는 그다음에 나온다 */
+/** 맨 처음 한 번: 이름 · 성별 · 아이콘 만들기. 시작 화면 다음에 나온다 */
 export function ProfileSetup() {
   const { settings } = useApp();
   return settings.profiled ? null : <Form />;

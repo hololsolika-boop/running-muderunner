@@ -17,7 +17,6 @@ export * from './autopause';
 export * from './distance';
 export * from './quickpace';
 export * from './pace-meter';
-export * from './area';
 export * from './runlog';
 export * as roast from './roast';
 export * from './lines';

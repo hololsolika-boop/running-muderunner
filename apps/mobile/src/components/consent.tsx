@@ -13,13 +13,13 @@ import { usePalette } from '@/lib/theme';
 
 const ITEMS = [
   { id: 'age', title: '만 14세 이상이에요', about: '만 14세 미만은 아직 쓸 수 없어요.' },
-  { id: 'location', title: '위치기반서비스 이용약관에 동의해요', about: '달리는 동안 GPS로 거리와 경로를 재요. 페이스 방해받기를 켜면 들어온 사람에게 뛰는 동네 이름이 보여요.', url: LINKS.location },
+  { id: 'location', title: '위치를 이렇게 쓰는 데 동의해요', about: '달리는 동안 GPS로 거리와 경로를 재요. 위치와 경로는 이 폰에만 저장하고 서버로 안 보내요.', url: LINKS.location },
   { id: 'terms', title: '이용약관에 동의해요', url: LINKS.terms },
   { id: 'privacy', title: '개인정보 처리방침을 확인했어요', url: LINKS.privacy },
 ] as const;
 type Id = (typeof ITEMS)[number]['id'];
 
-/** 맨 처음 한 번, 가입과 프로필보다 먼저: 나이 확인과 약관 동의. 전부 눌러야 시작할 수 있다 */
+/** 맨 처음 한 번, 시작 화면과 프로필보다 먼저: 나이 확인과 약관 동의. 전부 눌러야 시작할 수 있다 */
 export function Consent() {
   const { settings } = useApp();
   return settings.agreed?.version === AGREEMENT ? null : <Form />;

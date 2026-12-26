@@ -9,7 +9,7 @@ import { watchAltitude } from './barometer';
 import { BeatPlayer } from './beats';
 import { friendEnabled, Presence, RunRoom, type CrewInfo, type FriendId, type Reported, type RunnerState } from './friend';
 
-import { areaAt, distanceM, onFixes, requestPermissions, startTracking, stopTracking, type Fix, type TrackingMode } from './location';
+import { distanceM, onFixes, requestPermissions, startTracking, stopTracking, type Fix, type TrackingMode } from './location';
 import { clearLive, RunLog, type LiveRun } from './run-log';
 import { saveRun, type SavedRun, type Settings, type SpokenLine, type TrackPoint } from './storage';
 import { MIN_RUN_M } from './testing';
@@ -68,8 +68,8 @@ const MAX_ACCURACY_M = 35;
 const COUNTDOWN_S = 3;
 /** GPS 점이 이만큼 안 오면 1초 시계가 대신 코치에게 시간을 알린다(초). 점이 잘 올 때도 시계가 끼어들면 페이스가 출렁인다 */
 const CLOCK_AFTER_S = 2;
-/** 링크에 보일 동네 이름은 이만큼 지나고 이만큼 움직였을 때만 다시 찾는다 (폰의 주소 찾기는 자주 부르면 막힌다) */
-const AREA_RULES = { everyMs: 60_000, movedM: 100 };
+/** 코치가 한 말을 링크 화면에 보여 주는 시간(초) */
+const LINE_S = 25;
 /** 이보다 오래된 위치는 폰이 기억하던 것이라 GPS를 잡았다고 보지 않는다 */
 const FRESH_FIX_MS = 5000;
 
@@ -128,8 +128,6 @@ export class RunSession {
   private presence: Presence | null = null;
   private lastFriend: RunSnapshot['lastFriend'] = null;
   private people: Reported[] = [];
-  private area: string | null = null;
-  private areaFrom: { lat: number; lng: number; at: number } | null = null;
   private error?: string;
   private ticker: ReturnType<typeof setInterval> | null = null;
   private unsub: (() => void) | null = null;
@@ -577,23 +575,16 @@ export class RunSession {
     this.snap.beat = this.beats.choice;
   }
 
-  /** 링크가 열려 있는 동안만, 지금 있는 동네 이름을 찾아 둔다 */
-  private findArea() {
-    if (!this.room || !this.here || this.status !== 'running') return;
-    if ((this.here.acc ?? 0) > 200) return;
-    const now = Date.now(), from = this.areaFrom;
-    if (from && (now - from.at < AREA_RULES.everyMs || (this.area !== null && distanceM(from, this.here) < AREA_RULES.movedM))) return;
-    this.areaFrom = { lat: this.here.lat, lng: this.here.lng, at: now };
-    void areaAt(this.here).then((name) => {
-      if (!name || name === this.area) return;
-      this.area = name;
-      this.changed();
-    }).catch(() => undefined); // 인터넷이 끊기면 전에 찾은 이름을 그대로 둔다
+  /** 방금 한 말. 링크로 들어온 사람은 나이를 모르므로 욕 모드에서는 안 보낸다 */
+  private lineForLink(): Pick<RunnerState, 'line'> {
+    const c = this.lastCue;
+    if (!c?.speak || this.voice === 'spicy' || this.snap.elapsedS - c.t > LINE_S) return {};
+    const who = isExVoice(this.voice) && c.type !== 'friend' ? this.voice : 'coach';
+    return { line: { who, text: c.text.slice(0, 120) } };
   }
 
   private syncFriend() {
     if (!this.room || this.status === 'finished') return;
-    this.findArea();
     const live = this.snap.live;
     const st = this.coach.friendStatus();
     const why = (r: FriendRefusal | null) => (r ? roast.fill(roast.FRIEND_REFUSAL[r], { s: st.waitS }) : null);
@@ -610,7 +601,7 @@ export class RunSession {
       elapsedS: Math.round(this.snap.elapsedS),
       no: Object.fromEntries(FRIEND_PACES.map(({ move }) => [move, why(st.no[move])])) as RunnerState['no'],
       gapS: st.gapS,
-      ...(this.area ? { area: this.area } : {}),
+      ...this.lineForLink(),
     };
     this.room.sendState(state);
   }

@@ -247,7 +247,7 @@ function Live({ session }: { session: RunSession }) {
       const { only } = s.crew;
       setQuestion({
         title: only ? '친구만 보는 중이에요' : '링크가 열려 있어요', art: { pose: 'look' },
-        body: only ? '모르는 사람에게는 안 뛰는 중으로 보여요. 이번 러닝이 끝나면 풀려요.' : '링크로 들어온 누구나 페이스를 바꿀 수 있고, 지금 뛰는 동네 이름을 볼 수 있어요.',
+        body: only ? '모르는 사람에게는 안 뛰는 중으로 보여요. 이번 러닝이 끝나면 풀려요.' : '링크로 들어온 누구나 내 페이스를 보고 바꿀 수 있어요. 어디서 뛰는지는 안 보여요.',
         acts: [
           only ? { title: '모르는 사람도 다시 받기', onPress: () => friendsOnly(false) } : { title: '모르는 사람 다 내보내기', onPress: () => friendsOnly(true) },
           { title: '링크 보내기', kind: 'white', onPress: () => void shareLink(code) },

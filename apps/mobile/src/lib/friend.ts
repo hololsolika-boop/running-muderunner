@@ -55,8 +55,8 @@ export interface RunnerState {
   gapS: number;
   /** 러너가 쓰는 거리 단위 (없으면 km) */
   unit?: 'km' | 'mi';
-  /** 뛰고 있는 동네 이름 (예: 강남구 역삼동) */
-  area?: string;
+  /** 방금 코치나 전 애인이 한 말 */
+  line?: { who: 'coach' | 'exf' | 'exm'; text: string };
 }
 
 /** 지금 보고 있는 사람. id는 app-코드 또는 web-무작위 값, 웹에서 온 이름은 직접 적은 것 */
