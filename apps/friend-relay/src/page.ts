@@ -144,6 +144,8 @@ export function livePage(code: string, link: string, who: Who | null, origin: st
 </div>
 <div class="talk" id="talk"><img alt="" id="face"><div><small id="speaker"></small><p class="px" id="bubble"><span id="line"></span></p></div></div>
 <div class="body">
+<div><label class="px">닉네임<input id="name" maxlength="8" autocomplete="nickname" placeholder="안 쓰면 익명"></label>
+<p class="mut" style="margin-top:8px">누르면 코치가 이 이름을 불러요. 보고만 있어도 러너에게 보여요.</p></div>
 <div class="turn" id="turn"><b class="px" id="status" aria-live="polite"></b><p id="hint"></p><div id="fill"></div></div>
 <div class="grid">
 ${PACES.map((p) => {
@@ -153,8 +155,6 @@ ${PACES.map((p) => {
       : `<button data-move="${p.move}" style="--c:${COLORS[p.move]}">${inner(p.about)}</button>`;
   }).join('\n')}
 </div>
-<label class="px">내 이름<input id="name" maxlength="8" autocomplete="nickname" placeholder="안 쓰면 익명"></label>
-<p class="mut" style="margin-top:-6px">버튼을 누르면 코치가 이 이름을 불러요. 보고만 있어도 러너에게 이 이름이 보여요.</p>
 <div><h2>이번 러닝의 악마</h2><ol class="rank" id="rank"></ol><p class="mut" id="noRank">아직 아무도 안 눌렀어요. 1등 자리가 비었어요.</p></div>
 ${cta}
 </div>
