@@ -1,0 +1,35 @@
+[
+ {
+  "file": "ex_exm_friend_p12_01",
+  "text": "12분. 기어. 그건 네 전공이지.",
+  "score": 1.04,
+  "sec": 2.8,
+  "match": 1.0,
+  "heard": "12분. 기어. 그건 네 전공이지.",
+  "rate": 5.6,
+  "tail": 0.05,
+  "pitch": 111,
+  "move": 10.1,
+  "end": -4.0,
+  "same": 0.987,
+  "seed": 107
+ },
+ {
+  "file": "num_sec_24",
+  "text": "24초",
+  "score": 1.0,
+  "sec": 0.74,
+  "match": 1.0,
+  "heard": "24초",
+  "seed": 101
+ },
+ {
+  "file": "num_km_24",
+  "text": "24킬로",
+  "score": 1.0,
+  "sec": 0.97,
+  "match": 1.0,
+  "heard": "24 킬로",
+  "seed": 101
+ }
+]
