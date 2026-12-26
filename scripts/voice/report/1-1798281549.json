@@ -1,0 +1,18 @@
+[
+ {
+  "file": "base_roast_slow_severe_14",
+  "text": "다음 나무까지만!",
+  "heard": "다음 나뭇가지만",
+  "match": 0.71,
+  "sec": 1.09,
+  "seed": 11
+ },
+ {
+  "file": "pace_spicy_friend_p7_03",
+  "text": "아 씨, 애매하게 착하네.",
+  "heard": "아 씨, 애매하게 착하네",
+  "match": 1.0,
+  "sec": 2.28,
+  "seed": 17
+ }
+]
