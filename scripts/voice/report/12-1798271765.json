@@ -1,0 +1,66 @@
+[
+ {
+  "file": "ex_exf_fast_warn_01",
+  "text": "처음만 뜨거운 거, 나 그거 제일 싫었어. 줄여.",
+  "heard": "처음만 뜨거운 거, 나 그거 제일 싫었어. 줄여?",
+  "match": 1.0,
+  "sec": 4.01,
+  "seed": 1
+ },
+ {
+  "file": "ex_exf_gear_easy_04",
+  "text": "숨 좀 골라. 할 말 많으니까.",
+  "heard": "숨 좀 골라. 할 말 많으니까.",
+  "match": 1.0,
+  "sec": 2.56,
+  "seed": 1
+ },
+ {
+  "file": "ex_exf_split_2_02",
+  "text": "누가 보면 운동하는 사람인 줄 알겠다.",
+  "heard": "누가 보면 운동하는 사람인 줄 알겠다.",
+  "match": 1.0,
+  "sec": 2.26,
+  "seed": 1
+ },
+ {
+  "file": "ex_exf_gear_slow_tempo",
+  "text": "확대해서 보는 중.",
+  "heard": "확대해서 보는 중",
+  "match": 1.0,
+  "sec": 1.15,
+  "seed": 4
+ },
+ {
+  "file": "num_min_13",
+  "text": "13분",
+  "heard": "13분",
+  "match": 1.0,
+  "sec": 0.73,
+  "seed": 1
+ },
+ {
+  "file": "num_sec_26",
+  "text": "26초",
+  "heard": "26초!",
+  "match": 1.0,
+  "sec": 0.94,
+  "seed": 1
+ },
+ {
+  "file": "num_sec_54",
+  "text": "54초",
+  "heard": "54초",
+  "match": 1.0,
+  "sec": 2.2,
+  "seed": 1
+ },
+ {
+  "file": "num_km_21",
+  "text": "21킬로",
+  "heard": "21kg",
+  "match": 1.0,
+  "sec": 0.96,
+  "seed": 2
+ }
+]
