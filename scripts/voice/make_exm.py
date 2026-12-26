@@ -7,7 +7,7 @@ from faster_whisper import WhisperModel
 from qwen_tts import Qwen3TTSModel
 
 shard, shards = int(sys.argv[1]), int(sys.argv[2]); t0 = time.time()
-FIRST, TAKES = 101, 14  # 다시 뽑을 때는 FIRST를 바꿔야 다른 소리가 나온다
+FIRST, TAKES = 201, 14  # 다시 뽑을 때는 FIRST를 바꿔야 다른 소리가 나온다
 here = pathlib.Path(__file__).parent; out = here.parent.parent / "apps/mobile/assets/voice/exm"; out.mkdir(parents=True, exist_ok=True)
 rep_dir = here / "report"; rep_dir.mkdir(exist_ok=True)
 todo = [x for x in json.loads((here / "exm-voice.json").read_text()) if not (out / f"{x['file']}.m4a").exists()][shard::shards]
@@ -74,9 +74,15 @@ for x in todo:
     line = x["file"].startswith("ex_"); n = len(norm(x["say"])); best = None
     for seed in range(FIRST, FIRST + (TAKES if line else 20 if n < 2 else 8)):
         torch.manual_seed(seed)
-        w, sr = m.generate_voice_clone(text=x["say"], language="Korean", voice_clone_prompt=prompt, max_new_tokens=min(170, 30 + n * 5), temperature=0.9 if line else 0.7, top_p=0.95)
+        w, sr = m.generate_voice_clone(text="십 초, 뒤." if x["text"] == "뒤" else x["say"], language="Korean", voice_clone_prompt=prompt, max_new_tokens=min(170, 45 + n * 5), temperature=0.9 if line else 0.7, top_p=0.95)
         y, talk, tail = tidy(np.asarray(w[0], dtype=np.float32), sr)
-        s, d = judge(x, y, talk, tail, sr)
+        if x["text"] == "뒤":  # 한 글자만 읽히면 뭉개진다. '십 초, 뒤.'로 읽혀 뒤만 잘라 쓴다
+            iv = librosa.effects.split(y, top_db=32, frame_length=512, hop_length=128); iv = [i for i in iv if i[1] - i[0] > sr * 0.05]
+            h16 = librosa.resample(y, orig_sr=sr, target_sr=16000); heard = " ".join(t.text for t in asr.transcribe(np.pad(h16, 4000), language="ko")[0])
+            last = (iv[-1][1] - iv[-1][0]) / sr; gap = (iv[-1][0] - iv[-2][1]) / sr if len(iv) > 1 else 0
+            s = float(norm(heard).endswith("초뒤") and gap > 0.06 and 0.14 < last < 0.5); d = dict(match=s, heard=heard, gap=round(gap, 2), last=round(last, 2))
+            y = y[max(0, iv[-1][0] - int(sr * 0.03)):]
+        else: s, d = judge(x, y, talk, tail, sr)
         if best is None or s > best[0]: best = (s, y, dict(d, seed=seed))
         if not line and s >= 0.95: break
     s, y, d = best

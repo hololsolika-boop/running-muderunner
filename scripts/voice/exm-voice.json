@@ -120,7 +120,7 @@
  {
   "file": "ex_exm_slow_mild_05",
   "text": "기어가냐?",
-  "say": "기어가냐?",
+  "say": "기어, 가냐?",
   "ids": [
    "ex.exm.slow_mild.05",
    "ex.exm.slow_medium.05",
