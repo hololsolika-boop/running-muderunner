@@ -191,7 +191,7 @@ export class RunSession {
       }
       // 비트·효과음이 하나라도 울리기 전에 '다른 앱 음악과 섞기' 모드를 먼저 건다 (안 그러면 음악이 멈춤)
       await configureAudio();
-      const tts = new TtsSpeaker({ earcons: this.settings.earcons, voiceId: this.settings.voiceId, voice: this.voice, muted: this.muted, onTalk: (on) => this.beats?.duck(on) });
+      const tts = new TtsSpeaker({ earcons: this.settings.earcons, voice: this.voice, muted: this.muted, onTalk: (on) => this.beats?.duck(on) });
       await tts.init();
       if (this.is('finished')) { tts.stop(); return; }
       this.speaker = tts;
