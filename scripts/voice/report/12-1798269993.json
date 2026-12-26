@@ -1,0 +1,138 @@
+[
+ {
+  "file": "ex_exf_slow_mild_03",
+  "text": "그게 다야?",
+  "heard": "그게 다야?",
+  "match": 1.0,
+  "sec": 0.79,
+  "seed": 1
+ },
+ {
+  "file": "ex_exf_fast_mild_02",
+  "text": "티 나.",
+  "heard": "티나",
+  "match": 1.0,
+  "sec": 0.51,
+  "seed": 1
+ },
+ {
+  "file": "ex_exf_back_2_02",
+  "text": "지금 좀 달라 보일 것 같지? 아니야.",
+  "heard": "지금 좀 달라 보일 것 같지? 아니야?",
+  "match": 1.0,
+  "sec": 2.79,
+  "seed": 1
+ },
+ {
+  "file": "ex_exf_gear_cruise_04",
+  "text": "뒤돌아보지 마. 돌아보면 진 거야.",
+  "heard": "뒤돌아보지 마. 돌아보면 진거야.",
+  "match": 1.0,
+  "sec": 2.52,
+  "seed": 1
+ },
+ {
+  "file": "ex_exf_countdown_02",
+  "text": "바뀐다. 표정 관리해.",
+  "heard": "바뀐다. 표정 관리해.",
+  "match": 1.0,
+  "sec": 2.09,
+  "seed": 2
+ },
+ {
+  "file": "ex_exf_hill_top_01",
+  "text": "올라왔네. 그래서?",
+  "heard": "올라왔네. 그래서?",
+  "match": 1.0,
+  "sec": 1.88,
+  "seed": 1
+ },
+ {
+  "file": "ex_exf_friend_p5_01",
+  "text": "5분. 진심은 네가 제일 못 하는 건데.",
+  "heard": "5분? 진심은 내가 제일 못하는건데?",
+  "match": 0.93,
+  "sec": 2.65,
+  "seed": 1
+ },
+ {
+  "file": "ex_exf_gear_slow_sprint",
+  "text": "늦어. 캡처하는 중.",
+  "heard": "늦어? 캡쳐하는 중",
+  "match": 0.86,
+  "sec": 1.98,
+  "seed": 1
+ },
+ {
+  "file": "num_min_3",
+  "text": "3분",
+  "heard": "3분",
+  "match": 1.0,
+  "sec": 1.37,
+  "seed": 1
+ },
+ {
+  "file": "num_sec_2",
+  "text": "2초",
+  "heard": "이처",
+  "match": 0.5,
+  "sec": 1.41,
+  "seed": 1
+ },
+ {
+  "file": "num_sec_16",
+  "text": "16초",
+  "heard": "16초",
+  "match": 1.0,
+  "sec": 1.75,
+  "seed": 1
+ },
+ {
+  "file": "num_sec_30",
+  "text": "30초",
+  "heard": "30초",
+  "match": 1.0,
+  "sec": 0.7,
+  "seed": 1
+ },
+ {
+  "file": "num_sec_44",
+  "text": "44초",
+  "heard": "44초",
+  "match": 1.0,
+  "sec": 0.98,
+  "seed": 1
+ },
+ {
+  "file": "num_sec_58",
+  "text": "58초",
+  "heard": "58초",
+  "match": 1.0,
+  "sec": 2.37,
+  "seed": 1
+ },
+ {
+  "file": "num_km_13",
+  "text": "13킬로",
+  "heard": "13킬로",
+  "match": 1.0,
+  "sec": 0.94,
+  "seed": 1
+ },
+ {
+  "file": "num_km_27",
+  "text": "27킬로",
+  "heard": "27kg",
+  "match": 0.5,
+  "sec": 0.98,
+  "seed": 1
+ },
+ {
+  "file": "num_km_41",
+  "text": "41킬로",
+  "heard": "41킬로",
+  "match": 1.0,
+  "sec": 1.32,
+  "seed": 2
+ }
+]
