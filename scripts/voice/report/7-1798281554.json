@@ -1,0 +1,18 @@
+[
+ {
+  "file": "base_roast_fast_severe_11",
+  "text": "진정, 진정, 진정!",
+  "heard": "진정 진정 진정",
+  "match": 1.0,
+  "sec": 2.15,
+  "seed": 14
+ },
+ {
+  "file": "name_seg_27",
+  "text": "워밍업 · 어색함 풀기",
+  "heard": "워밍업! 어색한 풀기!",
+  "match": 0.88,
+  "sec": 1.9,
+  "seed": 11
+ }
+]
