@@ -14,6 +14,9 @@ import { clamp } from './util';
  * 3) 다섯 값을 제곱해서 합친다. 하나만 나빠도 전체가 끌려 내려간다. 페이스가 자주 바뀐 플랜은 난이도만큼 봐준다.
  * 4) 합친 값(miss)을 곡선 CURVE로 점수로 바꾼다. 곡선은 가상 러너로 맞췄다 (scripts/calibrate-score.ts).
  *
+ * 남이 링크로 바꾼 페이스는 3분이든 12분이든 전부 채점하고, 빨라도 느려도 똑같이 깎는다.
+ * 바뀐 직후 몇 초(switchGraceS, jumpGraceS)와 그 뒤에 붙는 1분 회복에서 느린 것만 봐준다.
+ *
  * 언덕: 경사로 넓어진 '맞다고 볼 범위' 안이면 e = 0이지만, 범위가 넓은 만큼 그 칸의 무게를 줄인다.
  * 그래서 언덕이 손해도, 공짜 점수도 되지 않는다.
  */
@@ -28,6 +31,10 @@ export const SCORE_RULES = {
   /** 목표가 크게 뛸수록 더 기다려 준다 (6'00" → 4'00"이면 +4초) */
   jumpGraceS: 10,
   resumeGraceS: 5,
+  /** 남이 바꾼 구간(30초)은 이만큼 무겁게 본다. 안 그러면 긴 러닝에 묻혀서 못 맞춰도 티가 안 난다 */
+  friendWeight: 2.5,
+  /** 남이 바꾼 구간은 30초뿐이라 바뀐 직후를 봐주는 시간도 여기까지 */
+  friendGraceS: 10,
   /** 구간이 바뀌고 이 시간 안에 시작한 칸은 '전환'으로도 본다 */
   switchWindowS: 20,
   /** 워밍업·쿨다운·쉬는 기어에서 느린 건 코치도 안 잡으니 절반만 깎는다 */
@@ -86,11 +93,14 @@ export interface ScoreInput {
   tolerance: number;
   /** 느린 건 덜 깎는 구간 */
   lax?: boolean;
+  /** 남이 링크로 바꾼 구간 */
+  friend?: boolean;
   /** 채점하지 않는 구간 (페이스가 자유인 회복 조깅) */
   free?: boolean;
 }
 
-interface Cell { e: number; w: number; seg: number; sw: boolean; at: number; run: number }
+/** w = 채점 무게, s = 실제로 채점한 시간 (남이 바꾼 구간은 w가 더 크다) */
+interface Cell { e: number; w: number; s: number; seg: number; sw: boolean; at: number; run: number }
 
 /** 샘플을 하나씩 받아 점수를 쌓는다. 기록 전체를 들고 있지 않아도 된다 */
 export class PaceScorer {
@@ -114,7 +124,8 @@ export class PaceScorer {
       if (this.input) {
         const jump = Math.abs(Math.log(s.pace / this.input.pace));
         this.jumps += jump;
-        this.holdUntil = Math.max(this.holdUntil, s.t + SCORE_RULES.switchGraceS + SCORE_RULES.jumpGraceS * jump);
+        const grace = SCORE_RULES.switchGraceS + SCORE_RULES.jumpGraceS * jump;
+        this.holdUntil = Math.max(this.holdUntil, s.t + (s.friend ? Math.min(grace, SCORE_RULES.friendGraceS) : grace));
       }
       this.seg = s.seg;
       this.segT = s.t;
@@ -159,7 +170,7 @@ export class PaceScorer {
     if (e > 0 && s.lax) e *= SCORE_RULES.laxSlow;
     const w = ((c.t * c.t) / SCORE_RULES.cellS) * (scale / (scale + (slow - fast) / 2));
     this.cells.push({
-      e: clamp(e, -SCORE_RULES.maxMiss, SCORE_RULES.maxMiss), w, seg: this.seg, at: c.at, run: this.run,
+      e: clamp(e, -SCORE_RULES.maxMiss, SCORE_RULES.maxMiss), w: s.friend ? w * SCORE_RULES.friendWeight : w, s: w, seg: this.seg, at: c.at, run: this.run,
       sw: this.seg > 0 && c.at - this.segT < SCORE_RULES.switchWindowS,
     });
   }
@@ -239,7 +250,7 @@ function rawParts(cells: Cell[]): Omit<RawParts, 'jump'> | null {
   for (const c of cells) { thirds[Math.min(2, Math.floor((acc / W) * 3))]!.push(c); acc += c.w; }
   const drift = Math.max(...thirds.map((x) => Math.abs(mean(x, (c) => c.e))));
 
-  return { accuracy, steady, switching, worst, drift, scoredS: W };
+  return { accuracy, steady, switching, worst, drift, scoredS: cells.reduce((a, c) => a + c.s, 0) };
 }
 
 /** 점수는 버림한다: 99.999는 99.99이지 100이 아니다 */
