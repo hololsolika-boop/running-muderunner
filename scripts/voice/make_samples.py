@@ -7,6 +7,7 @@ from supertonic import TTS
 
 here = pathlib.Path(__file__).parent
 out = here.parent.parent / "docs/voice/samples"
+out.mkdir(parents=True, exist_ok=True)
 tmp = pathlib.Path("/tmp/voice"); tmp.mkdir(exist_ok=True)
 lines = json.loads((here / "sample_lines.json").read_text())
 tts = TTS(auto_download=True)
