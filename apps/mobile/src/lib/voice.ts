@@ -4,6 +4,7 @@ import { Platform } from 'react-native';
 import type { Cue, CueMood, CueTone, Voice } from '@mirun/pace-engine';
 
 import { EX_CLIPS } from './ex-clips';
+import { EXM_CLIPS } from './exm-clips';
 
 /**
  * 코치 목소리.
@@ -15,7 +16,7 @@ import { EX_CLIPS } from './ex-clips';
  * 3) 기기에 있는 한국어 음성 중 고품질(Enhanced/Premium)을 자동으로 고른다.
  * 4) 교정 말(interrupt)은 하던 말을 끊고 바로, 나머지는 차례로. 밀린 말은 오래되면 버린다.
  *
- * 5) 전여친은 미리 뽑아 둔 음성(ex-clips.ts)을 이어서 재생한다. 파일이 없거나 못 틀면 기기 음성으로 읽는다.
+ * 5) 전 애인은 미리 뽑아 둔 음성(전여친 ex-clips.ts, 전남친 exm-clips.ts)을 이어서 재생한다. 파일이 없거나 못 틀면 기기 음성으로 읽는다.
  */
 export interface Speaker {
   say(cue: Cue): void;
@@ -106,11 +107,11 @@ type Part = { src: number; ms: number } | { tts: string };
 /** 미리 뽑은 음성으로 말할 수 있으면 그 조각들. 하나라도 파일이 없으면 null (통째로 기기 음성) */
 function clipParts(cue: Cue, voice?: Voice): Part[] | null {
   // 심박 경고는 어느 말투든 연기 없이 기기 음성으로
-  if (voice !== 'exf' || cue.type === 'hr_high' || !cue.clips?.length) return null;
+  if ((voice !== 'exf' && voice !== 'exm') || cue.type === 'hr_high' || !cue.clips?.length) return null;
   const parts: Part[] = [];
   for (const c of cue.clips) {
     if ('tts' in c) { parts.push(c); continue; }
-    const clip = EX_CLIPS[c.id];
+    const clip = (voice === 'exm' ? EXM_CLIPS : EX_CLIPS)[c.id];
     if (!clip) return null;
     parts.push({ src: clip[0], ms: clip[1] });
   }

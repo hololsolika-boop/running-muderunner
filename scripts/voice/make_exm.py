@@ -7,7 +7,7 @@ from faster_whisper import WhisperModel
 from qwen_tts import Qwen3TTSModel
 
 shard, shards = int(sys.argv[1]), int(sys.argv[2]); t0 = time.time()
-FIRST, TAKES = 1, 14  # 다시 뽑을 때는 FIRST를 바꿔야 다른 소리가 나온다
+FIRST, TAKES = 101, 14  # 다시 뽑을 때는 FIRST를 바꿔야 다른 소리가 나온다
 here = pathlib.Path(__file__).parent; out = here.parent.parent / "apps/mobile/assets/voice/exm"; out.mkdir(parents=True, exist_ok=True)
 rep_dir = here / "report"; rep_dir.mkdir(exist_ok=True)
 todo = [x for x in json.loads((here / "exm-voice.json").read_text()) if not (out / f"{x['file']}.m4a").exists()][shard::shards]
@@ -72,7 +72,7 @@ rep = []
 for x in todo:
     if time.time() - t0 > 50 * 60: print("시간이 다 돼서 여기까지", flush=True); break
     line = x["file"].startswith("ex_"); n = len(norm(x["say"])); best = None
-    for seed in range(FIRST, FIRST + (TAKES if line else 8)):
+    for seed in range(FIRST, FIRST + (TAKES if line else 20 if n < 2 else 8)):
         torch.manual_seed(seed)
         w, sr = m.generate_voice_clone(text=x["say"], language="Korean", voice_clone_prompt=prompt, max_new_tokens=min(170, 30 + n * 5), temperature=0.9 if line else 0.7, top_p=0.95)
         y, talk, tail = tidy(np.asarray(w[0], dtype=np.float32), sr)
