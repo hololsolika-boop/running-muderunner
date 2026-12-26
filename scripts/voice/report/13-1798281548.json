@@ -1,0 +1,18 @@
+[
+ {
+  "file": "base_spicy_slow_medium_03",
+  "text": "아 씨, 할 수 있어!",
+  "heard": "씨! 할 수 있어!",
+  "match": 0.91,
+  "sec": 1.56,
+  "seed": 11
+ },
+ {
+  "file": "name_seg_52",
+  "text": "9번째 뛰기",
+  "heard": "아홉 번째 뛰기",
+  "match": 1.0,
+  "sec": 1.19,
+  "seed": 13
+ }
+]
