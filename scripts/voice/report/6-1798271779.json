@@ -1,0 +1,74 @@
+[
+ {
+  "file": "ex_exf_slow_mild_02",
+  "text": "또?",
+  "heard": "또?",
+  "match": 1.0,
+  "sec": 0.3,
+  "seed": 1
+ },
+ {
+  "file": "ex_exf_back_1_02",
+  "text": "칭찬 기다려? 계속 기다려.",
+  "heard": "칭찬 기다려? 계속 기다려",
+  "match": 1.0,
+  "sec": 2.52,
+  "seed": 1
+ },
+ {
+  "file": "ex_exf_gear_sprint_04",
+  "text": "네 이름 크게 부른다. 셋 셀게. 셋.",
+  "heard": "내 이름 크게 부른다. 셋 쎄게. 셋!",
+  "match": 0.83,
+  "sec": 3.73,
+  "seed": 1
+ },
+ {
+  "file": "ex_exf_friend_p3_01",
+  "text": "3분이래. 누가 너 싫어하나 봐.",
+  "heard": "3분이래 누가 너 싫어하나 봐",
+  "match": 1.0,
+  "sec": 2.82,
+  "seed": 2
+ },
+ {
+  "file": "name_gear_sprint",
+  "text": "인간 포기",
+  "heard": "인간 포기",
+  "match": 1.0,
+  "sec": 2.24,
+  "seed": 1
+ },
+ {
+  "file": "num_sec_14",
+  "text": "14초",
+  "heard": "14초",
+  "match": 1.0,
+  "sec": 1.47,
+  "seed": 1
+ },
+ {
+  "file": "num_sec_42",
+  "text": "42초",
+  "heard": "42초",
+  "match": 1.0,
+  "sec": 0.96,
+  "seed": 1
+ },
+ {
+  "file": "num_km_9",
+  "text": "9킬로",
+  "heard": "9킬로",
+  "match": 1.0,
+  "sec": 0.64,
+  "seed": 3
+ },
+ {
+  "file": "num_km_36",
+  "text": "36킬로",
+  "heard": "36kg",
+  "match": 1.0,
+  "sec": 1.05,
+  "seed": 1
+ }
+]
