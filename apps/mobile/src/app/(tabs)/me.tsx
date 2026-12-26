@@ -18,10 +18,11 @@ import { TtsSpeaker } from '@/lib/voice';
 
 type Voice = Settings['voice'];
 
+/** 진짜 대사를 그대로 쓴다. 대사를 바꾸면 여기 글도 같이 */
 const SAMPLE: Record<Voice, Cue> = {
-  calm: { type: 'too_fast', t: 0, text: '조금 빨라요. 숨 고르면서 천천히.', speak: true, tone: 'slow_down', mood: 'chill' },
-  roast: { type: 'too_fast', t: 0, text: '야 너무 빠른데? 누가 쫓아와?', speak: true, tone: 'slow_down', mood: 'annoyed' },
-  spicy: { type: 'too_fast', t: 0, text: '야 시발 너무 빠른데? 브레이크 좀 밟아.', speak: true, tone: 'slow_down', mood: 'annoyed' },
+  calm: { type: 'too_fast', t: 0, text: '살짝 늦춰 볼까요.', clips: [{ id: 'base.calm.fast_warn.01' }], speak: true, tone: 'slow_down', mood: 'chill' },
+  roast: { type: 'too_fast', t: 0, text: '진정해. 아무도 안 쫓아와. 아직은.', clips: [{ id: 'base.roast.fast_warn.03' }], speak: true, tone: 'slow_down', mood: 'annoyed' },
+  spicy: { type: 'too_fast', t: 0, text: '야 시발 너무 빠른데? 브레이크 좀 밟아.', clips: [{ id: 'base.spicy.fast_warn.01' }], speak: true, tone: 'slow_down', mood: 'annoyed' },
 };
 
 const INTERVALS = {
@@ -42,7 +43,7 @@ export default function Me() {
 
   const listen = async (voice: Voice) => {
     preview.current?.stop();
-    const s = new TtsSpeaker({ earcons: settings.earcons });
+    const s = new TtsSpeaker({ earcons: settings.earcons, voice });
     preview.current = s;
     await s.init();
     if (preview.current !== s) { s.stop(); return; } // 준비하는 동안 다시 눌렀거나 화면을 나갔다
@@ -85,6 +86,7 @@ export default function Me() {
           <Muted>
             {settings.voice === 'calm' ? '차분한 코치처럼 말해요.' : settings.voice === 'roast' ? '친구처럼 놀리면서 말해요. 페이스만 놀리고 외모·나이·성별은 안 건드려요.' : '욕을 섞어서 말해요.'}
           </Muted>
+          <Muted>코치 목소리는 AI로 만든 음성이에요.</Muted>
           <Button kind="white" title="미리 듣기" icon={<Icon name="play" size={20} color="#000000" />} onPress={() => void listen(settings.voice)} />
           {settings.adultConfirmed && <TextLink title="욕 모드 동의 취소" onPress={() => set({ adultConfirmed: false })} style={{ alignSelf: 'flex-start' }} />}
         </Section>
