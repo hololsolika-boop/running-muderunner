@@ -44,6 +44,10 @@ jobs:
 
       - run: npm ci
 
+      # EAS Update는 한 번에 파일 1000개까지라, 시험용에는 친절·욕 말투 음성을 뺀다 (그 말투는 기기 음성으로 나온다). 스토어용 빌드에는 다 들어간다
+      - name: 시험용 음성 줄이기
+        run: echo 'export const COACH_CLIPS_MORE = {} as Record<string, readonly [src:number, ms:number]>;' > apps/mobile/src/lib/coach-clips-more.ts
+
       - name: EAS Update에 올리기 (아이폰 Expo Go + 설치한 안드로이드 앱)
         working-directory: apps/mobile
         env:

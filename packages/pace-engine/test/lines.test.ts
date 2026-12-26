@@ -4,7 +4,10 @@ import { describe, expect, it } from 'vitest';
 import { planChaos } from '../src/chaos';
 import { LiveCoach } from '../src/coach';
 import { activePacks, ALL_PACKS, BASE_PACK, CORE_PACKS, LinePicker, linesFor, MOMENTS, type LinePack, type Moment } from '../src/lines';
-import { INFO } from '../src/lines/info';
+import { estimateFitness } from '../src/fitness';
+import { INFO, labelId } from '../src/lines/info';
+import { buildSegments } from '../src/planner';
+import { planFree, planInterval, planTheme, RUN_THEMES } from '../src/themes';
 import type { Voice } from '../src/types';
 import { buildSheets } from '../src/voice-script';
 import { NOW, rng, run, simulate } from './helpers';
@@ -113,6 +116,30 @@ describe('녹음', () => {
   it('docs/voice의 대본이 지금 대사와 같다 (다르면 npm run voice-script)', () => {
     const saved = JSON.parse(readFileSync(new URL('../../../docs/voice/sheets.json', import.meta.url), 'utf8')) as Array<{ no: string; lines: Array<{ id: string; text: string }> }>;
     expect(saved.map((s) => [s.no, s.lines.map((l) => [l.id, l.text])])).toEqual(sheets.map((s) => [s.no, s.lines.map((l) => [l.id, l.text])]));
+  });
+});
+
+describe('코치 음성', () => {
+  const read = (f: string) => JSON.parse(readFileSync(new URL(`../../../scripts/voice/${f}.json`, import.meta.url), 'utf8')) as Array<{ text: string; ids: string[] }>;
+  const voiced = new Map([...read('ex-voice'), ...read('coach-voice')].flatMap((x) => x.ids.map((id): [string, string] => [id, x.text])));
+
+  it('뽑을 목록이 지금 대사와 같다 (다르면 tsx packages/pace-engine/scripts/export-ex-voice.ts 후 음성도 다시)', () => {
+    for (const l of buildSheets().flatMap((s) => s.lines)) if (!l.id.includes('.hr_high.')) expect(voiced.get(l.id), l.id).toBe(l.text);
+  });
+
+  it('플랜마다 나오는 구간 이름도 다 들어 있다', () => {
+    const runs = [2, 4, 6, 9].map((d) => run(d, 'easy', 8, 330, 3));
+    const profile = { goal: '10k', daysPerWeek: 5 } as const;
+    const ctx = { now: NOW, weekday: 3 };
+    const segments = [
+      ...RUN_THEMES.map((t) => planTheme(runs, profile, ctx, t.id)!),
+      planInterval(runs, profile, ctx, { distM: 200, restS: 90, reps: 20, warm: true }),
+      planFree(runs, profile, ctx, 360),
+    ].flatMap((p) => p.segments).concat(
+      ...(['easy', 'recovery', 'long', 'progression', 'tempo', 'interval'] as const).flatMap((type) => buildSegments(type, 10000, estimateFitness(runs, profile, { now: NOW }), profile, ctx)),
+    );
+    for (const s of segments) expect(voiced.has(labelId(s.label)), s.label).toBe(true);
+    expect(INFO.rest(90).clips).toEqual([{ id: 'num.min.1' }, { id: 'num.sec.30' }, { id: 'info.rest' }]);
   });
 });
 

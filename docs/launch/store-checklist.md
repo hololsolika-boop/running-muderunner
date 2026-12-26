@@ -80,9 +80,9 @@ npx eas-cli@latest submit -p ios                            # TestFlight로 올�
 
 ## 5. 음성
 
-- [ ] 👤 음성 서비스 결제·약관 확인 → [음성 추천](../voice/RECOMMENDATION.md)
-- [ ] 생성한 클립을 `apps/mobile/assets/voice/<말투>/<id>.m4a`로 넣고 3단계 클립 재생 Speaker로 교체 (대본 id가 파일 이름)
-- [ ] AI 음성을 쓰면 나 탭 하단 크레딧에 "코치 목소리: AI 음성(서비스 이름)" 표시 (AI 기본법 대응 + 약관상 출처 표기 대비)
+- ✅ 코치와 전여친은 무료 Qwen3-TTS(Apache 2.0)로 뽑음
+- [ ] 전남친 녹음을 `apps/mobile/assets/voice`에 넣고 연결
+- ✅ AI 음성이라고 나 탭(코치 말투)과 오늘 탭(전여친)에 표시
 
 ## 6. 출시 직전
 
