@@ -92,6 +92,10 @@ test('링크 페이지: 이름과 코드가 보이고, 이름으로 태그를 �
   assert.match(html, new RegExp(`mirun://add/${a.code}`));
   assert.doesNotMatch(html, /b"&의/);
   assert.ok(html.includes('href="/get"'));
+  // 화면이 쓰는 그림과 글꼴이 모두 있다
+  const files = new Set([...html.matchAll(/\/w\/[\w./-]+\.(?:webp|woff|jpg)/g)].map((m) => m[0]));
+  assert.ok(files.size >= 8);
+  for (const f of files) assert.equal((await fetch(`http://${BASE}${f}`)).status, 200, f);
   const get = await fetch(`http://${BASE}/get`, { redirect: 'manual', headers: { 'user-agent': 'iPhone' } });
   assert.ok([200, 302].includes(get.status));
   assert.equal((await fetch(`http://${BASE}/live/${rand(8)}`)).status, 404);
@@ -261,13 +265,13 @@ test('링크: 앱 없이 들어온 누구나 바꾸고, 제한시간엔 막히�
 
   // 제한시간: 누구든 이유가 돌아오고 러너에게 안 간다
   const wait = '방금 누가 바꿨어요. 59초 뒤에 바꿀 수 있어요.';
-  // 동네 이름은 찾았을 때만 온다. 좌표를 같이 보내도 버린다
-  runner.send({ t: 'state', state: { ...state, elapsedS: 400.5, area: '강남구 역삼동', lat: 37.5, lng: 127 } });
+  // 위치는 받지 않는다. 옛 앱이 동네 이름이나 좌표를 보내도 버린다. 코치가 한 말은 보인다
+  runner.send({ t: 'state', state: { ...state, elapsedS: 400.5, area: '강남구 역삼동', lat: 37.5, lng: 127, line: { who: 'exf', text: '자니?' } } });
   const where = (await web.next((m) => m.t === 'live' && m.state?.elapsedS === 400.5)).state;
-  assert.equal(where.area, '강남구 역삼동');
-  assert.equal(where.lat, undefined);
+  assert.deepEqual([where.area, where.lat, where.lng], [undefined, undefined, undefined]);
+  assert.deepEqual(where.line, { who: 'exf', text: '자니?' });
   runner.send({ t: 'state', state: { ...state, elapsedS: 400.6 } });
-  assert.equal((await web.next((m) => m.t === 'live' && m.state?.elapsedS === 400.6)).state.area, undefined);
+  assert.equal((await web.next((m) => m.t === 'live' && m.state?.elapsedS === 400.6)).state.line, undefined);
 
   runner.send({ t: 'state', state: { ...state, elapsedS: 401, gapS: 59, no: Object.fromEntries(Object.keys(free).map((k) => [k, wait])) } });
   const locked = await web.next((m) => m.t === 'live' && m.state?.gapS === 59);
@@ -352,7 +356,7 @@ test('끊은 친구: 앱에서는 안 뛰는 것처럼 보이고, 못 누르고,
   for (const p of [ex, pal]) assert.equal((await p.api('POST', `/friends/${a.code}`, { invite })).status, 'ok');
   const [bad, good, runner] = [await ex.watch(a), await pal.watch(a), a.run()];
   await runner.opened;
-  runner.send({ t: 'state', state: { ...state, area: '강남구 역삼동' } });
+  runner.send({ t: 'state', state });
   await bad.next((m) => m.t === 'live' && m.state && m.watching === 2);
 
   // 보고 있는 중에 끊으면 바로 사라지고, 구경꾼 수에서도 빠진다
@@ -381,7 +385,7 @@ test('끊은 친구: 앱에서는 안 뛰는 것처럼 보이고, 못 누르고,
   await a.api('POST', `/friends/${ex.code}`);
   await ex.api('POST', `/friends/${a.code}`);
   const ok = await ex.watch(a);
-  assert.equal((await ok.next((m) => m.t === 'live')).state.area, '강남구 역삼동');
+  assert.equal((await ok.next((m) => m.t === 'live')).state.gearName, state.gearName);
   for (const x of [bad, again, good, ok, runner]) x.ws.close();
 });
 
@@ -428,7 +432,7 @@ test('모르는 사람 다 내보내기: 친구만 남고, 새로 들어와도 �
   await befriend(a, pal);
   const runner = a.run();
   await runner.opened;
-  runner.send({ t: 'state', state: { ...state, area: '강남구 역삼동' } });
+  runner.send({ t: 'state', state });
   const web = await a.visit('strangerweb'), app = await other.watch(a), friend = await pal.watch(a);
   for (const w of [web, app, friend]) await w.next((m) => m.t === 'live' && m.state && m.watching === 3);
   await runner.next((m) => m.t === 'crew' && m.watching === 3 && m.only === false);
@@ -462,6 +466,62 @@ test('모르는 사람 다 내보내기: 친구만 남고, 새로 들어와도 �
   next.send({ t: 'state', state: { ...state, elapsedS: 5 } });
   await back.next((m) => m.t === 'live' && m.state?.elapsedS === 5);
   for (const x of [web, app, friend, back, next]) x.ws.close();
+});
+
+test('악마 순위와 결과: 많이 누른 순서로 보이고, 끝나면 보던 사람에게만 결과가 가고, 다음 러닝엔 새로 센다', async () => {
+  const a = await person('지훈');
+  const [one, two] = [await a.visit('rankerone', '수지'), await a.visit('rankertwo', '민수')];
+  const runner = a.run();
+  await runner.opened;
+  runner.send({ t: 'state', state });
+  await one.next((m) => m.t === 'live' && m.state);
+  const press = async (w, move) => {
+    w.send({ t: 'press', move });
+    const p = await runner.next((m) => m.t === 'press');
+    runner.send({ t: 'result', reqId: p.reqId, ok: true, text: '바꿈' });
+    return p.reqId.split(':')[0];
+  };
+  await press(one, 'p12');
+  assert.equal((await one.next((m) => m.t === 'event')).me, true);
+  assert.equal((await two.next((m) => m.t === 'event')).me, false);
+  const bully = await press(two, 'p4');
+  await new Promise((ok) => setTimeout(ok, 2100)); // 한 사람은 2초에 한 번
+  await press(two, 'p5');
+  await two.next((m) => m.t === 'event' && m.move === 'p5');
+  runner.send({ t: 'state', state: { ...state, distanceM: 5000, elapsedS: 1800 } });
+  const l = await one.next((m) => m.t === 'live' && m.state?.elapsedS === 1800);
+  assert.deepEqual(l.top, [{ at: 1, name: '민수', n: 2, me: false }, { at: 2, name: '수지', n: 1, me: true }]);
+
+  runner.send({ t: 'end' });
+  const [d1, d2] = [await one.next((m) => m.t === 'done'), await two.next((m) => m.t === 'done')];
+  assert.deepEqual([d1.distanceM, d1.elapsedS, d1.presses, d1.mine], [5000, 1800, 3, { n: 1, fastS: 0 }]);
+  assert.deepEqual(d2.mine, { n: 2, fastS: 60 });
+  const late = await a.visit('rankerlate');
+  assert.equal((await late.next((m) => m.t === 'live')).state, null);
+  await assert.rejects(late.next((m) => m.t === 'done', 300));
+
+  // 다음 러닝은 처음부터. 막으면 순위에서도 빠진다
+  const next = a.run('run2');
+  await next.opened;
+  next.send({ t: 'state', state: { ...state, elapsedS: 5 } });
+  assert.deepEqual((await one.next((m) => m.t === 'live' && m.state?.elapsedS === 5)).top, []);
+  two.send({ t: 'press', move: 'p6' });
+  const p = await next.next((m) => m.t === 'press');
+  next.send({ t: 'result', reqId: p.reqId, ok: true, text: '바꿈' });
+  await one.next((m) => m.t === 'event');
+  next.send({ t: 'block', id: bully });
+  assert.deepEqual((await one.next((m) => m.t === 'live' && m.last && m.top.length === 0)).top, []);
+  for (const x of [one, two, late, runner, next]) x.ws.close();
+});
+
+test('가상 친구: 웹 링크로도 뛰는 척을 볼 수 있다', async () => {
+  assert.equal((await fetch(`http://${BASE}/live/chingu22`)).status, 200);
+  const w = client(`/api/live/chingu22?v=${'demo'.padEnd(12, '0')}&name=${encodeURIComponent('지우')}`);
+  await w.opened;
+  assert.equal((await w.next((m) => m.t === 'live')).state.line.who, 'exf');
+  w.send({ t: 'press', move: 'p4' });
+  assert.ok((await w.next((m) => m.t === 'live' && m.top.some((r) => r.me))).last.me);
+  w.ws.close();
 });
 
 test('누가 보는지: 러너에게만 이름이 보이고, 친구가 위로, 나가면 빠지고, 막으면 표시된다', async () => {

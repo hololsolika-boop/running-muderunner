@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { AccountSection } from '@/components/account-section';
+import { AboutSection } from '@/components/about-section';
 import { ask } from '@/components/ask';
 import { Avatar } from '@/components/avatar';
 import { Icon } from '@/components/icon';
@@ -135,7 +135,7 @@ export default function Me() {
           <Segmented<number> value={p.daysPerWeek} onChange={(daysPerWeek) => set({ profile: { ...p, daysPerWeek } })} options={[2, 3, 4, 5, 6].map((n) => ({ value: n, label: `${n}일` }))} />
         </Section>
 
-        <AccountSection />
+        <AboutSection />
         <Muted size={12}>폰트: Pretendard, Barlow Condensed (SIL Open Font License 1.1). 효과음과 비트는 앱에서 직접 만든 소리예요.</Muted>
       </View>
     </ScrollView>

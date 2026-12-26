@@ -66,7 +66,12 @@ export interface Suggestion {
   mutual: number;
 }
 
-/** 러너가 보내는 지금 상태 (친구 화면에 그대로 보여줌). 좌표와 경로는 없다 */
+export type Speaker = 'coach' | 'exf' | 'exm';
+
+/** 이번 러닝에서 페이스를 많이 바꾼 순서 */
+export interface Rank { at: number; name: string; n: number; me: boolean }
+
+/** 러너가 보내는 지금 상태 (친구 화면에 그대로 보여줌). 좌표, 경로, 동네 이름 같은 위치는 보내지 않는다 */
 export interface RunnerState {
   status: 'running' | 'paused' | 'finished';
   gearName: string;
@@ -81,8 +86,8 @@ export interface RunnerState {
   gapS: number;
   /** 러너가 쓰는 거리 단위 (없으면 km) */
   unit?: 'km' | 'mi';
-  /** 뛰고 있는 동네 이름 (예: 강남구 역삼동) */
-  area?: string;
+  /** 방금 코치나 전 애인이 한 말. 욕 모드에서는 앱이 안 보낸다 */
+  line?: { who: Speaker; text: string };
 }
 
 export type RunnerMsg =
@@ -111,6 +116,11 @@ export type ToGuest =
     last: { name: string; move: FriendMove; me: boolean } | null;
     /** 러너가 나를 막음 */
     blocked: boolean;
+    /** 위에서 세 명. 내가 그 밖이면 나까지 */
+    top?: Rank[];
   }
-  | { t: 'event'; name: string; move: FriendMove; ok: boolean; text: string }
+  /** me = 내가 누른 것 */
+  | { t: 'event'; name: string; move: FriendMove; ok: boolean; text: string; me?: boolean }
+  /** 러닝이 끝남. 그때 보고 있던 사람에게 한 번만 보내고 서버에는 안 남긴다. fastS = 내가 눌러서 5분보다 빠르게 뛴 시간(초) */
+  | { t: 'done'; distanceM: number; elapsedS: number; unit: 'km' | 'mi'; presses: number; top: Rank[]; mine: { n: number; fastS: number } }
   | { t: 'say'; text: string };

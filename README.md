@@ -3,7 +3,6 @@
 AI가 매번 다른 페이스를 짜 주고, 달리는 동안 목소리로 "야 너무 빠른데?" 하고 잡아 주는 러닝 앱.
 
 ```
-supabase               클라우드 백업 DB (테이블, 권한, 계정 삭제)
 docs                   약관·출시 체크리스트·녹음 대본
 apps/mobile            Expo(React Native) 앱: GPS 기록, 실제 지도, 음성 교정, 기어별 비트
 apps/friend-relay      링크로 페이스 바꾸기 + 친구 목록 서버와 웹 페이지 (Cloudflare Workers 무료 플랜)
@@ -106,22 +105,20 @@ GOOGLE_MAPS_ANDROID_API_KEY=... npx eas-cli@latest build --profile development -
 
 EAS로 빌드하면 EAS 대시보드의 환경 변수에 같은 이름으로 넣으면 돼요.
 
-## 로그인 · 클라우드 백업 (출시 준비)
+## 처음 켰을 때와 내 정보
 
-- **약관 동의**: 맨 처음 한 번, 만 14세 이상 확인과 위치기반서비스 약관·이용약관·개인정보 처리방침 동의 (`consent.tsx`). 약관이 크게 바뀌면 `storage.ts`의 `AGREEMENT`를 올려서 다시 받아요.
-- **첫 실행 가입 화면**: 애플 · 구글 · '가입 없이 시작하기' (키를 넣은 빌드에서만 한 번 뜸).
+- **약관 동의**: 맨 처음 한 번, 만 14세 이상 확인과 위치 이용·이용약관·개인정보 처리방침 동의 (`consent.tsx`). 약관이 크게 바뀌면 `storage.ts`의 `AGREEMENT`를 올려서 다시 받아요.
+- **시작 화면**: 가입도 로그인도 없어요. '시작하기'만 누르면 돼요 (`welcome.tsx`).
 - **처음 프로필 만들기**: 이름 · 성별(안 밝혀도 됨, 폰에만 저장) · 아이콘. 친구 탭에서 '내 링크 없애고 정보 지우기'를 누르면 다시 떠요.
-- **로그인은 선택**: 애플(iOS) · 카카오 · 구글. 로그인 안 해도 모든 기능이 되고, 기록은 폰에만 저장돼요.
-- **클라우드 백업**: 로그인 후 따로 동의를 받고 켜요(GPS 경로가 들어 있어서). 기록을 저장·삭제할 때마다 보내고, 오프라인이면 쌓아 뒀다가 다음에 보내요. 다른 폰에서 로그인하면 내려받아요.
-- **계정 삭제**: 나 탭 > 계정에서 바로. 서버 기록까지 지워져요 (스토어 필수 요건).
-- 서버: Supabase. 테이블·권한·계정 삭제 함수는 [`supabase/migrations/0001_init.sql`](supabase/migrations/0001_init.sql). 키는 `apps/mobile/.env.example` 참고. 키가 없으면 계정 메뉴만 숨겨지고 앱은 그대로 돌아가요.
+- **위치는 폰 밖으로 안 나가요**: 서버(friend-relay)에는 페이스·거리·시간만 보내요. 좌표, 경로, 동네 이름을 보내는 코드를 넣으면 위치기반서비스사업 신고 대상이 될 수 있어요.
+- 로그인과 클라우드 백업은 첫 출시에서 뺐어요. 빼기 전 코드는 `with-login` 브랜치에 있어요.
 
 ## 출시 문서
 
 | 문서 | 내용 |
 |---|---|
 | [출시 체크리스트](docs/launch/store-checklist.md) | 개발자 계정, 로그인 설정, EAS 빌드, 스토어 등록 정보, 권한 심사 대비 |
-| [개인정보 처리방침 초안](docs/legal/privacy-policy.md) · [위치기반서비스 약관](docs/legal/location-terms.md) · [이용약관](docs/legal/terms.md) · [계정 삭제 안내](docs/legal/account-deletion.md) | `[대괄호]` 채우기 |
+| [개인정보 처리방침](docs/legal/privacy-policy.md) · [위치정보 이용 안내](docs/legal/location-terms.md) · [이용약관](docs/legal/terms.md) · [내 정보 지우기 안내](docs/legal/account-deletion.md) | `[대괄호]` 채우기 |
 | [녹음용 대본](docs/voice/SCRIPT.md) (+ CSV) | 코치 대사 전체와 직접 녹음하는 법, `npm run voice-script -w packages/pace-engine`로 다시 생성 |
 | [음성 서비스 추천](docs/voice/RECOMMENDATION.md) | AI 음성·성우 가격과 라이선스 비교 |
 

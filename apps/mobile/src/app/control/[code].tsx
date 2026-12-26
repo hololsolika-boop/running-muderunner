@@ -70,7 +70,7 @@ export default function Control() {
   }
   const unit = s.unit ?? 'km';
   const down = !linked || !live.online;
-  const status = down ? '연결이 잠깐 끊겼어요' : s.status === 'paused' ? '잠깐 멈췄어요' : s.area ? `${s.area}에서 뛰는 중` : '지금 뛰는 중';
+  const status = down ? '연결이 잠깐 끊겼어요' : s.status === 'paused' ? '잠깐 멈췄어요' : '지금 뛰는 중';
   const all = live.blocked ? '러너가 막았어요. 이번 러닝은 구경만 해요.' : down ? '러너 폰 연결이 잠깐 끊겼어요.' : s.status !== 'running' ? '러너가 잠깐 멈췄어요.' : null;
   const by = live.last ? `${live.last.me ? '내가' : `${live.last.name}님이`} ${friendPace(live.last.move)?.name ?? '페이스 바꿈'}!` : '방금 누가 바꿨어요.';
   const open = !all && FRIEND_PACES.some((m) => !s.no[m.move]);

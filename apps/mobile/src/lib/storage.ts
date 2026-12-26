@@ -1,5 +1,4 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { markDeleted, markDirty } from './cloud/sync';
 import type { FriendId } from './friend';
 import { clearLive } from './run-log';
 import type { ExVoice, FriendSort, IntervalSetup, Profile, RunRecord, RunReport, SessionType, Voice } from '@mirun/pace-engine';
@@ -61,11 +60,9 @@ export interface Settings {
   hills: boolean;
   /** 신호등처럼 멈춰 서면 시간을 저절로 멈출지 */
   autoPause: boolean;
-  /** 로그인했을 때 러닝 기록(GPS 경로 포함)을 클라우드에 백업할지. 켤 때 따로 동의를 받는다 */
-  cloudBackup: boolean;
   /** 만 14세 이상 확인과 약관 동의. 약관이 크게 바뀌면 AGREEMENT를 올려서 다시 받는다 */
   agreed?: { version: number; at: number };
-  /** 첫 실행 가입 화면을 지나갔는지 (가입했거나 '나중에'를 눌렀거나) */
+  /** 첫 실행 시작 화면을 지나갔는지 */
   welcomed?: boolean;
   /** 처음 화면에서 이름·성별·아이콘을 만들었는지 */
   profiled?: boolean;
@@ -101,14 +98,12 @@ export interface Settings {
   showRunning: boolean;
   /** 오늘 탭에서 마지막에 고른 것: true면 방해받으며 뛰기(시작하면 링크가 열린다), false면 혼자 뛰기 */
   friendLive: boolean;
-  /** 링크를 열면 뛰는 동네도 보인다는 안내를 확인했는지 */
-  areaNoticed?: boolean;
   /** 방해받으며 뛰기 전 안전 안내를 확인했는지 */
   safetyNoticed?: boolean;
 }
 
 /** 지금 동의받아야 하는 약관 판 */
-export const AGREEMENT = 1;
+export const AGREEMENT = 2;
 
 export const DEFAULT_SETTINGS: Settings = {
   profile: { goal: 'health', daysPerWeek: 3 },
@@ -118,7 +113,6 @@ export const DEFAULT_SETTINGS: Settings = {
   intervals: { mild: 9, medium: 7, severe: 5 },
   hills: true,
   autoPause: true,
-  cloudBackup: false,
   // 자기 음악 들으면서 뛰는 사람이 많아서 기본은 끔 (나 탭에서 켬)
   beats: false,
   nickname: '',
@@ -155,7 +149,7 @@ export async function loadRun(id: string): Promise<SavedRun | null> {
   return raw ? (JSON.parse(raw) as SavedRun) : null;
 }
 
-// 목록은 읽어서 고친 뒤 통째로 다시 쓴다. 클라우드에서 받는 중에 러닝이 끝나도 서로 덮어쓰지 않게 하나씩 한다
+// 목록은 읽어서 고친 뒤 통째로 다시 쓴다. 한꺼번에 불려도 서로 덮어쓰지 않게 하나씩 한다
 let queue: Promise<unknown> = Promise.resolve();
 function inOrder<R>(fn: () => Promise<R>): Promise<R> {
   const p = queue.then(fn);
@@ -163,8 +157,8 @@ function inOrder<R>(fn: () => Promise<R>): Promise<R> {
   return p;
 }
 
-/** 기기에만 저장 (클라우드에서 받아온 기록을 넣을 때) */
-export function saveRunLocal(run: SavedRun): Promise<void> {
+/** 이 폰에만 저장한다. 서버로는 안 보낸다 */
+export function saveRun(run: SavedRun): Promise<void> {
   return inOrder(async () => {
     const index = (await loadRecords()).filter((r) => r.id !== run.record.id);
     index.push(run.record);
@@ -176,7 +170,7 @@ export function saveRunLocal(run: SavedRun): Promise<void> {
   });
 }
 
-export function deleteRunLocal(id: string): Promise<void> {
+export function deleteRun(id: string): Promise<void> {
   return inOrder(async () => {
     const index = (await loadRecords()).filter((r) => r.id !== id);
     await AsyncStorage.setItem(K_INDEX, JSON.stringify(index));
@@ -184,18 +178,7 @@ export function deleteRunLocal(id: string): Promise<void> {
   });
 }
 
-/** 저장 + 클라우드에 보낼 목록에 올림 (보내는 건 store.ts가 로그인·백업 설정을 보고 함) */
-export async function saveRun(run: SavedRun): Promise<void> {
-  await saveRunLocal(run);
-  await markDirty(run.record.id);
-}
-
-export async function deleteRun(id: string): Promise<void> {
-  await deleteRunLocal(id);
-  await markDeleted(id);
-}
-
-/** 이 기기의 기록과 설정을 전부 지움 (계정 삭제할 때 같이 고를 수 있음) */
+/** 이 기기의 기록과 설정을 전부 지움 (나 탭의 '이 폰 기록 전부 지우기') */
 export async function wipeLocal(): Promise<void> {
   await clearLive();
   const ids = (await loadRecords()).map((r) => r.id);
