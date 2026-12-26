@@ -25,11 +25,13 @@ ref, rsr = librosa.load(here / "h4.mp3", sr=24000)
 prompt = m.create_voice_clone_prompt(ref_audio=(ref, rsr), ref_text=REF)
 asr = WhisperModel("small", compute_type="int8")
 norm = lambda s: re.sub(r"[^0-9a-z가-힣]", "", re.sub(r"(?<=\d)\s*kg", "킬로", s.lower()))
+# 다시 뽑을 때는 이 숫자를 바꿔야 다른 소리가 나온다
+FIRST = 11
 rep = []
 for x in todo:
     if time.time() - t0 > 55 * 60: print("시간이 다 돼서 여기까지", flush=True); break
     n = len(norm(x["say"])); best = None
-    for seed in (1, 2, 3, 4, 5):
+    for seed in range(FIRST, FIRST + 12):
         torch.manual_seed(seed)
         w, sr = m.generate_voice_clone(text=x["say"], language="Korean", voice_clone_prompt=prompt, max_new_tokens=min(150, 25 + n * 5), temperature=0.85, top_p=0.95)
         y = librosa.effects.trim(np.asarray(w[0], dtype=np.float32), top_db=38)[0]; sec = len(y) / sr
@@ -38,7 +40,7 @@ for x in todo:
         r = max(difflib.SequenceMatcher(None, norm(t), norm(heard)).ratio() for t in (x["text"], x["say"]))
         if not n * 0.09 <= sec <= n * 0.32 + 1.3: r -= 0.4  # 너무 짧거나 늘어지면 이상한 것
         if best is None or r > best[0]: best = (r, y, heard, sec, seed)
-        if r >= 0.9: break
+        if r >= 0.95: break
     r, y, heard, sec, seed = best
     y = y * min(0.09 / (np.sqrt(np.mean(y ** 2)) + 1e-9), 0.95 / (np.abs(y).max() + 1e-9))
     f = int(sr * 0.015); y[:f] *= np.linspace(0, 1, f); y[-f:] *= np.linspace(1, 0, f)
