@@ -1,12 +1,12 @@
-# 전여친 음성 뽑기 (무료 Qwen3-TTS). 없는 파일만 만들어 같은 브랜치에 올린다. 비밀 키는 안 쓴다.
-# 대사를 고쳤으면 export-ex-voice.ts를 돌리고, 바뀐 음성 파일을 지운 뒤 claude/ex-voice 브랜치에 올리면 다시 뽑는다.
+# 전여친과 코치 음성 뽑기 (무료 Qwen3-TTS). 없는 파일만 만들어 같은 브랜치에 올린다. 비밀 키는 안 쓴다.
+# 대사를 고쳤으면 export-ex-voice.ts를 돌리고, 바뀐 음성 파일을 지운 뒤 claude/coach-voice 브랜치에 올리면 다시 뽑는다.
 name: 전여친 음성 뽑기
 
 on:
   workflow_dispatch:
   push:
-    branches: [claude/ex-voice]
-    paths: ['scripts/voice/make_ex.py', 'scripts/voice/ex-voice.json', 'scripts/voice/h4.mp3']
+    branches: [claude/coach-voice]
+    paths: ['scripts/voice/make_ex.py', 'scripts/voice/*-voice.json', 'scripts/voice/h4.mp3']
 
 permissions:
   contents: write
@@ -14,11 +14,11 @@ permissions:
 jobs:
   voice:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 80
     strategy:
       fail-fast: false
       matrix:
-        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
     env:
       BRANCH: ${{ github.ref_name }}
     steps:
@@ -30,7 +30,7 @@ jobs:
       - run: sudo apt-get install -y -q ffmpeg sox
       - run: pip install -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu
       - run: pip install -q qwen-tts faster-whisper librosa soundfile
-      - run: python scripts/voice/make_ex.py ${{ matrix.shard }} 14
+      - run: python scripts/voice/make_ex.py ${{ matrix.shard }} 20
       - name: 음성 올리기
         env:
           GH_TOKEN: ${{ github.token }}
@@ -39,8 +39,8 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add apps/mobile/assets/voice scripts/voice/report
           git diff --cached --quiet && exit 0
-          git commit -q -m "전여친 음성 ${{ matrix.shard }}"
-          for i in $(seq 1 12); do
+          git commit -q -m "음성 ${{ matrix.shard }}"
+          for i in $(seq 1 40); do
             git pull -q --rebase origin "$BRANCH" && git push -q "https://x-access-token:${GH_TOKEN}@github.com/$GITHUB_REPOSITORY" "HEAD:$BRANCH" && exit 0
             sleep $((RANDOM % 10 + 2))
           done
