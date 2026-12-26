@@ -1,0 +1,35 @@
+[
+ {
+  "file": "ex_exm_hill_up_01",
+  "text": "오르막이네. 여기서 네 본모습 나오지.",
+  "score": 1.04,
+  "sec": 3.22,
+  "match": 1.0,
+  "heard": "오르막이네. 여기서 네 본 모습 나오지.",
+  "rate": 6.6,
+  "tail": 0.11,
+  "pitch": 107,
+  "move": 8.6,
+  "end": -4.2,
+  "same": 0.983,
+  "seed": 110
+ },
+ {
+  "file": "num_sec_8",
+  "text": "8초",
+  "score": 1.0,
+  "sec": 0.58,
+  "match": 1.0,
+  "heard": "8초",
+  "seed": 101
+ },
+ {
+  "file": "num_km_7",
+  "text": "7킬로",
+  "score": 1.0,
+  "sec": 0.75,
+  "match": 1.0,
+  "heard": "7kg",
+  "seed": 101
+ }
+]

@@ -1,0 +1,140 @@
+[
+ {
+  "file": "ex_exm_slow_mild_05",
+  "text": "기어가냐?",
+  "score": 0.54,
+  "sec": 0.72,
+  "match": 0.5,
+  "heard": "기억하냐?",
+  "rate": 6.6,
+  "tail": 0.11,
+  "pitch": 128,
+  "move": 6.8,
+  "end": 2.1,
+  "same": 0.974,
+  "seed": 10
+ },
+ {
+  "file": "ex_exm_fast_overshoot_01",
+  "text": "이제 또 너무 갔네.",
+  "score": 1.04,
+  "sec": 1.2,
+  "match": 1.0,
+  "heard": "이제 또 너무 갔네.",
+  "rate": 6.6,
+  "tail": 0.1,
+  "pitch": 114,
+  "move": 6.7,
+  "end": -3.1,
+  "same": 0.984,
+  "seed": 11
+ },
+ {
+  "file": "ex_exm_gear_cruise_04",
+  "text": "적당히 떨어져서 갈게. 원래 우리 사이처럼.",
+  "score": 1.04,
+  "sec": 3.11,
+  "match": 1.0,
+  "heard": "적당히 떨어져서 갈게. 원래 우리 사이처럼.",
+  "rate": 6.7,
+  "tail": 0.24,
+  "pitch": 122,
+  "move": 7.7,
+  "end": -7.1,
+  "same": 0.988,
+  "seed": 1
+ },
+ {
+  "file": "ex_exm_chaos_cooldown_01",
+  "text": "끝나 가네. 천천히 걸어. 배웅은 안 해.",
+  "score": 1.04,
+  "sec": 3.13,
+  "match": 1.0,
+  "heard": "끝나가네. 천천히 걸어. 배웅은 안 해.",
+  "rate": 6.2,
+  "tail": 0.04,
+  "pitch": 118,
+  "move": 12.2,
+  "end": -6.3,
+  "same": 0.989,
+  "seed": 7
+ },
+ {
+  "file": "ex_exm_friend_p3_01",
+  "text": "누가 눌렀네. 3분. 울지 말고 뛰어.",
+  "score": 1.04,
+  "sec": 3.46,
+  "match": 1.0,
+  "heard": "누가 눌렀네? 3분. 울지 말고 뛰어.",
+  "rate": 5.4,
+  "tail": 0.2,
+  "pitch": 115,
+  "move": 9.8,
+  "end": -5.7,
+  "same": 0.988,
+  "seed": 5
+ },
+ {
+  "file": "info_than_target",
+  "text": "목표보다",
+  "score": 1.0,
+  "sec": 0.74,
+  "match": 1.0,
+  "heard": "목표보다",
+  "seed": 1
+ },
+ {
+  "file": "num_min_13",
+  "text": "13분",
+  "score": 1.0,
+  "sec": 0.66,
+  "match": 1.0,
+  "heard": "13분",
+  "seed": 1
+ },
+ {
+  "file": "num_sec_18",
+  "text": "18초",
+  "score": 1.0,
+  "sec": 0.74,
+  "match": 1.0,
+  "heard": "18초",
+  "seed": 1
+ },
+ {
+  "file": "num_sec_38",
+  "text": "38초",
+  "score": 1.0,
+  "sec": 1.06,
+  "match": 1.0,
+  "heard": "38초",
+  "seed": 1
+ },
+ {
+  "file": "num_sec_58",
+  "text": "58초",
+  "score": 1.0,
+  "sec": 0.82,
+  "match": 1.0,
+  "heard": "58초",
+  "seed": 1
+ },
+ {
+  "file": "num_km_19",
+  "text": "19킬로",
+  "score": 1.0,
+  "sec": 0.9,
+  "match": 1.0,
+  "heard": "19kg",
+  "seed": 1
+ },
+ {
+  "file": "num_km_39",
+  "text": "39킬로",
+  "score": 1.0,
+  "sec": 1.14,
+  "match": 1.0,
+  "heard": "39 킬로",
+  "seed": 1
+ }
+]

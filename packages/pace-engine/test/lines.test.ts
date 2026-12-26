@@ -144,9 +144,10 @@ describe('코치 음성', () => {
 });
 
 describe('전 애인 모드', () => {
-  const exVoice = new Map((JSON.parse(readFileSync(new URL('../../../scripts/voice/ex-voice.json', import.meta.url), 'utf8')) as Array<{ text: string; ids: string[] }>)
+  const read = (f: string) => new Map((JSON.parse(readFileSync(new URL(`../../../scripts/voice/${f}.json`, import.meta.url), 'utf8')) as Array<{ text: string; ids: string[] }>)
     .flatMap((x) => x.ids.map((id): [string, string] => [id, x.text])));
-  const EX: Voice[] = ['exm', 'exf'];
+  const voiced = { exf: read('ex-voice'), exm: read('exm-voice') };
+  const EX = ['exm', 'exf'] as const;
 
   it('모든 순간에 자기 대사가 있고, 친절한 기본 대사가 섞이지 않는다', () => {
     for (const v of EX) for (const m of moments) {
@@ -165,8 +166,8 @@ describe('전 애인 모드', () => {
     }
   });
 
-  it('전여친 음성 목록이 지금 대사와 같다 (다르면 tsx packages/pace-engine/scripts/export-ex-voice.ts 후 음성도 다시)', () => {
-    for (const m of moments) if (m !== 'hr_high') for (const l of linesFor(CORE_PACKS, 'exf', m)) expect(exVoice.get(l.id), l.id).toBe(l.text);
+  it('음성 목록이 지금 대사와 같다 (다르면 tsx packages/pace-engine/scripts/export-ex-voice.ts, 전남친은 export-exm-voice.ts 후 음성도 다시)', () => {
+    for (const v of EX) for (const m of moments) if (m !== 'hr_high') for (const l of linesFor(CORE_PACKS, v, m)) expect(voiced[v].get(l.id), l.id).toBe(l.text);
   });
 
   it('뛴 만큼 단계가 올라간다', () => {
@@ -174,7 +175,7 @@ describe('전 애인 모드', () => {
     expect([0, 1, 2].map((stage) => picker.pick('slow_warn', { stage }).id.split('.')[3])).toEqual(['1', '2', '3']);
   });
 
-  it('룰렛을 끝까지 돌려도 대사가 비지 않는다. 전남친은 기기 음성, 전여친은 뽑아 둔 음성으로 말한다', () => {
+  it('룰렛을 끝까지 돌려도 대사가 비지 않고, 뽑아 둔 음성으로 말한다', () => {
     for (const voice of EX) {
       const plan = planChaos([2, 4, 6].map((d) => run(d, 'easy', 5, 380, 3)), { goal: '10k', daysPerWeek: 4 }, { now: NOW, seed: 42 });
       const coach = new LiveCoach(plan, { voice, startHour: 8 });
@@ -182,9 +183,8 @@ describe('전 애인 모드', () => {
       expect(cues.length).toBeGreaterThan(30);
       for (const c of cues) {
         expect(c.text.length).toBeGreaterThan(0);
-        if (voice === 'exm') { expect(c.clips).toBeUndefined(); continue; }
         expect(c.clips!.length, c.text).toBeGreaterThan(0);
-        if (c.type !== 'hr_high') for (const clip of c.clips!) if ('id' in clip) expect(exVoice.has(clip.id), clip.id).toBe(true);
+        if (c.type !== 'hr_high') for (const clip of c.clips!) if ('id' in clip) expect(voiced[voice].has(clip.id), clip.id).toBe(true);
       }
     }
   });

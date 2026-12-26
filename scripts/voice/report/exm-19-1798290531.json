@@ -1,0 +1,29 @@
+[
+ {
+  "file": "name_gear_tempo",
+  "text": "진심 모드",
+  "score": 1.0,
+  "sec": 0.82,
+  "match": 1.0,
+  "heard": "진심 모드",
+  "seed": 101
+ },
+ {
+  "file": "num_sec_43",
+  "text": "43초",
+  "score": 1.0,
+  "sec": 1.06,
+  "match": 1.0,
+  "heard": "43초",
+  "seed": 101
+ },
+ {
+  "file": "num_km_36",
+  "text": "36킬로",
+  "score": 1.0,
+  "sec": 1.1,
+  "match": 1.0,
+  "heard": "36kg",
+  "seed": 101
+ }
+]

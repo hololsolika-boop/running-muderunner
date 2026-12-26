@@ -1,0 +1,29 @@
+[
+ {
+  "file": "info_after",
+  "text": "뒤",
+  "score": 0.0,
+  "sec": 0.34,
+  "match": 0.0,
+  "heard": "t",
+  "seed": 101
+ },
+ {
+  "file": "num_sec_34",
+  "text": "34초",
+  "score": 1.0,
+  "sec": 0.98,
+  "match": 1.0,
+  "heard": "34초",
+  "seed": 101
+ },
+ {
+  "file": "num_km_29",
+  "text": "29킬로",
+  "score": 1.0,
+  "sec": 0.9,
+  "match": 1.0,
+  "heard": "29kg",
+  "seed": 101
+ }
+]

@@ -1,0 +1,35 @@
+[
+ {
+  "file": "ex_exm_gear_sprint_04",
+  "text": "네 이름 부른다. 동네 사람들 다 듣게.",
+  "score": 1.04,
+  "sec": 2.84,
+  "match": 1.0,
+  "heard": "니 이름 부른다. 동네 사람들 다 듣게.",
+  "rate": 6.3,
+  "tail": 0.13,
+  "pitch": 115,
+  "move": 8.2,
+  "end": -1.7,
+  "same": 0.989,
+  "seed": 110
+ },
+ {
+  "file": "num_sec_4",
+  "text": "4초",
+  "score": 1.0,
+  "sec": 0.58,
+  "match": 1.0,
+  "heard": "4초",
+  "seed": 101
+ },
+ {
+  "file": "num_km_4",
+  "text": "4킬로",
+  "score": 1.0,
+  "sec": 0.81,
+  "match": 1.0,
+  "heard": "4kg",
+  "seed": 101
+ }
+]

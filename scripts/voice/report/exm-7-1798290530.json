@@ -1,0 +1,35 @@
+[
+ {
+  "file": "ex_exm_chaos_warmup_01",
+  "text": "뛴다고? 네가? 그래, 뭐. 며칠 가나 보자.",
+  "score": 0.98,
+  "sec": 4.24,
+  "match": 0.93,
+  "heard": "띈다고? 니가? 하! 그래 뭐, 며칠 가나 보자.",
+  "rate": 6.2,
+  "tail": 0.11,
+  "pitch": 114,
+  "move": 12.4,
+  "end": -4.8,
+  "same": 0.99,
+  "seed": 107
+ },
+ {
+  "file": "num_sec_5",
+  "text": "5초",
+  "score": 1.0,
+  "sec": 0.65,
+  "match": 1.0,
+  "heard": "5초",
+  "seed": 101
+ },
+ {
+  "file": "num_km_5",
+  "text": "5킬로",
+  "score": 1.0,
+  "sec": 0.74,
+  "match": 1.0,
+  "heard": "5kg",
+  "seed": 101
+ }
+]

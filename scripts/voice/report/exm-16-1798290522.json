@@ -1,0 +1,35 @@
+[
+ {
+  "file": "ex_exm_gear_slow_cruise",
+  "text": "너무 티 난다. 프로필 눌러 본다.",
+  "score": 1.04,
+  "sec": 2.29,
+  "match": 1.0,
+  "heard": "너무 티난다. 프로필 눌러본다.",
+  "rate": 6.9,
+  "tail": 0.41,
+  "pitch": 110,
+  "move": 12.3,
+  "end": -5.8,
+  "same": 0.985,
+  "seed": 103
+ },
+ {
+  "file": "num_sec_28",
+  "text": "28초",
+  "score": 1.0,
+  "sec": 0.82,
+  "match": 1.0,
+  "heard": "28초",
+  "seed": 101
+ },
+ {
+  "file": "num_km_27",
+  "text": "27킬로",
+  "score": 1.0,
+  "sec": 1.04,
+  "match": 1.0,
+  "heard": "27kg",
+  "seed": 101
+ }
+]

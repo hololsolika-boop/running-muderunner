@@ -469,9 +469,7 @@ export class LiveCoach {
     if (info.before) parts.unshift(info.before);
     if (info.after) parts.push(info.after);
     const said = { moment, text: parts.map((p) => p.text).join(' ') };
-    // 전남친은 아직 녹음이 없어서 통째로 기기 음성
-    if (this.o.voice === 'exm') return said;
-    // 코치와 전여친은 조각 하나가 없어도(친구 이름, 마일) 그 조각만 기기 음성으로 읽는다
+    // 조각 하나가 없어도(친구 이름, 마일) 그 조각만 기기 음성으로 읽는다
     return { ...said, clips: parts.flatMap<VoiceClip>((p) => p.clips ?? [{ tts: p.text }]) };
   }
 

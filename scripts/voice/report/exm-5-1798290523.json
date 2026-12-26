@@ -1,0 +1,35 @@
+[
+ {
+  "file": "ex_exm_gear_fast_04",
+  "text": "네가 보낸 장문 톡, 지금 소리 내서 읽어 줄까?",
+  "score": 1.04,
+  "sec": 3.17,
+  "match": 1.0,
+  "heard": "네가 보낸 장문 톡, 지금 소리내서 읽어줄까?",
+  "rate": 6.7,
+  "tail": 0.17,
+  "pitch": 122,
+  "move": 6.0,
+  "end": 2.9,
+  "same": 0.99,
+  "seed": 103
+ },
+ {
+  "file": "num_sec_3",
+  "text": "3초",
+  "score": 1.0,
+  "sec": 0.66,
+  "match": 1.0,
+  "heard": "3초",
+  "seed": 101
+ },
+ {
+  "file": "num_sec_55",
+  "text": "55초",
+  "score": 1.0,
+  "sec": 0.98,
+  "match": 1.0,
+  "heard": "55초",
+  "seed": 101
+ }
+]

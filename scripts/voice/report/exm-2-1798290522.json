@@ -1,0 +1,35 @@
+[
+ {
+  "file": "ex_exm_slow_mild_05",
+  "text": "기어가냐?",
+  "score": 0.54,
+  "sec": 0.72,
+  "match": 0.5,
+  "heard": "기억하냐?",
+  "rate": 6.7,
+  "tail": 0.12,
+  "pitch": 120,
+  "move": 5.3,
+  "end": 2.6,
+  "same": 0.974,
+  "seed": 114
+ },
+ {
+  "file": "num_min_3",
+  "text": "3분",
+  "score": 1.0,
+  "sec": 0.66,
+  "match": 1.0,
+  "heard": "3분",
+  "seed": 101
+ },
+ {
+  "file": "num_sec_46",
+  "text": "46초",
+  "score": 1.0,
+  "sec": 1.06,
+  "match": 1.0,
+  "heard": "46초",
+  "seed": 101
+ }
+]

@@ -1,0 +1,44 @@
+[
+ {
+  "file": "ex_exm_slow_3_01",
+  "text": "거의 다 와서 놓는 거, 그거 네 특기잖아. 나도 그렇게 놓쳤고.",
+  "score": 1.0,
+  "sec": 4.91,
+  "match": 0.96,
+  "heard": "거에 다 와서 놓는 거. 그거 네 특기잖아. 나도 그렇게 놓쳤고.",
+  "rate": 6.0,
+  "tail": 0.19,
+  "pitch": 115,
+  "move": 8.9,
+  "end": -6.7,
+  "same": 0.984,
+  "seed": 108
+ },
+ {
+  "file": "name_gear_fast",
+  "text": "눈 돌아감",
+  "score": 1.0,
+  "sec": 0.74,
+  "match": 1.0,
+  "heard": "눈 돌아감",
+  "seed": 101
+ },
+ {
+  "file": "num_sec_44",
+  "text": "44초",
+  "score": 1.0,
+  "sec": 1.23,
+  "match": 1.0,
+  "heard": "44초",
+  "seed": 101
+ },
+ {
+  "file": "info_rest",
+  "text": "쉬기",
+  "score": 1.0,
+  "sec": 0.56,
+  "match": 1.0,
+  "heard": "쉬기",
+  "seed": 105
+ }
+]

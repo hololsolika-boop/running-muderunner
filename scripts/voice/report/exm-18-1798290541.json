@@ -1,0 +1,29 @@
+[
+ {
+  "file": "name_gear_cruise",
+  "text": "정신 차림",
+  "score": 1.0,
+  "sec": 0.82,
+  "match": 1.0,
+  "heard": "정신차림",
+  "seed": 101
+ },
+ {
+  "file": "num_sec_35",
+  "text": "35초",
+  "score": 1.0,
+  "sec": 0.9,
+  "match": 1.0,
+  "heard": "35초",
+  "seed": 101
+ },
+ {
+  "file": "num_km_35",
+  "text": "35킬로",
+  "score": 1.0,
+  "sec": 1.13,
+  "match": 1.0,
+  "heard": "35kg",
+  "seed": 101
+ }
+]
