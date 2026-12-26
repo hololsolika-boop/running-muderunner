@@ -1,0 +1,18 @@
+[
+ {
+  "file": "base_roast_start_free_03",
+  "text": "오늘 코스는 네 마음, 책임도 네 몫. 가자.",
+  "heard": "오늘 코스는 내 마음, 책임도 내 목, 가자.",
+  "match": 0.8,
+  "sec": 3.22,
+  "seed": 11
+ },
+ {
+  "file": "name_seg_47",
+  "text": "4번째 뛰기",
+  "heard": "내 번째 뛰기",
+  "match": 0.8,
+  "sec": 1.0,
+  "seed": 12
+ }
+]
