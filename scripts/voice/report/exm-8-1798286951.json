@@ -1,0 +1,143 @@
+[
+ {
+  "file": "ex_exm_slow_3_02",
+  "text": "네가 왜 맨날 제자리인지 알겠지? 방금 그거 때문이야.",
+  "score": 1.0,
+  "sec": 3.52,
+  "match": 0.95,
+  "heard": "내가 왜 맨날 제자리인지 알겠지? 방금 그거 때문이야.",
+  "rate": 7.1,
+  "tail": 0.22,
+  "pitch": 121,
+  "move": 7.4,
+  "end": -6.8,
+  "same": 0.99,
+  "seed": 6
+ },
+ {
+  "file": "ex_exm_fast_severe_01",
+  "text": "야, 줄여.",
+  "score": 1.03,
+  "sec": 1.15,
+  "match": 1.0,
+  "heard": "야, 줄여.",
+  "rate": 5.4,
+  "tail": 0.19,
+  "same": 0.965,
+  "seed": 9
+ },
+ {
+  "file": "ex_exm_gear_easy_02",
+  "text": "편하게 뛰어. 넌 어차피 멀리 못 가.",
+  "score": 1.04,
+  "sec": 2.56,
+  "match": 1.0,
+  "heard": "편하게 뛰어. 넌 어차피 멀리 못 가.",
+  "rate": 6.6,
+  "tail": 0.1,
+  "pitch": 114,
+  "move": 6.6,
+  "end": -2.2,
+  "same": 0.987,
+  "seed": 14
+ },
+ {
+  "file": "ex_exm_countdown_02",
+  "text": "바뀐다. 구경할게.",
+  "score": 1.04,
+  "sec": 1.88,
+  "match": 1.0,
+  "heard": "바뀐다. 구경할게.",
+  "rate": 5.6,
+  "tail": 0.26,
+  "pitch": 111,
+  "move": 8.8,
+  "end": -4.6,
+  "same": 0.983,
+  "seed": 6
+ },
+ {
+  "file": "ex_exm_adjusted_01",
+  "text": "목표 낮춰 줄게. 너한테 큰 기대 안 해.",
+  "score": 1.04,
+  "sec": 2.96,
+  "match": 1.0,
+  "heard": "목표 낮춰줄게. 너한테 큰 기대 안 해.",
+  "rate": 5.9,
+  "tail": 0.12,
+  "pitch": 123,
+  "move": 9.0,
+  "end": -6.0,
+  "same": 0.988,
+  "seed": 7
+ },
+ {
+  "file": "ex_exm_gear_slow_fast",
+  "text": "1 없어지기 직전이다.",
+  "score": 1.04,
+  "sec": 2.0,
+  "match": 1.0,
+  "heard": "1. 없어지기 직전이다.",
+  "rate": 6.2,
+  "tail": 0.12,
+  "pitch": 121,
+  "move": 9.6,
+  "end": -4.9,
+  "same": 0.984,
+  "seed": 13
+ },
+ {
+  "file": "num_min_7",
+  "text": "7분",
+  "score": 1.0,
+  "sec": 0.5,
+  "match": 1.0,
+  "heard": "7분",
+  "seed": 1
+ },
+ {
+  "file": "num_sec_12",
+  "text": "12초",
+  "score": 1.0,
+  "sec": 0.74,
+  "match": 1.0,
+  "heard": "12초",
+  "seed": 1
+ },
+ {
+  "file": "num_sec_32",
+  "text": "32초",
+  "score": 1.0,
+  "sec": 0.9,
+  "match": 1.0,
+  "heard": "32초",
+  "seed": 1
+ },
+ {
+  "file": "num_sec_52",
+  "text": "52초",
+  "score": 1.0,
+  "sec": 0.58,
+  "match": 1.0,
+  "heard": "52초",
+  "seed": 1
+ },
+ {
+  "file": "num_km_13",
+  "text": "13킬로",
+  "score": 1.0,
+  "sec": 0.89,
+  "match": 1.0,
+  "heard": "13kg",
+  "seed": 1
+ },
+ {
+  "file": "num_km_33",
+  "text": "33킬로",
+  "score": 1.0,
+  "sec": 0.9,
+  "match": 1.0,
+  "heard": "33kg",
+  "seed": 1
+ }
+]
