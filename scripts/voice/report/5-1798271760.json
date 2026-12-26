@@ -1,0 +1,74 @@
+[
+ {
+  "file": "ex_exf_slow_mild_01",
+  "text": "역시.",
+  "heard": "역시!",
+  "match": 1.0,
+  "sec": 0.55,
+  "seed": 1
+ },
+ {
+  "file": "ex_exf_fast_overshoot_03",
+  "text": "또 극단이지.",
+  "heard": "또 극단이지",
+  "match": 1.0,
+  "sec": 0.9,
+  "seed": 2
+ },
+ {
+  "file": "ex_exf_gear_sprint_02",
+  "text": "바로 뒤야.",
+  "heard": "바로 뒤야",
+  "match": 1.0,
+  "sec": 0.75,
+  "seed": 1
+ },
+ {
+  "file": "ex_exf_finish_mid_01",
+  "text": "반은 지켰네. 나한테 한 약속보단 높다.",
+  "heard": "반은 지켰네. 나한테 한 약속보단 높다.",
+  "match": 1.0,
+  "sec": 3.5,
+  "seed": 1
+ },
+ {
+  "file": "name_gear_tempo",
+  "text": "진심 모드",
+  "heard": "진심 모드",
+  "match": 1.0,
+  "sec": 0.85,
+  "seed": 2
+ },
+ {
+  "file": "num_sec_12",
+  "text": "12초",
+  "heard": "12초",
+  "match": 1.0,
+  "sec": 0.73,
+  "seed": 1
+ },
+ {
+  "file": "num_sec_40",
+  "text": "40초",
+  "heard": "40초?",
+  "match": 1.0,
+  "sec": 0.73,
+  "seed": 1
+ },
+ {
+  "file": "num_km_7",
+  "text": "7킬로",
+  "heard": "7kg",
+  "match": 1.0,
+  "sec": 0.7,
+  "seed": 1
+ },
+ {
+  "file": "num_km_35",
+  "text": "35킬로",
+  "heard": "35kg",
+  "match": 1.0,
+  "sec": 1.05,
+  "seed": 1
+ }
+]
