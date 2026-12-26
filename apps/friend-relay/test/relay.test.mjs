@@ -505,6 +505,7 @@ test('악마 순위와 결과: 많이 누른 순서로 보이고, 끝나면 보�
   await next.opened;
   next.send({ t: 'state', state: { ...state, elapsedS: 5 } });
   assert.deepEqual((await one.next((m) => m.t === 'live' && m.state?.elapsedS === 5)).top, []);
+  await new Promise((ok) => setTimeout(ok, 2100));
   two.send({ t: 'press', move: 'p6' });
   const p = await next.next((m) => m.t === 'press');
   next.send({ t: 'result', reqId: p.reqId, ok: true, text: '바꿈' });
