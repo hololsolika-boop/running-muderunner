@@ -1,0 +1,402 @@
+[
+ {
+  "file": "base_roast_slow_warn_13",
+  "text": "언덕이면 괜찮아. 힘만 비슷하게 유지해.",
+  "heard": "언덕이면 괜찮아. 히만 비슷하게 유지해.",
+  "match": 0.94,
+  "sec": 3.43,
+  "seed": 1
+ },
+ {
+  "file": "base_roast_slow_mild_01",
+  "text": "살짝만 더.",
+  "heard": "살짝만 더",
+  "match": 1.0,
+  "sec": 0.87,
+  "seed": 1
+ },
+ {
+  "file": "base_roast_slow_medium_07",
+  "text": "몸 살짝 앞으로.",
+  "heard": "몸 살짝 앞으로",
+  "match": 1.0,
+  "sec": 1.22,
+  "seed": 1
+ },
+ {
+  "file": "base_roast_slow_severe_13",
+  "text": "짧게 끊어서 가자.",
+  "heard": "짧게 끊어서 가자",
+  "match": 1.0,
+  "sec": 1.05,
+  "seed": 2
+ },
+ {
+  "file": "base_roast_fast_warn_01",
+  "text": "신난 건 알겠는데, 뒤에 재밌는 거 남아 있어. 아껴.",
+  "heard": "신난 건 알겠는데 뒤에 재밌는 거 남아있어? 아껴",
+  "match": 1.0,
+  "sec": 4.39,
+  "seed": 1
+ },
+ {
+  "file": "base_roast_fast_warn_easy_07",
+  "text": "커피 들고 있다고 생각해. 쏟으면 안 돼.",
+  "heard": "커피 들고 있다고 생각해 쏟으면 안 돼",
+  "match": 1.0,
+  "sec": 3.22,
+  "seed": 1
+ },
+ {
+  "file": "base_roast_fast_mild_07",
+  "text": "한 칸만 내려.",
+  "heard": "한 칸만 내려",
+  "match": 1.0,
+  "sec": 0.98,
+  "seed": 2
+ },
+ {
+  "file": "base_roast_fast_severe_03",
+  "text": "스톱스톱, 늦추자!",
+  "heard": "스톱 스톱 늦추자!",
+  "match": 1.0,
+  "sec": 2.05,
+  "seed": 3
+ },
+ {
+  "file": "base_roast_fast_overshoot_01",
+  "text": "앗, 너무 갔다. 살짝.",
+  "heard": "너무 갔다 살짝",
+  "match": 0.92,
+  "sec": 2.37,
+  "seed": 2
+ },
+ {
+  "file": "base_roast_back_13",
+  "text": "크, 부드럽다.",
+  "heard": "크! 부드럽다",
+  "match": 1.0,
+  "sec": 1.54,
+  "seed": 1
+ },
+ {
+  "file": "base_roast_gear_crawl_03",
+  "text": "거북이한테 추월당해도 웃어 주자.",
+  "heard": "거북이한테 추월당해도 웃어 주자",
+  "match": 1.0,
+  "sec": 2.26,
+  "seed": 1
+ },
+ {
+  "file": "base_roast_gear_cruise_03",
+  "text": "힘든 티 내면 지는 거야. 가자.",
+  "heard": "힘든 티 내면 지는 거야. 가자.",
+  "match": 1.0,
+  "sec": 2.71,
+  "seed": 1
+ },
+ {
+  "file": "base_roast_gear_fast_03",
+  "text": "체면은 바닥에 버려! 달려!",
+  "heard": "채면은 바닥에 버려. 달려.",
+  "match": 0.9,
+  "sec": 2.13,
+  "seed": 1
+ },
+ {
+  "file": "base_roast_countdown_03",
+  "text": "숨 한 번 크게 쉬어.",
+  "heard": "숨 한번 크게 쉬어",
+  "match": 1.0,
+  "sec": 1.43,
+  "seed": 1
+ },
+ {
+  "file": "base_roast_chaos_warmup_09",
+  "text": "힘은 주머니에 넣어 둬. 곧 쓸 데가 많아.",
+  "heard": "힘은 주머니에 넣어도 곧 쓸 때가 많아",
+  "match": 0.87,
+  "sec": 2.94,
+  "seed": 1
+ },
+ {
+  "file": "base_roast_start_build_03",
+  "text": "이제 다리가 말을 듣기 시작했을 거야. 슬슬 올려.",
+  "heard": "이제 다리가 말을 듣기 시작했을 거야. 슬슬 올려.",
+  "match": 1.0,
+  "sec": 3.97,
+  "seed": 1
+ },
+ {
+  "file": "base_roast_start_work_07",
+  "text": "짧고 굵게! 가 보자!",
+  "heard": "짧고 굵게 가보자",
+  "match": 1.0,
+  "sec": 2.28,
+  "seed": 1
+ },
+ {
+  "file": "base_roast_split_first_03",
+  "text": "첫 단추 잘 끼웠어.",
+  "heard": "첫 단추 잘 끼웠어",
+  "match": 1.0,
+  "sec": 1.39,
+  "seed": 1
+ },
+ {
+  "file": "base_roast_split_slower_03",
+  "text": "한 킬로 더 쌓았다. 그게 중요해.",
+  "heard": "킬로 더 쌓았다. 그게 중요해",
+  "match": 0.96,
+  "sec": 2.35,
+  "seed": 1
+ },
+ {
+  "file": "base_roast_halfway_01",
+  "text": "반 왔다! 이제 집에 가는 길이야.",
+  "heard": "만 왔다. 이제 집에 가는 길이야.",
+  "match": 0.92,
+  "sec": 2.77,
+  "seed": 1
+ },
+ {
+  "file": "base_roast_finish_good_01",
+  "text": "깔끔하다. 오늘 거의 만점이야.",
+  "heard": "깔끔하다! 오늘 거의 만점이야",
+  "match": 1.0,
+  "sec": 2.92,
+  "seed": 1
+ },
+ {
+  "file": "base_roast_finish_hard_01",
+  "text": "힘든 날이었는데 끝까지 왔네. 오늘이 제일 대단해.",
+  "heard": "힘든 날이었는데 끝까지 왔네? 오늘이 제일 대단해",
+  "match": 1.0,
+  "sec": 3.95,
+  "seed": 1
+ },
+ {
+  "file": "base_roast_hello_morning_05",
+  "text": "좋은 아침. 다리는 아직 자고 있을 테니 살살 깨우자.",
+  "heard": "좋은 아침! 다리는 아직 자고 있을 테니 살살 깨우자",
+  "match": 1.0,
+  "sec": 4.03,
+  "seed": 1
+ },
+ {
+  "file": "base_roast_hello_late_01",
+  "text": "이 시간에 깨어 있는 건 너랑 편의점뿐이야.",
+  "heard": "이 시간에 깨어있는 건 너랑 편의점 뿐이야",
+  "match": 1.0,
+  "sec": 2.67,
+  "seed": 1
+ },
+ {
+  "file": "hill_roast_hill_top_02",
+  "text": "정상 정복. 깃발은 마음속에 꽂아 둬.",
+  "heard": "정상정복, 깃발은 마음속에 꽂아도",
+  "match": 0.93,
+  "sec": 2.86,
+  "seed": 1
+ },
+ {
+  "file": "pace_roast_friend_p4_05",
+  "text": "지금 말 걸지 마! 바빠!",
+  "heard": "지금 말 걸지 마. 바빠?",
+  "match": 1.0,
+  "sec": 2.52,
+  "seed": 1
+ },
+ {
+  "file": "pace_roast_friend_p12_05",
+  "text": "봐줬다. 나중에 커피 한 잔 사.",
+  "heard": "봐줬다. 나중에 커피 한 잔 사.",
+  "match": 1.0,
+  "sec": 2.75,
+  "seed": 1
+ },
+ {
+  "file": "base_calm_slow_mild_06",
+  "text": "한 걸음만 더.",
+  "heard": "한 거름만 더",
+  "match": 0.6,
+  "sec": 1.07,
+  "seed": 2
+ },
+ {
+  "file": "base_calm_slow_overshoot_04",
+  "text": "조금 되돌려요.",
+  "heard": "조금 되돌려요.",
+  "match": 1.0,
+  "sec": 1.11,
+  "seed": 1
+ },
+ {
+  "file": "base_calm_fast_mild_06",
+  "text": "여유 있게 가요.",
+  "heard": "여유 있게 가요.",
+  "match": 1.0,
+  "sec": 1.09,
+  "seed": 1
+ },
+ {
+  "file": "base_calm_fast_overshoot_04",
+  "text": "힘을 조금 빼 봐요.",
+  "heard": "힘을 조금 빼봐요.",
+  "match": 1.0,
+  "sec": 1.22,
+  "seed": 1
+ },
+ {
+  "file": "base_calm_gear_cruise_01",
+  "text": "조금 속도를 올려요. 리듬을 타 봐요.",
+  "heard": "조금 속도를 올려요. 리듬을 타봐요.",
+  "match": 1.0,
+  "sec": 3.24,
+  "seed": 1
+ },
+ {
+  "file": "base_calm_countdown_05",
+  "text": "천천히 준비해요.",
+  "heard": "천천히 준비해요.",
+  "match": 1.0,
+  "sec": 1.28,
+  "seed": 1
+ },
+ {
+  "file": "base_calm_start_steady_05",
+  "text": "발소리에 귀를 기울여 봐요.",
+  "heard": "발소리의 귀를 기울여봐요.",
+  "match": 0.91,
+  "sec": 1.75,
+  "seed": 1
+ },
+ {
+  "file": "base_calm_split_slower_01",
+  "text": "여유 있게 잘 왔어요.",
+  "heard": "여유 있게 잘 왔어요",
+  "match": 1.0,
+  "sec": 1.43,
+  "seed": 1
+ },
+ {
+  "file": "base_calm_finish_mid_02",
+  "text": "오늘도 한 걸음 성장했어요.",
+  "heard": "오늘도 한걸음 성장했어요.",
+  "match": 1.0,
+  "sec": 1.92,
+  "seed": 1
+ },
+ {
+  "file": "base_calm_hello_night_02",
+  "text": "하루를 잘 마무리해 봐요.",
+  "heard": "하루를 잘 마무리해봐요.",
+  "match": 1.0,
+  "sec": 1.58,
+  "seed": 1
+ },
+ {
+  "file": "hill_calm_hill_down_04",
+  "text": "길이 도와주는 구간이에요. 편하게 가요.",
+  "heard": "길이 도와주는 구간이에요. 편하게 가요.",
+  "match": 1.0,
+  "sec": 3.03,
+  "seed": 1
+ },
+ {
+  "file": "base_spicy_slow_warn_02",
+  "text": "시발 할 수 있어. 열 걸음만 같이 가자.",
+  "heard": "시발할 수 있어? 열 거름만 같이 가자",
+  "match": 0.86,
+  "sec": 2.84,
+  "seed": 1
+ },
+ {
+  "file": "base_spicy_slow_mild_06",
+  "text": "존나 가까워, 더.",
+  "heard": "존나 가까워. 더.",
+  "match": 1.0,
+  "sec": 1.79,
+  "seed": 1
+ },
+ {
+  "file": "base_spicy_slow_overshoot_03",
+  "text": "존나 중간이 없네, 살짝.",
+  "heard": "존나 중간이 없네 살짝",
+  "match": 1.0,
+  "sec": 1.98,
+  "seed": 1
+ },
+ {
+  "file": "base_spicy_fast_mild_01",
+  "text": "아 씨, 살짝 빨라.",
+  "heard": "아씨 살짝 빨라",
+  "match": 1.0,
+  "sec": 2.07,
+  "seed": 2
+ },
+ {
+  "file": "base_spicy_fast_closing_03",
+  "text": "아 씨 좋다, 살살.",
+  "heard": "아씨 좋다. 살살",
+  "match": 1.0,
+  "sec": 1.75,
+  "seed": 1
+ },
+ {
+  "file": "base_spicy_back_from_slow_06",
+  "text": "이게 근성이지. 존나 대단해.",
+  "heard": "이게 근성이지? 존나 대단해",
+  "match": 1.0,
+  "sec": 2.37,
+  "seed": 1
+ },
+ {
+  "file": "base_spicy_halfway_01",
+  "text": "시발 반 왔다! 존나 잘했어!",
+  "heard": "시발판 왔다. 존나 잘했어.",
+  "match": 0.9,
+  "sec": 2.41,
+  "seed": 1
+ },
+ {
+  "file": "hill_spicy_hill_top_01",
+  "text": "시발 다 올라왔다! 존나 잘했어!",
+  "heard": "시발 다 올라왔다! 존나 잘했어!",
+  "match": 1.0,
+  "sec": 2.97,
+  "seed": 1
+ },
+ {
+  "file": "pace_spicy_friend_p7_01",
+  "text": "아직 존나 멀쩡하네. 좋아.",
+  "heard": "아직 존나 멀쩡하네. 좋아",
+  "match": 1.0,
+  "sec": 2.37,
+  "seed": 1
+ },
+ {
+  "file": "name_seg_15",
+  "text": "빌드업",
+  "heard": "빌드업",
+  "match": 1.0,
+  "sec": 0.62,
+  "seed": 2
+ },
+ {
+  "file": "name_seg_35",
+  "text": "쿨다운 · 씻고 자기",
+  "heard": "쿨다운, 씻고 자기",
+  "match": 1.0,
+  "sec": 1.86,
+  "seed": 1
+ },
+ {
+  "file": "name_seg_55",
+  "text": "12번째 뛰기",
+  "heard": "12번째 뛰기",
+  "match": 1.0,
+  "sec": 1.11,
+  "seed": 1
+ }
+]
