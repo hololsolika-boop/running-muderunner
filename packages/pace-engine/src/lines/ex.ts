@@ -4,7 +4,8 @@ import type { LinePack, Moment, VoiceLines } from './types';
 /**
  * 전 애인 모드 (전남친·전여친). 원본 대본: “전 애인 모드 대본 2차: 끝까지 멸시” + “룰렛 상황 대사”.
  * 놀리는 건 페이스, 끈기, 연애 때 모습뿐. 외모·몸무게·나이·지역은 안 건드린다.
- * 심박 경고는 연기 없이 진지하게. 아직 녹음이 없어 기기 음성으로만 읽는다.
+ * 심박 경고는 연기 없이 진지하게, 늘 기기 음성으로 읽는다.
+ * 전여친은 미리 뽑은 AI 음성(scripts/voice)이 있고, 전남친은 아직 없어 기기 음성으로 읽는다. 전여친 대사를 고치면 음성도 다시 뽑아야 한다.
  */
 export type ExVoice = Extract<Voice, 'exm' | 'exf'>;
 export const isExVoice = (v: Voice): v is ExVoice => v === 'exm' || v === 'exf';

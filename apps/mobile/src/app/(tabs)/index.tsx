@@ -124,6 +124,7 @@ function Ex({ who, tired }: { who: ExVoice; tired: boolean }) {
     <>
       <Segmented<ExVoice> value={who} onChange={(exWho) => void updateSettings({ exWho })} options={[{ value: 'exf', label: '전여친' }, { value: 'exm', label: '전남친' }]} />
       <Muted>{tired ? '몸이 지쳐 있어서 오늘은 3분을 빼고 살살 쫓아와요.' : '3분이랑 4분은 못 맞춰도 돼요. 그냥 도망가요. 어지럽거나 가슴이 아프면 바로 멈추세요.'}</Muted>
+      {who === 'exf' && <Muted>전여친 목소리는 AI로 만든 음성이에요.</Muted>}
     </>
   );
 }

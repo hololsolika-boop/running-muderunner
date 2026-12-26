@@ -58,7 +58,7 @@ describe('전 애인 뛰어옴', () => {
       for (const s of simulate(p, (_, __, target) => target)) cues.push(...coach.push(s));
       expect(cues.some((c) => c.type === 'countdown')).toBe(false);
       expect(cues.filter((c) => c.type === 'segment_start')).toHaveLength(p.segments.length);
-      expect(cues.every((c) => c.clips === undefined)).toBe(true);
+      expect(cues.every((c) => (who === 'exf' ? !!c.clips?.length : c.clips === undefined))).toBe(true);
       expect(cues.at(-1)!.type).toBe('finish');
       expect(runTitle(coach.toRunRecord({ id: 'a', startedAt: NOW }))).toBe(who === 'exf' ? '전여친 뛰어옴' : '전남친 뛰어옴');
     }
