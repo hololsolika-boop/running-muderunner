@@ -1,0 +1,66 @@
+[
+ {
+  "file": "ex_exf_slow_overshoot_02",
+  "text": "중간이 없구나.",
+  "heard": "중간이 없구나",
+  "match": 1.0,
+  "sec": 1.05,
+  "seed": 1
+ },
+ {
+  "file": "ex_exf_gear_crawl_03",
+  "text": "나 신발 끈 풀렸어. 지금이 기회인데, 그것도 못 하지?",
+  "heard": "나 신발 끊풀렸어 지금 이 기회인데 그것도 못 하지?",
+  "match": 0.95,
+  "sec": 4.48,
+  "seed": 1
+ },
+ {
+  "file": "ex_exf_chaos_warmup_05",
+  "text": "나 잊으려고 뛰는 거야? 난 너 잊는 데 하루 걸렸는데.",
+  "heard": "나 잊으려고 뛰는 거야? 난 너 있는데 하루 걸렸는데",
+  "match": 0.95,
+  "sec": 4.18,
+  "seed": 1
+ },
+ {
+  "file": "ex_exf_gear_back_crawl",
+  "text": "다 봤네. 난 그 폴더 이름도 몰라.",
+  "heard": "다 봤네. 난 그 폴더 이름도 몰라.",
+  "match": 1.0,
+  "sec": 3.11,
+  "seed": 1
+ },
+ {
+  "file": "num_min_8",
+  "text": "8분",
+  "heard": "8분",
+  "match": 1.0,
+  "sec": 0.51,
+  "seed": 1
+ },
+ {
+  "file": "num_sec_21",
+  "text": "21초",
+  "heard": "21초",
+  "match": 1.0,
+  "sec": 0.75,
+  "seed": 1
+ },
+ {
+  "file": "num_sec_49",
+  "text": "49초",
+  "heard": "49초",
+  "match": 1.0,
+  "sec": 2.37,
+  "seed": 1
+ },
+ {
+  "file": "num_km_17",
+  "text": "17킬로",
+  "heard": "17kg",
+  "match": 1.0,
+  "sec": 1.74,
+  "seed": 1
+ }
+]
