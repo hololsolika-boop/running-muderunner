@@ -1,0 +1,18 @@
+[
+ {
+  "file": "base_roast_countdown_06",
+  "text": "손에 힘부터 빼.",
+  "heard": "손에 흰부터 빼",
+  "match": 0.83,
+  "sec": 1.07,
+  "seed": 15
+ },
+ {
+  "file": "name_seg_30",
+  "text": "조금 빠르게",
+  "heard": "조금 빠르게",
+  "match": 1.0,
+  "sec": 0.77,
+  "seed": 11
+ }
+]
