@@ -2,9 +2,7 @@
 name: 목소리 샘플 뽑기 2차
 
 on:
-  push:
-    branches: [claude/voice-samples]
-    paths: ['scripts/voice/make_samples_qwen.py', '.github/workflows/voice-samples-qwen.yml']
+  workflow_dispatch:
 
 permissions:
   contents: write
