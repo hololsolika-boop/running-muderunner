@@ -1,0 +1,35 @@
+[
+ {
+  "file": "ex_exm_friend_p4_01",
+  "text": "4분이래. 네가 되겠어?",
+  "score": 1.04,
+  "sec": 2.05,
+  "match": 1.0,
+  "heard": "4분이래 네가 되겠어?",
+  "rate": 6.1,
+  "tail": 0.17,
+  "pitch": 115,
+  "move": 9.6,
+  "end": 2.3,
+  "same": 0.986,
+  "seed": 110
+ },
+ {
+  "file": "num_sec_23",
+  "text": "23초",
+  "score": 1.0,
+  "sec": 0.82,
+  "match": 1.0,
+  "heard": "23초",
+  "seed": 101
+ },
+ {
+  "file": "num_km_16",
+  "text": "16킬로",
+  "score": 1.0,
+  "sec": 0.82,
+  "match": 1.0,
+  "heard": "16kg",
+  "seed": 101
+ }
+]
