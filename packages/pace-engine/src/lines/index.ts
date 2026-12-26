@@ -90,6 +90,7 @@ export class LinePicker {
     const line = pool[Math.floor(this.rnd() * pool.length)]!;
     used.add(line.id);
     if (moment.startsWith('gear_')) this.story = line.id.endsWith('.01');
+    else if (moment.startsWith('friend_')) this.story = false; // 링크로 기어가 바뀌면 앞 이야기는 끊긴다
     return line;
   }
 }

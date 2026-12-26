@@ -1,23 +1,31 @@
-import { formatPace, FRIEND_PACES, friendPace, formatDistance } from '@mirun/pace-engine';
+import { formatPace, FRIEND_PACES, friendPace, formatDistance, type FriendMove } from '@mirun/pace-engine';
 import * as Haptics from 'expo-haptics';
 import { Redirect, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { AppState, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Card, Muted, Num, T } from '@/components/ui';
+import { Avatar } from '@/components/avatar';
+import { Fade, Hero, Scene } from '@/components/night';
+import { Muted, Num, T } from '@/components/ui';
 import { watchFriend, type LiveInfo } from '@/lib/friend';
 import { useApp } from '@/lib/store';
 import { usePalette } from '@/lib/theme';
+import { useMeInfo } from '@/lib/use-me-info';
 
+/** 빠를수록 붉다 */
+const HEAT: Record<FriendMove, string> = { p3: '#5e1d0a', p4: '#7f260c', p5: '#a8330f', p6: '#3a3a3a', p7: '#2e2e2e', p12: '#222222' };
+/** 한 번 바뀌면 이만큼 아무도 못 바꾼다(초). 막는 건 서버와 엔진이 한다 */
+const GAP_S = 60;
 /** 두 칸씩 세 줄 */
 const ROWS = [0, 2, 4].map((i) => FRIEND_PACES.slice(i, i + 2));
 
 /** 앱에서 달리는 친구의 페이스 바꾸기. 웹 링크 페이지와 같은 규칙이다 */
 export default function Control() {
   const c = usePalette();
-  const { code } = useLocalSearchParams<{ code: string }>();
+  const { code, t = '' } = useLocalSearchParams<{ code: string; t?: string }>();
   const id = useApp().settings.friendId;
+  const who = useMeInfo(id).me?.friends.find((f) => f.code === code);
   const [live, setLive] = useState<LiveInfo | null>(null);
   const [linked, setLinked] = useState(false);
   const [said, setSaid] = useState('');
@@ -28,7 +36,7 @@ export default function Control() {
     if (!id) return;
     let n = 0;
     const open = () => {
-      conn.current ??= watchFriend(id, code, {
+      conn.current ??= watchFriend(id, code, /^[a-f0-9]{12}$/.test(t) ? t : '', {
         live: setLive,
         status: setLinked,
         say: setSaid,
@@ -43,84 +51,107 @@ export default function Control() {
     // 안 보는 동안 구경꾼으로 세지 않게 끊는다
     const sub = AppState.addEventListener('change', (s) => { if (s === 'active') open(); else if (s === 'background') close(); });
     return () => { sub.remove(); close(); };
-  }, [id, code]);
+  }, [id, code, t]);
 
   if (!id) return <Redirect href="/friends" />;
   const s = live?.state;
   if (!live || !s) {
     return (
-      <View style={[styles.empty, { backgroundColor: c.bg }]}>
-        <T w="heavy" size={24} style={{ textAlign: 'center' }}>{!live ? (linked ? '불러오는 중…' : '연결 중…') : `${live.name} · 지금은 안 뛰어요`}</T>
-        {live && <Muted style={{ textAlign: 'center' }}>다시 열면 이 화면이 저절로 바뀌어요.</Muted>}
+      <View style={{ flex: 1, backgroundColor: c.bg }}>
+        <Scene name="track" />
+        <View style={{ alignSelf: 'center', marginTop: 80 }}><Avatar icon={who?.icon} code={code} size={180} /></View>
+        <Fade style={{ top: '40%', bottom: 0 }} />
+        <View style={styles.empty}>
+          <T w="heavy" size={28} style={{ letterSpacing: -1 }}>{!live ? (linked ? '불러오는 중…' : '연결 중…') : `${live.name}님은 지금 안 뛰어요`}</T>
+          {live && <T w="semibold" size={17}>뛰기 시작하면 이 화면이 저절로 바뀌어요.</T>}
+        </View>
       </View>
     );
   }
-
   const unit = s.unit ?? 'km';
   const down = !linked || !live.online;
-  const status = down ? '연결이 잠깐 끊겼어요' : s.status === 'paused' ? '잠깐 멈췄어요' : s.area ? `${s.area}에서 뛰는 중` : '지금 뛰는 중';
+  const status = down ? '연결이 잠깐 끊겼어요' : s.status === 'paused' ? '잠깐 멈췄어요' : '지금 뛰는 중';
   const all = live.blocked ? '러너가 막았어요. 이번 러닝은 구경만 해요.' : down ? '러너 폰 연결이 잠깐 끊겼어요.' : s.status !== 'running' ? '러너가 잠깐 멈췄어요.' : null;
   const by = live.last ? `${live.last.me ? '내가' : `${live.last.name}님이`} ${friendPace(live.last.move)?.name ?? '페이스 바꿈'}!` : '방금 누가 바꿨어요.';
   const open = !all && FRIEND_PACES.some((m) => !s.no[m.move]);
   const reasons = [...new Set(FRIEND_PACES.map((m) => s.no[m.move]).filter((x): x is string => !!x))];
 
+  const wait = !all && s.gapS > 0;
+  const ready = open && !wait;
   return (
     <SafeAreaView edges={['bottom']} style={{ flex: 1, backgroundColor: c.bg }}>
-      <ScrollView contentContainerStyle={styles.wrap}>
-        <View>
-          <T w="heavy" size={26}>{live.name}의 러닝</T>
-          <Muted>{status} · {live.watching}명 보는 중</Muted>
-        </View>
-
-        <Card style={{ gap: 8 }}>
-          <T w="bold" size={17}>{s.emoji} {s.gearName}</T>
+      <ScrollView contentContainerStyle={{ paddingBottom: 40 }}>
+        <Hero style={styles.hero}>
+          <View style={styles.who}>
+            <Avatar icon={who?.icon} code={code} size={60} live={!down} />
+            <View style={{ flex: 1 }}>
+              <T w="heavy" size={24} style={{ letterSpacing: -1 }}>{live.name}의 러닝</T>
+              <T size={14} w="semibold">{status}, {live.watching}명 보는 중</T>
+              <T size={13} color={c.mute}>러너에게 내 이름이 보여요</T>
+            </View>
+          </View>
           <View style={styles.stats}>
-            <View style={{ flex: 1.5 }}><Muted size={13}>지금 페이스</Muted><Num size={64}>{formatPace(s.currentPace ?? NaN, unit)}</Num></View>
-            <View style={{ flex: 1 }}><Muted size={13}>목표</Muted><Num size={36} color={c.acc}>{formatPace(s.targetPace, unit)}</Num></View>
-            <View style={{ flex: 1 }}><Muted size={13}>거리 {unit}</Muted><Num size={36}>{formatDistance(s.distanceM, unit)}</Num></View>
+            <View style={{ flex: 1 }} accessible accessibilityLabel={`지금 페이스 ${formatPace(s.currentPace ?? NaN, unit)}, ${s.gearName}`}>
+              <T w="heavy" size={16}>{s.gearName}</T>
+              <Num size={100}>{formatPace(s.currentPace ?? NaN, unit)}</Num>
+            </View>
+            <View style={{ alignItems: 'flex-end' }}>
+              <T size={14}>목표</T><Num size={36} color={c.sup}>{formatPace(s.targetPace, unit)}</Num>
+              <T size={14}>거리 {unit}</T><Num size={36}>{formatDistance(s.distanceM, unit)}</Num>
+            </View>
           </View>
-        </Card>
+        </Hero>
 
-        <T w="bold" size={17}>{all ?? (s.gapS > 0 ? `${by} ${s.gapS}초 뒤에 바꿀 수 있어요` : open ? '지금 바꿀 수 있어요' : reasons[0])}</T>
-        {!!said && <T w="bold" accessibilityLiveRegion="polite">{said}</T>}
-
-        <Muted size={13}>숫자가 작을수록 빨라요. 뭘 누르든 30초 뒤에 풀려요.</Muted>
-
-        {ROWS.map((row) => (
-          <View key={row[0]!.move} style={styles.row}>
-            {row.map((m) => {
-              const off = !!all || !!s.no[m.move];
-              const pace = unit === 'mi' ? `마일당 ${formatPace(m.pace, unit)}` : `${m.pace / 60}분 페이스`;
-              return (
-                <Pressable
-                  key={m.move}
-                  accessibilityRole="button"
-                  accessibilityLabel={`${m.name}, ${pace}, ${m.about}`}
-                  accessibilityState={{ disabled: off }}
-                  disabled={off}
-                  onPress={() => { setSaid(''); void Haptics.selectionAsync().catch(() => undefined); conn.current?.press(m.move); }}
-                  style={({ pressed }) => [styles.move, { backgroundColor: pressed ? c.acc : c.card, opacity: off ? 0.4 : 1 }]}>
-                  <T size={32}>{m.emoji}</T>
-                  <T w="bold" size={20}>{m.name}</T>
-                  <T w="bold" size={14} color={c.acc}>{pace}</T>
-                  <Muted size={13} style={{ textAlign: 'center' }}>{m.about}</Muted>
-                </Pressable>
-              );
-            })}
+        <View style={styles.wrap}>
+          <View accessibilityLiveRegion="polite" style={[styles.turn, { backgroundColor: ready ? c.sup : c.card }]}>
+            <T w="heavy" size={20} color={ready ? '#000000' : c.ink}>{all ?? (wait ? by : open ? '지금 바꿀 수 있어요' : reasons[0])}</T>
+            <T size={14} w="semibold" color={ready ? '#000000' : c.ink}>{said || (wait ? `${s.gapS}초 뒤에 바꿀 수 있어요` : '숫자가 작을수록 빨라요. 뭘 누르든 30초 뒤에 풀려요.')}</T>
+            {wait && <View style={[styles.gap, { width: `${Math.min(100, (s.gapS / GAP_S) * 100)}%`, backgroundColor: c.acc }]} />}
           </View>
-        ))}
-        {open && s.gapS === 0 && reasons.map((r) => <Muted key={r}>{r}</Muted>)}
-
-        {feed.map((f) => <Card key={f.key} style={{ paddingVertical: 12 }}><T size={15}>{f.text}</T></Card>)}
+          {ROWS.map((row) => (
+            <View key={row[0]!.move} style={styles.row}>
+              {row.map((m) => {
+                const off = !!all || !!s.no[m.move];
+                const pace = unit === 'mi' ? formatPace(m.pace, unit) : `${m.pace / 60}'`;
+                return (
+                  <Pressable
+                    key={m.move}
+                    accessibilityRole="button"
+                    accessibilityLabel={`${m.name}, 1${unit}에 ${pace}, ${m.about}`}
+                    accessibilityState={{ disabled: off }}
+                    disabled={off}
+                    onPress={() => { setSaid(''); void Haptics.selectionAsync().catch(() => undefined); conn.current?.press(m.move); }}
+                    style={({ pressed }) => [styles.move, { backgroundColor: pressed ? c.acc : HEAT[m.move], opacity: off ? 0.4 : 1 }]}>
+                    <View style={styles.pace}><Num size={unit === 'mi' ? 46 : 58}>{pace}</Num><T size={14} w="semibold">/{unit}</T></View>
+                    <View>
+                      <T w="heavy" size={19}>{m.name}</T>
+                      <T size={13} w="semibold">{m.about}</T>
+                    </View>
+                  </Pressable>
+                );
+              })}
+            </View>
+          ))}
+          {open && s.gapS === 0 && reasons.map((r) => <Muted key={r}>{r}</Muted>)}
+          <View>
+            {feed.map((f) => <View key={f.key} style={[styles.feed, { borderTopColor: c.line }]}><T size={15} w="semibold">{f.text}</T></View>)}
+          </View>
+        </View>
       </ScrollView>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  empty: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 8 },
-  wrap: { padding: 18, gap: 14, paddingBottom: 40 },
-  stats: { flexDirection: 'row', gap: 10, alignItems: 'flex-end' },
-  row: { flexDirection: 'row', gap: 10 },
-  move: { flex: 1, borderRadius: 18, alignItems: 'center', paddingVertical: 14, paddingHorizontal: 10, gap: 3 },
+  empty: { position: 'absolute', left: 20, right: 20, bottom: 60, gap: 8 },
+  hero: { paddingHorizontal: 20, paddingTop: 10, paddingBottom: 8 },
+  who: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  stats: { flexDirection: 'row', alignItems: 'flex-end', marginTop: 12 },
+  wrap: { paddingHorizontal: 20, paddingTop: 8, gap: 14 },
+  turn: { borderRadius: 16, overflow: 'hidden', paddingHorizontal: 18, paddingTop: 13, paddingBottom: 17 },
+  gap: { position: 'absolute', left: 0, bottom: 0, height: 7 },
+  row: { flexDirection: 'row', gap: 14 },
+  move: { flex: 1, minHeight: 146, borderRadius: 20, justifyContent: 'space-between', paddingVertical: 12, paddingHorizontal: 14 },
+  pace: { flexDirection: 'row', alignItems: 'baseline', gap: 4 },
+  feed: { minHeight: 48, justifyContent: 'center', borderTopWidth: StyleSheet.hairlineWidth },
 });

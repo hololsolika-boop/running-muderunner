@@ -35,6 +35,8 @@ export interface MeInfo {
   friends: FriendInfo[];
   /** 내 친구 링크·QR에 들어가는 값. 이걸 가져온 사람은 수락 없이 바로 친구 */
   invite: string;
+  /** 방해 링크 끝에 붙는 값. 한 번도 새로 안 만들었으면 빈 글자 */
+  live: string;
   /** 친구의 친구에게 나를 추천할지 */
   suggest: boolean;
 }
@@ -53,13 +55,16 @@ export interface RunnerState {
   gapS: number;
   /** 러너가 쓰는 거리 단위 (없으면 km) */
   unit?: 'km' | 'mi';
-  /** 뛰고 있는 동네 이름 (예: 강남구 역삼동) */
-  area?: string;
+  /** 방금 코치나 전 애인이 한 말 */
+  line?: { who: 'coach' | 'exf' | 'exm'; text: string };
 }
+
+/** 지금 보고 있는 사람. id는 app-코드 또는 web-무작위 값, 웹에서 온 이름은 직접 적은 것 */
+export interface Watcher { id: string; name: string; friend: boolean; blocked: boolean }
 
 type ToRunner =
   | { t: 'press'; reqId: string; move: FriendMove; name: string }
-  | { t: 'crew'; watching: number };
+  | { t: 'crew'; watching: number; only?: boolean; who?: Watcher[] };
 
 export interface LiveInfo {
   name: string;
@@ -80,8 +85,8 @@ type ToGuest =
 const ALPHABET = 'abcdefghijkmnpqrstuvwxyz23456789';
 const randomId = (len: number) => Array.from(getRandomBytes(len), (b) => ALPHABET[b % ALPHABET.length]).join('');
 
-/** 누구나 들어와서 내 페이스를 바꾸는 링크. 주소가 안 바뀐다 */
-export const liveUrl = (code: string) => `${FRIEND_URL}/live/${code}`;
+/** 누구나 들어와서 내 페이스를 바꾸는 링크. link는 새로 만들 때마다 바뀌는 값 (settings.liveLink) */
+export const liveUrl = (code: string, link = '') => `${FRIEND_URL}/live/${code}${link && `/${link}`}`;
 
 /** 친구 링크. QR에도 이 주소가 들어간다. 연 사람은 수락 없이 바로 친구가 된다 */
 export const addUrl = (code: string, invite: string) => `${FRIEND_URL}/add/${code}/${invite}`;
@@ -139,6 +144,12 @@ export const loadSuggestions = async (id: FriendId) => (await call<{ people: Sug
 export const hideSuggestion = (id: FriendId, code: string) => call(id, 'DELETE', `/suggest/${code}`);
 export const setSuggest = (id: FriendId, on: boolean) => call(id, 'PUT', '/me/suggest', { on });
 export const newInvite = (id: FriendId) => call<{ invite: string }>(id, 'POST', '/me/invite');
+/** 방해 링크를 새로 만든다. 예전 주소는 바로 안 열린다 */
+export const newLive = (id: FriendId) => call<{ live: string }>(id, 'POST', '/me/live');
+export type ReportReason = 'name' | 'threat' | 'other';
+/** 신고할 사람. id는 서버가 붙인 값: app-코드(앱 이용자) 또는 web-무작위 값(웹으로 들어온 사람) */
+export interface Reported { id: string; name: string }
+export const report = (id: FriendId, who: Reported, reason: ReportReason) => call(id, 'POST', '/report', { target: who.id, name: who.name, reason });
 export const removeFriend = (id: FriendId, code: string) => call(id, 'DELETE', `/friends/${code}`);
 
 // ── 러닝 중 연결
@@ -213,27 +224,32 @@ export class Presence {
 export interface CrewInfo {
   online: boolean;
   watching: number;
+  /** 모르는 사람을 다 내보내서 친구만 보는 중. 서버가 됐다고 알려 줘야 켜진다 */
+  only: boolean;
+  /** 보고 있는 사람 (최대 50명, 친구 먼저) */
+  who: Watcher[];
   /** 마지막으로 페이스를 바꾼 사람 */
   last: { id: string; name: string; move: FriendMove } | null;
 }
 
 /** 러너 쪽. 들어온 사람이 누른 버튼을 엔진에 넘기고(받아줄지는 엔진의 안전 규칙이 정함) 결과와 지금 상태를 돌려준다 */
 export class RunRoom {
-  info: CrewInfo = { online: false, watching: 0, last: null };
+  info: CrewInfo = { online: false, watching: 0, only: false, who: [], last: null };
   private link: Link<ToRunner>;
   private lastState = '';
   private lastStatus = '';
   private lastSentAt = 0;
 
-  constructor(id: FriendId, runId: string, onPress: (move: FriendMove, name: string) => { ok: boolean; text: string }, private onChange: () => void) {
+  constructor(id: FriendId, runId: string, onPress: (move: FriendMove, name: string, who: string) => { ok: boolean; text: string }, private onChange: () => void) {
     this.link = new Link<ToRunner>(id, `/run?run=${runId}`, {
       status: (online) => { this.lastState = ''; this.set({ online }); },
       message: (m) => {
         if (m.t === 'press') {
-          const r = onPress(m.move, m.name);
+          const who = m.reqId.split(':')[0]!;
+          const r = onPress(m.move, m.name, who);
           this.link.send({ t: 'result', reqId: m.reqId, ok: r.ok, text: r.text });
-          if (r.ok) this.set({ last: { id: m.reqId.split(':')[0]!, name: m.name, move: m.move } });
-        } else if (m.t === 'crew') this.set({ watching: m.watching });
+          if (r.ok) this.set({ last: { id: who, name: m.name, move: m.move } });
+        } else if (m.t === 'crew') this.set({ watching: m.watching, only: m.only === true, who: m.who ?? [] });
       },
     });
     this.link.open();
@@ -247,9 +263,18 @@ export class RunRoom {
     if (this.link.send(json)) { this.lastState = json; this.lastStatus = state.status; this.lastSentAt = now; }
   }
 
-  /** 마지막으로 바꾼 사람을 이번 러닝 동안 막는다 */
-  blockLast(): void {
-    if (this.info.last && this.link.send({ t: 'block', id: this.info.last.id })) this.set({ last: null });
+  /** 모르는 사람을 다 내보내거나 다시 받는다. 연결이 끊겨서 못 보냈으면 false */
+  friendsOnly(on: boolean): boolean { return this.link.send({ t: 'only', on }); }
+
+  /** 마지막으로 바꾼 사람을 막는다 (친구와 웹은 이번 러닝만). 막은 사람을 돌려준다 (연결이 끊겨서 못 막았으면 null) */
+  blockLast(): Reported | null {
+    return this.info.last && this.block(this.info.last);
+  }
+
+  block(who: Reported): Reported | null {
+    if (!this.link.send({ t: 'block', id: who.id })) return null;
+    if (this.info.last?.id === who.id) this.set({ last: null });
+    return { id: who.id, name: who.name };
   }
 
   end(): void {
@@ -263,11 +288,11 @@ export class RunRoom {
   }
 }
 
-/** 친구 쪽. 달리는 친구를 보고 조종한다 */
-export function watchFriend(id: FriendId, code: string, on: {
+/** 친구 쪽. 달리는 친구를 보고 조종한다. via(방해 링크 값)는 친구가 아닌데 방해 링크에서 앱으로 넘어왔을 때만 */
+export function watchFriend(id: FriendId, code: string, via: string, on: {
   live: (l: LiveInfo) => void; event: (e: { name: string; ok: boolean; text: string }) => void; say: (text: string) => void; status: (online: boolean) => void;
 }) {
-  const link = new Link<ToGuest>(id, `/watch/${code}`, {
+  const link = new Link<ToGuest>(id, `/watch/${code}?t=${via}`, {
     status: on.status,
     message: (m) => { if (m.t === 'live') on.live(m); else if (m.t === 'event') on.event(m); else if (m.t === 'say') on.say(m.text); },
   });

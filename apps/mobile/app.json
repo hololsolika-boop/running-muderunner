@@ -6,7 +6,7 @@
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "mirun",
-    "userInterfaceStyle": "automatic",
+    "userInterfaceStyle": "dark",
     "ios": {
       "bundleIdentifier": "com.mirun.app",
       "supportsTablet": false,
@@ -16,7 +16,6 @@
           "audio"
         ]
       },
-      "usesAppleSignIn": true,
       "config": {
         "usesNonExemptEncryption": false
       },
@@ -125,7 +124,6 @@
           "recordAudioAndroid": false
         }
       ],
-      "expo-apple-authentication",
       "expo-web-browser"
     ],
     "experiments": {

@@ -1,17 +1,18 @@
 import * as Haptics from 'expo-haptics';
 import { AppState } from 'react-native';
 import {
-  AltitudeTrack, beatFor, climb, createPaceEngine, DISTANCE_RULES, DistanceMeter, FRIEND_PACES, hillPace, isExVoice, QuickPace, replay, roast, segmentTitle, StopDetector,
+  AltitudeTrack, beatFor, climb, createPaceEngine, DISTANCE_RULES, DistanceMeter, FRIEND_PACES, hillPace, isExVoice, QuickPace, replay, roast, segmentTitle, SteadyPace, StopDetector,
   type BeatChoice, type Cue, type Effort, type FriendMove, type FriendRefusal, type LiveCoach, type LiveState, type PaceEngine, type Plan, type RunRecord, type RunReport, type Voice,
 } from '@mirun/pace-engine';
 
 import { watchAltitude } from './barometer';
 import { BeatPlayer } from './beats';
-import { friendEnabled, Presence, RunRoom, type CrewInfo, type FriendId, type RunnerState } from './friend';
+import { friendEnabled, Presence, RunRoom, type CrewInfo, type FriendId, type Reported, type RunnerState } from './friend';
 
-import { areaAt, distanceM, onFixes, requestPermissions, startTracking, stopTracking, type Fix, type TrackingMode } from './location';
+import { distanceM, onFixes, requestPermissions, startTracking, stopTracking, type Fix, type TrackingMode } from './location';
 import { clearLive, RunLog, type LiveRun } from './run-log';
 import { saveRun, type SavedRun, type Settings, type SpokenLine, type TrackPoint } from './storage';
+import { MIN_RUN_M } from './testing';
 import { TtsSpeaker, configureAudio } from './voice';
 
 
@@ -38,7 +39,7 @@ export interface RunSnapshot {
   elapsedS: number;
   distanceM: number;
   live: LiveState;
-  /** 막 출발해서 페이스를 빠르게 어림한 값인지. 아직 맞다 틀리다 하지 않는다 */
+  /** 막 출발했거나 구간이 막 바뀐 때인지. 아직 맞다 틀리다 하지 않는다 */
   paceSettling: boolean;
   track: TrackPoint[][];
   lastCue: Cue | null;
@@ -59,14 +60,16 @@ export interface RunSnapshot {
   friendAvailable: boolean;
   /** 마지막 친구 조종 (화면 표시용) */
   lastFriend: { name: string; move: FriendMove; text: string } | null;
+  /** 이번 러닝에서 페이스를 바꾼 사람들, 최근 사람이 앞 (끝나고 신고할 수 있게) */
+  people: Reported[];
 }
 
 const MAX_ACCURACY_M = 35;
 const COUNTDOWN_S = 3;
-/** 출발하거나 다시 뛴 뒤 이만큼은 기기 속도로 바로 페이스를 보여 준다(초). 그 뒤엔 60m 평균이라 덜 흔들린다 */
-const QUICK_PACE_S = 30;
-/** 링크에 보일 동네 이름은 이만큼 지나고 이만큼 움직였을 때만 다시 찾는다 (폰의 주소 찾기는 자주 부르면 막힌다) */
-const AREA_RULES = { everyMs: 60_000, movedM: 100 };
+/** GPS 점이 이만큼 안 오면 1초 시계가 대신 코치에게 시간을 알린다(초). 점이 잘 올 때도 시계가 끼어들면 페이스가 출렁인다 */
+const CLOCK_AFTER_S = 2;
+/** 코치가 한 말을 링크 화면에 보여 주는 시간(초) */
+const LINE_S = 25;
 /** 이보다 오래된 위치는 폰이 기억하던 것이라 GPS를 잡았다고 보지 않는다 */
 const FRESH_FIX_MS = 5000;
 
@@ -75,6 +78,8 @@ export class RunSession {
   /** 이번 러닝의 말투. 전 애인 뛰어옴이면 설정과 다르다 */
   readonly voice: Voice;
   readonly coach: LiveCoach;
+  /** 이 객체를 만든 때 (시작 버튼을 두 번 누른 것을 가려내는 데 쓴다) */
+  readonly madeAt = Date.now();
   startedAt = Date.now();
   id = `${this.startedAt.toString(36)}${Math.random().toString(36).slice(2, 6)}`;
   private startHour = new Date().getHours();
@@ -87,8 +92,7 @@ export class RunSession {
   private autoPaused = false;
   private stopper = new StopDetector();
   private quick = new QuickPace();
-  /** 마지막으로 출발하거나 다시 뛴 시각 (경과 초) */
-  private paceFromT = 0;
+  private quickShown: SteadyPace;
   private locatedTs = 0;
   private countEndsAt = 0;
   private countdown: number | null = null;
@@ -123,8 +127,7 @@ export class RunSession {
   private readonly open: boolean;
   private presence: Presence | null = null;
   private lastFriend: RunSnapshot['lastFriend'] = null;
-  private area: string | null = null;
-  private areaFrom: { lat: number; lng: number; at: number } | null = null;
+  private people: Reported[] = [];
   private error?: string;
   private ticker: ReturnType<typeof setInterval> | null = null;
   private unsub: (() => void) | null = null;
@@ -137,6 +140,7 @@ export class RunSession {
     this.open = live ? !!live.meta.open : settings.friendLive;
     this.voice = plan.voice ?? (settings.voice === 'spicy' && !settings.adultConfirmed ? 'roast' : settings.voice);
     this.muted = !!settings.muted;
+    this.quickShown = new SteadyPace(settings.profile.unit);
     this.engine = createPaceEngine(settings.profile, history);
     this.coach = this.engine.coach(plan, {
       voice: this.voice,
@@ -197,7 +201,7 @@ export class RunSession {
       }
       // 기압계 권한 창이나 응답을 기다리느라 러닝 시작이 늦어지지 않게 따로 켠다
       void watchAltitude((alt) => this.altitude.onBaro(alt, Date.now())).then((stop) => {
-        if (this.is('finished')) stop();
+        if (!this.active) stop(); // 그 사이 끝났거나 시작에 실패했다
         else this.stopBaro = stop;
       });
       this.status = 'locating';
@@ -227,6 +231,9 @@ export class RunSession {
     return seg.kind === 'jog' && seg.durationS !== undefined;
   }
 
+  /** GPS를 잡기 시작해서 아직 안 끝난 러닝인지 */
+  get active(): boolean { return this.status !== 'ready' && this.status !== 'finished'; }
+
   private is(s: RunStatus): boolean { return this.status === s; }
 
   private beginCountdown() {
@@ -253,7 +260,6 @@ export class RunSession {
     this.countdown = null;
     this.status = 'running';
     this.resumedAt = Date.now();
-    this.paceFromT = this.activeMs / 1000;
     if (!this.restored) this.startedAt = this.resumedAt;
     const { profile, voice, intervals, hills } = this.settings;
     this.log = new RunLog({
@@ -266,12 +272,19 @@ export class RunSession {
     } else this.handle(this.coach.start());
     // 앱이 뒤로 가면 언제 꺼질지 모르니 바로 저장
     this.appState = AppState.addEventListener('change', (s) => { if (s !== 'active') this.log?.flush(); });
-    this.ticker = setInterval(() => this.push(this.elapsedAt(Date.now())), 1000);
+    this.ticker = setInterval(() => this.tick(), 1000);
     const me = this.settings.friendId;
     // 되살린 러닝은 링크를 닫아 둔 채였을 수 있어서 저절로 안 연다. 러닝 화면에서 다시 열 수 있다
     if (this.open && !this.restored && me) this.openLink(me);
     if (this.settings.showRunning && me && friendEnabled()) this.presence = new Presence(me);
     this.changed();
+  }
+
+  /** 1초 시계. GPS 점이 잘 오고 있으면 화면의 시간만 바꾼다 */
+  private tick() {
+    const t = this.elapsedAt(Date.now());
+    if (t - this.lastPushT >= CLOCK_AFTER_S) this.push(t);
+    else this.changed();
   }
 
   /** 멈췄다 다시 갈 때: 경로를 끊고, 멈춘 동안의 고도·페이스를 이어 붙이지 않는다 */
@@ -314,7 +327,6 @@ export class RunSession {
     this.autoPaused = false;
     this.resumedAt = ts;
     this.status = 'running';
-    this.paceFromT = this.activeMs / 1000;
     this.breakTrack();
     this.beats?.resume();
   }
@@ -338,7 +350,7 @@ export class RunSession {
   /** 이번 러닝 동안 내 링크를 연다. 열기 전에는 들어온 사람에게 안 뛰는 중으로 보인다 */
   openLink(id: FriendId): void {
     if (this.room || this.status === 'finished' || !this.friendAvailable()) return;
-    this.room = new RunRoom(id, this.id, (move, name) => this.onFriendPress(move, name), () => this.changed());
+    this.room = new RunRoom(id, this.id, (move, name, who) => this.onFriendPress(move, name, who), () => this.changed());
     this.changed();
   }
 
@@ -348,19 +360,26 @@ export class RunSession {
     this.changed();
   }
 
-  /** 마지막으로 바꾼 사람을 이번 러닝 동안 막는다 */
-  blockLast(): void { this.room?.blockLast(); }
+  /** 마지막으로 바꾼 사람을 막는다 */
+  blockLast(): Reported | null { return this.room?.blockLast() ?? null; }
+
+  /** 보고 있는 사람 하나를 막는다. 연결이 끊겨서 못 막았으면 null */
+  block(who: Reported): Reported | null { return this.room?.block(who) ?? null; }
+
+  /** 모르는 사람 다 내보내기 / 다시 받기 */
+  friendsOnly(on: boolean): boolean { return this.room?.friendsOnly(on) ?? false; }
 
   private friendAvailable() {
     return this.open && friendEnabled();
   }
 
-  private onFriendPress(move: FriendMove, name: string): { ok: boolean; text: string } {
+  private onFriendPress(move: FriendMove, name: string, who: string): { ok: boolean; text: string } {
     if (this.status !== 'running') return { ok: false, text: roast.FRIEND_REFUSAL.paused };
     const res = this.coach.friend(move, name);
     if (res.ok) {
       this.log?.add(['f', move, name]);
       this.lastFriend = { name, move, text: res.text };
+      this.people = [{ id: who, name }, ...this.people.filter((p) => p.id !== who || p.name !== name)].slice(0, 10);
       this.handle(res.cues);
     }
     this.changed();
@@ -380,7 +399,7 @@ export class RunSession {
       this.teardown();
       this.changed();
     }
-    if (this.dist < 50) { // 50m도 안 뛰었으면 저장 안 함
+    if (this.dist < MIN_RUN_M) { // 거의 안 뛰었으면 저장 안 함
       await this.clearLog();
       return null;
     }
@@ -400,6 +419,9 @@ export class RunSession {
       elevationGainM: Math.round(climbs.reduce((a, x) => a + x.gainM, 0)),
       elevationLossM: Math.round(climbs.reduce((a, x) => a + x.lossM, 0)),
     });
+    // 마지막 1초쯤은 아직 코치에게 안 넘어가서 모자랄 수 있다. 결과 화면에 보인 거리, 시간과 똑같이 남긴다
+    record.distanceM = Math.max(record.distanceM, Math.round(this.dist));
+    record.durationS = Math.max(record.durationS, Math.round(this.activeMs / 1000));
     const saved: SavedRun = {
       record,
       report,
@@ -553,23 +575,16 @@ export class RunSession {
     this.snap.beat = this.beats.choice;
   }
 
-  /** 링크가 열려 있는 동안만, 지금 있는 동네 이름을 찾아 둔다 */
-  private findArea() {
-    if (!this.room || !this.here || this.status !== 'running') return;
-    if ((this.here.acc ?? 0) > 200) return;
-    const now = Date.now(), from = this.areaFrom;
-    if (from && (now - from.at < AREA_RULES.everyMs || (this.area !== null && distanceM(from, this.here) < AREA_RULES.movedM))) return;
-    this.areaFrom = { lat: this.here.lat, lng: this.here.lng, at: now };
-    void areaAt(this.here).then((name) => {
-      if (!name || name === this.area) return;
-      this.area = name;
-      this.changed();
-    }).catch(() => undefined); // 인터넷이 끊기면 전에 찾은 이름을 그대로 둔다
+  /** 방금 한 말. 링크로 들어온 사람은 나이를 모르므로 욕 모드에서는 안 보낸다 */
+  private lineForLink(): Pick<RunnerState, 'line'> {
+    const c = this.lastCue;
+    if (!c?.speak || this.voice === 'spicy' || this.snap.elapsedS - c.t > LINE_S) return {};
+    const who = isExVoice(this.voice) && c.type !== 'friend' ? this.voice : 'coach';
+    return { line: { who, text: c.text.slice(0, 120) } };
   }
 
   private syncFriend() {
     if (!this.room || this.status === 'finished') return;
-    this.findArea();
     const live = this.snap.live;
     const st = this.coach.friendStatus();
     const why = (r: FriendRefusal | null) => (r ? roast.fill(roast.FRIEND_REFUSAL[r], { s: st.waitS }) : null);
@@ -586,18 +601,18 @@ export class RunSession {
       elapsedS: Math.round(this.snap.elapsedS),
       no: Object.fromEntries(FRIEND_PACES.map(({ move }) => [move, why(st.no[move])])) as RunnerState['no'],
       gapS: st.gapS,
-      ...(this.area ? { area: this.area } : {}),
+      ...this.lineForLink(),
     };
     this.room.sendState(state);
   }
 
-  /** 화면에 보여 줄 페이스. 출발 직후에는 기기 속도로 바로, 그 뒤에는 코치가 잰 값으로 */
+  /** 화면에 보여 줄 페이스. 코치가 아직 못 쟀을 때(출발하고 몇 초)만 기기 속도로 어림한다 */
   private withPace(live: LiveState): { live: LiveState; paceSettling: boolean } {
     if (this.status !== 'running') return { live, paceSettling: false };
-    const early = this.elapsedAt(Date.now()) - this.paceFromT < QUICK_PACE_S;
-    if (!early && live.currentPace !== null) return { live, paceSettling: false };
-    const quick = Date.now() - this.lastFixAt < 4000 ? this.quick.pace() : null;
-    return { live: { ...live, currentPace: quick ?? live.currentPace }, paceSettling: quick !== null && this.coach.segmentPace() === null };
+    // 구간이 막 바뀌었으면 숫자에 앞 구간 페이스가 남아 있으니 아직 맞다 틀리다 하지 않는다
+    if (live.currentPace !== null) return { live, paceSettling: this.coach.segmentPace() === null };
+    const quick = this.quickShown.update(Date.now() - this.lastFixAt < 4000 ? this.quick.pace() : null);
+    return { live: { ...live, currentPace: quick }, paceSettling: quick !== null };
   }
 
   private makeSnapshot(): RunSnapshot {
@@ -622,6 +637,7 @@ export class RunSession {
       crew: this.room?.info ?? null,
       friendAvailable: this.friendAvailable(),
       lastFriend: this.lastFriend,
+      people: this.people,
     };
   }
 }

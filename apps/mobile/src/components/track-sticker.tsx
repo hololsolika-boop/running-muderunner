@@ -1,10 +1,11 @@
-import { formatDuration, formatPace, formatScore, runTitle, unitM } from '@mirun/pace-engine';
+import { formatDuration, formatHeight, formatPace, formatScore, isExVoice, unitM, type Unit } from '@mirun/pace-engine';
 import { useApp } from '@/lib/store';
 import { routeArt, routeBox } from '@mirun/track-art';
 import { useMemo, type ComponentRef, type Ref } from 'react';
-import { StyleSheet, Text, View, type TextStyle } from 'react-native';
+import { StyleSheet, Text as RNText, View, type TextProps, type TextStyle } from 'react-native';
 import Svg, { Circle, G, Path } from 'react-native-svg';
 
+import { Face, Logo } from '@/components/night';
 import type { SavedRun } from '@/lib/storage';
 import { font } from '@/lib/theme';
 
@@ -14,6 +15,7 @@ import { font } from '@/lib/theme';
  *
  * 경로는 실제 GPS 트랙을 북쪽이 위인 진짜 모양 그대로 그려서 러닝마다 모양이 다르다.
  * 상자 높이도 코스 모양을 따라 바뀐다(동서로 긴 코스는 납작, 남북으로 긴 코스는 길쭉).
+ * 맨 위에는 MIRUN 로고가 들어간다. 검은 테두리가 있어서 트랙이든 밝은 사진이든 묻히지 않는다.
  *
  * 글꼴: Pretendard(한글), Barlow Condensed(숫자) 둘 다 OFL이라 상업 이용 가능.
  * 이모지는 넣지 않는다(기기 이모지 폰트를 이미지로 구워 배포하지 않기 위해).
@@ -30,6 +32,9 @@ const THEMES: Record<StickerTheme, { route: string; text: string; sub: string; b
 };
 
 const SHADOW: TextStyle = { textShadowColor: 'rgba(0,0,0,0.45)', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 6 };
+
+/** 그림으로 나가는 글씨라, 폰의 글자 크기 설정이 커도 똑같이 그린다 */
+function Text(props: TextProps) { return <RNText allowFontScaling={false} {...props} />; }
 
 export interface TrackStickerProps {
   run: SavedRun;
@@ -48,10 +53,16 @@ export function TrackSticker({ run, theme, layout, quote, ref }: TrackStickerPro
   const dist = r.distanceM / unitM(unit);
   const pace = r.distanceM > 0 ? formatPace(r.durationS / (r.distanceM / 1000), unit) : '-';
   const time = formatDuration(r.durationS);
-  const title = runTitle(r);
+  /** 고도를 잰 기록만 경사 변화를 넣는다. 안 잰 기록에 0m라고 쓰면 거짓말이 된다 */
+  const hills = r.elevationGainM !== undefined && run.track.some((s) => s.filter((p) => p.alt != null).length > 1);
+  const score = run.report.score ? { label: '페이스 점수', value: formatScore(run.report.score.total) }
+    : run.report.score === undefined && run.report.compliance > 0 ? { label: '페이스 지킴', value: `${run.report.compliance}` } : null;
+  /** 전 애인 모드면 앱과 똑같은 노란 말풍선 */
+  const ex = isExVoice(run.voice) ? run.voice : null;
 
   const art = useMemo(() => {
-    const h = layout === 'route' ? routeBox(run.track, W, 220, 380) : routeBox(run.track, W, 150, 300);
+    // 9:16 스토리 한 장에 다 들어가게, 로고 자리만큼 경로의 최대 높이를 줄여 둔다
+    const h = layout === 'route' ? routeBox(run.track, W, 220, 310) : routeBox(run.track, W, 150, 230);
     return routeArt(run.track, { width: W, height: h, padding: 18 });
   }, [run.track, layout, W]);
 
@@ -59,6 +70,7 @@ export function TrackSticker({ run, theme, layout, quote, ref }: TrackStickerPro
 
   return (
     <View ref={ref} collapsable={false} style={[styles.root, { width: W }]}>
+      <Logo width={300} style={styles.logo} />
       {art && (
         <Svg width={art.width} height={art.height} viewBox={`0 0 ${art.width} ${art.height}`}>
           {th.shadow && (
@@ -79,52 +91,89 @@ export function TrackSticker({ run, theme, layout, quote, ref }: TrackStickerPro
 
       {layout === 'full' ? (
         <View style={styles.stats}>
-          <Text style={txt(styles.kicker)} numberOfLines={1}>{title.toUpperCase()}</Text>
           <View style={styles.big}>
             <Text style={txt(styles.bigNum)}>{dist.toFixed(2)}</Text>
             <Text style={txt(styles.bigUnit)}>{unit}</Text>
+            {/* 경사 변화가 셋째 칸을 쓰면 점수는 거리 오른쪽 빈자리로 */}
+            {hills && score && <View style={styles.side}><Stat {...score} unit="점" size={26} style={txt} /></View>}
           </View>
-          <View style={styles.row}>
-            <Stat label="시간" value={time} style={txt} />
-            <Stat label="평균 페이스" value={pace} style={txt} />
-            {run.report.score
-              ? <Stat label="페이스 점수" value={formatScore(run.report.score.total)} unit="점" style={txt} />
-              : run.report.score === undefined && run.report.compliance > 0 && <Stat label="페이스 지킴" value={`${run.report.compliance}`} unit="점" style={txt} />}
+          <View style={[styles.row, hills && styles.spread]}>
+            <Stat label="시간" value={time} fill={!hills} style={txt} />
+            <Stat label="평균 페이스" value={pace} fill={!hills} style={txt} />
+            {hills ? <Hills gainM={r.elevationGainM ?? 0} lossM={r.elevationLossM} unit={unit} color={th.text} style={txt} />
+              : score && <Stat {...score} unit="점" fill style={txt} />}
           </View>
         </View>
       ) : (
         <Text style={[...txt(styles.oneLine), { marginTop: 6 }]} numberOfLines={1}>
-          {dist.toFixed(2)}{unit}  ·  {time}  ·  {pace}/{unit}
+          {dist.toFixed(2)}{unit}  {time}  {pace}/{unit}
         </Text>
       )}
 
-      {quote && (
+      {quote && (ex ? (
+        <View style={styles.exRow}>
+          <Face name={ex} size={42} />
+          <View style={{ flexShrink: 1, gap: 3 }}>
+            <Text style={txt(styles.exName)}>{ex === 'exf' ? '전여친' : '전남친'}</Text>
+            <View style={styles.exBubble}>
+              <Text style={[styles.quote, { fontFamily: font.heavy, color: '#000000' }]} numberOfLines={3} lineBreakStrategyIOS="hangul-word">{quote}</Text>
+            </View>
+          </View>
+        </View>
+      ) : (
         <View style={styles.quoteWrap}>
           <View style={[styles.tail, { backgroundColor: th.bubble }]} />
           <View style={[styles.bubble, { backgroundColor: th.bubble }]}>
             <Text style={[styles.quote, { color: th.bubbleText }]} numberOfLines={3} lineBreakStrategyIOS="hangul-word">{quote}</Text>
           </View>
         </View>
-      )}
+      ))}
 
       <Text style={[...txt(styles.foot), { color: th.sub }]} numberOfLines={1}>
-        미친런닝  ·  {stamp(r.startedAt)}
+        {stamp(r.startedAt)}
       </Text>
     </View>
   );
 }
 
-function Stat({ label, value, unit, style }: { label: string; value: string; unit?: string; style: (s: TextStyle) => TextStyle[] }) {
+type Txt = (s: TextStyle) => TextStyle[];
+
+function Stat({ label, value, unit, size, fill, style }: { label: string; value: string; unit?: string; size?: number; fill?: boolean; style: Txt }) {
   return (
-    <View style={{ flex: 1 }}>
+    <View style={fill && { flex: 1 }}>
       <Text style={style(styles.label)} numberOfLines={1}>{label}</Text>
-      <Text style={style(styles.num)} numberOfLines={1}>
+      <Text style={[...style(styles.num), size ? { fontSize: size } : null]} numberOfLines={1}>
         {value}
         {/* 숫자 글꼴(Barlow)엔 한글이 없어서 단위는 Pretendard로 */}
         {unit && <Text style={styles.unit}>{unit}</Text>}
       </Text>
     </View>
   );
+}
+
+/** 오른 높이와 내려온 높이. 숫자 글꼴에 화살표가 없어서 세모는 그림으로 그린다 */
+function Hills({ gainM, lossM, unit, color, style }: { gainM: number; lossM?: number; unit: Unit; color: string; style: Txt }) {
+  const up = formatHeight(gainM, unit);
+  const down = lossM === undefined ? null : formatHeight(lossM, unit);
+  // 산을 뛰어 자릿수가 늘어도 한 줄에 들어가게 글자를 줄인다
+  const digits = `${up}${down ?? ''}`.replace(/\D/g, '').length;
+  const fontSize = digits <= 4 ? 32 : digits <= 6 ? 26 : 20;
+  const num = [...style(styles.num), { fontSize }];
+  return (
+    <View>
+      <Text style={style(styles.label)} numberOfLines={1}>경사 변화</Text>
+      <View style={styles.hills}>
+        <Tri d="M5 0 L10 9 L0 9 Z" color={color} />
+        <Text style={num}>{down === null ? up : up.replace(/\D/g, '')}</Text>
+        {down !== null && <Tri d="M0 0 L10 0 L5 9 Z" color={color} left={7} />}
+        {down !== null && <Text style={num}>{down}</Text>}
+      </View>
+    </View>
+  );
+}
+
+function Tri({ d, color, left = 0 }: { d: string; color: string; left?: number }) {
+  return <Svg width={10} height={9} viewBox="0 0 10 9" style={{ marginLeft: left, marginRight: 2 }}><Path d={d} fill={color} /></Svg>;
 }
 
 const DAYS = ['일', '월', '화', '수', '목', '금', '토'];
@@ -137,17 +186,23 @@ function stamp(ms: number): string {
 
 const styles = StyleSheet.create({
   root: { alignItems: 'stretch', paddingHorizontal: 4, paddingVertical: 6 },
+  logo: { alignSelf: 'center', marginBottom: 2 },
   stats: { paddingHorizontal: 14, marginTop: 2 },
-  kicker: { fontFamily: font.heavy, fontSize: 13, letterSpacing: 1.2 },
   big: { flexDirection: 'row', alignItems: 'baseline', gap: 4 },
   bigNum: { fontFamily: font.num, fontSize: 84, lineHeight: 88, letterSpacing: -1 },
   bigUnit: { fontFamily: font.num, fontSize: 30, lineHeight: 34 },
   row: { flexDirection: 'row', gap: 8, marginTop: 2 },
+  spread: { justifyContent: 'space-between' },
+  side: { marginLeft: 'auto', alignSelf: 'flex-end', marginBottom: 6 },
+  hills: { flexDirection: 'row', alignItems: 'center' },
   label: { fontFamily: font.semibold, fontSize: 12, lineHeight: 16 },
   num: { fontFamily: font.num, fontSize: 32, lineHeight: 36 },
   unit: { fontFamily: font.heavy, fontSize: 18 },
   oneLine: { fontFamily: font.num, fontSize: 30, lineHeight: 34, textAlign: 'center' },
   quoteWrap: { marginTop: 14, paddingHorizontal: 10 },
+  exRow: { flexDirection: 'row', gap: 10, marginTop: 14, paddingHorizontal: 10 },
+  exName: { fontFamily: font.semibold, fontSize: 13, lineHeight: 18 },
+  exBubble: { alignSelf: 'flex-start', backgroundColor: '#ffdd33', borderRadius: 18, borderTopLeftRadius: 4, paddingHorizontal: 14, paddingVertical: 10 },
   tail: { position: 'absolute', top: -6, left: 34, width: 16, height: 16, borderRadius: 3, transform: [{ rotate: '45deg' }] },
   bubble: { borderRadius: 18, paddingHorizontal: 16, paddingVertical: 11 },
   quote: { fontFamily: font.bold, fontSize: 17, lineHeight: 24 },

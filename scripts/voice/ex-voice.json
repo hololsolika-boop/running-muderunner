@@ -1,0 +1,1969 @@
+[
+ {
+  "file": "ex_exf_slow_1_01",
+  "text": "응. 그럴 줄 알았어.",
+  "say": "응. 그럴 줄 알았어.",
+  "ids": [
+   "ex.exf.slow.1.01"
+  ]
+ },
+ {
+  "file": "ex_exf_slow_1_02",
+  "text": "말은 늘 잘했지, 너.",
+  "say": "말은 늘 잘했지, 너.",
+  "ids": [
+   "ex.exf.slow.1.02"
+  ]
+ },
+ {
+  "file": "ex_exf_slow_1_03",
+  "text": "다음에 하겠지. 넌 뭐든 다음에니까.",
+  "say": "다음에 하겠지. 넌 뭐든 다음에니까.",
+  "ids": [
+   "ex.exf.slow.1.03"
+  ]
+ },
+ {
+  "file": "ex_exf_slow_1_04",
+  "text": "실망 안 해. 그것도 기대가 있어야 하는 거라.",
+  "say": "실망 안 해. 그것도 기대가 있어야 하는 거라.",
+  "ids": [
+   "ex.exf.slow.1.04"
+  ]
+ },
+ {
+  "file": "ex_exf_slow_2_01",
+  "text": "이 느낌 알아. 이제 변명 나올 차례지.",
+  "say": "이 느낌 알아. 이제 변명 나올 차례지.",
+  "ids": [
+   "ex.exf.slow.2.01"
+  ]
+ },
+ {
+  "file": "ex_exf_slow_2_02",
+  "text": "힘들어? 너랑 만난 사람도 있는데.",
+  "say": "힘들어? 너랑 만난 사람도 있는데.",
+  "ids": [
+   "ex.exf.slow.2.02"
+  ]
+ },
+ {
+  "file": "ex_exf_slow_2_03",
+  "text": "그때도 이랬어. 조용히 느려지다가, 없어지는 거.",
+  "say": "그때도 이랬어. 조용히 느려지다가, 없어지는 거.",
+  "ids": [
+   "ex.exf.slow.2.03"
+  ]
+ },
+ {
+  "file": "ex_exf_slow_3_01",
+  "text": "끝이 보이니까 놓네. 넌 잘될 것 같으면 꼭 그러더라.",
+  "say": "끝이 보이니까 놓네. 넌 잘될 것 같으면 꼭 그러더라.",
+  "ids": [
+   "ex.exf.slow.3.01"
+  ]
+ },
+ {
+  "file": "ex_exf_slow_3_02",
+  "text": "친구들이 너 요즘 어떠냐고 물으면, 그대로라고 할게.",
+  "say": "친구들이 너 요즘 어떠냐고 물으면, 그대로라고 할게.",
+  "ids": [
+   "ex.exf.slow.3.02"
+  ]
+ },
+ {
+  "file": "ex_exf_slow_3_03",
+  "text": "헤어지길 잘했다는 생각, 오늘만 세 번째야.",
+  "say": "헤어지길 잘했다는 생각, 오늘만 세 번째야.",
+  "ids": [
+   "ex.exf.slow.3.03"
+  ]
+ },
+ {
+  "file": "ex_exf_slow_mild_01",
+  "text": "역시.",
+  "say": "역시.",
+  "ids": [
+   "ex.exf.slow_mild.01",
+   "ex.exf.slow_medium.01"
+  ]
+ },
+ {
+  "file": "ex_exf_slow_mild_02",
+  "text": "또?",
+  "say": "또?",
+  "ids": [
+   "ex.exf.slow_mild.02",
+   "ex.exf.slow_medium.02"
+  ]
+ },
+ {
+  "file": "ex_exf_slow_mild_03",
+  "text": "그게 다야?",
+  "say": "그게 다야?",
+  "ids": [
+   "ex.exf.slow_mild.03",
+   "ex.exf.slow_medium.03",
+   "ex.exf.slow_severe.01"
+  ]
+ },
+ {
+  "file": "ex_exf_slow_mild_04",
+  "text": "봐, 이거야.",
+  "say": "봐, 이거야.",
+  "ids": [
+   "ex.exf.slow_mild.04",
+   "ex.exf.slow_medium.04",
+   "ex.exf.slow_severe.02"
+  ]
+ },
+ {
+  "file": "ex_exf_slow_mild_05",
+  "text": "안 놀라워.",
+  "say": "안 놀라워.",
+  "ids": [
+   "ex.exf.slow_mild.05",
+   "ex.exf.slow_medium.05"
+  ]
+ },
+ {
+  "file": "ex_exf_slow_mild_06",
+  "text": "여전하네.",
+  "say": "여전하네.",
+  "ids": [
+   "ex.exf.slow_mild.06",
+   "ex.exf.slow_medium.06",
+   "ex.exf.slow_severe.03"
+  ]
+ },
+ {
+  "file": "ex_exf_slow_closing_01",
+  "text": "이제 와서?",
+  "say": "이제 와서?",
+  "ids": [
+   "ex.exf.slow_closing.01"
+  ]
+ },
+ {
+  "file": "ex_exf_slow_closing_02",
+  "text": "그래서?",
+  "say": "그래서?",
+  "ids": [
+   "ex.exf.slow_closing.02"
+  ]
+ },
+ {
+  "file": "ex_exf_slow_closing_03",
+  "text": "뭐, 조금.",
+  "say": "뭐, 조금.",
+  "ids": [
+   "ex.exf.slow_closing.03"
+  ]
+ },
+ {
+  "file": "ex_exf_slow_overshoot_01",
+  "text": "아주 멈추지.",
+  "say": "아주 멈추지.",
+  "ids": [
+   "ex.exf.slow_overshoot.01"
+  ]
+ },
+ {
+  "file": "ex_exf_slow_overshoot_02",
+  "text": "중간이 없구나.",
+  "say": "중간이 없구나.",
+  "ids": [
+   "ex.exf.slow_overshoot.02"
+  ]
+ },
+ {
+  "file": "ex_exf_slow_overshoot_03",
+  "text": "극과 극이네.",
+  "say": "극과 극이네.",
+  "ids": [
+   "ex.exf.slow_overshoot.03"
+  ]
+ },
+ {
+  "file": "ex_exf_fast_warn_01",
+  "text": "처음만 뜨거운 거, 나 그거 제일 싫었어. 줄여.",
+  "say": "처음만 뜨거운 거, 나 그거 제일 싫었어. 줄여.",
+  "ids": [
+   "ex.exf.fast_warn.01",
+   "ex.exf.fast_warn_easy.01",
+   "ex.exf.fast_warn_warmup.01"
+  ]
+ },
+ {
+  "file": "ex_exf_fast_warn_02",
+  "text": "급하게 굴지 마. 그러다 망친 거 기억 안 나?",
+  "say": "급하게 굴지 마. 그러다 망친 거 기억 안 나?",
+  "ids": [
+   "ex.exf.fast_warn.02",
+   "ex.exf.fast_warn_easy.02",
+   "ex.exf.fast_warn_warmup.02"
+  ]
+ },
+ {
+  "file": "ex_exf_fast_warn_03",
+  "text": "그러다 금방 퍼져. 내가 너 퍼지는 거 한두 번 봤어?",
+  "say": "그러다 금방 퍼져. 내가 너 퍼지는 거 한두 번 봤어?",
+  "ids": [
+   "ex.exf.fast_warn.03",
+   "ex.exf.fast_warn_easy.03",
+   "ex.exf.fast_warn_warmup.03"
+  ]
+ },
+ {
+  "file": "ex_exf_fast_mild_01",
+  "text": "줄여.",
+  "say": "줄여.",
+  "ids": [
+   "ex.exf.fast_mild.01",
+   "ex.exf.fast_medium.01"
+  ]
+ },
+ {
+  "file": "ex_exf_fast_mild_02",
+  "text": "티 나.",
+  "say": "티 나.",
+  "ids": [
+   "ex.exf.fast_mild.02",
+   "ex.exf.fast_medium.02"
+  ]
+ },
+ {
+  "file": "ex_exf_fast_mild_03",
+  "text": "그만 나대.",
+  "say": "그만 나대.",
+  "ids": [
+   "ex.exf.fast_mild.03",
+   "ex.exf.fast_medium.03"
+  ]
+ },
+ {
+  "file": "ex_exf_fast_severe_01",
+  "text": "줄이라고.",
+  "say": "줄이라고.",
+  "ids": [
+   "ex.exf.fast_severe.01"
+  ]
+ },
+ {
+  "file": "ex_exf_fast_severe_02",
+  "text": "곧 퍼져.",
+  "say": "곧 퍼져.",
+  "ids": [
+   "ex.exf.fast_severe.02"
+  ]
+ },
+ {
+  "file": "ex_exf_fast_severe_03",
+  "text": "지금 늦춰.",
+  "say": "지금 늦춰.",
+  "ids": [
+   "ex.exf.fast_severe.03"
+  ]
+ },
+ {
+  "file": "ex_exf_fast_closing_01",
+  "text": "이제 듣네.",
+  "say": "이제 듣네.",
+  "ids": [
+   "ex.exf.fast_closing.01"
+  ]
+ },
+ {
+  "file": "ex_exf_fast_closing_02",
+  "text": "더 줄여.",
+  "say": "더 줄여.",
+  "ids": [
+   "ex.exf.fast_closing.02"
+  ]
+ },
+ {
+  "file": "ex_exf_fast_closing_03",
+  "text": "응, 그쯤.",
+  "say": "응, 그쯤.",
+  "ids": [
+   "ex.exf.fast_closing.03"
+  ]
+ },
+ {
+  "file": "ex_exf_fast_overshoot_01",
+  "text": "너무 줄였어.",
+  "say": "너무 줄였어.",
+  "ids": [
+   "ex.exf.fast_overshoot.01"
+  ]
+ },
+ {
+  "file": "ex_exf_fast_overshoot_02",
+  "text": "적당히가 없네.",
+  "say": "적당히가 없네.",
+  "ids": [
+   "ex.exf.fast_overshoot.02"
+  ]
+ },
+ {
+  "file": "ex_exf_fast_overshoot_03",
+  "text": "또 극단이지.",
+  "say": "또 극단이지.",
+  "ids": [
+   "ex.exf.fast_overshoot.03"
+  ]
+ },
+ {
+  "file": "ex_exf_back_1_01",
+  "text": "한 번 반짝하는 건 잘하지.",
+  "say": "한 번 반짝하는 건 잘하지.",
+  "ids": [
+   "ex.exf.back.1.01"
+  ]
+ },
+ {
+  "file": "ex_exf_back_1_02",
+  "text": "칭찬 기다려? 계속 기다려.",
+  "say": "칭찬 기다려? 계속 기다려.",
+  "ids": [
+   "ex.exf.back.1.02"
+  ]
+ },
+ {
+  "file": "ex_exf_back_2_01",
+  "text": "하면 되네. 안 한 거였네. 그게 더 별로야.",
+  "say": "하면 되네. 안 한 거였네. 그게 더 별로야.",
+  "ids": [
+   "ex.exf.back.2.01"
+  ]
+ },
+ {
+  "file": "ex_exf_back_2_02",
+  "text": "지금 좀 달라 보일 것 같지? 아니야.",
+  "say": "지금 좀 달라 보일 것 같지? 아니야.",
+  "ids": [
+   "ex.exf.back.2.02"
+  ]
+ },
+ {
+  "file": "ex_exf_back_3_01",
+  "text": "맞췄네, 늦게라도. 넌 늘 늦게라도지.",
+  "say": "맞췄네, 늦게라도. 넌 늘 늦게라도지.",
+  "ids": [
+   "ex.exf.back.3.01"
+  ]
+ },
+ {
+  "file": "ex_exf_back_3_02",
+  "text": "이걸 이제 하네. 나랑 상관없어진 다음에.",
+  "say": "이걸 이제 하네. 나랑 상관없어진 다음에.",
+  "ids": [
+   "ex.exf.back.3.02"
+  ]
+ },
+ {
+  "file": "ex_exf_gear_crawl_01",
+  "text": "불 끄고 옛날 사진 보는 거 다 알아. 천천히 봐.",
+  "say": "불 끄고 옛날 사진 보는 거 다 알아. 천천히 봐.",
+  "ids": [
+   "ex.exf.gear_crawl.01"
+  ]
+ },
+ {
+  "file": "ex_exf_gear_crawl_02",
+  "text": "됐어, 안 쫓아가. 걷든 말든.",
+  "say": "됐어, 안 쫓아가. 걷든 말든.",
+  "ids": [
+   "ex.exf.gear_crawl.02"
+  ]
+ },
+ {
+  "file": "ex_exf_gear_crawl_03",
+  "text": "나 신발 끈 풀렸어. 지금이 기회인데, 그것도 못 하지?",
+  "say": "나 신발 끈 풀렸어. 지금이 기회인데, 그것도 못 하지?",
+  "ids": [
+   "ex.exf.gear_crawl.03"
+  ]
+ },
+ {
+  "file": "ex_exf_gear_crawl_04",
+  "text": "잠깐, 전화 왔다. 응, 자기야. 나 지금 운동 중.",
+  "say": "잠깐, 전화 왔다. 응, 자기야. 나 지금 운동 중.",
+  "ids": [
+   "ex.exf.gear_crawl.04"
+  ]
+ },
+ {
+  "file": "ex_exf_gear_easy_01",
+  "text": "네 친구 표정 봤어. 내 얘기 3시간째지? 수다 속도로 가.",
+  "say": "네 친구 표정 봤어. 내 얘기 세 시간째지? 수다 속도로 가.",
+  "ids": [
+   "ex.exf.gear_easy.01"
+  ]
+ },
+ {
+  "file": "ex_exf_gear_easy_02",
+  "text": "편하게 가. 어차피 금방 따라잡으니까.",
+  "say": "편하게 가. 어차피 금방 따라잡으니까.",
+  "ids": [
+   "ex.exf.gear_easy.02"
+  ]
+ },
+ {
+  "file": "ex_exf_gear_easy_03",
+  "text": "뛰면서 네 인스타 보는 중이야. 볼 게 없어서 금방 끝나겠다.",
+  "say": "뛰면서 네 인스타 보는 중이야. 볼 게 없어서 금방 끝나겠다.",
+  "ids": [
+   "ex.exf.gear_easy.03"
+  ]
+ },
+ {
+  "file": "ex_exf_gear_easy_04",
+  "text": "숨 좀 골라. 할 말 많으니까.",
+  "say": "숨 좀 골라. 할 말 많으니까.",
+  "ids": [
+   "ex.exf.gear_easy.04"
+  ]
+ },
+ {
+  "file": "ex_exf_gear_cruise_01",
+  "text": "팔로워 0명 계정이 1분 만에 봤더라. 너네. 티 내지 말고 가.",
+  "say": "팔로워 영 명 계정이 일 분 만에 봤더라. 너네. 티 내지 말고 가.",
+  "ids": [
+   "ex.exf.gear_cruise.01"
+  ]
+ },
+ {
+  "file": "ex_exf_gear_cruise_02",
+  "text": "발소리 들려? 나 아니야. 아직은.",
+  "say": "발소리 들려? 나 아니야. 아직은.",
+  "ids": [
+   "ex.exf.gear_cruise.02"
+  ]
+ },
+ {
+  "file": "ex_exf_gear_cruise_03",
+  "text": "이 정도는 뛰어야 쫓아가는 맛이 있지.",
+  "say": "이 정도는 뛰어야 쫓아가는 맛이 있지.",
+  "ids": [
+   "ex.exf.gear_cruise.03"
+  ]
+ },
+ {
+  "file": "ex_exf_gear_cruise_04",
+  "text": "뒤돌아보지 마. 돌아보면 진 거야.",
+  "say": "뒤돌아보지 마. 돌아보면 진 거야.",
+  "ids": [
+   "ex.exf.gear_cruise.04"
+  ]
+ },
+ {
+  "file": "ex_exf_gear_tempo_01",
+  "text": "이거 내 얘기네. 나한테 보낸 거 맞아? 수습해 봐.",
+  "say": "이거 내 얘기네. 나한테 보낸 거 맞아? 수습해 봐.",
+  "ids": [
+   "ex.exf.gear_tempo.01"
+  ]
+ },
+ {
+  "file": "ex_exf_gear_tempo_02",
+  "text": "나 보여? 그럼 올려야지.",
+  "say": "나 보여? 그럼 올려야지.",
+  "ids": [
+   "ex.exf.gear_tempo.02"
+  ]
+ },
+ {
+  "file": "ex_exf_gear_tempo_03",
+  "text": "빌려 간 후드티, 오늘 받으러 왔어.",
+  "say": "빌려 간 후드티, 오늘 받으러 왔어.",
+  "ids": [
+   "ex.exf.gear_tempo.03"
+  ]
+ },
+ {
+  "file": "ex_exf_gear_tempo_04",
+  "text": "우리 엄마가 네 안부 묻더라. 대답은 하고 가.",
+  "say": "우리 엄마가 네 안부 묻더라. 대답은 하고 가.",
+  "ids": [
+   "ex.exf.gear_tempo.04"
+  ]
+ },
+ {
+  "file": "ex_exf_gear_fast_01",
+  "text": "자니, 라고 왔네. 새벽 2시에. 지울 거면 빨리 해.",
+  "say": "자니, 라고 왔네. 새벽 두 시에. 지울 거면 빨리 해.",
+  "ids": [
+   "ex.exf.gear_fast.01"
+  ]
+ },
+ {
+  "file": "ex_exf_gear_fast_02",
+  "text": "나 뛰기 시작했어. 너도 뛰는 게 좋을걸.",
+  "say": "나 뛰기 시작했어. 너도 뛰는 게 좋을걸.",
+  "ids": [
+   "ex.exf.gear_fast.02"
+  ]
+ },
+ {
+  "file": "ex_exf_gear_fast_03",
+  "text": "얘기 좀 해. 왜 도망가? 찔리는 거 있어?",
+  "say": "얘기 좀 해. 왜 도망가? 찔리는 거 있어?",
+  "ids": [
+   "ex.exf.gear_fast.03"
+  ]
+ },
+ {
+  "file": "ex_exf_gear_fast_04",
+  "text": "네가 읽고 씹은 톡, 지금 읽어 줄게. 큰 소리로.",
+  "say": "네가 읽고 씹은 톡, 지금 읽어 줄게. 큰 소리로.",
+  "ids": [
+   "ex.exf.gear_fast.04"
+  ]
+ },
+ {
+  "file": "ex_exf_gear_sprint_01",
+  "text": "3년 전 사진에 좋아요 떴는데. 실수지? 뛰어 봐.",
+  "say": "삼 년 전 사진에 좋아요 떴는데. 실수지? 뛰어 봐.",
+  "ids": [
+   "ex.exf.gear_sprint.01"
+  ]
+ },
+ {
+  "file": "ex_exf_gear_sprint_02",
+  "text": "바로 뒤야.",
+  "say": "바로 뒤야.",
+  "ids": [
+   "ex.exf.gear_sprint.02"
+  ]
+ },
+ {
+  "file": "ex_exf_gear_sprint_03",
+  "text": "잡히면 재회야. 뛰어.",
+  "say": "잡히면 재회야. 뛰어.",
+  "ids": [
+   "ex.exf.gear_sprint.03"
+  ]
+ },
+ {
+  "file": "ex_exf_gear_sprint_04",
+  "text": "네 이름 크게 부른다. 셋 셀게. 셋.",
+  "say": "네 이름 크게 부른다. 셋 셀게. 셋.",
+  "ids": [
+   "ex.exf.gear_sprint.04"
+  ]
+ },
+ {
+  "file": "ex_exf_countdown_01",
+  "text": "곧 바뀌어. 못 할 것 같지만.",
+  "say": "곧 바뀌어. 못 할 것 같지만.",
+  "ids": [
+   "ex.exf.countdown.01",
+   "ex.exf.start_work.01"
+  ]
+ },
+ {
+  "file": "ex_exf_countdown_02",
+  "text": "바뀐다. 표정 관리해.",
+  "say": "바뀐다. 표정 관리해.",
+  "ids": [
+   "ex.exf.countdown.02",
+   "ex.exf.start_work.02"
+  ]
+ },
+ {
+  "file": "ex_exf_chaos_warmup_01",
+  "text": "운동? 네가? …아, 진심이었구나. 미안.",
+  "say": "운동? 네가? …아, 진심이었구나. 미안.",
+  "ids": [
+   "ex.exf.chaos_warmup.01",
+   "ex.exf.start_warmup.01",
+   "ex.exf.hello_dawn.01",
+   "ex.exf.hello_morning.01",
+   "ex.exf.hello_day.01",
+   "ex.exf.hello_evening.01",
+   "ex.exf.hello_night.01",
+   "ex.exf.hello_late.01",
+   "ex.exf.start_free.01"
+  ]
+ },
+ {
+  "file": "ex_exf_chaos_warmup_02",
+  "text": "누구 보라고 하는 거면 그만둬. 아무도 안 봐.",
+  "say": "누구 보라고 하는 거면 그만둬. 아무도 안 봐.",
+  "ids": [
+   "ex.exf.chaos_warmup.02",
+   "ex.exf.start_warmup.02",
+   "ex.exf.hello_dawn.02",
+   "ex.exf.hello_morning.02",
+   "ex.exf.hello_day.02",
+   "ex.exf.hello_evening.02",
+   "ex.exf.hello_night.02",
+   "ex.exf.hello_late.02",
+   "ex.exf.start_free.02"
+  ]
+ },
+ {
+  "file": "ex_exf_chaos_warmup_03",
+  "text": "프사 바꿀 때 됐나 보다.",
+  "say": "프사 바꿀 때 됐나 보다.",
+  "ids": [
+   "ex.exf.chaos_warmup.03",
+   "ex.exf.start_warmup.03",
+   "ex.exf.hello_dawn.03",
+   "ex.exf.hello_morning.03",
+   "ex.exf.hello_day.03",
+   "ex.exf.hello_evening.03",
+   "ex.exf.hello_night.03",
+   "ex.exf.hello_late.03",
+   "ex.exf.start_free.03"
+  ]
+ },
+ {
+  "file": "ex_exf_chaos_warmup_04",
+  "text": "해 봐. 네 작심삼일, 난 요일까지 맞혀.",
+  "say": "해 봐. 네 작심삼일, 난 요일까지 맞혀.",
+  "ids": [
+   "ex.exf.chaos_warmup.04",
+   "ex.exf.start_warmup.04",
+   "ex.exf.hello_dawn.04",
+   "ex.exf.hello_morning.04",
+   "ex.exf.hello_day.04",
+   "ex.exf.hello_evening.04",
+   "ex.exf.hello_night.04",
+   "ex.exf.hello_late.04",
+   "ex.exf.start_free.04"
+  ]
+ },
+ {
+  "file": "ex_exf_chaos_warmup_05",
+  "text": "나 잊으려고 뛰는 거야? 난 너 잊는 데 하루 걸렸는데.",
+  "say": "나 잊으려고 뛰는 거야? 난 너 잊는 데 하루 걸렸는데.",
+  "ids": [
+   "ex.exf.chaos_warmup.05",
+   "ex.exf.start_warmup.05",
+   "ex.exf.hello_dawn.05",
+   "ex.exf.hello_morning.05",
+   "ex.exf.hello_day.05",
+   "ex.exf.hello_evening.05",
+   "ex.exf.hello_night.05",
+   "ex.exf.hello_late.05",
+   "ex.exf.start_free.05"
+  ]
+ },
+ {
+  "file": "ex_exf_chaos_cooldown_01",
+  "text": "이제 걸어. 끝난 건 끝난 거야.",
+  "say": "이제 걸어. 끝난 건 끝난 거야.",
+  "ids": [
+   "ex.exf.chaos_cooldown.01",
+   "ex.exf.start_jog.01",
+   "ex.exf.start_cooldown.01"
+  ]
+ },
+ {
+  "file": "ex_exf_start_build_01",
+  "text": "풀고 시작해. 너 다치면 누가 와 주는데.",
+  "say": "풀고 시작해. 너 다치면 누가 와 주는데.",
+  "ids": [
+   "ex.exf.start_build.01",
+   "ex.exf.start_steady.01"
+  ]
+ },
+ {
+  "file": "ex_exf_split_1_01",
+  "text": "나 데려다주기 귀찮다던 그 거리야.",
+  "say": "나 데려다주기 귀찮다던 그 거리야.",
+  "ids": [
+   "ex.exf.split.1.01"
+  ]
+ },
+ {
+  "file": "ex_exf_split_2_01",
+  "text": "빠르네. 내 톡엔 이틀 걸리더니.",
+  "say": "빠르네. 내 톡엔 이틀 걸리더니.",
+  "ids": [
+   "ex.exf.split.2.01"
+  ]
+ },
+ {
+  "file": "ex_exf_split_2_02",
+  "text": "누가 보면 운동하는 사람인 줄 알겠다.",
+  "say": "누가 보면 운동하는 사람인 줄 알겠다.",
+  "ids": [
+   "ex.exf.split.2.02"
+  ]
+ },
+ {
+  "file": "ex_exf_split_3_01",
+  "text": "아직도 가? 눈치 없는 건 여전하네.",
+  "say": "아직도 가? 눈치 없는 건 여전하네.",
+  "ids": [
+   "ex.exf.split.3.01"
+  ]
+ },
+ {
+  "file": "ex_exf_hill_up_01",
+  "text": "오르막이네. 넌 힘들면 제일 먼저 사람을 놓더라.",
+  "say": "오르막이네. 넌 힘들면 제일 먼저 사람을 놓더라.",
+  "ids": [
+   "ex.exf.hill_up.01"
+  ]
+ },
+ {
+  "file": "ex_exf_hill_up_02",
+  "text": "천천히 가. 빨리 가라고 해도 못 가잖아.",
+  "say": "천천히 가. 빨리 가라고 해도 못 가잖아.",
+  "ids": [
+   "ex.exf.hill_up.02"
+  ]
+ },
+ {
+  "file": "ex_exf_hill_top_01",
+  "text": "올라왔네. 그래서?",
+  "say": "올라왔네. 그래서?",
+  "ids": [
+   "ex.exf.hill_top.01"
+  ]
+ },
+ {
+  "file": "ex_exf_hill_top_02",
+  "text": "박수 기다리지 마.",
+  "say": "박수 기다리지 마.",
+  "ids": [
+   "ex.exf.hill_top.02"
+  ]
+ },
+ {
+  "file": "ex_exf_hill_down_01",
+  "text": "내리막이야. 너한테 익숙한 방향.",
+  "say": "내리막이야. 너한테 익숙한 방향.",
+  "ids": [
+   "ex.exf.hill_down.01"
+  ]
+ },
+ {
+  "file": "ex_exf_hill_down_02",
+  "text": "내려가는 건 안 가르쳐 줘도 되지.",
+  "say": "내려가는 건 안 가르쳐 줘도 되지.",
+  "ids": [
+   "ex.exf.hill_down.02"
+  ]
+ },
+ {
+  "file": "ex_exf_halfway_01",
+  "text": "반이야. 너 늘 여기서 핑계 찾았어. 골라 봐.",
+  "say": "반이야. 너 늘 여기서 핑계 찾았어. 골라 봐.",
+  "ids": [
+   "ex.exf.halfway.01"
+  ]
+ },
+ {
+  "file": "ex_exf_halfway_02",
+  "text": "반 남았어. 난 못 한다에 걸게.",
+  "say": "반 남았어. 난 못 한다에 걸게.",
+  "ids": [
+   "ex.exf.halfway.02"
+  ]
+ },
+ {
+  "file": "ex_exf_adjusted_01",
+  "text": "목표 낮출게. 네 말은 원래 반만 믿었어.",
+  "say": "목표 낮출게. 네 말은 원래 반만 믿었어.",
+  "ids": [
+   "ex.exf.adjusted.01"
+  ]
+ },
+ {
+  "file": "ex_exf_adjusted_02",
+  "text": "낮춰 줄게. 기대한 적 없어.",
+  "say": "낮춰 줄게. 기대한 적 없어.",
+  "ids": [
+   "ex.exf.adjusted.02"
+  ]
+ },
+ {
+  "file": "ex_exf_finish_good_01",
+  "text": "다 했네. 근데 그걸 왜 내가 알아야 해?",
+  "say": "다 했네. 근데 그걸 왜 내가 알아야 해?",
+  "ids": [
+   "ex.exf.finish_good.01"
+  ]
+ },
+ {
+  "file": "ex_exf_finish_good_02",
+  "text": "축하해. 남들 다 하는 거, 이제 하나 했네.",
+  "say": "축하해. 남들 다 하는 거, 이제 하나 했네.",
+  "ids": [
+   "ex.exf.finish_good.02"
+  ]
+ },
+ {
+  "file": "ex_exf_finish_mid_01",
+  "text": "반은 지켰네. 나한테 한 약속보단 높다.",
+  "say": "반은 지켰네. 나한테 한 약속보단 높다.",
+  "ids": [
+   "ex.exf.finish_mid.01"
+  ]
+ },
+ {
+  "file": "ex_exf_finish_hard_01",
+  "text": "오늘 건 비밀로 해 줄게. 내가 창피해서.",
+  "say": "오늘 건 비밀로 해 줄게. 내가 창피해서.",
+  "ids": [
+   "ex.exf.finish_hard.01"
+  ]
+ },
+ {
+  "file": "ex_exf_friend_p3_01",
+  "text": "3분이래. 누가 너 싫어하나 봐.",
+  "say": "삼 분이래. 누가 너 싫어하나 봐.",
+  "ids": [
+   "ex.exf.friend_p3.01"
+  ]
+ },
+ {
+  "file": "ex_exf_friend_p4_01",
+  "text": "4분. 해 보든가.",
+  "say": "사 분. 해 보든가.",
+  "ids": [
+   "ex.exf.friend_p4.01"
+  ]
+ },
+ {
+  "file": "ex_exf_friend_p5_01",
+  "text": "5분. 진심은 네가 제일 못 하는 건데.",
+  "say": "오 분. 진심은 네가 제일 못 하는 건데.",
+  "ids": [
+   "ex.exf.friend_p5.01"
+  ]
+ },
+ {
+  "file": "ex_exf_friend_p6_01",
+  "text": "6분. 평범하게라도 해.",
+  "say": "육 분. 평범하게라도 해.",
+  "ids": [
+   "ex.exf.friend_p6.01"
+  ]
+ },
+ {
+  "file": "ex_exf_friend_p7_01",
+  "text": "7분. 누가 봐줬네.",
+  "say": "칠 분. 누가 봐줬네.",
+  "ids": [
+   "ex.exf.friend_p7.01"
+  ]
+ },
+ {
+  "file": "ex_exf_friend_p12_01",
+  "text": "12분. 기어가. 어울려.",
+  "say": "십이 분. 기어가. 어울려.",
+  "ids": [
+   "ex.exf.friend_p12.01"
+  ]
+ },
+ {
+  "file": "ex_exf_gear_slow_crawl",
+  "text": "빨리 넘겨도 안 없어져.",
+  "say": "빨리 넘겨도 안 없어져.",
+  "ids": [
+   "ex.exf.gear_slow.crawl"
+  ]
+ },
+ {
+  "file": "ex_exf_gear_back_crawl",
+  "text": "다 봤네. 난 그 폴더 이름도 몰라.",
+  "say": "다 봤네. 난 그 폴더 이름도 몰라.",
+  "ids": [
+   "ex.exf.gear_back.crawl"
+  ]
+ },
+ {
+  "file": "ex_exf_gear_slow_easy",
+  "text": "흥분하지 마. 또 울겠다.",
+  "say": "흥분하지 마. 또 울겠다.",
+  "ids": [
+   "ex.exf.gear_slow.easy"
+  ]
+ },
+ {
+  "file": "ex_exf_gear_back_easy",
+  "text": "다 말했어? 난 네 이름 까먹을 뻔했는데.",
+  "say": "다 말했어? 난 네 이름 까먹을 뻔했는데.",
+  "ids": [
+   "ex.exf.gear_back.easy"
+  ]
+ },
+ {
+  "file": "ex_exf_gear_slow_cruise",
+  "text": "너 들킨다.",
+  "say": "너 들킨다.",
+  "ids": [
+   "ex.exf.gear_slow.cruise"
+  ]
+ },
+ {
+  "file": "ex_exf_gear_back_cruise",
+  "text": "조용히 잘 봤네. 보라고 올린 거야.",
+  "say": "조용히 잘 봤네. 보라고 올린 거야.",
+  "ids": [
+   "ex.exf.gear_back.cruise"
+  ]
+ },
+ {
+  "file": "ex_exf_gear_slow_tempo",
+  "text": "확대해서 보는 중.",
+  "say": "확대해서 보는 중.",
+  "ids": [
+   "ex.exf.gear_slow.tempo"
+  ]
+ },
+ {
+  "file": "ex_exf_gear_back_tempo",
+  "text": "지웠네. 이미 저장했어.",
+  "say": "지웠네. 이미 저장했어.",
+  "ids": [
+   "ex.exf.gear_back.tempo"
+  ]
+ },
+ {
+  "file": "ex_exf_gear_slow_fast",
+  "text": "나 폰 들었어.",
+  "say": "나 폰 들었어.",
+  "ids": [
+   "ex.exf.gear_slow.fast"
+  ]
+ },
+ {
+  "file": "ex_exf_gear_back_fast",
+  "text": "지웠네. 미리보기로 다 봤어.",
+  "say": "지웠네. 미리보기로 다 봤어.",
+  "ids": [
+   "ex.exf.gear_back.fast"
+  ]
+ },
+ {
+  "file": "ex_exf_gear_slow_sprint",
+  "text": "늦어. 캡처하는 중.",
+  "say": "늦어. 캡처하는 중.",
+  "ids": [
+   "ex.exf.gear_slow.sprint"
+  ]
+ },
+ {
+  "file": "ex_exf_gear_back_sprint",
+  "text": "취소했네. 알림은 안 취소되더라.",
+  "say": "취소했네. 알림은 안 취소되더라.",
+  "ids": [
+   "ex.exf.gear_back.sprint"
+  ]
+ },
+ {
+  "file": "info_target",
+  "text": "목표",
+  "say": "목표.",
+  "ids": [
+   "info.target"
+  ]
+ },
+ {
+  "file": "info_average",
+  "text": "완주! 평균",
+  "say": "완주! 평균.",
+  "ids": [
+   "info.average"
+  ]
+ },
+ {
+  "file": "info_than_target",
+  "text": "목표보다",
+  "say": "목표보다.",
+  "ids": [
+   "info.than_target"
+  ]
+ },
+ {
+  "file": "info_faster",
+  "text": "빠름",
+  "say": "빠름.",
+  "ids": [
+   "info.faster"
+  ]
+ },
+ {
+  "file": "info_after",
+  "text": "뒤",
+  "say": "뒤.",
+  "ids": [
+   "info.after"
+  ]
+ },
+ {
+  "file": "name_gear_crawl",
+  "text": "거북이 새끼",
+  "say": "거북이 새끼.",
+  "ids": [
+   "name.gear.crawl"
+  ]
+ },
+ {
+  "file": "name_gear_easy",
+  "text": "아직 멀쩡",
+  "say": "아직 멀쩡.",
+  "ids": [
+   "name.gear.easy"
+  ]
+ },
+ {
+  "file": "name_gear_cruise",
+  "text": "정신 차림",
+  "say": "정신 차림.",
+  "ids": [
+   "name.gear.cruise"
+  ]
+ },
+ {
+  "file": "name_gear_tempo",
+  "text": "진심 모드",
+  "say": "진심 모드.",
+  "ids": [
+   "name.gear.tempo"
+  ]
+ },
+ {
+  "file": "name_gear_fast",
+  "text": "눈 돌아감",
+  "say": "눈 돌아감.",
+  "ids": [
+   "name.gear.fast"
+  ]
+ },
+ {
+  "file": "name_gear_sprint",
+  "text": "인간 포기",
+  "say": "인간 포기.",
+  "ids": [
+   "name.gear.sprint"
+  ]
+ },
+ {
+  "file": "num_min_2",
+  "text": "2분",
+  "say": "이 분.",
+  "ids": [
+   "num.min.2"
+  ]
+ },
+ {
+  "file": "num_min_3",
+  "text": "3분",
+  "say": "삼 분.",
+  "ids": [
+   "num.min.3"
+  ]
+ },
+ {
+  "file": "num_min_4",
+  "text": "4분",
+  "say": "사 분.",
+  "ids": [
+   "num.min.4"
+  ]
+ },
+ {
+  "file": "num_min_5",
+  "text": "5분",
+  "say": "오 분.",
+  "ids": [
+   "num.min.5"
+  ]
+ },
+ {
+  "file": "num_min_6",
+  "text": "6분",
+  "say": "육 분.",
+  "ids": [
+   "num.min.6"
+  ]
+ },
+ {
+  "file": "num_min_7",
+  "text": "7분",
+  "say": "칠 분.",
+  "ids": [
+   "num.min.7"
+  ]
+ },
+ {
+  "file": "num_min_8",
+  "text": "8분",
+  "say": "팔 분.",
+  "ids": [
+   "num.min.8"
+  ]
+ },
+ {
+  "file": "num_min_9",
+  "text": "9분",
+  "say": "구 분.",
+  "ids": [
+   "num.min.9"
+  ]
+ },
+ {
+  "file": "num_min_10",
+  "text": "10분",
+  "say": "십 분.",
+  "ids": [
+   "num.min.10"
+  ]
+ },
+ {
+  "file": "num_min_11",
+  "text": "11분",
+  "say": "십일 분.",
+  "ids": [
+   "num.min.11"
+  ]
+ },
+ {
+  "file": "num_min_12",
+  "text": "12분",
+  "say": "십이 분.",
+  "ids": [
+   "num.min.12"
+  ]
+ },
+ {
+  "file": "num_min_13",
+  "text": "13분",
+  "say": "십삼 분.",
+  "ids": [
+   "num.min.13"
+  ]
+ },
+ {
+  "file": "num_min_14",
+  "text": "14분",
+  "say": "십사 분.",
+  "ids": [
+   "num.min.14"
+  ]
+ },
+ {
+  "file": "num_min_15",
+  "text": "15분",
+  "say": "십오 분.",
+  "ids": [
+   "num.min.15"
+  ]
+ },
+ {
+  "file": "num_sec_1",
+  "text": "1초",
+  "say": "일 초.",
+  "ids": [
+   "num.sec.1"
+  ]
+ },
+ {
+  "file": "num_sec_2",
+  "text": "2초",
+  "say": "이 초.",
+  "ids": [
+   "num.sec.2"
+  ]
+ },
+ {
+  "file": "num_sec_3",
+  "text": "3초",
+  "say": "삼 초.",
+  "ids": [
+   "num.sec.3"
+  ]
+ },
+ {
+  "file": "num_sec_4",
+  "text": "4초",
+  "say": "사 초.",
+  "ids": [
+   "num.sec.4"
+  ]
+ },
+ {
+  "file": "num_sec_5",
+  "text": "5초",
+  "say": "오 초.",
+  "ids": [
+   "num.sec.5"
+  ]
+ },
+ {
+  "file": "num_sec_6",
+  "text": "6초",
+  "say": "육 초.",
+  "ids": [
+   "num.sec.6"
+  ]
+ },
+ {
+  "file": "num_sec_7",
+  "text": "7초",
+  "say": "칠 초.",
+  "ids": [
+   "num.sec.7"
+  ]
+ },
+ {
+  "file": "num_sec_8",
+  "text": "8초",
+  "say": "팔 초.",
+  "ids": [
+   "num.sec.8"
+  ]
+ },
+ {
+  "file": "num_sec_9",
+  "text": "9초",
+  "say": "구 초.",
+  "ids": [
+   "num.sec.9"
+  ]
+ },
+ {
+  "file": "num_sec_10",
+  "text": "10초",
+  "say": "십 초.",
+  "ids": [
+   "num.sec.10"
+  ]
+ },
+ {
+  "file": "num_sec_11",
+  "text": "11초",
+  "say": "십일 초.",
+  "ids": [
+   "num.sec.11"
+  ]
+ },
+ {
+  "file": "num_sec_12",
+  "text": "12초",
+  "say": "십이 초.",
+  "ids": [
+   "num.sec.12"
+  ]
+ },
+ {
+  "file": "num_sec_13",
+  "text": "13초",
+  "say": "십삼 초.",
+  "ids": [
+   "num.sec.13"
+  ]
+ },
+ {
+  "file": "num_sec_14",
+  "text": "14초",
+  "say": "십사 초.",
+  "ids": [
+   "num.sec.14"
+  ]
+ },
+ {
+  "file": "num_sec_15",
+  "text": "15초",
+  "say": "십오 초.",
+  "ids": [
+   "num.sec.15"
+  ]
+ },
+ {
+  "file": "num_sec_16",
+  "text": "16초",
+  "say": "십육 초.",
+  "ids": [
+   "num.sec.16"
+  ]
+ },
+ {
+  "file": "num_sec_17",
+  "text": "17초",
+  "say": "십칠 초.",
+  "ids": [
+   "num.sec.17"
+  ]
+ },
+ {
+  "file": "num_sec_18",
+  "text": "18초",
+  "say": "십팔 초.",
+  "ids": [
+   "num.sec.18"
+  ]
+ },
+ {
+  "file": "num_sec_19",
+  "text": "19초",
+  "say": "십구 초.",
+  "ids": [
+   "num.sec.19"
+  ]
+ },
+ {
+  "file": "num_sec_20",
+  "text": "20초",
+  "say": "이십 초.",
+  "ids": [
+   "num.sec.20"
+  ]
+ },
+ {
+  "file": "num_sec_21",
+  "text": "21초",
+  "say": "이십일 초.",
+  "ids": [
+   "num.sec.21"
+  ]
+ },
+ {
+  "file": "num_sec_22",
+  "text": "22초",
+  "say": "이십이 초.",
+  "ids": [
+   "num.sec.22"
+  ]
+ },
+ {
+  "file": "num_sec_23",
+  "text": "23초",
+  "say": "이십삼 초.",
+  "ids": [
+   "num.sec.23"
+  ]
+ },
+ {
+  "file": "num_sec_24",
+  "text": "24초",
+  "say": "이십사 초.",
+  "ids": [
+   "num.sec.24"
+  ]
+ },
+ {
+  "file": "num_sec_25",
+  "text": "25초",
+  "say": "이십오 초.",
+  "ids": [
+   "num.sec.25"
+  ]
+ },
+ {
+  "file": "num_sec_26",
+  "text": "26초",
+  "say": "이십육 초.",
+  "ids": [
+   "num.sec.26"
+  ]
+ },
+ {
+  "file": "num_sec_27",
+  "text": "27초",
+  "say": "이십칠 초.",
+  "ids": [
+   "num.sec.27"
+  ]
+ },
+ {
+  "file": "num_sec_28",
+  "text": "28초",
+  "say": "이십팔 초.",
+  "ids": [
+   "num.sec.28"
+  ]
+ },
+ {
+  "file": "num_sec_29",
+  "text": "29초",
+  "say": "이십구 초.",
+  "ids": [
+   "num.sec.29"
+  ]
+ },
+ {
+  "file": "num_sec_30",
+  "text": "30초",
+  "say": "삼십 초.",
+  "ids": [
+   "num.sec.30"
+  ]
+ },
+ {
+  "file": "num_sec_31",
+  "text": "31초",
+  "say": "삼십일 초.",
+  "ids": [
+   "num.sec.31"
+  ]
+ },
+ {
+  "file": "num_sec_32",
+  "text": "32초",
+  "say": "삼십이 초.",
+  "ids": [
+   "num.sec.32"
+  ]
+ },
+ {
+  "file": "num_sec_33",
+  "text": "33초",
+  "say": "삼십삼 초.",
+  "ids": [
+   "num.sec.33"
+  ]
+ },
+ {
+  "file": "num_sec_34",
+  "text": "34초",
+  "say": "삼십사 초.",
+  "ids": [
+   "num.sec.34"
+  ]
+ },
+ {
+  "file": "num_sec_35",
+  "text": "35초",
+  "say": "삼십오 초.",
+  "ids": [
+   "num.sec.35"
+  ]
+ },
+ {
+  "file": "num_sec_36",
+  "text": "36초",
+  "say": "삼십육 초.",
+  "ids": [
+   "num.sec.36"
+  ]
+ },
+ {
+  "file": "num_sec_37",
+  "text": "37초",
+  "say": "삼십칠 초.",
+  "ids": [
+   "num.sec.37"
+  ]
+ },
+ {
+  "file": "num_sec_38",
+  "text": "38초",
+  "say": "삼십팔 초.",
+  "ids": [
+   "num.sec.38"
+  ]
+ },
+ {
+  "file": "num_sec_39",
+  "text": "39초",
+  "say": "삼십구 초.",
+  "ids": [
+   "num.sec.39"
+  ]
+ },
+ {
+  "file": "num_sec_40",
+  "text": "40초",
+  "say": "사십 초.",
+  "ids": [
+   "num.sec.40"
+  ]
+ },
+ {
+  "file": "num_sec_41",
+  "text": "41초",
+  "say": "사십일 초.",
+  "ids": [
+   "num.sec.41"
+  ]
+ },
+ {
+  "file": "num_sec_42",
+  "text": "42초",
+  "say": "사십이 초.",
+  "ids": [
+   "num.sec.42"
+  ]
+ },
+ {
+  "file": "num_sec_43",
+  "text": "43초",
+  "say": "사십삼 초.",
+  "ids": [
+   "num.sec.43"
+  ]
+ },
+ {
+  "file": "num_sec_44",
+  "text": "44초",
+  "say": "사십사 초.",
+  "ids": [
+   "num.sec.44"
+  ]
+ },
+ {
+  "file": "num_sec_45",
+  "text": "45초",
+  "say": "사십오 초.",
+  "ids": [
+   "num.sec.45"
+  ]
+ },
+ {
+  "file": "num_sec_46",
+  "text": "46초",
+  "say": "사십육 초.",
+  "ids": [
+   "num.sec.46"
+  ]
+ },
+ {
+  "file": "num_sec_47",
+  "text": "47초",
+  "say": "사십칠 초.",
+  "ids": [
+   "num.sec.47"
+  ]
+ },
+ {
+  "file": "num_sec_48",
+  "text": "48초",
+  "say": "사십팔 초.",
+  "ids": [
+   "num.sec.48"
+  ]
+ },
+ {
+  "file": "num_sec_49",
+  "text": "49초",
+  "say": "사십구 초.",
+  "ids": [
+   "num.sec.49"
+  ]
+ },
+ {
+  "file": "num_sec_50",
+  "text": "50초",
+  "say": "오십 초.",
+  "ids": [
+   "num.sec.50"
+  ]
+ },
+ {
+  "file": "num_sec_51",
+  "text": "51초",
+  "say": "오십일 초.",
+  "ids": [
+   "num.sec.51"
+  ]
+ },
+ {
+  "file": "num_sec_52",
+  "text": "52초",
+  "say": "오십이 초.",
+  "ids": [
+   "num.sec.52"
+  ]
+ },
+ {
+  "file": "num_sec_53",
+  "text": "53초",
+  "say": "오십삼 초.",
+  "ids": [
+   "num.sec.53"
+  ]
+ },
+ {
+  "file": "num_sec_54",
+  "text": "54초",
+  "say": "오십사 초.",
+  "ids": [
+   "num.sec.54"
+  ]
+ },
+ {
+  "file": "num_sec_55",
+  "text": "55초",
+  "say": "오십오 초.",
+  "ids": [
+   "num.sec.55"
+  ]
+ },
+ {
+  "file": "num_sec_56",
+  "text": "56초",
+  "say": "오십육 초.",
+  "ids": [
+   "num.sec.56"
+  ]
+ },
+ {
+  "file": "num_sec_57",
+  "text": "57초",
+  "say": "오십칠 초.",
+  "ids": [
+   "num.sec.57"
+  ]
+ },
+ {
+  "file": "num_sec_58",
+  "text": "58초",
+  "say": "오십팔 초.",
+  "ids": [
+   "num.sec.58"
+  ]
+ },
+ {
+  "file": "num_sec_59",
+  "text": "59초",
+  "say": "오십구 초.",
+  "ids": [
+   "num.sec.59"
+  ]
+ },
+ {
+  "file": "num_km_1",
+  "text": "1킬로",
+  "say": "일 킬로.",
+  "ids": [
+   "num.km.1"
+  ]
+ },
+ {
+  "file": "num_km_2",
+  "text": "2킬로",
+  "say": "이 킬로.",
+  "ids": [
+   "num.km.2"
+  ]
+ },
+ {
+  "file": "num_km_3",
+  "text": "3킬로",
+  "say": "삼 킬로.",
+  "ids": [
+   "num.km.3"
+  ]
+ },
+ {
+  "file": "num_km_4",
+  "text": "4킬로",
+  "say": "사 킬로.",
+  "ids": [
+   "num.km.4"
+  ]
+ },
+ {
+  "file": "num_km_5",
+  "text": "5킬로",
+  "say": "오 킬로.",
+  "ids": [
+   "num.km.5"
+  ]
+ },
+ {
+  "file": "num_km_6",
+  "text": "6킬로",
+  "say": "육 킬로.",
+  "ids": [
+   "num.km.6"
+  ]
+ },
+ {
+  "file": "num_km_7",
+  "text": "7킬로",
+  "say": "칠 킬로.",
+  "ids": [
+   "num.km.7"
+  ]
+ },
+ {
+  "file": "num_km_8",
+  "text": "8킬로",
+  "say": "팔 킬로.",
+  "ids": [
+   "num.km.8"
+  ]
+ },
+ {
+  "file": "num_km_9",
+  "text": "9킬로",
+  "say": "구 킬로.",
+  "ids": [
+   "num.km.9"
+  ]
+ },
+ {
+  "file": "num_km_10",
+  "text": "10킬로",
+  "say": "십 킬로.",
+  "ids": [
+   "num.km.10"
+  ]
+ },
+ {
+  "file": "num_km_11",
+  "text": "11킬로",
+  "say": "십일 킬로.",
+  "ids": [
+   "num.km.11"
+  ]
+ },
+ {
+  "file": "num_km_12",
+  "text": "12킬로",
+  "say": "십이 킬로.",
+  "ids": [
+   "num.km.12"
+  ]
+ },
+ {
+  "file": "num_km_13",
+  "text": "13킬로",
+  "say": "십삼 킬로.",
+  "ids": [
+   "num.km.13"
+  ]
+ },
+ {
+  "file": "num_km_14",
+  "text": "14킬로",
+  "say": "십사 킬로.",
+  "ids": [
+   "num.km.14"
+  ]
+ },
+ {
+  "file": "num_km_15",
+  "text": "15킬로",
+  "say": "십오 킬로.",
+  "ids": [
+   "num.km.15"
+  ]
+ },
+ {
+  "file": "num_km_16",
+  "text": "16킬로",
+  "say": "십육 킬로.",
+  "ids": [
+   "num.km.16"
+  ]
+ },
+ {
+  "file": "num_km_17",
+  "text": "17킬로",
+  "say": "십칠 킬로.",
+  "ids": [
+   "num.km.17"
+  ]
+ },
+ {
+  "file": "num_km_18",
+  "text": "18킬로",
+  "say": "십팔 킬로.",
+  "ids": [
+   "num.km.18"
+  ]
+ },
+ {
+  "file": "num_km_19",
+  "text": "19킬로",
+  "say": "십구 킬로.",
+  "ids": [
+   "num.km.19"
+  ]
+ },
+ {
+  "file": "num_km_20",
+  "text": "20킬로",
+  "say": "이십 킬로.",
+  "ids": [
+   "num.km.20"
+  ]
+ },
+ {
+  "file": "num_km_21",
+  "text": "21킬로",
+  "say": "이십일 킬로.",
+  "ids": [
+   "num.km.21"
+  ]
+ },
+ {
+  "file": "num_km_22",
+  "text": "22킬로",
+  "say": "이십이 킬로.",
+  "ids": [
+   "num.km.22"
+  ]
+ },
+ {
+  "file": "num_km_23",
+  "text": "23킬로",
+  "say": "이십삼 킬로.",
+  "ids": [
+   "num.km.23"
+  ]
+ },
+ {
+  "file": "num_km_24",
+  "text": "24킬로",
+  "say": "이십사 킬로.",
+  "ids": [
+   "num.km.24"
+  ]
+ },
+ {
+  "file": "num_km_25",
+  "text": "25킬로",
+  "say": "이십오 킬로.",
+  "ids": [
+   "num.km.25"
+  ]
+ },
+ {
+  "file": "num_km_26",
+  "text": "26킬로",
+  "say": "이십육 킬로.",
+  "ids": [
+   "num.km.26"
+  ]
+ },
+ {
+  "file": "num_km_27",
+  "text": "27킬로",
+  "say": "이십칠 킬로.",
+  "ids": [
+   "num.km.27"
+  ]
+ },
+ {
+  "file": "num_km_28",
+  "text": "28킬로",
+  "say": "이십팔 킬로.",
+  "ids": [
+   "num.km.28"
+  ]
+ },
+ {
+  "file": "num_km_29",
+  "text": "29킬로",
+  "say": "이십구 킬로.",
+  "ids": [
+   "num.km.29"
+  ]
+ },
+ {
+  "file": "num_km_30",
+  "text": "30킬로",
+  "say": "삼십 킬로.",
+  "ids": [
+   "num.km.30"
+  ]
+ },
+ {
+  "file": "num_km_31",
+  "text": "31킬로",
+  "say": "삼십일 킬로.",
+  "ids": [
+   "num.km.31"
+  ]
+ },
+ {
+  "file": "num_km_32",
+  "text": "32킬로",
+  "say": "삼십이 킬로.",
+  "ids": [
+   "num.km.32"
+  ]
+ },
+ {
+  "file": "num_km_33",
+  "text": "33킬로",
+  "say": "삼십삼 킬로.",
+  "ids": [
+   "num.km.33"
+  ]
+ },
+ {
+  "file": "num_km_34",
+  "text": "34킬로",
+  "say": "삼십사 킬로.",
+  "ids": [
+   "num.km.34"
+  ]
+ },
+ {
+  "file": "num_km_35",
+  "text": "35킬로",
+  "say": "삼십오 킬로.",
+  "ids": [
+   "num.km.35"
+  ]
+ },
+ {
+  "file": "num_km_36",
+  "text": "36킬로",
+  "say": "삼십육 킬로.",
+  "ids": [
+   "num.km.36"
+  ]
+ },
+ {
+  "file": "num_km_37",
+  "text": "37킬로",
+  "say": "삼십칠 킬로.",
+  "ids": [
+   "num.km.37"
+  ]
+ },
+ {
+  "file": "num_km_38",
+  "text": "38킬로",
+  "say": "삼십팔 킬로.",
+  "ids": [
+   "num.km.38"
+  ]
+ },
+ {
+  "file": "num_km_39",
+  "text": "39킬로",
+  "say": "삼십구 킬로.",
+  "ids": [
+   "num.km.39"
+  ]
+ },
+ {
+  "file": "num_km_40",
+  "text": "40킬로",
+  "say": "사십 킬로.",
+  "ids": [
+   "num.km.40"
+  ]
+ },
+ {
+  "file": "num_km_41",
+  "text": "41킬로",
+  "say": "사십일 킬로.",
+  "ids": [
+   "num.km.41"
+  ]
+ },
+ {
+  "file": "num_km_42",
+  "text": "42킬로",
+  "say": "사십이 킬로.",
+  "ids": [
+   "num.km.42"
+  ]
+ }
+]

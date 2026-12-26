@@ -5,6 +5,7 @@ import { activePacks, helloMoment, LinePicker, MOMENTS, type LinePack, type Mome
 import { bandTarget, GradeMeter, paceBand, paceFactor, type PaceBand } from './grade';
 import { FRIEND_PACES, friendPace, segmentTitle } from './friend-pace';
 import { INFO, type Info } from './lines/info';
+import { PACE_RULES, PaceMeter, SteadyPace } from './pace-meter';
 import * as R from './roast';
 import { PaceScorer } from './score';
 import type {
@@ -24,8 +25,6 @@ export interface CoachOptions {
   graceM?: number;
   /** 벗어난 상태가 이만큼 지속돼야 경고(초) */
   sustainS?: number;
-  /** 현재 페이스 계산 창(초) */
-  windowS?: number;
   /** 힘들어할 때 목표를 자동으로 늦춰줄지 */
   autoAdjust?: boolean;
   /** 말투. 미친 페이스 플랜이면 기본 roast */
@@ -72,6 +71,8 @@ export function toMiles(text: string): string {
 }
 
 const MAX_SPEED = 11; // m/s. 이보다 빠르면 GPS 튐으로 보고 무시
+/** 초/km. 이보다 느린 평균은 거리가 제대로 안 잡힌 것이라 읽어 주지 않는다 */
+const MAX_AVG_PACE = 1800;
 
 /**
  * 링크로 들어온 사람이 페이스를 바꿀 때의 안전 규칙. 누가 눌러도 이 규칙이 먼저다.
@@ -130,13 +131,21 @@ export class LiveCoach {
   private lines: LinePicker;
   private corr: PaceCorrector;
   private meter = new GradeMeter();
+  /** 페이스를 평균하는 동안 지나온 경사 (페이스 1에 대한 범위) */
+  private slopes: Array<PaceBand & { t: number }> = [];
   private hill: { dir: 'up' | 'down'; rise: number; said: boolean } | null = null;
   private lastHillT = -Infinity;
   private scorer = new PaceScorer();
   /** 거리가 마지막으로 늘어난 시각 (GPS가 끊겼다 돌아온 것과 튄 것을 가르는 데 쓴다) */
   private movedT = 0;
-  /** 이 시각 전 샘플은 지금 페이스 계산에 안 넣는다 (멈춰 서 있던 몇 초 때문에 다시 뛰자마자 느리다고 하지 않게) */
-  private paceFrom = 0;
+  /** 러닝 내내 이어서 재는 페이스 (화면용) */
+  private live = new PaceMeter();
+  private shown: SteadyPace;
+  private shownPace: number | null = null;
+  /** 이번 구간에서만 잰 페이스 (코치의 판단용). 앞 구간의 페이스가 섞이지 않는다 */
+  private inSeg: PaceMeter;
+  /** 이 시각 전 샘플은 구간 페이스에 안 넣는다 */
+  private segFrom = 0;
   private friendAttacks = 0;
   private lastFriendT = -Infinity;
   private lastLazyT = -Infinity;
@@ -148,17 +157,19 @@ export class LiveCoach {
     this.plan = { ...plan, segments: [...plan.segments] };
     const chaos = plan.mode === 'chaos';
     const feedback: FeedbackMode = opts.feedback ?? 'adaptive';
-    // adaptive: 짧은 창(10~12초)으로 지금 페이스를 보고 바로바로 교정
+    // adaptive: 벗어나면 바로바로 교정
     // 미친 페이스는 구간이 짧아서(전력질주 10~30초) 더 빠르게
     const base = feedback === 'classic'
-      ? { cueCooldownS: 45, graceS: 45, graceM: 150, sustainS: 15, windowS: 30 }
+      ? { cueCooldownS: 45, graceS: 45, graceM: 150, sustainS: 15 }
       : chaos
-        ? { cueCooldownS: 20, graceS: 8, graceM: 30, sustainS: 3, windowS: 10 }
-        : { cueCooldownS: 30, graceS: 10, graceM: 40, sustainS: 3, windowS: 12 };
+        ? { cueCooldownS: 20, graceS: 8, graceM: 30, sustainS: 3 }
+        : { cueCooldownS: 30, graceS: 10, graceM: 40, sustainS: 5 };
     this.o = {
       ...base, voice: plan.voice ?? (chaos ? 'roast' : 'calm'), countdownS: (chaos && !plan.surprise) || plan.custom ? 10 : 0, feedback, corrector: {},
       unit: opts.profile?.unit ?? 'km', autoAdjust: true, hills: true, seed: plan.seed ?? 1, startHour: -1, packs: opts.packs ?? activePacks(new Date()), ...opts,
     };
+    this.shown = new SteadyPace(this.o.unit);
+    this.inSeg = new PaceMeter(chaos ? PACE_RULES.shortS : PACE_RULES.slowS);
     this.corr = new PaceCorrector({ firstDelayS: this.o.sustainS, ...this.o.corrector });
     this.lines = new LinePicker(this.o.packs, this.o.voice, makeRng(this.o.seed + 7));
     let acc = 0;
@@ -182,7 +193,6 @@ export class LiveCoach {
   }
 
   push(raw: Sample): Cue[] {
-    if (this.done) return [];
     const prev = this.samples[this.samples.length - 1];
     let sample = raw;
     if (prev) {
@@ -194,7 +204,12 @@ export class LiveCoach {
     }
     if (!prev || sample.d > prev.d) this.movedT = sample.t;
     this.samples.push(sample);
+    this.live.push(sample.t, sample.d);
+    this.shownPace = this.shown.update(this.live.pace());
+    if (sample.t >= this.segFrom) this.inSeg.push(sample.t, sample.d);
     if (this.samples.length > 2000) this.samples.splice(0, 1000);
+    // 플랜이 끝난 뒤에 더 뛰어도 거리와 시간은 기록에 남긴다. 말과 채점은 없다
+    if (this.done) { this.passSplits(sample.d); return []; }
 
     const cues: Cue[] = [];
     const dt = prev ? sample.t - prev.t : 0;
@@ -205,6 +220,7 @@ export class LiveCoach {
     const dd = prev ? sample.d - prev.d : 0;
     if (this.o.hills) this.meter.push(d, sample.alt, sample.altSource);
     const unit = paceBand(1, this.grade);
+    this.slopes = [...this.slopes.filter((s) => t - s.t < PACE_RULES.slowS), { ...unit, t }];
     st.t += dt; st.d += dd;
     st.fastK += dd * unit.fast; st.slowK += dd * unit.slow; st.flatD += dd * paceFactor(this.grade);
     if (sample.hr) { st.hrSum += sample.hr * dt; st.hrT += dt; }
@@ -213,19 +229,13 @@ export class LiveCoach {
     const seg = this.plan.segments[this.seg]!;
     if (cur !== null && Math.abs(cur - this.aim(cur)) <= seg.tolerance) st.inRangeT += dt;
     this.scorer.push({
-      t, d, seg: this.seg, pace: this.targets[this.seg]!, band: this.okBand(), tolerance: seg.tolerance, free: seg.kind === 'jog' || allOut(seg) || !!seg.anyPace,
-      lax: seg.kind === 'warmup' || seg.kind === 'cooldown' || seg.gear === 'crawl',
+      t, d, seg: this.seg, pace: this.targets[this.seg]!, band: this.okBand(), tolerance: seg.tolerance, free: seg.kind === 'jog' || freeFast(seg) || !!seg.anyPace,
+      lax: seg.kind === 'warmup' || seg.kind === 'cooldown' || freeSlow(seg),
+      friend: !!seg.move,
     });
 
     // km(마일) 스플릿
-    const step = unitM(this.o.unit);
-    while (d >= (this.splitsDone + 1) * step) {
-      this.splitsDone++;
-      const split = this.interpTime(this.splitsDone * step) - this.lastSplitT;
-      this.lastSplitT += split;
-      this.splits.push(Math.round(split));
-      cues.push(this.cue('split', t, this.splitLine(split), { km: this.splitsDone, split: Math.round(split) }));
-    }
+    this.passSplits(d, (split) => cues.push(this.cue('split', t, this.splitLine(split), { km: this.splitsDone, split: Math.round(split) })));
     if (!this.halfwayDone && this.plan.mode !== 'free' && this.progress(t, d) >= 0.5 && this.plan.totalDistanceM >= 3000) {
       this.halfwayDone = true;
       cues.push(this.cue('halfway', t, this.say('halfway')));
@@ -242,12 +252,14 @@ export class LiveCoach {
       this.warned = false;
       this.hrHighSince = null;
       this.corr.reset();
+      this.newSegPace();
       if (this.seg >= this.plan.segments.length) {
         this.done = true;
-        const avg = t / (d / 1000);
+        // 러닝머신처럼 GPS 거리가 거의 없으면 평균 페이스가 뜻이 없다 (0으로 나누기도 막는다)
+        const avg = d > 0 && t / (d / 1000) <= MAX_AVG_PACE ? t / (d / 1000) : null;
         const c = this.report().compliance;
-        const said = this.say(c >= 75 ? 'finish_good' : c >= 45 ? 'finish_mid' : 'finish_hard', { before: INFO.finish(avg, this.o.unit) });
-        cues.push(this.cue('finish', t, said, { avg: Math.round(avg) }));
+        const said = this.say(c >= 75 ? 'finish_good' : c >= 45 ? 'finish_mid' : 'finish_hard', { before: avg === null ? null : INFO.finish(avg, this.o.unit) });
+        cues.push(this.cue('finish', t, said, avg === null ? {} : { avg: Math.round(avg) }));
         return cues;
       }
       const n = this.plan.segments[this.seg]!;
@@ -277,11 +289,32 @@ export class LiveCoach {
     return cues;
   }
 
+  /** 새로 지난 km(마일)마다 걸린 시간을 남긴다 */
+  private passSplits(d: number, each?: (split: number) => void): void {
+    const step = unitM(this.o.unit);
+    while (d >= (this.splitsDone + 1) * step) {
+      this.splitsDone++;
+      const split = this.interpTime(this.splitsDone * step) - this.lastSplitT;
+      this.lastSplitT += split;
+      this.splits.push(Math.round(split));
+      each?.(split);
+    }
+  }
+
   /** 지금 경사 (비율). 평지거나 고도를 모르면 0 */
   private get grade(): number { return this.o.hills ? this.meter.grade : 0; }
 
-  /** 지금 구간에서 cur와 견줄 목표. 평지면 목표 그대로 */
-  private aim(cur: number): number { return bandTarget(cur, this.okBand()); }
+  /**
+   * 지금 구간에서 cur와 견줄 목표. 평지면 목표 그대로.
+   * cur는 지난 몇 초의 평균이라, 그동안 지나온 경사 중 어느 것에라도 맞으면 봐준다 (언덕을 막 넘었을 때 느리다고 하지 않게)
+   */
+  private aim(cur: number): number {
+    const target = this.targets[this.seg]!, now = this.okBand();
+    return bandTarget(cur, {
+      fast: Math.min(now.fast, ...this.slopes.map((s) => s.fast * target)),
+      slow: Math.max(now.slow, ...this.slopes.map((s) => s.slow * target)),
+    });
+  }
 
   /** 지금 맞다고 볼 페이스 범위 */
   private okBand(): PaceBand {
@@ -301,9 +334,14 @@ export class LiveCoach {
   /** 일시정지했다가 다시 뛸 때: 그 사이 고도가 달라졌을 수 있으니 경사를 처음부터 잰다 */
   breakTrack(): void {
     this.meter.reset();
+    this.slopes = [];
     this.hill = null;
     this.movedT = this.lastT();
-    this.paceFrom = this.lastT();
+    // 멈춰 서 있던 몇 초 때문에 다시 뛰자마자 느리다고 하지 않게
+    this.live.reset();
+    this.shown.reset();
+    this.shownPace = null;
+    this.inSeg.reset();
     this.corr.reset();
     this.offSince = { dir: null, t: this.lastT() };
     this.scorer.resume(this.lastT());
@@ -348,7 +386,7 @@ export class LiveCoach {
     const target = this.aim(cur); // 언덕이면 경사를 반영한 목표
     const diff = cur - target; // +면 느림
     let dir: 'fast' | 'slow' | null = diff < -seg.tolerance ? 'fast' : diff > seg.tolerance ? 'slow' : null;
-    if (dir === 'slow' && (seg.gear === 'crawl' || allOut(seg))) dir = null; // 쉬는 기어와 전력 기어는 느려도 OK
+    if (dir === 'slow' && (freeSlow(seg) || freeFast(seg))) dir = null; // 쉬는 기어와 전력 기어는 느려도 OK
     if (dir !== this.offSince.dir) this.offSince = { dir, t };
     const held = t - this.offSince.t;
     const st = this.stats[this.seg]!;
@@ -356,7 +394,7 @@ export class LiveCoach {
 
     if (this.o.feedback === 'adaptive') {
       // 워밍업·쿨다운·쉬는 기어는 느린 건 괜찮다
-      const chill = seg.kind === 'warmup' || seg.kind === 'cooldown' || seg.gear === 'crawl' || allOut(seg);
+      const chill = seg.kind === 'warmup' || seg.kind === 'cooldown' || freeSlow(seg) || freeFast(seg);
       // 룰렛 워밍업은 5분이나 돼서, 많이 느리면 가끔은 말을 건다
       const lazy = this.plan.mode === 'chaos' && seg.kind === 'warmup';
       const c = this.corr.update(t, cur, target, seg.tolerance, { slow: !chill || lazy });
@@ -430,9 +468,12 @@ export class LiveCoach {
     const parts: Info[] = [{ text, clips: text === line.text ? [{ id: line.id }] : null }];
     if (info.before) parts.unshift(info.before);
     if (info.after) parts.push(info.after);
-    const clips = parts.flatMap((p) => p.clips ?? []);
-    // 전 애인 대사는 아직 녹음 대본에 없어서 통째로 기기 음성
-    return { moment, text: parts.map((p) => p.text).join(' '), clips: !ex && parts.every((p) => p.clips) ? clips : undefined };
+    const said = { moment, text: parts.map((p) => p.text).join(' ') };
+    // 전남친은 아직 녹음이 없어서 통째로 기기 음성
+    if (this.o.voice === 'exm') return said;
+    // 전여친은 조각 하나가 없어도(쉬는 시간, 마일) 그 조각만 기기 음성으로 읽는다
+    if (ex) return { ...said, clips: parts.flatMap<VoiceClip>((p) => p.clips ?? [{ tts: p.text }]) };
+    return { ...said, clips: parts.every((p) => p.clips) ? parts.flatMap((p) => p.clips!) : undefined };
   }
 
   private splitLine(split: number): Said {
@@ -487,39 +528,17 @@ export class LiveCoach {
     return { type, t, text: said.text, clips: said.clips, speak: true, data, tone, mood: this.o.voice === 'calm' && mood !== 'urgent' ? 'neutral' : mood, interrupt: INTERRUPTS.has(type) };
   }
 
-  /** 이번 구간 시작 3초 뒤부터, 최근 windowS 초 동안의 페이스 (최소 6초·25m) */
-  segmentPace(): number | null {
-    const s = this.samples;
-    const last = s[s.length - 1];
-    if (!last) return null;
-    const from = Math.max(this.segStartT + 3, this.paceFrom);
-    for (let i = s.length - 2; i >= 0; i--) {
-      const p = s[i]!;
-      if (p.t < from) break;
-      const dt = last.t - p.t, dd = last.d - p.d;
-      if (dt >= this.o.windowS && dd >= 25) return dt / (dd / 1000);
-    }
-    // 창을 다 못 채웠으면 구간 안에서 가장 긴 범위로
-    const first = s.find((p) => p.t >= from);
-    if (!first || first === last) return null;
-    const dt = last.t - first.t, dd = last.d - first.d;
-    return dt >= 6 && dd >= 25 ? dt / (dd / 1000) : null;
+  /** 구간이 바뀌면 3초 뒤부터 새로 잰다 */
+  private newSegPace(): void {
+    this.inSeg.reset();
+    this.segFrom = this.segStartT + 3;
   }
 
-  /** 최근 windowS 초(최소 60m) 동안의 페이스 */
-  currentPace(): number | null {
-    const s = this.samples;
-    const last = s[s.length - 1];
-    if (!last) return null;
-    for (let i = s.length - 2; i >= 0; i--) {
-      const p = s[i]!;
-      if (p.t < this.paceFrom) break;
-      const dt = last.t - p.t, dd = last.d - p.d;
-      if (dt >= this.o.windowS && dd >= 60) return dt / (dd / 1000);
-      if (dd >= 250) return dt / (dd / 1000);
-    }
-    return null; // 아직 판단할 데이터 부족 (또는 멈춰 있음)
-  }
+  /** 이번 구간의 페이스. 아직 모르거나 서 있으면 null */
+  segmentPace(): number | null { return this.inSeg.pace(); }
+
+  /** 지금 페이스 */
+  currentPace(): number | null { return this.live.pace(); }
 
   /** 거리 d에 도달한 시각을 샘플 사이 선형보간으로 */
   private interpTime(d: number): number {
@@ -608,6 +627,7 @@ export class LiveCoach {
     this.offSince = { dir: null, t };
     this.warned = false;
     this.corr.reset();
+    this.newSegPace();
   }
 
   /** 거리가 아니라 시간으로 끝나는 구간. 목표를 못 따라가는 사람도 같은 시간만 뛰게 */
@@ -687,7 +707,7 @@ export class LiveCoach {
       targetPace: this.targets[i]!,
       grade: this.grade,
       paceBand: paceBand(this.targets[i]!, this.grade),
-      currentPace: this.currentPace(),
+      currentPace: this.shownPace,
       avgPace: last.d > 50 ? last.t / (last.d / 1000) : null,
       distanceM: last.d,
       elapsedS: last.t,
@@ -712,7 +732,7 @@ export class LiveCoach {
       return { r, seg: s, d: st.d };
     }).filter((x) => x.r.actualPace > 0);
     const segs = rows.map((x) => x.r);
-    const scored = rows.filter((x) => x.seg.kind !== 'jog' && !allOut(x.seg) && !x.seg.anyPace);
+    const scored = rows.filter((x) => x.seg.kind !== 'jog' && !freeFast(x.seg) && !x.seg.anyPace);
     const wsum = scored.reduce((a, x) => a + x.d, 0) || 1;
     let compliance = 0;
     for (const { r, seg, d } of scored) {
@@ -737,7 +757,7 @@ export class LiveCoach {
       if (b > a + perUnit(20, this.o.unit)) highlights.push('후반에 많이 느려졌어요. 초반을 조금 아껴봐요.');
     }
     if (this.plan.mode === 'chaos') {
-      const gears = rows.filter((x) => x.seg.gear && !allOut(x.seg) && x.seg.kind !== 'warmup' && x.seg.kind !== 'cooldown');
+      const gears = rows.filter((x) => x.seg.gear && !freeFast(x.seg) && x.seg.kind !== 'warmup' && x.seg.kind !== 'cooldown');
       const nailed = gears.filter((x) => x.r.inRange >= 0.5 || Math.abs(x.r.deltaS) <= x.seg.tolerance).length;
       if (gears.length) highlights.unshift(`기어 체인지 ${gears.length}번 중 ${nailed}번 성공. ${nailed / gears.length >= 0.75 ? 'W 확정 🏆' : nailed / gears.length >= 0.45 ? '반타작 ⚖️' : '오늘은 기어가 이겼네. 다음에 복수하자 🔥'}`);
       const sprints = rows.filter((x) => x.seg.gear === 'sprint' || x.seg.gear === 'fast');
@@ -829,7 +849,10 @@ const restAfter = (s: PlanSegment, dur: number): number =>
   s.gear === 'sprint' ? Math.max(60, dur * 2) : s.gear ? Math.max(45, dur) : Math.min(120, Math.max(45, dur));
 
 /** 못 따라가는 게 당연한 기어 */
-const allOut = (s: PlanSegment): boolean => !!s.gear && GEAR_INFO[s.gear].allOut;
+/** 못 따라가도 봐주는 3분·4분. 남이 링크로 바꾼 페이스는 3분이어도 맞춰야 한다 */
+const freeFast = (s: PlanSegment): boolean => !!s.gear && !s.move && GEAR_INFO[s.gear].allOut;
+/** 느린 건 봐주는 12분(쉬는 기어). 남이 12분으로 바꿨으면 12분에 맞춰야 한다 */
+const freeSlow = (s: PlanSegment): boolean => s.gear === 'crawl' && !s.move;
 
 const gearData = (s: PlanSegment): Record<string, string | number> =>
   s.gear ? { gear: s.gear, gearName: segmentTitle(s).name, emoji: segmentTitle(s).emoji, pace: s.pace } : { pace: s.pace };

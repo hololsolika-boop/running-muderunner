@@ -5,10 +5,12 @@ import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import { ActivityIndicator, Alert, Image, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { Scene } from '@/components/night';
 import { STICKER_WIDTH, TrackSticker, type StickerLayout, type StickerTheme } from '@/components/track-sticker';
 import { Button, Muted, Segmented, T } from '@/components/ui';
 import { captureSticker, captureStory, copySticker, saveStickerToPhotos, shareStickerSheet, shareToInstagramStory } from '@/lib/share-sticker';
 import { loadRun, type SavedRun } from '@/lib/storage';
+import { needsSample, withSample } from '@/lib/testing';
 import { usePalette } from '@/lib/theme';
 
 /**
@@ -36,6 +38,8 @@ export default function StickerScreen() {
   if (run === undefined) return <View style={[styles.fill, { backgroundColor: c.bg }]} />;
   if (run === null) return <View style={[styles.fill, styles.pad, { backgroundColor: c.bg }]}><Muted>기록을 찾을 수 없어요.</Muted></View>;
 
+  /** 시험할 때만: 거의 안 뛴 기록은 예시 경로와 숫자로 보여 준다 */
+  const sample = needsSample(run);
   const quotes = rankFunnyLines(run.lines ?? []);
   const quote = showQuote && quotes.length > 0 ? stickerQuote(quotes[quoteIdx % quotes.length]!) : null;
 
@@ -111,14 +115,15 @@ export default function StickerScreen() {
               onError={() => { setBg(null); Alert.alert('사진을 불러오지 못했어요', '다른 사진을 골라 주세요.'); }}
             />
           ) : (
-            <View style={[StyleSheet.absoluteFill, { backgroundColor: theme === 'ink' ? '#e9e7e2' : '#2a2b31' }]} />
+            theme === 'ink' ? <View style={[StyleSheet.absoluteFill, { backgroundColor: '#e9e7e2' }]} /> : <Scene name="floor" />
           )}
           <View onLayout={(e) => { size.current = e.nativeEvent.layout; }}>
-            <TrackSticker ref={ref} run={run} theme={theme} layout={layout} quote={quote} />
+            <TrackSticker ref={ref} run={sample ? withSample(run) : run} theme={theme} layout={layout} quote={quote} />
           </View>
         </View>
 
         <View style={styles.pad}>
+          {sample && <T size={14}>시험용이에요. 거의 안 뛴 기록이라 예시 경로와 숫자로 보여 줘요.</T>}
           <Muted size={13}>{bg ? '보이는 그대로, 사진까지 한 장으로 저장돼요.' : '스티커만 투명 배경으로 저장돼요. 배경 사진을 고르면 사진까지 한 장으로 저장돼요.'}</Muted>
           <Segmented value={theme} onChange={setTheme} options={[
             { value: 'fire', label: '불꽃' }, { value: 'white', label: '화이트' }, { value: 'ink', label: '블랙' },
@@ -128,11 +133,11 @@ export default function StickerScreen() {
           ]} />
           {quotes.length > 0 ? (
             <View style={styles.row}>
-              <Button style={{ flex: 1 }} title={showQuote ? '멘트 빼기' : '멘트 넣기'} onPress={() => setShowQuote((v) => !v)} />
-              <Button style={{ flex: 1 }} title={`다른 멘트 (${(quoteIdx % quotes.length) + 1}/${quotes.length})`} disabled={!showQuote || quotes.length < 2} onPress={() => setQuoteIdx((i) => i + 1)} />
+              <Button style={{ flex: 1 }} title={showQuote ? '대사 빼기' : '대사 넣기'} onPress={() => setShowQuote((v) => !v)} />
+              <Button style={{ flex: 1 }} title={`다른 대사 ${(quoteIdx % quotes.length) + 1}/${quotes.length}`} disabled={!showQuote || quotes.length < 2} onPress={() => setQuoteIdx((i) => i + 1)} />
             </View>
           ) : (
-            <Muted size={13}>이번 러닝엔 스티커에 넣을 코치 멘트가 없어요.</Muted>
+            <Muted size={13}>이번 러닝엔 스티커에 넣을 대사가 없어요.</Muted>
           )}
           <View style={styles.row}>
             <Button style={{ flex: 1 }} title={bg ? '배경 사진 바꾸기' : '배경 사진 고르기'} onPress={() => void pickBg()} />
@@ -146,7 +151,7 @@ export default function StickerScreen() {
             <Button style={{ flex: 1 }} title="공유" onPress={share} disabled={!!busy} />
           </View>
           {busy && <ActivityIndicator color={c.acc} />}
-          {!run.track.some((s) => s.length > 1) && <T size={14} color={c.mute}>GPS 경로가 없는 기록이라 기록만 들어가요.</T>}
+          {!sample && !run.track.some((s) => s.length > 1) && <T size={14} color={c.mute}>GPS 경로가 없는 기록이라 기록만 들어가요.</T>}
         </View>
       </ScrollView>
     </SafeAreaView>
@@ -155,7 +160,7 @@ export default function StickerScreen() {
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  pad: { padding: 18, gap: 12 },
+  pad: { padding: 20, gap: 12 },
   row: { flexDirection: 'row', gap: 10 },
   stage: { alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   plain: { minHeight: 460, paddingVertical: 28 },

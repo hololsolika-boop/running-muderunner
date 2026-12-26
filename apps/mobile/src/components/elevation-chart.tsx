@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Svg, { Circle, Line, Path } from 'react-native-svg';
 
-import { Card, Muted, T } from '@/components/ui';
+import { Muted, T } from '@/components/ui';
 import type { TrackPoint } from '@/lib/storage';
 import { useApp } from '@/lib/store';
 import { usePalette } from '@/lib/theme';
@@ -32,10 +32,10 @@ export function ElevationChart({ track }: { track: TrackPoint[][] }) {
   const at = touch === null ? null : pts.reduce((a, b) => (Math.abs(x(b.d) - touch) < Math.abs(x(a.d) - touch) ? b : a));
 
   return (
-    <Card style={{ gap: 6 }}>
+    <View style={{ gap: 6 }}>
       <View style={styles.row}>
-        <T w="bold" size={15}>고도</T>
-        <Muted size={13}>{at ? `${formatDistance(at.d, unit)}${unit} 지점 ${formatHeight(at.alt, unit)}` : `최저 ${formatHeight(lo, unit)} · 최고 ${formatHeight(hi, unit)}`}</Muted>
+        <T w="heavy" size={19}>고도</T>
+        <Muted size={13}>{at ? `${formatDistance(at.d, unit)}${unit} 지점 ${formatHeight(at.alt, unit)}` : `최저 ${formatHeight(lo, unit)}, 최고 ${formatHeight(hi, unit)}`}</Muted>
       </View>
       <View
         accessible
@@ -50,9 +50,9 @@ export function ElevationChart({ track }: { track: TrackPoint[][] }) {
         onResponderTerminate={() => setTouch(null)}>
         {w > 0 && (
           <Svg width={w} height={H} pointerEvents="none">
-            <Path d={`${line}L${w} ${H}L${x(pts[0]!.d).toFixed(1)} ${H}Z`} fill={c.acc} fillOpacity={0.14} />
+            <Path d={`${line}L${w} ${H}L${x(pts[0]!.d).toFixed(1)} ${H}Z`} fill={c.acc} fillOpacity={0.3} />
             <Line x1={0} x2={w} y1={H - 0.5} y2={H - 0.5} stroke={c.line} strokeWidth={1} />
-            <Path d={line} stroke={c.acc} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" fill="none" />
+            <Path d={line} stroke={c.acc} strokeWidth={4} strokeLinejoin="round" strokeLinecap="round" fill="none" />
             {at && (
               <>
                 <Line x1={x(at.d)} x2={x(at.d)} y1={0} y2={H} stroke={c.mute} strokeWidth={1} />
@@ -66,7 +66,7 @@ export function ElevationChart({ track }: { track: TrackPoint[][] }) {
         <Muted size={12}>출발</Muted>
         <Muted size={12}>{formatDistance(total, unit, 1)}{unit}</Muted>
       </View>
-    </Card>
+    </View>
   );
 }
 

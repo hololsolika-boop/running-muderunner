@@ -51,7 +51,6 @@ Expo Go 안에서는 이렇게 달라요:
 | 안드로이드 지도 배경 | 지도 대신 뛴 경로 모양만 그려요 | `GOOGLE_MAPS_ANDROID_API_KEY` (Google Cloud, Maps SDK for Android) |
 | 인스타 스토리 바로 열기 | 복사/사진 저장으로 대신 | `FACEBOOK_APP_ID` |
 | 친구 조종 모드 | 버튼·설정이 안 보여요 | 직접 안 넣어도 돼요. 아래 '친구 조종 모드 켜기'를 하면 자동으로 들어가요 |
-| 로그인·클라우드 백업 | 계정 메뉴가 안 보여요, 기록은 폰에 저장 | `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_KEY` |
 
 키를 넣었으면 4번을 다시 눌러 새로 만들면 돼요. 아이폰은 애플 지도라 지도 키가 필요 없어요.
 
