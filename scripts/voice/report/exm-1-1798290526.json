@@ -1,0 +1,44 @@
+[
+ {
+  "file": "ex_exm_slow_3_02",
+  "text": "네가 왜 맨날 제자리인지 알겠지? 방금 그거 때문이야.",
+  "score": 1.05,
+  "sec": 3.6,
+  "match": 1.0,
+  "heard": "니가 왜 맨날 제자리인지 알겠지? 방금 그거 때문이야.",
+  "rate": 6.8,
+  "tail": 0.12,
+  "pitch": 113,
+  "move": 7.9,
+  "end": -6.1,
+  "same": 0.991,
+  "seed": 106
+ },
+ {
+  "file": "name_gear_sprint",
+  "text": "인간 포기",
+  "score": 1.0,
+  "sec": 0.87,
+  "match": 1.0,
+  "heard": "인간 포기",
+  "seed": 101
+ },
+ {
+  "file": "num_sec_45",
+  "text": "45초",
+  "score": 1.0,
+  "sec": 1.04,
+  "match": 1.0,
+  "heard": "45초",
+  "seed": 101
+ },
+ {
+  "file": "num_min_1",
+  "text": "1분",
+  "score": 1.0,
+  "sec": 0.65,
+  "match": 1.0,
+  "heard": "1분",
+  "seed": 101
+ }
+]
