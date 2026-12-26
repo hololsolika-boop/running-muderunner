@@ -1,0 +1,35 @@
+[
+ {
+  "file": "ex_exm_gear_back_easy",
+  "text": "다 했어? 난 네 얘기 3초도 안 하는데.",
+  "score": 1.04,
+  "sec": 3.27,
+  "match": 1.0,
+  "heard": "다 했어? 난 네 얘기 3초도 안 하는데",
+  "rate": 5.7,
+  "tail": 0.15,
+  "pitch": 114,
+  "move": 11.3,
+  "end": -1.8,
+  "same": 0.984,
+  "seed": 112
+ },
+ {
+  "file": "num_sec_26",
+  "text": "26초",
+  "score": 1.0,
+  "sec": 0.88,
+  "match": 1.0,
+  "heard": "26초",
+  "seed": 101
+ },
+ {
+  "file": "num_km_26",
+  "text": "26킬로",
+  "score": 1.0,
+  "sec": 0.95,
+  "match": 1.0,
+  "heard": "26kg",
+  "seed": 101
+ }
+]
