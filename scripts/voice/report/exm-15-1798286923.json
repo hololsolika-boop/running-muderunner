@@ -1,0 +1,140 @@
+[
+ {
+  "file": "ex_exm_slow_mild_06",
+  "text": "내가 뭐랬어.",
+  "score": 1.04,
+  "sec": 1.01,
+  "match": 1.0,
+  "heard": "내가 뭐랬어?",
+  "rate": 5.8,
+  "tail": 0.25,
+  "pitch": 110,
+  "move": 8.2,
+  "end": -4.2,
+  "same": 0.981,
+  "seed": 2
+ },
+ {
+  "file": "ex_exm_fast_overshoot_02",
+  "text": "적당히를 몰라.",
+  "score": 1.04,
+  "sec": 1.12,
+  "match": 1.0,
+  "heard": "적당히를 몰라.",
+  "rate": 6.3,
+  "tail": 0.3,
+  "pitch": 108,
+  "move": 8.4,
+  "end": -4.5,
+  "same": 0.984,
+  "seed": 13
+ },
+ {
+  "file": "ex_exm_gear_tempo_01",
+  "text": "이거 내 욕 캡처지? 친구한테 보낼 걸 나한테 보냈네. 수습해.",
+  "score": 1.0,
+  "sec": 4.95,
+  "match": 0.96,
+  "heard": "이거 내 욕캡쳐지? 친구한테 보낼걸 나한테 보냈네. 수습해.",
+  "rate": 5.9,
+  "tail": 0.21,
+  "pitch": 111,
+  "move": 12.2,
+  "end": -7.3,
+  "same": 0.988,
+  "seed": 5
+ },
+ {
+  "file": "ex_exm_start_build_01",
+  "text": "몸부터 풀어. 너 시작만 요란하잖아.",
+  "score": 0.97,
+  "sec": 2.65,
+  "match": 0.93,
+  "heard": "몸부터 풀어. 너 시장만 요란하잖아.",
+  "rate": 6.8,
+  "tail": 0.14,
+  "pitch": 115,
+  "move": 8.8,
+  "end": -5.4,
+  "same": 0.988,
+  "seed": 14
+ },
+ {
+  "file": "ex_exm_friend_p4_01",
+  "text": "4분이래. 네가 되겠어?",
+  "score": 0.93,
+  "sec": 2.14,
+  "match": 0.89,
+  "heard": "4분이래. 내가 되겠어?",
+  "rate": 5.8,
+  "tail": 0.15,
+  "pitch": 122,
+  "move": 10.2,
+  "end": 4.1,
+  "same": 0.987,
+  "seed": 11
+ },
+ {
+  "file": "info_faster",
+  "text": "빠름",
+  "score": 1.0,
+  "sec": 0.42,
+  "match": 1.0,
+  "heard": "빠름",
+  "seed": 1
+ },
+ {
+  "file": "num_min_14",
+  "text": "14분",
+  "score": 1.0,
+  "sec": 0.74,
+  "match": 1.0,
+  "heard": "14분",
+  "seed": 1
+ },
+ {
+  "file": "num_sec_19",
+  "text": "19초",
+  "score": 1.0,
+  "sec": 0.82,
+  "match": 1.0,
+  "heard": "19초",
+  "seed": 1
+ },
+ {
+  "file": "num_sec_39",
+  "text": "39초",
+  "score": 1.0,
+  "sec": 0.9,
+  "match": 1.0,
+  "heard": "39초",
+  "seed": 1
+ },
+ {
+  "file": "num_sec_59",
+  "text": "59초",
+  "score": 1.0,
+  "sec": 0.82,
+  "match": 1.0,
+  "heard": "59초",
+  "seed": 1
+ },
+ {
+  "file": "num_km_20",
+  "text": "20킬로",
+  "score": 1.0,
+  "sec": 0.74,
+  "match": 1.0,
+  "heard": "20kg",
+  "seed": 1
+ },
+ {
+  "file": "num_km_40",
+  "text": "40킬로",
+  "score": 1.0,
+  "sec": 0.98,
+  "match": 1.0,
+  "heard": "40kg",
+  "seed": 1
+ }
+]
