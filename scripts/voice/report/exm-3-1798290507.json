@@ -1,0 +1,35 @@
+[
+ {
+  "file": "ex_exm_gear_easy_01",
+  "text": "네 친구한테 연락 왔어. 내 얘기 3시간째라며. 수다 떨 속도로 가.",
+  "score": 1.04,
+  "sec": 5.6,
+  "match": 1.0,
+  "heard": "네 친구한테 연락 왔어. 내 얘기 3시간째라며. 수다 떨속도로 가.",
+  "rate": 6.1,
+  "tail": 0.12,
+  "pitch": 115,
+  "move": 12.6,
+  "end": -4.4,
+  "same": 0.988,
+  "seed": 105
+ },
+ {
+  "file": "num_min_9",
+  "text": "9분",
+  "score": 1.0,
+  "sec": 0.58,
+  "match": 1.0,
+  "heard": "구분",
+  "seed": 101
+ },
+ {
+  "file": "num_sec_48",
+  "text": "48초",
+  "score": 1.0,
+  "sec": 1.06,
+  "match": 1.0,
+  "heard": "48초",
+  "seed": 101
+ }
+]
