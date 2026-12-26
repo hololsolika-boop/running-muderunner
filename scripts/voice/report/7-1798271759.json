@@ -1,0 +1,74 @@
+[
+ {
+  "file": "ex_exf_slow_mild_06",
+  "text": "여전하네.",
+  "heard": "여전하네",
+  "match": 1.0,
+  "sec": 0.73,
+  "seed": 1
+ },
+ {
+  "file": "ex_exf_back_2_01",
+  "text": "하면 되네. 안 한 거였네. 그게 더 별로야.",
+  "heard": "하면 되네. 안 한 거였네. 그게 더 별로야.",
+  "match": 1.0,
+  "sec": 4.25,
+  "seed": 1
+ },
+ {
+  "file": "ex_exf_countdown_01",
+  "text": "곧 바뀌어. 못 할 것 같지만.",
+  "heard": "곧 바뀌어 못할 것 같지만",
+  "match": 1.0,
+  "sec": 2.37,
+  "seed": 1
+ },
+ {
+  "file": "ex_exf_friend_p4_01",
+  "text": "4분. 해 보든가.",
+  "heard": "4분 해보든가",
+  "match": 1.0,
+  "sec": 1.69,
+  "seed": 1
+ },
+ {
+  "file": "num_min_2",
+  "text": "2분",
+  "heard": "이분!",
+  "match": 1.0,
+  "sec": 1.21,
+  "seed": 1
+ },
+ {
+  "file": "num_sec_15",
+  "text": "15초",
+  "heard": "15초",
+  "match": 1.0,
+  "sec": 0.7,
+  "seed": 1
+ },
+ {
+  "file": "num_sec_43",
+  "text": "43초",
+  "heard": "43초",
+  "match": 1.0,
+  "sec": 0.85,
+  "seed": 1
+ },
+ {
+  "file": "num_km_11",
+  "text": "11킬로",
+  "heard": "11킬로",
+  "match": 1.0,
+  "sec": 0.92,
+  "seed": 1
+ },
+ {
+  "file": "num_km_37",
+  "text": "37킬로",
+  "heard": "37kg",
+  "match": 1.0,
+  "sec": 1.07,
+  "seed": 1
+ }
+]
