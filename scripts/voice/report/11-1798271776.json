@@ -1,0 +1,66 @@
+[
+ {
+  "file": "ex_exf_slow_overshoot_03",
+  "text": "극과 극이네.",
+  "heard": "급과 극이네",
+  "match": 0.8,
+  "sec": 1.09,
+  "seed": 3
+ },
+ {
+  "file": "ex_exf_gear_easy_02",
+  "text": "편하게 가. 어차피 금방 따라잡으니까.",
+  "heard": "편하게 가! 어차피 금방 따라잡으니까",
+  "match": 1.0,
+  "sec": 2.86,
+  "seed": 1
+ },
+ {
+  "file": "ex_exf_split_1_01",
+  "text": "나 데려다주기 귀찮다던 그 거리야.",
+  "heard": "나 데려다 주기 귀찮다던 그 거리야",
+  "match": 1.0,
+  "sec": 2.26,
+  "seed": 1
+ },
+ {
+  "file": "ex_exf_gear_slow_cruise",
+  "text": "너 들킨다.",
+  "heard": "너 들킨다",
+  "match": 1.0,
+  "sec": 1.66,
+  "seed": 1
+ },
+ {
+  "file": "num_min_11",
+  "text": "11분",
+  "heard": "11분",
+  "match": 1.0,
+  "sec": 0.73,
+  "seed": 1
+ },
+ {
+  "file": "num_sec_24",
+  "text": "24초",
+  "heard": "24초?",
+  "match": 1.0,
+  "sec": 0.75,
+  "seed": 1
+ },
+ {
+  "file": "num_sec_52",
+  "text": "52초",
+  "heard": "52초",
+  "match": 1.0,
+  "sec": 0.77,
+  "seed": 1
+ },
+ {
+  "file": "num_km_18",
+  "text": "18킬로",
+  "heard": "18kg",
+  "match": 1.0,
+  "sec": 0.92,
+  "seed": 1
+ }
+]
