@@ -2,9 +2,7 @@
 name: 목소리 샘플 뽑기
 
 on:
-  push:
-    branches: [claude/voice-samples]
-    paths: ['scripts/voice/**', '.github/workflows/voice-samples.yml']
+  workflow_dispatch:
 
 permissions:
   contents: write
