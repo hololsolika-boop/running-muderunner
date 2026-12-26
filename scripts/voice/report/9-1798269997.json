@@ -1,0 +1,138 @@
+[
+ {
+  "file": "ex_exf_slow_3_03",
+  "text": "헤어지길 잘했다는 생각, 오늘만 세 번째야.",
+  "heard": "헤어지길 잘했다는 생각 오늘만 세번째야",
+  "match": 1.0,
+  "sec": 3.22,
+  "seed": 1
+ },
+ {
+  "file": "ex_exf_fast_warn_02",
+  "text": "급하게 굴지 마. 그러다 망친 거 기억 안 나?",
+  "heard": "급하게 굴지 마. 그러다 망친 거 기억 안 나?",
+  "match": 1.0,
+  "sec": 2.94,
+  "seed": 1
+ },
+ {
+  "file": "ex_exf_back_1_01",
+  "text": "한 번 반짝하는 건 잘하지.",
+  "heard": "한번 반짝하는 건 잘하지",
+  "match": 1.0,
+  "sec": 2.33,
+  "seed": 1
+ },
+ {
+  "file": "ex_exf_gear_cruise_01",
+  "text": "팔로워 0명 계정이 1분 만에 봤더라. 너네. 티 내지 말고 가.",
+  "heard": "팔로워 영명 개정이 1분만에 봤더라 너네 티 내지 말고 가",
+  "match": 0.91,
+  "sec": 4.8,
+  "seed": 1
+ },
+ {
+  "file": "ex_exf_gear_sprint_03",
+  "text": "잡히면 재회야. 뛰어.",
+  "heard": "잡히면 재회야. 뛰어!",
+  "match": 1.0,
+  "sec": 2.2,
+  "seed": 1
+ },
+ {
+  "file": "ex_exf_split_3_01",
+  "text": "아직도 가? 눈치 없는 건 여전하네.",
+  "heard": "아직도 가? 눈치 없는 건 여전하네",
+  "match": 1.0,
+  "sec": 2.9,
+  "seed": 1
+ },
+ {
+  "file": "ex_exf_finish_hard_01",
+  "text": "오늘 건 비밀로 해 줄게. 내가 창피해서.",
+  "heard": "오늘 건 비밀로 해줄게. 내가 창피해서",
+  "match": 1.0,
+  "sec": 3.78,
+  "seed": 1
+ },
+ {
+  "file": "ex_exf_gear_back_tempo",
+  "text": "지웠네. 이미 저장했어.",
+  "heard": "지웠네. 이미 저장했어.",
+  "match": 1.0,
+  "sec": 2.33,
+  "seed": 1
+ },
+ {
+  "file": "name_gear_fast",
+  "text": "눈 돌아감",
+  "heard": "눈 돌아감",
+  "match": 1.0,
+  "sec": 1.66,
+  "seed": 1
+ },
+ {
+  "file": "num_min_14",
+  "text": "14분",
+  "heard": "14분",
+  "match": 1.0,
+  "sec": 1.34,
+  "seed": 1
+ },
+ {
+  "file": "num_sec_13",
+  "text": "13초",
+  "heard": "13초",
+  "match": 1.0,
+  "sec": 0.73,
+  "seed": 1
+ },
+ {
+  "file": "num_sec_27",
+  "text": "27초",
+  "heard": "27초",
+  "match": 1.0,
+  "sec": 0.94,
+  "seed": 1
+ },
+ {
+  "file": "num_sec_41",
+  "text": "41초",
+  "heard": "41초",
+  "match": 1.0,
+  "sec": 0.94,
+  "seed": 1
+ },
+ {
+  "file": "num_sec_55",
+  "text": "55초",
+  "heard": "55초",
+  "match": 1.0,
+  "sec": 0.83,
+  "seed": 1
+ },
+ {
+  "file": "num_km_10",
+  "text": "10킬로",
+  "heard": "10킬로",
+  "match": 1.0,
+  "sec": 0.73,
+  "seed": 3
+ },
+ {
+  "file": "num_km_24",
+  "text": "24킬로",
+  "heard": "24kg",
+  "match": 0.5,
+  "sec": 0.92,
+  "seed": 1
+ },
+ {
+  "file": "num_km_38",
+  "text": "38킬로",
+  "heard": "38kg",
+  "match": 0.5,
+  "sec": 1.09,
+  "seed": 1
+ }
+]
