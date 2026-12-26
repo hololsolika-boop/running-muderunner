@@ -89,7 +89,7 @@ describe('친구 조종 모드', () => {
     }
   });
 
-  it('3분 페이스는 못 따라가도 안 잡는다', () => {
+  it('3분 페이스도 못 따라가면 잡는다 (점수가 깎이니 말해 준다)', () => {
     const coach = new LiveCoach(plan(), { profile: mid });
     const r = runner(coach);
     r.step(200);
@@ -98,7 +98,7 @@ describe('친구 조종 모드', () => {
     let { distanceM: d } = coach.state();
     const said: Cue[] = [];
     for (let k = 1; k <= 29; k++) { d += 1000 / 300; said.push(...coach.push({ t: r.t + k, d })); }
-    expect(said.filter((c) => c.type === 'too_slow')).toEqual([]);
+    expect(said.some((c) => c.type === 'too_slow')).toBe(true);
   });
 
   it('느린 페이스는 선물이고, 러닝 거리를 늘리지 않는다', () => {
