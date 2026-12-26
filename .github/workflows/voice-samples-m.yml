@@ -1,0 +1,42 @@
+# 전남친 목소리 샘플 (무료 Qwen3-TTS). claude/voice-samples 브랜치에서만 돌고 결과도 그 브랜치에만 올린다. 비밀 키는 안 쓴다.
+name: 전남친 목소리 샘플 뽑기
+
+on:
+  push:
+    branches: [claude/voice-samples]
+    paths: ['scripts/voice/make_samples_m.py', '.github/workflows/voice-samples-m.yml']
+
+permissions:
+  contents: write
+
+jobs:
+  samples:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        who: [M1, M2, M3, M4, M5]
+    steps:
+      # SHA-256 형식 저장소라 actions/checkout 대신 git clone (check.yml 참고)
+      - run: git clone --depth 1 --branch claude/voice-samples "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" .
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: sudo apt-get install -y -q ffmpeg sox
+      - run: pip install -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install -q qwen-tts faster-whisper librosa soundfile
+      - run: python scripts/voice/make_samples_m.py ${{ matrix.who }}
+      - name: 샘플 올리기
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/voice/samples
+          git commit -m "전남친 목소리 샘플 ${{ matrix.who }} (Qwen3-TTS)"
+          for i in 1 2 3 4 5 6; do
+            git pull -q --rebase origin claude/voice-samples && git push "https://x-access-token:${GH_TOKEN}@github.com/$GITHUB_REPOSITORY" HEAD:claude/voice-samples && exit 0
+            sleep $((RANDOM % 8 + 2))
+          done
+          exit 1
