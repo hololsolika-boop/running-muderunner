@@ -1,0 +1,140 @@
+[
+ {
+  "file": "ex_exm_slow_closing_02",
+  "text": "하는 척은.",
+  "score": 1.04,
+  "sec": 0.8,
+  "match": 1.0,
+  "heard": "하는 척은",
+  "rate": 5.9,
+  "tail": 0.1,
+  "pitch": 124,
+  "move": 9.1,
+  "end": -5.5,
+  "same": 0.977,
+  "seed": 11
+ },
+ {
+  "file": "ex_exm_back_1_01",
+  "text": "오, 돌아왔네. 이번엔 몇 분짜리야?",
+  "score": 1.04,
+  "sec": 3.49,
+  "match": 1.0,
+  "heard": "오, 돌아왔네. 이번엔 몇 분짜리야?",
+  "rate": 5.7,
+  "tail": 0.25,
+  "pitch": 117,
+  "move": 6.0,
+  "end": 0.8,
+  "same": 0.984,
+  "seed": 11
+ },
+ {
+  "file": "ex_exm_gear_tempo_03",
+  "text": "나 봤지? 못 본 척하지 말고 뛰어.",
+  "score": 1.04,
+  "sec": 2.56,
+  "match": 1.0,
+  "heard": "나 봤지? 못 본 척하지 말고 뛰어.",
+  "rate": 6.0,
+  "tail": 0.06,
+  "pitch": 131,
+  "move": 11.2,
+  "end": -7.5,
+  "same": 0.986,
+  "seed": 5
+ },
+ {
+  "file": "ex_exm_split_2_01",
+  "text": "나랑 약속하면 맨날 늦더니, 오늘은 웬일이래.",
+  "score": 1.04,
+  "sec": 3.49,
+  "match": 1.0,
+  "heard": "나랑 약속하면 맨날 늦더니 오늘은 웬일이래.",
+  "rate": 6.4,
+  "tail": 0.17,
+  "pitch": 108,
+  "move": 9.5,
+  "end": -4.2,
+  "same": 0.987,
+  "seed": 2
+ },
+ {
+  "file": "ex_exm_friend_p6_01",
+  "text": "6분. 이 정도는 하겠지.",
+  "score": 1.04,
+  "sec": 2.07,
+  "match": 1.0,
+  "heard": "6분. 이 정도는 하겠지.",
+  "rate": 6.2,
+  "tail": 0.2,
+  "pitch": 116,
+  "move": 10.5,
+  "end": -5.8,
+  "same": 0.986,
+  "seed": 1
+ },
+ {
+  "file": "name_gear_crawl",
+  "text": "거북이 새끼",
+  "score": 1.0,
+  "sec": 1.06,
+  "match": 1.0,
+  "heard": "거북이 새끼",
+  "seed": 1
+ },
+ {
+  "file": "num_sec_1",
+  "text": "1초",
+  "score": 1.0,
+  "sec": 0.5,
+  "match": 1.0,
+  "heard": "1초",
+  "seed": 1
+ },
+ {
+  "file": "num_sec_21",
+  "text": "21초",
+  "score": 1.0,
+  "sec": 0.82,
+  "match": 1.0,
+  "heard": "21초",
+  "seed": 1
+ },
+ {
+  "file": "num_sec_41",
+  "text": "41초",
+  "score": 1.0,
+  "sec": 1.02,
+  "match": 1.0,
+  "heard": "41초",
+  "seed": 1
+ },
+ {
+  "file": "num_km_2",
+  "text": "2킬로",
+  "score": 1.0,
+  "sec": 0.66,
+  "match": 1.0,
+  "heard": "이 킬로",
+  "seed": 1
+ },
+ {
+  "file": "num_km_22",
+  "text": "22킬로",
+  "score": 1.0,
+  "sec": 0.82,
+  "match": 1.0,
+  "heard": "22kg",
+  "seed": 1
+ },
+ {
+  "file": "num_km_42",
+  "text": "42킬로",
+  "score": 1.0,
+  "sec": 1.04,
+  "match": 1.0,
+  "heard": "42kg",
+  "seed": 1
+ }
+]
