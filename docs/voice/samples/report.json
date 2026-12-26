@@ -1,0 +1,452 @@
+[
+ {
+  "voice": "F1",
+  "lang": "ko",
+  "text": "나 잊으려고 뛰는 거야? 난 너 잊는 데 하루 걸렸는데.",
+  "heard": "나 잊으려고 뛰는 거야? 난 너 있는데 하루 걸렸는데.",
+  "sec": 5.22,
+  "pitch": 190,
+  "peak": 0.25
+ },
+ {
+  "voice": "F1",
+  "lang": "ko",
+  "text": "그게 다야?",
+  "heard": "그게 다야?",
+  "sec": 1.46,
+  "pitch": 86,
+  "peak": 0.36
+ },
+ {
+  "voice": "F1",
+  "lang": "ko",
+  "text": "힘들어? 너랑 만난 사람도 있는데.",
+  "heard": "힘들어? 너랑 만난 사람도 있는데",
+  "sec": 3.62,
+  "pitch": 171,
+  "peak": 0.38
+ },
+ {
+  "voice": "F1",
+  "lang": "ko",
+  "text": "헤어지길 잘했다는 생각, 오늘만 세 번째야.",
+  "heard": "헤어지길 잘했다는 생각 오늘만 세번째야.",
+  "sec": 4.39,
+  "pitch": 186,
+  "peak": 0.27
+ },
+ {
+  "voice": "F1",
+  "lang": "ko",
+  "text": "다 했네. 근데 그걸 왜 내가 알아야 해?",
+  "heard": "다했네. 근데 그걸 왜 내가 알아야 해?",
+  "sec": 3.97,
+  "pitch": 170,
+  "peak": 0.27
+ },
+ {
+  "voice": "F1",
+  "lang": "en",
+  "text": "Running to forget me? It took me a day to forget you.",
+  "heard": "Running to forget me, it took me a day to forget you.",
+  "sec": 4.25,
+  "pitch": 181,
+  "peak": 0.32
+ },
+ {
+  "voice": "F1",
+  "lang": "en",
+  "text": "That's it?",
+  "heard": "That's it.",
+  "sec": 1.46,
+  "pitch": 86,
+  "peak": 0.38
+ },
+ {
+  "voice": "F1",
+  "lang": "en",
+  "text": "You think this is hard? I dated you.",
+  "heard": "You think this is hard? I dated you.",
+  "sec": 3.13,
+  "pitch": 177,
+  "peak": 0.31
+ },
+ {
+  "voice": "F1",
+  "lang": "en",
+  "text": "That's the third time today I've been glad we broke up.",
+  "heard": "That's the third time today, I've been glad we broke up.",
+  "sec": 3.69,
+  "pitch": 171,
+  "peak": 0.33
+ },
+ {
+  "voice": "F1",
+  "lang": "en",
+  "text": "You did it. Why are you telling me?",
+  "heard": "You did it. Why are you telling me?",
+  "sec": 3.07,
+  "pitch": 172,
+  "peak": 0.32
+ },
+ {
+  "voice": "F2",
+  "lang": "ko",
+  "text": "나 잊으려고 뛰는 거야? 난 너 잊는 데 하루 걸렸는데.",
+  "heard": "나 잊으려고 뛰는 거야? 난 너 있는데 하루 걸렸는데.",
+  "sec": 4.88,
+  "pitch": 205,
+  "peak": 0.31
+ },
+ {
+  "voice": "F2",
+  "lang": "ko",
+  "text": "그게 다야?",
+  "heard": "그게 다야?",
+  "sec": 1.39,
+  "pitch": 86,
+  "peak": 0.44
+ },
+ {
+  "voice": "F2",
+  "lang": "ko",
+  "text": "힘들어? 너랑 만난 사람도 있는데.",
+  "heard": "힘들어? 너랑 만난 사람도 있는데",
+  "sec": 3.41,
+  "pitch": 168,
+  "peak": 0.41
+ },
+ {
+  "voice": "F2",
+  "lang": "ko",
+  "text": "헤어지길 잘했다는 생각, 오늘만 세 번째야.",
+  "heard": "헤어지길 잘했다는 생각, 오늘만 세번째야.",
+  "sec": 4.04,
+  "pitch": 194,
+  "peak": 0.41
+ },
+ {
+  "voice": "F2",
+  "lang": "ko",
+  "text": "다 했네. 근데 그걸 왜 내가 알아야 해?",
+  "heard": "다 했네. 근데 그걸 왜 내가 알아야 해?",
+  "sec": 3.69,
+  "pitch": 185,
+  "peak": 0.34
+ },
+ {
+  "voice": "F2",
+  "lang": "en",
+  "text": "Running to forget me? It took me a day to forget you.",
+  "heard": "Running to forget me, it took me a day to forget you.",
+  "sec": 3.97,
+  "pitch": 183,
+  "peak": 0.38
+ },
+ {
+  "voice": "F2",
+  "lang": "en",
+  "text": "That's it?",
+  "heard": "That's it.",
+  "sec": 1.39,
+  "pitch": 86,
+  "peak": 0.44
+ },
+ {
+  "voice": "F2",
+  "lang": "en",
+  "text": "You think this is hard? I dated you.",
+  "heard": "You think this is hard? I dated you.",
+  "sec": 2.93,
+  "pitch": 86,
+  "peak": 0.42
+ },
+ {
+  "voice": "F2",
+  "lang": "en",
+  "text": "That's the third time today I've been glad we broke up.",
+  "heard": "That's the third time today. I've been glad we broke up.",
+  "sec": 3.48,
+  "pitch": 166,
+  "peak": 0.4
+ },
+ {
+  "voice": "F2",
+  "lang": "en",
+  "text": "You did it. Why are you telling me?",
+  "heard": "You did it! Why are you telling me?",
+  "sec": 2.86,
+  "pitch": 153,
+  "peak": 0.3
+ },
+ {
+  "voice": "F3",
+  "lang": "ko",
+  "text": "나 잊으려고 뛰는 거야? 난 너 잊는 데 하루 걸렸는데.",
+  "heard": "나 잊으려고 뛰는 거야? 난 너 있는데 하루 걸렸는데.",
+  "sec": 5.36,
+  "pitch": 166,
+  "peak": 0.4
+ },
+ {
+  "voice": "F3",
+  "lang": "ko",
+  "text": "그게 다야?",
+  "heard": "그게 다야?",
+  "sec": 1.53,
+  "pitch": 138,
+  "peak": 0.19
+ },
+ {
+  "voice": "F3",
+  "lang": "ko",
+  "text": "힘들어? 너랑 만난 사람도 있는데.",
+  "heard": "힘들어? 너랑 만난 사람도 있는데",
+  "sec": 3.76,
+  "pitch": 167,
+  "peak": 0.5
+ },
+ {
+  "voice": "F3",
+  "lang": "ko",
+  "text": "헤어지길 잘했다는 생각, 오늘만 세 번째야.",
+  "heard": "헤어지길 잘했다는 생각, 오늘만 세번째야.",
+  "sec": 4.46,
+  "pitch": 170,
+  "peak": 0.5
+ },
+ {
+  "voice": "F3",
+  "lang": "ko",
+  "text": "다 했네. 근데 그걸 왜 내가 알아야 해?",
+  "heard": "다 했네. 근데 그걸 왜 내가 알아야 해?",
+  "sec": 4.11,
+  "pitch": 166,
+  "peak": 0.26
+ },
+ {
+  "voice": "F3",
+  "lang": "en",
+  "text": "Running to forget me? It took me a day to forget you.",
+  "heard": "Running to forget me, it took me a day to forget you.",
+  "sec": 4.39,
+  "pitch": 174,
+  "peak": 0.21
+ },
+ {
+  "voice": "F3",
+  "lang": "en",
+  "text": "That's it?",
+  "heard": "That's it.",
+  "sec": 1.53,
+  "pitch": 86,
+  "peak": 0.48
+ },
+ {
+  "voice": "F3",
+  "lang": "en",
+  "text": "You think this is hard? I dated you.",
+  "heard": "You think this is hard, I dated you.",
+  "sec": 3.27,
+  "pitch": 135,
+  "peak": 0.54
+ },
+ {
+  "voice": "F3",
+  "lang": "en",
+  "text": "That's the third time today I've been glad we broke up.",
+  "heard": "That's the third time today I've been glad we broke up.",
+  "sec": 3.83,
+  "pitch": 158,
+  "peak": 0.38
+ },
+ {
+  "voice": "F3",
+  "lang": "en",
+  "text": "You did it. Why are you telling me?",
+  "heard": "You did it. Why are you telling me?",
+  "sec": 3.13,
+  "pitch": 142,
+  "peak": 0.2
+ },
+ {
+  "voice": "F4",
+  "lang": "ko",
+  "text": "나 잊으려고 뛰는 거야? 난 너 잊는 데 하루 걸렸는데.",
+  "heard": "나 잊으려고 뛰는 거야? 난 너 있는데 하루 걸렸는데",
+  "sec": 4.46,
+  "pitch": 194,
+  "peak": 0.31
+ },
+ {
+  "voice": "F4",
+  "lang": "ko",
+  "text": "그게 다야?",
+  "heard": "그게 다야?",
+  "sec": 1.32,
+  "pitch": 86,
+  "peak": 0.35
+ },
+ {
+  "voice": "F4",
+  "lang": "ko",
+  "text": "힘들어? 너랑 만난 사람도 있는데.",
+  "heard": "힘들어? 너랑 만난 사람도 있는데",
+  "sec": 3.13,
+  "pitch": 191,
+  "peak": 0.32
+ },
+ {
+  "voice": "F4",
+  "lang": "ko",
+  "text": "헤어지길 잘했다는 생각, 오늘만 세 번째야.",
+  "heard": "헤어지길 잘했다는 생각 오늘만 세번째야.",
+  "sec": 3.76,
+  "pitch": 192,
+  "peak": 0.32
+ },
+ {
+  "voice": "F4",
+  "lang": "ko",
+  "text": "다 했네. 근데 그걸 왜 내가 알아야 해?",
+  "heard": "다했네. 근데 그걸 왜 내가 알아야 해?",
+  "sec": 3.48,
+  "pitch": 184,
+  "peak": 0.32
+ },
+ {
+  "voice": "F4",
+  "lang": "en",
+  "text": "Running to forget me? It took me a day to forget you.",
+  "heard": "Running to forget me, it took me a day to forget you.",
+  "sec": 3.69,
+  "pitch": 192,
+  "peak": 0.36
+ },
+ {
+  "voice": "F4",
+  "lang": "en",
+  "text": "That's it?",
+  "heard": "That's it.",
+  "sec": 1.39,
+  "pitch": 86,
+  "peak": 0.35
+ },
+ {
+  "voice": "F4",
+  "lang": "en",
+  "text": "You think this is hard? I dated you.",
+  "heard": "You think this is hard? I dated you.",
+  "sec": 2.79,
+  "pitch": 192,
+  "peak": 0.39
+ },
+ {
+  "voice": "F4",
+  "lang": "en",
+  "text": "That's the third time today I've been glad we broke up.",
+  "heard": "That's the third time today I've been glad we broke up.",
+  "sec": 3.2,
+  "pitch": 186,
+  "peak": 0.35
+ },
+ {
+  "voice": "F4",
+  "lang": "en",
+  "text": "You did it. Why are you telling me?",
+  "heard": "You did it. Why are you telling me?",
+  "sec": 2.79,
+  "pitch": 199,
+  "peak": 0.32
+ },
+ {
+  "voice": "F5",
+  "lang": "ko",
+  "text": "나 잊으려고 뛰는 거야? 난 너 잊는 데 하루 걸렸는데.",
+  "heard": "나 잊으려고 뛰는 거야? 난 너 있는데 하루 걸렸는데",
+  "sec": 5.02,
+  "pitch": 158,
+  "peak": 0.26
+ },
+ {
+  "voice": "F5",
+  "lang": "ko",
+  "text": "그게 다야?",
+  "heard": "그게 다야?",
+  "sec": 1.46,
+  "pitch": 157,
+  "peak": 0.3
+ },
+ {
+  "voice": "F5",
+  "lang": "ko",
+  "text": "힘들어? 너랑 만난 사람도 있는데.",
+  "heard": "힘들어? 너랑 만난 사람도 있는데",
+  "sec": 3.48,
+  "pitch": 147,
+  "peak": 0.24
+ },
+ {
+  "voice": "F5",
+  "lang": "ko",
+  "text": "헤어지길 잘했다는 생각, 오늘만 세 번째야.",
+  "heard": "헤어지길 잘했다는 생각 오늘만 세번째야",
+  "sec": 4.18,
+  "pitch": 158,
+  "peak": 0.23
+ },
+ {
+  "voice": "F5",
+  "lang": "ko",
+  "text": "다 했네. 근데 그걸 왜 내가 알아야 해?",
+  "heard": "다 했네. 근데 그걸 왜 내가 알아야 해.",
+  "sec": 3.83,
+  "pitch": 152,
+  "peak": 0.27
+ },
+ {
+  "voice": "F5",
+  "lang": "en",
+  "text": "Running to forget me? It took me a day to forget you.",
+  "heard": "Running to forget me, it took me a day to forget you.",
+  "sec": 4.11,
+  "pitch": 150,
+  "peak": 0.32
+ },
+ {
+  "voice": "F5",
+  "lang": "en",
+  "text": "That's it?",
+  "heard": "That's it.",
+  "sec": 1.46,
+  "pitch": 86,
+  "peak": 0.37
+ },
+ {
+  "voice": "F5",
+  "lang": "en",
+  "text": "You think this is hard? I dated you.",
+  "heard": "You think this is hard, I dated you.",
+  "sec": 3.07,
+  "pitch": 143,
+  "peak": 0.3
+ },
+ {
+  "voice": "F5",
+  "lang": "en",
+  "text": "That's the third time today I've been glad we broke up.",
+  "heard": "That's the third time today. I've been glad we broke up.",
+  "sec": 3.62,
+  "pitch": 152,
+  "peak": 0.39
+ },
+ {
+  "voice": "F5",
+  "lang": "en",
+  "text": "You did it. Why are you telling me?",
+  "heard": "You did it. Why are you telling me?",
+  "sec": 2.93,
+  "pitch": 143,
+  "peak": 0.26
+ }
+]
