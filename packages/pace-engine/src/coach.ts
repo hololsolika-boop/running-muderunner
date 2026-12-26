@@ -469,9 +469,8 @@ export class LiveCoach {
     if (info.before) parts.unshift(info.before);
     if (info.after) parts.push(info.after);
     const said = { moment, text: parts.map((p) => p.text).join(' ') };
-    // 전 애인은 조각 하나가 없어도(쉬는 시간, 마일) 그 조각만 기기 음성으로 읽는다
-    if (ex) return { ...said, clips: parts.flatMap<VoiceClip>((p) => p.clips ?? [{ tts: p.text }]) };
-    return { ...said, clips: parts.every((p) => p.clips) ? parts.flatMap((p) => p.clips!) : undefined };
+    // 조각 하나가 없어도(친구 이름, 마일) 그 조각만 기기 음성으로 읽는다
+    return { ...said, clips: parts.flatMap<VoiceClip>((p) => p.clips ?? [{ tts: p.text }]) };
   }
 
   private splitLine(split: number): Said {

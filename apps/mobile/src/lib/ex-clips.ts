@@ -1,5 +1,5 @@
 /**
- * 자동 생성 파일 (scripts/voice/build_map.py). 전여친 음성: 대사 id → [파일, 길이(ms)]
+ * 자동 생성 파일 (scripts/voice/build_map.py). 전여친 음성과 숫자: 대사 id → [파일, 길이(ms)]
  * AI 음성: Qwen3-TTS (Apache 2.0). 앱 화면에 AI 음성이라고 알린다.
  */
 export const EX_CLIPS: Record<string, readonly [src: number, ms: number]> = {
@@ -183,12 +183,14 @@ export const EX_CLIPS: Record<string, readonly [src: number, ms: number]> = {
   'info.than_target': [require('../../assets/voice/exf/info_than_target.m4a'), 731],
   'info.faster': [require('../../assets/voice/exf/info_faster.m4a'), 1350],
   'info.after': [require('../../assets/voice/exf/info_after.m4a'), 347],
+  'info.rest': [require('../../assets/voice/exf/info_rest.m4a'), 603],
   'name.gear.crawl': [require('../../assets/voice/exf/name_gear_crawl.m4a'), 1030],
   'name.gear.easy': [require('../../assets/voice/exf/name_gear_easy.m4a'), 1734],
   'name.gear.cruise': [require('../../assets/voice/exf/name_gear_cruise.m4a'), 838],
   'name.gear.tempo': [require('../../assets/voice/exf/name_gear_tempo.m4a'), 923],
   'name.gear.fast': [require('../../assets/voice/exf/name_gear_fast.m4a'), 1734],
   'name.gear.sprint': [require('../../assets/voice/exf/name_gear_sprint.m4a'), 2310],
+  'num.min.1': [require('../../assets/voice/exf/num_min_1.m4a'), 539],
   'num.min.2': [require('../../assets/voice/exf/num_min_2.m4a'), 1275],
   'num.min.3': [require('../../assets/voice/exf/num_min_3.m4a'), 1435],
   'num.min.4': [require('../../assets/voice/exf/num_min_4.m4a'), 603],

@@ -1,0 +1,8010 @@
+[
+ {
+  "file": "base_roast_slow_warn_01",
+  "text": "팔을 조금만 더 흔들어 봐. 다리는 팔 따라온다.",
+  "say": "팔을 조금만 더 흔들어 봐. 다리는 팔 따라온다.",
+  "ids": [
+   "base.roast.slow_warn.01"
+  ]
+ },
+ {
+  "file": "base_roast_slow_warn_02",
+  "text": "보폭 말고 발을 자주 굴러 봐. 그게 더 쉬워.",
+  "say": "보폭 말고 발을 자주 굴러 봐. 그게 더 쉬워.",
+  "ids": [
+   "base.roast.slow_warn.02"
+  ]
+ },
+ {
+  "file": "base_roast_slow_warn_03",
+  "text": "다음 가로등까지만 살짝 올려 보자.",
+  "say": "다음 가로등까지만 살짝 올려 보자.",
+  "ids": [
+   "base.roast.slow_warn.03"
+  ]
+ },
+ {
+  "file": "base_roast_slow_warn_04",
+  "text": "시선 들어 봐. 멀리 보면 몸이 앞으로 간다.",
+  "say": "시선 들어 봐. 멀리 보면 몸이 앞으로 간다.",
+  "ids": [
+   "base.roast.slow_warn.04"
+  ]
+ },
+ {
+  "file": "base_roast_slow_warn_05",
+  "text": "어깨에 힘 들어갔지? 툭 내리고 다시 가자.",
+  "say": "어깨에 힘 들어갔지? 툭 내리고 다시 가자.",
+  "ids": [
+   "base.roast.slow_warn.05"
+  ]
+ },
+ {
+  "file": "base_roast_slow_warn_06",
+  "text": "숨 한 번 크게 내쉬고, 조금만 당겨 볼까.",
+  "say": "숨 한 번 크게 내쉬고, 조금만 당겨 볼까.",
+  "ids": [
+   "base.roast.slow_warn.06"
+  ]
+ },
+ {
+  "file": "base_roast_slow_warn_07",
+  "text": "내가 뒤에서 손바닥으로 살짝 밀어 줄게. 간다.",
+  "say": "내가 뒤에서 손바닥으로 살짝 밀어 줄게. 간다.",
+  "ids": [
+   "base.roast.slow_warn.07"
+  ]
+ },
+ {
+  "file": "base_roast_slow_warn_08",
+  "text": "조금만 올리자. 딱 열 걸음만 같이.",
+  "say": "조금만 올리자. 딱 열 걸음만 같이.",
+  "ids": [
+   "base.roast.slow_warn.08"
+  ]
+ },
+ {
+  "file": "base_roast_slow_warn_09",
+  "text": "좋아하는 노래 후렴 나왔다고 생각하고 가 보자.",
+  "say": "좋아하는 노래 후렴 나왔다고 생각하고 가 보자.",
+  "ids": [
+   "base.roast.slow_warn.09"
+  ]
+ },
+ {
+  "file": "base_roast_slow_warn_10",
+  "text": "저 앞에 붕어빵 트럭 있다고 치고, 조금만 빨리.",
+  "say": "저 앞에 붕어빵 트럭 있다고 치고, 조금만 빨리.",
+  "ids": [
+   "base.roast.slow_warn.10"
+  ]
+ },
+ {
+  "file": "base_roast_slow_warn_11",
+  "text": "여기 살짝만 올리면 리듬 돌아온다. 가자.",
+  "say": "여기 살짝만 올리면 리듬 돌아온다. 가자.",
+  "ids": [
+   "base.roast.slow_warn.11"
+  ]
+ },
+ {
+  "file": "base_roast_slow_warn_12",
+  "text": "손을 주머니 옆까지 쭉 당겨 봐. 속도 붙는다.",
+  "say": "손을 주머니 옆까지 쭉 당겨 봐. 속도 붙는다.",
+  "ids": [
+   "base.roast.slow_warn.12"
+  ]
+ },
+ {
+  "file": "base_roast_slow_warn_13",
+  "text": "언덕이면 괜찮아. 힘만 비슷하게 유지해.",
+  "say": "언덕이면 괜찮아. 힘만 비슷하게 유지해.",
+  "ids": [
+   "base.roast.slow_warn.13"
+  ]
+ },
+ {
+  "file": "base_roast_slow_warn_14",
+  "text": "몸을 아주 살짝 앞으로. 중력도 좀 써먹자.",
+  "say": "몸을 아주 살짝 앞으로. 중력도 좀 써먹자.",
+  "ids": [
+   "base.roast.slow_warn.14"
+  ]
+ },
+ {
+  "file": "base_roast_slow_warn_15",
+  "text": "발소리를 조금 더 빠르게. 탁탁탁탁.",
+  "say": "발소리를 조금 더 빠르게. 탁탁탁탁.",
+  "ids": [
+   "base.roast.slow_warn.15"
+  ]
+ },
+ {
+  "file": "base_roast_slow_warn_16",
+  "text": "바람이 뒤에서 분다고 생각해. 안 불어도.",
+  "say": "바람이 뒤에서 분다고 생각해. 안 불어도.",
+  "ids": [
+   "base.roast.slow_warn.16"
+  ]
+ },
+ {
+  "file": "base_roast_slow_warn_17",
+  "text": "턱 살짝 당기고, 가슴 펴고, 가 보자.",
+  "say": "턱 살짝 당기고, 가슴 펴고, 가 보자.",
+  "ids": [
+   "base.roast.slow_warn.17"
+  ]
+ },
+ {
+  "file": "base_roast_slow_warn_18",
+  "text": "잠깐 딴생각했지? 나도. 다시 가자.",
+  "say": "잠깐 딴생각했지? 나도. 다시 가자.",
+  "ids": [
+   "base.roast.slow_warn.18"
+  ]
+ },
+ {
+  "file": "base_roast_slow_warn_19",
+  "text": "지금 살짝만 당기면 금방 붙는다.",
+  "say": "지금 살짝만 당기면 금방 붙는다.",
+  "ids": [
+   "base.roast.slow_warn.19"
+  ]
+ },
+ {
+  "file": "base_roast_slow_warn_20",
+  "text": "발을 멀리 뻗지 말고 몸 바로 밑에 놔 봐. 훨씬 가벼워.",
+  "say": "발을 멀리 뻗지 말고 몸 바로 밑에 놔 봐. 훨씬 가벼워.",
+  "ids": [
+   "base.roast.slow_warn.20"
+  ]
+ },
+ {
+  "file": "base_roast_slow_warn_again_01",
+  "text": "오늘은 좀 무거운 날인가 보다. 그럴 수 있어. 되는 만큼만.",
+  "say": "오늘은 좀 무거운 날인가 보다. 그럴 수 있어. 되는 만큼만.",
+  "ids": [
+   "base.roast.slow_warn_again.01"
+  ]
+ },
+ {
+  "file": "base_roast_slow_warn_again_02",
+  "text": "힘들면 이대로 가도 돼. 멈추지만 않으면 돼.",
+  "say": "힘들면 이대로 가도 돼. 멈추지만 않으면 돼.",
+  "ids": [
+   "base.roast.slow_warn_again.02"
+  ]
+ },
+ {
+  "file": "base_roast_slow_warn_again_03",
+  "text": "몸이 하는 말이 내 말보다 먼저야. 편한 만큼만 올려.",
+  "say": "몸이 하는 말이 내 말보다 먼저야. 편한 만큼만 올려.",
+  "ids": [
+   "base.roast.slow_warn_again.03"
+  ]
+ },
+ {
+  "file": "base_roast_slow_warn_again_04",
+  "text": "컨디션은 날씨 같은 거야. 오늘은 흐림. 그래도 나왔잖아.",
+  "say": "컨디션은 날씨 같은 거야. 오늘은 흐림. 그래도 나왔잖아.",
+  "ids": [
+   "base.roast.slow_warn_again.04"
+  ]
+ },
+ {
+  "file": "base_roast_slow_warn_again_05",
+  "text": "목표는 내가 맞출게. 너는 숨만 맞춰.",
+  "say": "목표는 내가 맞출게. 너는 숨만 맞춰.",
+  "ids": [
+   "base.roast.slow_warn_again.05"
+  ]
+ },
+ {
+  "file": "base_roast_slow_warn_again_06",
+  "text": "느린 날도 기록이야. 안 뛴 날보다 훨씬 멀리 왔어.",
+  "say": "느린 날도 기록이야. 안 뛴 날보다 훨씬 멀리 왔어.",
+  "ids": [
+   "base.roast.slow_warn_again.06"
+  ]
+ },
+ {
+  "file": "base_roast_slow_warn_again_07",
+  "text": "숨이 급하면 먼저 숨부터. 페이스는 어디 안 가.",
+  "say": "숨이 급하면 먼저 숨부터. 페이스는 어디 안 가.",
+  "ids": [
+   "base.roast.slow_warn_again.07"
+  ]
+ },
+ {
+  "file": "base_roast_slow_warn_again_08",
+  "text": "괜찮아. 다음 구간에서 다시 해 보자.",
+  "say": "괜찮아. 다음 구간에서 다시 해 보자.",
+  "ids": [
+   "base.roast.slow_warn_again.08"
+  ]
+ },
+ {
+  "file": "base_roast_slow_warn_again_09",
+  "text": "지금 힘든 거 다 알아. 열 걸음만 세어 볼까.",
+  "say": "지금 힘든 거 다 알아. 열 걸음만 세어 볼까.",
+  "ids": [
+   "base.roast.slow_warn_again.09"
+  ]
+ },
+ {
+  "file": "base_roast_slow_warn_again_10",
+  "text": "오늘 여기까지 온 것도 네 다리야. 고마운 다리지.",
+  "say": "오늘 여기까지 온 것도 네 다리야. 고마운 다리지.",
+  "ids": [
+   "base.roast.slow_warn_again.10"
+  ]
+ },
+ {
+  "file": "base_roast_slow_warn_again_11",
+  "text": "걷고 싶으면 잠깐 걸어. 나 안 도망가.",
+  "say": "걷고 싶으면 잠깐 걸어. 나 안 도망가.",
+  "ids": [
+   "base.roast.slow_warn_again.11"
+  ]
+ },
+ {
+  "file": "base_roast_slow_warn_again_12",
+  "text": "잘 버티고 있어. 리듬만 놓지 말자.",
+  "say": "잘 버티고 있어. 리듬만 놓지 말자.",
+  "ids": [
+   "base.roast.slow_warn_again.12"
+  ]
+ },
+ {
+  "file": "base_roast_slow_mild_01",
+  "text": "살짝만 더.",
+  "say": "살짝만 더.",
+  "ids": [
+   "base.roast.slow_mild.01"
+  ]
+ },
+ {
+  "file": "base_roast_slow_mild_02",
+  "text": "한 뼘만 당기자.",
+  "say": "한 뼘만 당기자.",
+  "ids": [
+   "base.roast.slow_mild.02"
+  ]
+ },
+ {
+  "file": "base_roast_slow_mild_03",
+  "text": "거의 맞아. 조금만.",
+  "say": "거의 맞아. 조금만.",
+  "ids": [
+   "base.roast.slow_mild.03"
+  ]
+ },
+ {
+  "file": "base_roast_slow_mild_04",
+  "text": "반 발짝만 더.",
+  "say": "반 발짝만 더.",
+  "ids": [
+   "base.roast.slow_mild.04"
+  ]
+ },
+ {
+  "file": "base_roast_slow_mild_05",
+  "text": "팔 조금 더.",
+  "say": "팔 조금 더.",
+  "ids": [
+   "base.roast.slow_mild.05"
+  ]
+ },
+ {
+  "file": "base_roast_slow_mild_06",
+  "text": "발만 살짝 빠르게.",
+  "say": "발만 살짝 빠르게.",
+  "ids": [
+   "base.roast.slow_mild.06"
+  ]
+ },
+ {
+  "file": "base_roast_slow_mild_07",
+  "text": "조금만 올려 볼까.",
+  "say": "조금만 올려 볼까.",
+  "ids": [
+   "base.roast.slow_mild.07"
+  ]
+ },
+ {
+  "file": "base_roast_slow_mild_08",
+  "text": "시선 멀리, 조금 더.",
+  "say": "시선 멀리, 조금 더.",
+  "ids": [
+   "base.roast.slow_mild.08"
+  ]
+ },
+ {
+  "file": "base_roast_slow_mild_09",
+  "text": "톡톡톡, 가볍게.",
+  "say": "톡톡톡, 가볍게.",
+  "ids": [
+   "base.roast.slow_mild.09"
+  ]
+ },
+ {
+  "file": "base_roast_slow_mild_10",
+  "text": "아주 조금이야.",
+  "say": "아주 조금이야.",
+  "ids": [
+   "base.roast.slow_mild.10"
+  ]
+ },
+ {
+  "file": "base_roast_slow_mild_11",
+  "text": "살짝 밀어 줄게.",
+  "say": "살짝 밀어 줄게.",
+  "ids": [
+   "base.roast.slow_mild.11"
+  ]
+ },
+ {
+  "file": "base_roast_slow_mild_12",
+  "text": "한 칸만 더.",
+  "say": "한 칸만 더.",
+  "ids": [
+   "base.roast.slow_mild.12"
+  ]
+ },
+ {
+  "file": "base_roast_slow_mild_13",
+  "text": "리듬만 조금 빠르게.",
+  "say": "리듬만 조금 빠르게.",
+  "ids": [
+   "base.roast.slow_mild.13"
+  ]
+ },
+ {
+  "file": "base_roast_slow_mild_14",
+  "text": "딱 요만큼만 더.",
+  "say": "딱 요만큼만 더.",
+  "ids": [
+   "base.roast.slow_mild.14"
+  ]
+ },
+ {
+  "file": "base_roast_slow_medium_01",
+  "text": "팔 흔들고, 가자!",
+  "say": "팔 흔들고, 가자!",
+  "ids": [
+   "base.roast.slow_medium.01"
+  ]
+ },
+ {
+  "file": "base_roast_slow_medium_02",
+  "text": "조금 당겨 보자.",
+  "say": "조금 당겨 보자.",
+  "ids": [
+   "base.roast.slow_medium.02"
+  ]
+ },
+ {
+  "file": "base_roast_slow_medium_03",
+  "text": "발 자주 굴러!",
+  "say": "발 자주 굴러!",
+  "ids": [
+   "base.roast.slow_medium.03"
+  ]
+ },
+ {
+  "file": "base_roast_slow_medium_04",
+  "text": "자, 리듬 올리고!",
+  "say": "자, 리듬 올리고!",
+  "ids": [
+   "base.roast.slow_medium.04"
+  ]
+ },
+ {
+  "file": "base_roast_slow_medium_05",
+  "text": "저기까지만 가 보자.",
+  "say": "저기까지만 가 보자.",
+  "ids": [
+   "base.roast.slow_medium.05"
+  ]
+ },
+ {
+  "file": "base_roast_slow_medium_06",
+  "text": "열 걸음만 같이!",
+  "say": "열 걸음만 같이!",
+  "ids": [
+   "base.roast.slow_medium.06"
+  ]
+ },
+ {
+  "file": "base_roast_slow_medium_07",
+  "text": "몸 살짝 앞으로.",
+  "say": "몸 살짝 앞으로.",
+  "ids": [
+   "base.roast.slow_medium.07"
+  ]
+ },
+ {
+  "file": "base_roast_slow_medium_08",
+  "text": "하나 둘, 하나 둘!",
+  "say": "하나 둘, 하나 둘!",
+  "ids": [
+   "base.roast.slow_medium.08"
+  ]
+ },
+ {
+  "file": "base_roast_slow_medium_09",
+  "text": "어깨 풀고 다시!",
+  "say": "어깨 풀고 다시!",
+  "ids": [
+   "base.roast.slow_medium.09"
+  ]
+ },
+ {
+  "file": "base_roast_slow_medium_10",
+  "text": "할 수 있다, 가자.",
+  "say": "할 수 있다, 가자.",
+  "ids": [
+   "base.roast.slow_medium.10"
+  ]
+ },
+ {
+  "file": "base_roast_slow_medium_11",
+  "text": "숨 내쉬고, 간다!",
+  "say": "숨 내쉬고, 간다!",
+  "ids": [
+   "base.roast.slow_medium.11"
+  ]
+ },
+ {
+  "file": "base_roast_slow_medium_12",
+  "text": "무릎 조금만 더!",
+  "say": "무릎 조금만 더!",
+  "ids": [
+   "base.roast.slow_medium.12"
+  ]
+ },
+ {
+  "file": "base_roast_slow_medium_13",
+  "text": "나랑 같이 올리자.",
+  "say": "나랑 같이 올리자.",
+  "ids": [
+   "base.roast.slow_medium.13"
+  ]
+ },
+ {
+  "file": "base_roast_slow_medium_14",
+  "text": "천천히 다시 붙자.",
+  "say": "천천히 다시 붙자.",
+  "ids": [
+   "base.roast.slow_medium.14"
+  ]
+ },
+ {
+  "file": "base_roast_slow_severe_01",
+  "text": "괜찮아, 천천히 올려.",
+  "say": "괜찮아, 천천히 올려.",
+  "ids": [
+   "base.roast.slow_severe.01"
+  ]
+ },
+ {
+  "file": "base_roast_slow_severe_02",
+  "text": "힘들면 말 안 할게.",
+  "say": "힘들면 말 안 할게.",
+  "ids": [
+   "base.roast.slow_severe.02"
+  ]
+ },
+ {
+  "file": "base_roast_slow_severe_03",
+  "text": "숨부터 고르고 가자.",
+  "say": "숨부터 고르고 가자.",
+  "ids": [
+   "base.roast.slow_severe.03"
+  ]
+ },
+ {
+  "file": "base_roast_slow_severe_04",
+  "text": "다시 시동 걸자!",
+  "say": "다시 시동 걸자!",
+  "ids": [
+   "base.roast.slow_severe.04"
+  ]
+ },
+ {
+  "file": "base_roast_slow_severe_05",
+  "text": "한 걸음씩 올리자.",
+  "say": "한 걸음씩 올리자.",
+  "ids": [
+   "base.roast.slow_severe.05"
+  ]
+ },
+ {
+  "file": "base_roast_slow_severe_06",
+  "text": "안 멈춘 게 어디야.",
+  "say": "안 멈춘 게 어디야.",
+  "ids": [
+   "base.roast.slow_severe.06"
+  ]
+ },
+ {
+  "file": "base_roast_slow_severe_07",
+  "text": "여기서 다시 출발!",
+  "say": "여기서 다시 출발!",
+  "ids": [
+   "base.roast.slow_severe.07"
+  ]
+ },
+ {
+  "file": "base_roast_slow_severe_08",
+  "text": "팔부터 살살 흔들어.",
+  "say": "팔부터 살살 흔들어.",
+  "ids": [
+   "base.roast.slow_severe.08"
+  ]
+ },
+ {
+  "file": "base_roast_slow_severe_09",
+  "text": "편한 만큼만 더.",
+  "say": "편한 만큼만 더.",
+  "ids": [
+   "base.roast.slow_severe.09"
+  ]
+ },
+ {
+  "file": "base_roast_slow_severe_10",
+  "text": "잠깐 쉬어도 돼.",
+  "say": "잠깐 쉬어도 돼.",
+  "ids": [
+   "base.roast.slow_severe.10"
+  ]
+ },
+ {
+  "file": "base_roast_slow_severe_11",
+  "text": "너 아직 살아 있다!",
+  "say": "너 아직 살아 있다!",
+  "ids": [
+   "base.roast.slow_severe.11"
+  ]
+ },
+ {
+  "file": "base_roast_slow_severe_12",
+  "text": "급할 거 없어, 올려.",
+  "say": "급할 거 없어, 올려.",
+  "ids": [
+   "base.roast.slow_severe.12"
+  ]
+ },
+ {
+  "file": "base_roast_slow_severe_13",
+  "text": "짧게 끊어서 가자.",
+  "say": "짧게 끊어서 가자.",
+  "ids": [
+   "base.roast.slow_severe.13"
+  ]
+ },
+ {
+  "file": "base_roast_slow_severe_14",
+  "text": "다음 나무까지만!",
+  "say": "다음 나무까지만!",
+  "ids": [
+   "base.roast.slow_severe.14"
+  ]
+ },
+ {
+  "file": "base_roast_slow_closing_01",
+  "text": "온다 온다, 조금만!",
+  "say": "온다 온다, 조금만!",
+  "ids": [
+   "base.roast.slow_closing.01"
+  ]
+ },
+ {
+  "file": "base_roast_slow_closing_02",
+  "text": "그렇지, 붙는다!",
+  "say": "그렇지, 붙는다!",
+  "ids": [
+   "base.roast.slow_closing.02"
+  ]
+ },
+ {
+  "file": "base_roast_slow_closing_03",
+  "text": "좋아, 그대로 쭉!",
+  "say": "좋아, 그대로 쭉!",
+  "ids": [
+   "base.roast.slow_closing.03"
+  ]
+ },
+ {
+  "file": "base_roast_slow_closing_04",
+  "text": "오, 살아났다!",
+  "say": "오, 살아났다!",
+  "ids": [
+   "base.roast.slow_closing.04"
+  ]
+ },
+ {
+  "file": "base_roast_slow_closing_05",
+  "text": "거의 다 왔어!",
+  "say": "거의 다 왔어!",
+  "ids": [
+   "base.roast.slow_closing.05"
+  ]
+ },
+ {
+  "file": "base_roast_slow_closing_06",
+  "text": "그 느낌이야, 더!",
+  "say": "그 느낌이야, 더!",
+  "ids": [
+   "base.roast.slow_closing.06"
+  ]
+ },
+ {
+  "file": "base_roast_slow_closing_07",
+  "text": "이거지, 조금만 더!",
+  "say": "이거지, 조금만 더!",
+  "ids": [
+   "base.roast.slow_closing.07"
+  ]
+ },
+ {
+  "file": "base_roast_slow_closing_08",
+  "text": "속도 붙었다!",
+  "say": "속도 붙었다!",
+  "ids": [
+   "base.roast.slow_closing.08"
+  ]
+ },
+ {
+  "file": "base_roast_slow_closing_09",
+  "text": "바로 그거야!",
+  "say": "바로 그거야!",
+  "ids": [
+   "base.roast.slow_closing.09"
+  ]
+ },
+ {
+  "file": "base_roast_slow_closing_10",
+  "text": "올라온다, 좋다!",
+  "say": "올라온다, 좋다!",
+  "ids": [
+   "base.roast.slow_closing.10"
+  ]
+ },
+ {
+  "file": "base_roast_slow_overshoot_01",
+  "text": "너무 풀었다, 살짝만.",
+  "say": "너무 풀었다, 살짝만.",
+  "ids": [
+   "base.roast.slow_overshoot.01"
+  ]
+ },
+ {
+  "file": "base_roast_slow_overshoot_02",
+  "text": "조금만 다시 올려.",
+  "say": "조금만 다시 올려.",
+  "ids": [
+   "base.roast.slow_overshoot.02"
+  ]
+ },
+ {
+  "file": "base_roast_slow_overshoot_03",
+  "text": "중간쯤이 좋아.",
+  "say": "중간쯤이 좋아.",
+  "ids": [
+   "base.roast.slow_overshoot.03"
+  ]
+ },
+ {
+  "file": "base_roast_slow_overshoot_04",
+  "text": "반만 되돌리자.",
+  "say": "반만 되돌리자.",
+  "ids": [
+   "base.roast.slow_overshoot.04"
+  ]
+ },
+ {
+  "file": "base_roast_slow_overshoot_05",
+  "text": "살짝 넘어왔어.",
+  "say": "살짝 넘어왔어.",
+  "ids": [
+   "base.roast.slow_overshoot.05"
+  ]
+ },
+ {
+  "file": "base_roast_slow_overshoot_06",
+  "text": "아까랑 딱 중간.",
+  "say": "아까랑 딱 중간.",
+  "ids": [
+   "base.roast.slow_overshoot.06"
+  ]
+ },
+ {
+  "file": "base_roast_slow_overshoot_07",
+  "text": "브레이크 떼고, 살살.",
+  "say": "브레이크 떼고, 살살.",
+  "ids": [
+   "base.roast.slow_overshoot.07"
+  ]
+ },
+ {
+  "file": "base_roast_slow_overshoot_08",
+  "text": "조금만 다시 가자.",
+  "say": "조금만 다시 가자.",
+  "ids": [
+   "base.roast.slow_overshoot.08"
+  ]
+ },
+ {
+  "file": "base_roast_fast_warn_01",
+  "text": "신난 건 알겠는데, 뒤에 재밌는 거 남아 있어. 아껴.",
+  "say": "신난 건 알겠는데, 뒤에 재밌는 거 남아 있어. 아껴.",
+  "ids": [
+   "base.roast.fast_warn.01"
+  ]
+ },
+ {
+  "file": "base_roast_fast_warn_02",
+  "text": "지금 힘은 저금해 두자. 이따 꺼내 써.",
+  "say": "지금 힘은 저금해 두자. 이따 꺼내 써.",
+  "ids": [
+   "base.roast.fast_warn.02"
+  ]
+ },
+ {
+  "file": "base_roast_fast_warn_03",
+  "text": "진정해. 아무도 안 쫓아와. 아직은.",
+  "say": "진정해. 아무도 안 쫓아와. 아직은.",
+  "ids": [
+   "base.roast.fast_warn.03"
+  ]
+ },
+ {
+  "file": "base_roast_fast_warn_04",
+  "text": "3분 뒤의 네가 살살 하래.",
+  "say": "삼 분 뒤의 네가 살살 하래.",
+  "ids": [
+   "base.roast.fast_warn.04"
+  ]
+ },
+ {
+  "file": "base_roast_fast_warn_05",
+  "text": "다리가 신났네. 목줄 살짝 당겨.",
+  "say": "다리가 신났네. 목줄 살짝 당겨.",
+  "ids": [
+   "base.roast.fast_warn.05"
+  ]
+ },
+ {
+  "file": "base_roast_fast_warn_06",
+  "text": "멋있는데, 조금만 덜 멋있게 가자.",
+  "say": "멋있는데, 조금만 덜 멋있게 가자.",
+  "ids": [
+   "base.roast.fast_warn.06"
+  ]
+ },
+ {
+  "file": "base_roast_fast_warn_07",
+  "text": "속도위반 딱지 끊기 전에 살짝 줄여.",
+  "say": "속도위반 딱지 끊기 전에 살짝 줄여.",
+  "ids": [
+   "base.roast.fast_warn.07"
+  ]
+ },
+ {
+  "file": "base_roast_fast_warn_08",
+  "text": "좋은 다리다. 오래 쓰게 조금만 풀어.",
+  "say": "좋은 다리다. 오래 쓰게 조금만 풀어.",
+  "ids": [
+   "base.roast.fast_warn.08"
+  ]
+ },
+ {
+  "file": "base_roast_fast_warn_09",
+  "text": "앞에 아무것도 없어. 천천히 가도 안 없어져.",
+  "say": "앞에 아무것도 없어. 천천히 가도 안 없어져.",
+  "ids": [
+   "base.roast.fast_warn.09"
+  ]
+ },
+ {
+  "file": "base_roast_fast_warn_10",
+  "text": "보폭을 살짝 줄여 봐. 숨이 편해질 거야.",
+  "say": "보폭을 살짝 줄여 봐. 숨이 편해질 거야.",
+  "ids": [
+   "base.roast.fast_warn.10"
+  ]
+ },
+ {
+  "file": "base_roast_fast_warn_11",
+  "text": "엔진 좋다는 거 알았으니까 이제 내려.",
+  "say": "엔진 좋다는 거 알았으니까 이제 내려.",
+  "ids": [
+   "base.roast.fast_warn.11"
+  ]
+ },
+ {
+  "file": "base_roast_fast_warn_12",
+  "text": "이 속도는 마지막에 쓰자. 그때가 훨씬 멋있어.",
+  "say": "이 속도는 마지막에 쓰자. 그때가 훨씬 멋있어.",
+  "ids": [
+   "base.roast.fast_warn.12"
+  ]
+ },
+ {
+  "file": "base_roast_fast_warn_13",
+  "text": "숨소리 먼저 챙기자. 한 박자 늦춰.",
+  "say": "숨소리 먼저 챙기자. 한 박자 늦춰.",
+  "ids": [
+   "base.roast.fast_warn.13"
+  ]
+ },
+ {
+  "file": "base_roast_fast_warn_14",
+  "text": "지금 과속 카메라 지나갔다. 웃고, 줄여.",
+  "say": "지금 과속 카메라 지나갔다. 웃고, 줄여.",
+  "ids": [
+   "base.roast.fast_warn.14"
+  ]
+ },
+ {
+  "file": "base_roast_fast_warn_easy_01",
+  "text": "지금은 쉬는 시간이야. 쉬는 것도 열심히 해 줘.",
+  "say": "지금은 쉬는 시간이야. 쉬는 것도 열심히 해 줘.",
+  "ids": [
+   "base.roast.fast_warn_easy.01"
+  ]
+ },
+ {
+  "file": "base_roast_fast_warn_easy_02",
+  "text": "쉬라고 줬더니 또 일하네. 천천히.",
+  "say": "쉬라고 줬더니 또 일하네. 천천히.",
+  "ids": [
+   "base.roast.fast_warn_easy.02"
+  ]
+ },
+ {
+  "file": "base_roast_fast_warn_easy_03",
+  "text": "충전하라니까 왜 방전하고 있어. 늦춰.",
+  "say": "충전하라니까 왜 방전하고 있어. 늦춰.",
+  "ids": [
+   "base.roast.fast_warn_easy.03"
+  ]
+ },
+ {
+  "file": "base_roast_fast_warn_easy_04",
+  "text": "여기서 쉬어야 다음에 날아간다. 살살.",
+  "say": "여기서 쉬어야 다음에 날아간다. 살살.",
+  "ids": [
+   "base.roast.fast_warn_easy.04"
+  ]
+ },
+ {
+  "file": "base_roast_fast_warn_easy_05",
+  "text": "아무도 안 보니까 느려도 돼. 나만 봐.",
+  "say": "아무도 안 보니까 느려도 돼. 나만 봐.",
+  "ids": [
+   "base.roast.fast_warn_easy.05"
+  ]
+ },
+ {
+  "file": "base_roast_fast_warn_easy_06",
+  "text": "산책 나온 척해 봐. 연기 연습이야.",
+  "say": "산책 나온 척해 봐. 연기 연습이야.",
+  "ids": [
+   "base.roast.fast_warn_easy.06"
+  ]
+ },
+ {
+  "file": "base_roast_fast_warn_easy_07",
+  "text": "커피 들고 있다고 생각해. 쏟으면 안 돼.",
+  "say": "커피 들고 있다고 생각해. 쏟으면 안 돼.",
+  "ids": [
+   "base.roast.fast_warn_easy.07"
+  ]
+ },
+ {
+  "file": "base_roast_fast_warn_easy_08",
+  "text": "심장한테 휴가 줬는데 부르면 안 되지.",
+  "say": "심장한테 휴가 줬는데 부르면 안 되지.",
+  "ids": [
+   "base.roast.fast_warn_easy.08"
+  ]
+ },
+ {
+  "file": "base_roast_fast_warn_easy_09",
+  "text": "느리게 뛰는 것도 기술이야. 지금 배울 시간.",
+  "say": "느리게 뛰는 것도 기술이야. 지금 배울 시간.",
+  "ids": [
+   "base.roast.fast_warn_easy.09"
+  ]
+ },
+ {
+  "file": "base_roast_fast_warn_easy_10",
+  "text": "슬리퍼 신었다고 생각하고, 벗겨지지 않게 살살.",
+  "say": "슬리퍼 신었다고 생각하고, 벗겨지지 않게 살살.",
+  "ids": [
+   "base.roast.fast_warn_easy.10"
+  ]
+ },
+ {
+  "file": "base_roast_fast_warn_warmup_01",
+  "text": "아직 워밍업이야. 천천히, 몸이 놀란다.",
+  "say": "아직 워밍업이야. 천천히, 몸이 놀란다.",
+  "ids": [
+   "base.roast.fast_warn_warmup.01"
+  ]
+ },
+ {
+  "file": "base_roast_fast_warn_warmup_02",
+  "text": "워밍업인데 혼자 결승전이네. 살살 가자.",
+  "say": "워밍업인데 혼자 결승전이네. 살살 가자.",
+  "ids": [
+   "base.roast.fast_warn_warmup.02"
+  ]
+ },
+ {
+  "file": "base_roast_fast_warn_warmup_03",
+  "text": "무릎이 아직 잠옷 입고 있어. 천천히.",
+  "say": "무릎이 아직 잠옷 입고 있어. 천천히.",
+  "ids": [
+   "base.roast.fast_warn_warmup.03"
+  ]
+ },
+ {
+  "file": "base_roast_fast_warn_warmup_04",
+  "text": "시작이 빠르면 끝이 길어져. 지금은 살살.",
+  "say": "시작이 빠르면 끝이 길어져. 지금은 살살.",
+  "ids": [
+   "base.roast.fast_warn_warmup.04"
+  ]
+ },
+ {
+  "file": "base_roast_fast_warn_warmup_05",
+  "text": "밥도 뜸 들여야 맛있어. 조금만 천천히.",
+  "say": "밥도 뜸 들여야 맛있어. 조금만 천천히.",
+  "ids": [
+   "base.roast.fast_warn_warmup.05"
+  ]
+ },
+ {
+  "file": "base_roast_fast_warn_warmup_06",
+  "text": "근육이 이제 눈 떴어. 세수할 시간은 줘야지.",
+  "say": "근육이 이제 눈 떴어. 세수할 시간은 줘야지.",
+  "ids": [
+   "base.roast.fast_warn_warmup.06"
+  ]
+ },
+ {
+  "file": "base_roast_fast_warn_warmup_07",
+  "text": "예열 중. 오븐 문 열지 마. 천천히.",
+  "say": "예열 중. 오븐 문 열지 마. 천천히.",
+  "ids": [
+   "base.roast.fast_warn_warmup.07"
+  ]
+ },
+ {
+  "file": "base_roast_fast_warn_warmup_08",
+  "text": "힘 좋은 거 알아. 조금만 있다가 보여 줘.",
+  "say": "힘 좋은 거 알아. 조금만 있다가 보여 줘.",
+  "ids": [
+   "base.roast.fast_warn_warmup.08"
+  ]
+ },
+ {
+  "file": "base_roast_fast_warn_warmup_09",
+  "text": "첫 5분은 느린 사람이 고수야.",
+  "say": "첫 오 분은 느린 사람이 고수야.",
+  "ids": [
+   "base.roast.fast_warn_warmup.09"
+  ]
+ },
+ {
+  "file": "base_roast_fast_warn_warmup_10",
+  "text": "몸 풀 때 아낀 힘이 제일 비싼 힘이야.",
+  "say": "몸 풀 때 아낀 힘이 제일 비싼 힘이야.",
+  "ids": [
+   "base.roast.fast_warn_warmup.10"
+  ]
+ },
+ {
+  "file": "base_roast_fast_mild_01",
+  "text": "살짝만 풀자.",
+  "say": "살짝만 풀자.",
+  "ids": [
+   "base.roast.fast_mild.01"
+  ]
+ },
+ {
+  "file": "base_roast_fast_mild_02",
+  "text": "반 박자만 늦춰.",
+  "say": "반 박자만 늦춰.",
+  "ids": [
+   "base.roast.fast_mild.02"
+  ]
+ },
+ {
+  "file": "base_roast_fast_mild_03",
+  "text": "조금만 천천히.",
+  "say": "조금만 천천히.",
+  "ids": [
+   "base.roast.fast_mild.03"
+  ]
+ },
+ {
+  "file": "base_roast_fast_mild_04",
+  "text": "힘 조금 빼고.",
+  "say": "힘 조금 빼고.",
+  "ids": [
+   "base.roast.fast_mild.04"
+  ]
+ },
+ {
+  "file": "base_roast_fast_mild_05",
+  "text": "아주 살짝 빨라.",
+  "say": "아주 살짝 빨라.",
+  "ids": [
+   "base.roast.fast_mild.05"
+  ]
+ },
+ {
+  "file": "base_roast_fast_mild_06",
+  "text": "보폭 조금 줄이고.",
+  "say": "보폭 조금 줄이고.",
+  "ids": [
+   "base.roast.fast_mild.06"
+  ]
+ },
+ {
+  "file": "base_roast_fast_mild_07",
+  "text": "한 칸만 내려.",
+  "say": "한 칸만 내려.",
+  "ids": [
+   "base.roast.fast_mild.07"
+  ]
+ },
+ {
+  "file": "base_roast_fast_mild_08",
+  "text": "여유 있게, 살살.",
+  "say": "여유 있게, 살살.",
+  "ids": [
+   "base.roast.fast_mild.08"
+  ]
+ },
+ {
+  "file": "base_roast_fast_mild_09",
+  "text": "숨 길게 쉬고.",
+  "say": "숨 길게 쉬고.",
+  "ids": [
+   "base.roast.fast_mild.09"
+  ]
+ },
+ {
+  "file": "base_roast_fast_mild_10",
+  "text": "거의 맞아, 살짝만.",
+  "say": "거의 맞아, 살짝만.",
+  "ids": [
+   "base.roast.fast_mild.10"
+  ]
+ },
+ {
+  "file": "base_roast_fast_mild_11",
+  "text": "손에 힘 빼 봐.",
+  "say": "손에 힘 빼 봐.",
+  "ids": [
+   "base.roast.fast_mild.11"
+  ]
+ },
+ {
+  "file": "base_roast_fast_mild_12",
+  "text": "조금만 아끼자.",
+  "say": "조금만 아끼자.",
+  "ids": [
+   "base.roast.fast_mild.12"
+  ]
+ },
+ {
+  "file": "base_roast_fast_medium_01",
+  "text": "워워, 조금 늦춰.",
+  "say": "워워, 조금 늦춰.",
+  "ids": [
+   "base.roast.fast_medium.01"
+  ]
+ },
+ {
+  "file": "base_roast_fast_medium_02",
+  "text": "아껴, 아껴.",
+  "say": "아껴, 아껴.",
+  "ids": [
+   "base.roast.fast_medium.02"
+  ]
+ },
+ {
+  "file": "base_roast_fast_medium_03",
+  "text": "한 단 내리자.",
+  "say": "한 단 내리자.",
+  "ids": [
+   "base.roast.fast_medium.03"
+  ]
+ },
+ {
+  "file": "base_roast_fast_medium_04",
+  "text": "이따 쓸 힘이야.",
+  "say": "이따 쓸 힘이야.",
+  "ids": [
+   "base.roast.fast_medium.04"
+  ]
+ },
+ {
+  "file": "base_roast_fast_medium_05",
+  "text": "브레이크 살짝.",
+  "say": "브레이크 살짝.",
+  "ids": [
+   "base.roast.fast_medium.05"
+  ]
+ },
+ {
+  "file": "base_roast_fast_medium_06",
+  "text": "숨 돌리고 가자.",
+  "say": "숨 돌리고 가자.",
+  "ids": [
+   "base.roast.fast_medium.06"
+  ]
+ },
+ {
+  "file": "base_roast_fast_medium_07",
+  "text": "천천히, 도망 안 가.",
+  "say": "천천히, 도망 안 가.",
+  "ids": [
+   "base.roast.fast_medium.07"
+  ]
+ },
+ {
+  "file": "base_roast_fast_medium_08",
+  "text": "발 좀 식히자.",
+  "say": "발 좀 식히자.",
+  "ids": [
+   "base.roast.fast_medium.08"
+  ]
+ },
+ {
+  "file": "base_roast_fast_medium_09",
+  "text": "신났네, 살살 가.",
+  "say": "신났네, 살살 가.",
+  "ids": [
+   "base.roast.fast_medium.09"
+  ]
+ },
+ {
+  "file": "base_roast_fast_medium_10",
+  "text": "좋은데 좀 빨라.",
+  "say": "좋은데 좀 빨라.",
+  "ids": [
+   "base.roast.fast_medium.10"
+  ]
+ },
+ {
+  "file": "base_roast_fast_medium_11",
+  "text": "속도 조금 접어.",
+  "say": "속도 조금 접어.",
+  "ids": [
+   "base.roast.fast_medium.11"
+  ]
+ },
+ {
+  "file": "base_roast_fast_medium_12",
+  "text": "여기선 참자.",
+  "say": "여기선 참자.",
+  "ids": [
+   "base.roast.fast_medium.12"
+  ]
+ },
+ {
+  "file": "base_roast_fast_severe_01",
+  "text": "브레이크! 확 줄여!",
+  "say": "브레이크! 확 줄여!",
+  "ids": [
+   "base.roast.fast_severe.01"
+  ]
+ },
+ {
+  "file": "base_roast_fast_severe_02",
+  "text": "어디 불났어? 천천히!",
+  "say": "어디 불났어? 천천히!",
+  "ids": [
+   "base.roast.fast_severe.02"
+  ]
+ },
+ {
+  "file": "base_roast_fast_severe_03",
+  "text": "스톱스톱, 늦추자!",
+  "say": "스톱스톱, 늦추자!",
+  "ids": [
+   "base.roast.fast_severe.03"
+  ]
+ },
+ {
+  "file": "base_roast_fast_severe_04",
+  "text": "야야야, 살살!",
+  "say": "야야야, 살살!",
+  "ids": [
+   "base.roast.fast_severe.04"
+  ]
+ },
+ {
+  "file": "base_roast_fast_severe_05",
+  "text": "너무 신났다, 내려!",
+  "say": "너무 신났다, 내려!",
+  "ids": [
+   "base.roast.fast_severe.05"
+  ]
+ },
+ {
+  "file": "base_roast_fast_severe_06",
+  "text": "로켓이야? 줄여!",
+  "say": "로켓이야? 줄여!",
+  "ids": [
+   "base.roast.fast_severe.06"
+  ]
+ },
+ {
+  "file": "base_roast_fast_severe_07",
+  "text": "과속이다, 천천히!",
+  "say": "과속이다, 천천히!",
+  "ids": [
+   "base.roast.fast_severe.07"
+  ]
+ },
+ {
+  "file": "base_roast_fast_severe_08",
+  "text": "잠깐, 숨부터!",
+  "say": "잠깐, 숨부터!",
+  "ids": [
+   "base.roast.fast_severe.08"
+  ]
+ },
+ {
+  "file": "base_roast_fast_severe_09",
+  "text": "그 힘 이따 쓰자!",
+  "say": "그 힘 이따 쓰자!",
+  "ids": [
+   "base.roast.fast_severe.09"
+  ]
+ },
+ {
+  "file": "base_roast_fast_severe_10",
+  "text": "날아가겠다, 내려!",
+  "say": "날아가겠다, 내려!",
+  "ids": [
+   "base.roast.fast_severe.10"
+  ]
+ },
+ {
+  "file": "base_roast_fast_severe_11",
+  "text": "진정, 진정, 진정!",
+  "say": "진정, 진정, 진정!",
+  "ids": [
+   "base.roast.fast_severe.11"
+  ]
+ },
+ {
+  "file": "base_roast_fast_severe_12",
+  "text": "많이 빨라, 늦춰!",
+  "say": "많이 빨라, 늦춰!",
+  "ids": [
+   "base.roast.fast_severe.12"
+  ]
+ },
+ {
+  "file": "base_roast_fast_closing_01",
+  "text": "그렇지, 조금만 더.",
+  "say": "그렇지, 조금만 더.",
+  "ids": [
+   "base.roast.fast_closing.01"
+  ]
+ },
+ {
+  "file": "base_roast_fast_closing_02",
+  "text": "좋아, 내려온다.",
+  "say": "좋아, 내려온다.",
+  "ids": [
+   "base.roast.fast_closing.02"
+  ]
+ },
+ {
+  "file": "base_roast_fast_closing_03",
+  "text": "잘 참고 있어.",
+  "say": "잘 참고 있어.",
+  "ids": [
+   "base.roast.fast_closing.03"
+  ]
+ },
+ {
+  "file": "base_roast_fast_closing_04",
+  "text": "그대로 살살.",
+  "say": "그대로 살살.",
+  "ids": [
+   "base.roast.fast_closing.04"
+  ]
+ },
+ {
+  "file": "base_roast_fast_closing_05",
+  "text": "오케이, 거의 맞아.",
+  "say": "오케이, 거의 맞아.",
+  "ids": [
+   "base.roast.fast_closing.05"
+  ]
+ },
+ {
+  "file": "base_roast_fast_closing_06",
+  "text": "부드럽다, 좋아.",
+  "say": "부드럽다, 좋아.",
+  "ids": [
+   "base.roast.fast_closing.06"
+  ]
+ },
+ {
+  "file": "base_roast_fast_closing_07",
+  "text": "착륙 중, 좋아.",
+  "say": "착륙 중, 좋아.",
+  "ids": [
+   "base.roast.fast_closing.07"
+  ]
+ },
+ {
+  "file": "base_roast_fast_closing_08",
+  "text": "숨 편해지지?",
+  "say": "숨 편해지지?",
+  "ids": [
+   "base.roast.fast_closing.08"
+  ]
+ },
+ {
+  "file": "base_roast_fast_closing_09",
+  "text": "조금만 더 풀자.",
+  "say": "조금만 더 풀자.",
+  "ids": [
+   "base.roast.fast_closing.09"
+  ]
+ },
+ {
+  "file": "base_roast_fast_closing_10",
+  "text": "딱 그렇게.",
+  "say": "딱 그렇게.",
+  "ids": [
+   "base.roast.fast_closing.10"
+  ]
+ },
+ {
+  "file": "base_roast_fast_overshoot_01",
+  "text": "앗, 너무 갔다. 살짝.",
+  "say": "앗, 너무 갔다. 살짝.",
+  "ids": [
+   "base.roast.fast_overshoot.01"
+  ]
+ },
+ {
+  "file": "base_roast_fast_overshoot_02",
+  "text": "힘 좋네, 조금만 빼.",
+  "say": "힘 좋네, 조금만 빼.",
+  "ids": [
+   "base.roast.fast_overshoot.02"
+  ]
+ },
+ {
+  "file": "base_roast_fast_overshoot_03",
+  "text": "중간쯤으로 가자.",
+  "say": "중간쯤으로 가자.",
+  "ids": [
+   "base.roast.fast_overshoot.03"
+  ]
+ },
+ {
+  "file": "base_roast_fast_overshoot_04",
+  "text": "반만 풀어.",
+  "say": "반만 풀어.",
+  "ids": [
+   "base.roast.fast_overshoot.04"
+  ]
+ },
+ {
+  "file": "base_roast_fast_overshoot_05",
+  "text": "날아가진 말고.",
+  "say": "날아가진 말고.",
+  "ids": [
+   "base.roast.fast_overshoot.05"
+  ]
+ },
+ {
+  "file": "base_roast_fast_overshoot_06",
+  "text": "열정 조금만 접자.",
+  "say": "열정 조금만 접자.",
+  "ids": [
+   "base.roast.fast_overshoot.06"
+  ]
+ },
+ {
+  "file": "base_roast_fast_overshoot_07",
+  "text": "좋은데 살짝 넘쳤어.",
+  "say": "좋은데 살짝 넘쳤어.",
+  "ids": [
+   "base.roast.fast_overshoot.07"
+  ]
+ },
+ {
+  "file": "base_roast_fast_overshoot_08",
+  "text": "아까랑 딱 중간쯤.",
+  "say": "아까랑 딱 중간쯤.",
+  "ids": [
+   "base.roast.fast_overshoot.08"
+  ]
+ },
+ {
+  "file": "base_roast_back_01",
+  "text": "그거야. 그대로.",
+  "say": "그거야. 그대로.",
+  "ids": [
+   "base.roast.back.01"
+  ]
+ },
+ {
+  "file": "base_roast_back_02",
+  "text": "딱 좋다. 여기 눌러앉자.",
+  "say": "딱 좋다. 여기 눌러앉자.",
+  "ids": [
+   "base.roast.back.02"
+  ]
+ },
+ {
+  "file": "base_roast_back_03",
+  "text": "오케이, 이 느낌 기억해.",
+  "say": "오케이, 이 느낌 기억해.",
+  "ids": [
+   "base.roast.back.03"
+  ]
+ },
+ {
+  "file": "base_roast_back_04",
+  "text": "메트로놈이 따로 없네.",
+  "say": "메트로놈이 따로 없네.",
+  "ids": [
+   "base.roast.back.04"
+  ]
+ },
+ {
+  "file": "base_roast_back_05",
+  "text": "완벽해. 나 이제 조용히 있을게.",
+  "say": "완벽해. 나 이제 조용히 있을게.",
+  "ids": [
+   "base.roast.back.05"
+  ]
+ },
+ {
+  "file": "base_roast_back_06",
+  "text": "이 맛에 코치한다.",
+  "say": "이 맛에 코치한다.",
+  "ids": [
+   "base.roast.back.06"
+  ]
+ },
+ {
+  "file": "base_roast_back_07",
+  "text": "정확해. 자로 잰 줄 알았어.",
+  "say": "정확해. 자로 잰 줄 알았어.",
+  "ids": [
+   "base.roast.back.07"
+  ]
+ },
+ {
+  "file": "base_roast_back_08",
+  "text": "폼 좋다. 그대로 가.",
+  "say": "폼 좋다. 그대로 가.",
+  "ids": [
+   "base.roast.back.08"
+  ]
+ },
+ {
+  "file": "base_roast_back_09",
+  "text": "지금 숨이랑 발이 사이좋다.",
+  "say": "지금 숨이랑 발이 사이좋다.",
+  "ids": [
+   "base.roast.back.09"
+  ]
+ },
+ {
+  "file": "base_roast_back_10",
+  "text": "이대로 가면 돼. 진짜로.",
+  "say": "이대로 가면 돼. 진짜로.",
+  "ids": [
+   "base.roast.back.10"
+  ]
+ },
+ {
+  "file": "base_roast_back_11",
+  "text": "말 한마디에 딱 맞추네. 멋있다.",
+  "say": "말 한마디에 딱 맞추네. 멋있다.",
+  "ids": [
+   "base.roast.back.11"
+  ]
+ },
+ {
+  "file": "base_roast_back_12",
+  "text": "여기가 명당이다.",
+  "say": "여기가 명당이다.",
+  "ids": [
+   "base.roast.back.12"
+  ]
+ },
+ {
+  "file": "base_roast_back_13",
+  "text": "크, 부드럽다.",
+  "say": "크, 부드럽다.",
+  "ids": [
+   "base.roast.back.13"
+  ]
+ },
+ {
+  "file": "base_roast_back_14",
+  "text": "지금 네 뒷모습 좀 멋있다.",
+  "say": "지금 네 뒷모습 좀 멋있다.",
+  "ids": [
+   "base.roast.back.14"
+  ]
+ },
+ {
+  "file": "base_roast_back_15",
+  "text": "합격. 이대로 쭉.",
+  "say": "합격. 이대로 쭉.",
+  "ids": [
+   "base.roast.back.15"
+  ]
+ },
+ {
+  "file": "base_roast_back_16",
+  "text": "리듬 찾았다. 놓치지 말자.",
+  "say": "리듬 찾았다. 놓치지 말자.",
+  "ids": [
+   "base.roast.back.16"
+  ]
+ },
+ {
+  "file": "base_roast_back_from_slow_01",
+  "text": "왔다! 다시 붙었어. 멋있다.",
+  "say": "왔다! 다시 붙었어. 멋있다.",
+  "ids": [
+   "base.roast.back_from_slow.01"
+  ]
+ },
+ {
+  "file": "base_roast_back_from_slow_02",
+  "text": "봐, 되잖아. 네 다리 진짜 좋다.",
+  "say": "봐, 되잖아. 네 다리 진짜 좋다.",
+  "ids": [
+   "base.roast.back_from_slow.02"
+  ]
+ },
+ {
+  "file": "base_roast_back_from_slow_03",
+  "text": "방금 거 봤어? 힘들 때 올린 거잖아.",
+  "say": "방금 거 봤어? 힘들 때 올린 거잖아.",
+  "ids": [
+   "base.roast.back_from_slow.03"
+  ]
+ },
+ {
+  "file": "base_roast_back_from_slow_04",
+  "text": "돌아왔다! 이대로 가자.",
+  "say": "돌아왔다! 이대로 가자.",
+  "ids": [
+   "base.roast.back_from_slow.04"
+  ]
+ },
+ {
+  "file": "base_roast_back_from_slow_05",
+  "text": "이게 진짜 실력이야. 버티고 올리는 거.",
+  "say": "이게 진짜 실력이야. 버티고 올리는 거.",
+  "ids": [
+   "base.roast.back_from_slow.05"
+  ]
+ },
+ {
+  "file": "base_roast_back_from_slow_06",
+  "text": "좋아, 숨 고르면서 이대로만.",
+  "say": "좋아, 숨 고르면서 이대로만.",
+  "ids": [
+   "base.roast.back_from_slow.06"
+  ]
+ },
+ {
+  "file": "base_roast_back_from_slow_07",
+  "text": "한번 떨어졌다 올라온 게 더 대단해.",
+  "say": "한번 떨어졌다 올라온 게 더 대단해.",
+  "ids": [
+   "base.roast.back_from_slow.07"
+  ]
+ },
+ {
+  "file": "base_roast_back_from_slow_08",
+  "text": "다리가 대답했네. 고맙다, 다리야.",
+  "say": "다리가 대답했네. 고맙다, 다리야.",
+  "ids": [
+   "base.roast.back_from_slow.08"
+  ]
+ },
+ {
+  "file": "base_roast_back_from_slow_09",
+  "text": "살아났다! 표정 좋지 지금?",
+  "say": "살아났다! 표정 좋지 지금?",
+  "ids": [
+   "base.roast.back_from_slow.09"
+  ]
+ },
+ {
+  "file": "base_roast_back_from_slow_10",
+  "text": "그 힘 어디 숨겨 놨었어. 최고다.",
+  "say": "그 힘 어디 숨겨 놨었어. 최고다.",
+  "ids": [
+   "base.roast.back_from_slow.10"
+  ]
+ },
+ {
+  "file": "base_roast_back_from_slow_11",
+  "text": "딱 붙었다. 이제 편하게 유지만.",
+  "say": "딱 붙었다. 이제 편하게 유지만.",
+  "ids": [
+   "base.roast.back_from_slow.11"
+  ]
+ },
+ {
+  "file": "base_roast_back_from_slow_12",
+  "text": "포기 안 하니까 되네. 진짜 멋있어.",
+  "say": "포기 안 하니까 되네. 진짜 멋있어.",
+  "ids": [
+   "base.roast.back_from_slow.12"
+  ]
+ },
+ {
+  "file": "base_roast_back_from_slow_13",
+  "text": "부활 성공. 배경 음악 깔아 줄게.",
+  "say": "부활 성공. 배경 음악 깔아 줄게.",
+  "ids": [
+   "base.roast.back_from_slow.13"
+  ]
+ },
+ {
+  "file": "base_roast_back_from_slow_14",
+  "text": "이 순간은 나중에 자랑해도 돼.",
+  "say": "이 순간은 나중에 자랑해도 돼.",
+  "ids": [
+   "base.roast.back_from_slow.14"
+  ]
+ },
+ {
+  "file": "base_roast_gear_crawl_01",
+  "text": "거북이 모드. 목 넣고, 등딱지 메고, 엉금엉금.",
+  "say": "거북이 모드. 목 넣고, 등딱지 메고, 엉금엉금.",
+  "ids": [
+   "base.roast.gear_crawl.01"
+  ]
+ },
+ {
+  "file": "base_roast_gear_crawl_02",
+  "text": "힘 다 풀어. 지금은 그게 일이야.",
+  "say": "힘 다 풀어. 지금은 그게 일이야.",
+  "ids": [
+   "base.roast.gear_crawl.02"
+  ]
+ },
+ {
+  "file": "base_roast_gear_crawl_03",
+  "text": "거북이한테 추월당해도 웃어 주자.",
+  "say": "거북이한테 추월당해도 웃어 주자.",
+  "ids": [
+   "base.roast.gear_crawl.03"
+  ]
+ },
+ {
+  "file": "base_roast_gear_crawl_04",
+  "text": "쉬는 시간. 물 있으면 한 모금 해.",
+  "say": "쉬는 시간. 물 있으면 한 모금 해.",
+  "ids": [
+   "base.roast.gear_crawl.04"
+  ]
+ },
+ {
+  "file": "base_roast_gear_crawl_05",
+  "text": "멍때리기 대회 나왔다고 생각해.",
+  "say": "멍때리기 대회 나왔다고 생각해.",
+  "ids": [
+   "base.roast.gear_crawl.05"
+  ]
+ },
+ {
+  "file": "base_roast_gear_crawl_06",
+  "text": "지금은 구름처럼. 바쁜 구름 말고.",
+  "say": "지금은 구름처럼. 바쁜 구름 말고.",
+  "ids": [
+   "base.roast.gear_crawl.06"
+  ]
+ },
+ {
+  "file": "base_roast_gear_crawl_07",
+  "text": "어깨 내리고, 손에 힘 빼고, 슬슬.",
+  "say": "어깨 내리고, 손에 힘 빼고, 슬슬.",
+  "ids": [
+   "base.roast.gear_crawl.07"
+  ]
+ },
+ {
+  "file": "base_roast_gear_crawl_08",
+  "text": "일요일 오후 세 시 같은 속도로.",
+  "say": "일요일 오후 세 시 같은 속도로.",
+  "ids": [
+   "base.roast.gear_crawl.08"
+  ]
+ },
+ {
+  "file": "base_roast_gear_crawl_09",
+  "text": "충전 중. 케이블 뽑지 마.",
+  "say": "충전 중. 케이블 뽑지 마.",
+  "ids": [
+   "base.roast.gear_crawl.09"
+  ]
+ },
+ {
+  "file": "base_roast_gear_crawl_10",
+  "text": "아무 생각 하지 마. 그건 원래 잘하잖아.",
+  "say": "아무 생각 하지 마. 그건 원래 잘하잖아.",
+  "ids": [
+   "base.roast.gear_crawl.10"
+  ]
+ },
+ {
+  "file": "base_roast_gear_easy_01",
+  "text": "아직 멀쩡. 이 표정 사진 찍어 놔야 하는데.",
+  "say": "아직 멀쩡. 이 표정 사진 찍어 놔야 하는데.",
+  "ids": [
+   "base.roast.gear_easy.01"
+  ]
+ },
+ {
+  "file": "base_roast_gear_easy_02",
+  "text": "콧노래 되면 정답이야. 한 소절 해 봐.",
+  "say": "콧노래 되면 정답이야. 한 소절 해 봐.",
+  "ids": [
+   "base.roast.gear_easy.02"
+  ]
+ },
+ {
+  "file": "base_roast_gear_easy_03",
+  "text": "통화하면서 뛰어도 안 들킬 속도로.",
+  "say": "통화하면서 뛰어도 안 들킬 속도로.",
+  "ids": [
+   "base.roast.gear_easy.03"
+  ]
+ },
+ {
+  "file": "base_roast_gear_easy_04",
+  "text": "헉헉대면 반칙. 우아하게 가자.",
+  "say": "헉헉대면 반칙. 우아하게 가자.",
+  "ids": [
+   "base.roast.gear_easy.04"
+  ]
+ },
+ {
+  "file": "base_roast_gear_easy_05",
+  "text": "좋아하는 노래 후렴이 편하게 나오는 속도로 가자.",
+  "say": "좋아하는 노래 후렴이 편하게 나오는 속도로 가자.",
+  "ids": [
+   "base.roast.gear_easy.05"
+  ]
+ },
+ {
+  "file": "base_roast_gear_easy_06",
+  "text": "이 속도로는 온종일도 갈 수 있다. 진짜로는 가지 마.",
+  "say": "이 속도로는 온종일도 갈 수 있다. 진짜로는 가지 마.",
+  "ids": [
+   "base.roast.gear_easy.06"
+  ]
+ },
+ {
+  "file": "base_roast_gear_easy_07",
+  "text": "풍경 좀 봐. 여기 이런 가게 있었어?",
+  "say": "풍경 좀 봐. 여기 이런 가게 있었어?",
+  "ids": [
+   "base.roast.gear_easy.07"
+  ]
+ },
+ {
+  "file": "base_roast_gear_easy_08",
+  "text": "여유 부릴 수 있을 때 실컷 부려.",
+  "say": "여유 부릴 수 있을 때 실컷 부려.",
+  "ids": [
+   "base.roast.gear_easy.08"
+  ]
+ },
+ {
+  "file": "base_roast_gear_easy_09",
+  "text": "편하게. 지금은 멋있는 척 안 해도 돼.",
+  "say": "편하게. 지금은 멋있는 척 안 해도 돼.",
+  "ids": [
+   "base.roast.gear_easy.09"
+  ]
+ },
+ {
+  "file": "base_roast_gear_easy_10",
+  "text": "숨이 말보다 편해야 돼. 살살 가자.",
+  "say": "숨이 말보다 편해야 돼. 살살 가자.",
+  "ids": [
+   "base.roast.gear_easy.10"
+  ]
+ },
+ {
+  "file": "base_roast_gear_cruise_01",
+  "text": "정신 차림. 이제 좀 뛰는 사람 같다.",
+  "say": "정신 차림. 이제 좀 뛰는 사람 같다.",
+  "ids": [
+   "base.roast.gear_cruise.01"
+  ]
+ },
+ {
+  "file": "base_roast_gear_cruise_02",
+  "text": "허리 세우고. 누가 보면 매일 뛰는 줄 알겠다.",
+  "say": "허리 세우고. 누가 보면 매일 뛰는 줄 알겠다.",
+  "ids": [
+   "base.roast.gear_cruise.02"
+  ]
+ },
+ {
+  "file": "base_roast_gear_cruise_03",
+  "text": "힘든 티 내면 지는 거야. 가자.",
+  "say": "힘든 티 내면 지는 거야. 가자.",
+  "ids": [
+   "base.roast.gear_cruise.03"
+  ]
+ },
+ {
+  "file": "base_roast_gear_cruise_04",
+  "text": "살짝 올렸어. 눈치챘으면 정신 있는 거고.",
+  "say": "살짝 올렸어. 눈치챘으면 정신 있는 거고.",
+  "ids": [
+   "base.roast.gear_cruise.04"
+  ]
+ },
+ {
+  "file": "base_roast_gear_cruise_05",
+  "text": "편한 척과 힘든 척 사이. 딱 거기.",
+  "say": "편한 척과 힘든 척 사이. 딱 거기.",
+  "ids": [
+   "base.roast.gear_cruise.05"
+  ]
+ },
+ {
+  "file": "base_roast_gear_cruise_06",
+  "text": "딴생각 금지. 발소리만 들어 봐.",
+  "say": "딴생각 금지. 발소리만 들어 봐.",
+  "ids": [
+   "base.roast.gear_cruise.06"
+  ]
+ },
+ {
+  "file": "base_roast_gear_cruise_07",
+  "text": "순항 고도 진입. 이대로 쭉 밀고 간다.",
+  "say": "순항 고도 진입. 이대로 쭉 밀고 간다.",
+  "ids": [
+   "base.roast.gear_cruise.07"
+  ]
+ },
+ {
+  "file": "base_roast_gear_cruise_08",
+  "text": "아직 웃을 수 있는 속도야. 웃으면서 가.",
+  "say": "아직 웃을 수 있는 속도야. 웃으면서 가.",
+  "ids": [
+   "base.roast.gear_cruise.08"
+  ]
+ },
+ {
+  "file": "base_roast_gear_cruise_09",
+  "text": "리듬 타자. 하나 둘, 하나 둘.",
+  "say": "리듬 타자. 하나 둘, 하나 둘.",
+  "ids": [
+   "base.roast.gear_cruise.09"
+  ]
+ },
+ {
+  "file": "base_roast_gear_cruise_10",
+  "text": "대충 뛰던 사람 어디 갔어? 보기 좋다.",
+  "say": "대충 뛰던 사람 어디 갔어? 보기 좋다.",
+  "ids": [
+   "base.roast.gear_cruise.10"
+  ]
+ },
+ {
+  "file": "base_roast_gear_tempo_01",
+  "text": "진심 모드! 여태까진 연습이었던 걸로 하자!",
+  "say": "진심 모드! 여태까진 연습이었던 걸로 하자!",
+  "ids": [
+   "base.roast.gear_tempo.01"
+  ]
+ },
+ {
+  "file": "base_roast_gear_tempo_02",
+  "text": "이제부터 핑계 안 받는다. 가자!",
+  "say": "이제부터 핑계 안 받는다. 가자!",
+  "ids": [
+   "base.roast.gear_tempo.02"
+  ]
+ },
+ {
+  "file": "base_roast_gear_tempo_03",
+  "text": "표정부터 바꿔! 다리는 따라온다!",
+  "say": "표정부터 바꿔! 다리는 따라온다!",
+  "ids": [
+   "base.roast.gear_tempo.03"
+  ]
+ },
+ {
+  "file": "base_roast_gear_tempo_04",
+  "text": "말수가 줄어들 거야. 정상이야. 가자!",
+  "say": "말수가 줄어들 거야. 정상이야. 가자!",
+  "ids": [
+   "base.roast.gear_tempo.04"
+  ]
+ },
+ {
+  "file": "base_roast_gear_tempo_05",
+  "text": "오늘 운동했다고 말할 자격, 여기서 생긴다!",
+  "say": "오늘 운동했다고 말할 자격, 여기서 생긴다!",
+  "ids": [
+   "base.roast.gear_tempo.05"
+  ]
+ },
+ {
+  "file": "base_roast_gear_tempo_06",
+  "text": "숨 차는 거 정상이야. 딱 이 맛에 뛰는 거지.",
+  "say": "숨 차는 거 정상이야. 딱 이 맛에 뛰는 거지.",
+  "ids": [
+   "base.roast.gear_tempo.06"
+  ]
+ },
+ {
+  "file": "base_roast_gear_tempo_07",
+  "text": "살살 하려고 나온 거 아니잖아. 올려!",
+  "say": "살살 하려고 나온 거 아니잖아. 올려!",
+  "ids": [
+   "base.roast.gear_tempo.07"
+  ]
+ },
+ {
+  "file": "base_roast_gear_tempo_08",
+  "text": "몸통은 가만히, 팔은 바쁘게. 간다!",
+  "say": "몸통은 가만히, 팔은 바쁘게. 간다!",
+  "ids": [
+   "base.roast.gear_tempo.08"
+  ]
+ },
+ {
+  "file": "base_roast_gear_tempo_09",
+  "text": "아까 아낀 힘, 지금 쓰라고 아낀 거야!",
+  "say": "아까 아낀 힘, 지금 쓰라고 아낀 거야!",
+  "ids": [
+   "base.roast.gear_tempo.09"
+  ]
+ },
+ {
+  "file": "base_roast_gear_tempo_10",
+  "text": "한 단계 올린다. 겁먹지 마, 너 이거 할 줄 알아.",
+  "say": "한 단계 올린다. 겁먹지 마, 너 이거 할 줄 알아.",
+  "ids": [
+   "base.roast.gear_tempo.10"
+  ]
+ },
+ {
+  "file": "base_roast_gear_fast_01",
+  "text": "눈 돌아간다! 앞만 봐!",
+  "say": "눈 돌아간다! 앞만 봐!",
+  "ids": [
+   "base.roast.gear_fast.01"
+  ]
+ },
+ {
+  "file": "base_roast_gear_fast_02",
+  "text": "이성은 두고 가! 이따 찾으러 오자!",
+  "say": "이성은 두고 가! 이따 찾으러 오자!",
+  "ids": [
+   "base.roast.gear_fast.02"
+  ]
+ },
+ {
+  "file": "base_roast_gear_fast_03",
+  "text": "체면은 바닥에 버려! 달려!",
+  "say": "체면은 바닥에 버려! 달려!",
+  "ids": [
+   "base.roast.gear_fast.03"
+  ]
+ },
+ {
+  "file": "base_roast_gear_fast_04",
+  "text": "지금 표정 아무도 안 본다! 마음껏 구겨!",
+  "say": "지금 표정 아무도 안 본다! 마음껏 구겨!",
+  "ids": [
+   "base.roast.gear_fast.04"
+  ]
+ },
+ {
+  "file": "base_roast_gear_fast_05",
+  "text": "뇌는 쉬어! 다리가 운전한다!",
+  "say": "뇌는 쉬어! 다리가 운전한다!",
+  "ids": [
+   "base.roast.gear_fast.05"
+  ]
+ },
+ {
+  "file": "base_roast_gear_fast_06",
+  "text": "말 시키지 마! 숨 쉬기도 바빠!",
+  "say": "말 시키지 마! 숨 쉬기도 바빠!",
+  "ids": [
+   "base.roast.gear_fast.06"
+  ]
+ },
+ {
+  "file": "base_roast_gear_fast_07",
+  "text": "지금 카메라 돌아간다. 주인공답게 가자!",
+  "say": "지금 카메라 돌아간다. 주인공답게 가자!",
+  "ids": [
+   "base.roast.gear_fast.07"
+  ]
+ },
+ {
+  "file": "base_roast_gear_fast_08",
+  "text": "무릎 들고, 팔 당기고, 가자!",
+  "say": "무릎 들고, 팔 당기고, 가자!",
+  "ids": [
+   "base.roast.gear_fast.08"
+  ]
+ },
+ {
+  "file": "base_roast_gear_fast_09",
+  "text": "적당히는 아까 끝났다! 밟아!",
+  "say": "적당히는 아까 끝났다! 밟아!",
+  "ids": [
+   "base.roast.gear_fast.09"
+  ]
+ },
+ {
+  "file": "base_roast_gear_fast_10",
+  "text": "왜 뛰는지 묻지 마! 나도 몰라! 출발!",
+  "say": "왜 뛰는지 묻지 마! 나도 몰라! 출발!",
+  "ids": [
+   "base.roast.gear_fast.10"
+  ]
+ },
+ {
+  "file": "base_roast_gear_sprint_01",
+  "text": "인간 포기! 뛰어!",
+  "say": "인간 포기! 뛰어!",
+  "ids": [
+   "base.roast.gear_sprint.01"
+  ]
+ },
+ {
+  "file": "base_roast_gear_sprint_02",
+  "text": "사람인 척은 여기까지다! 달려!",
+  "say": "사람인 척은 여기까지다! 달려!",
+  "ids": [
+   "base.roast.gear_sprint.02"
+  ]
+ },
+ {
+  "file": "base_roast_gear_sprint_03",
+  "text": "전력질주! 생각은 나중에 해!",
+  "say": "전력질주! 생각은 나중에 해!",
+  "ids": [
+   "base.roast.gear_sprint.03"
+  ]
+ },
+ {
+  "file": "base_roast_gear_sprint_04",
+  "text": "지금이다! 있는 거 다 꺼내!",
+  "say": "지금이다! 있는 거 다 꺼내!",
+  "ids": [
+   "base.roast.gear_sprint.04"
+  ]
+ },
+ {
+  "file": "base_roast_gear_sprint_05",
+  "text": "네발로 뛰고 싶으면 뛰어! 안 말린다!",
+  "say": "네발로 뛰고 싶으면 뛰어! 안 말린다!",
+  "ids": [
+   "base.roast.gear_sprint.05"
+  ]
+ },
+ {
+  "file": "base_roast_gear_sprint_06",
+  "text": "결승선 보인다! 마지막인 것처럼!",
+  "say": "결승선 보인다! 마지막인 것처럼!",
+  "ids": [
+   "base.roast.gear_sprint.06"
+  ]
+ },
+ {
+  "file": "base_roast_gear_sprint_07",
+  "text": "발에 불 붙었다! 끄지 말고 달려!",
+  "say": "발에 불 붙었다! 끄지 말고 달려!",
+  "ids": [
+   "base.roast.gear_sprint.07"
+  ]
+ },
+ {
+  "file": "base_roast_gear_sprint_08",
+  "text": "짧다! 금방 끝난다! 터뜨려!",
+  "say": "짧다! 금방 끝난다! 터뜨려!",
+  "ids": [
+   "base.roast.gear_sprint.08"
+  ]
+ },
+ {
+  "file": "base_roast_gear_sprint_09",
+  "text": "로켓 점화! 셋, 둘, 발사!",
+  "say": "로켓 점화! 셋, 둘, 발사!",
+  "ids": [
+   "base.roast.gear_sprint.09"
+  ]
+ },
+ {
+  "file": "base_roast_gear_sprint_10",
+  "text": "이 구간은 전설로 남긴다! 가!",
+  "say": "이 구간은 전설로 남긴다! 가!",
+  "ids": [
+   "base.roast.gear_sprint.10"
+  ]
+ },
+ {
+  "file": "base_roast_countdown_01",
+  "text": "마음의 준비 해.",
+  "say": "마음의 준비 해.",
+  "ids": [
+   "base.roast.countdown.01"
+  ]
+ },
+ {
+  "file": "base_roast_countdown_02",
+  "text": "표정 관리 시작.",
+  "say": "표정 관리 시작.",
+  "ids": [
+   "base.roast.countdown.02"
+  ]
+ },
+ {
+  "file": "base_roast_countdown_03",
+  "text": "숨 한 번 크게 쉬어.",
+  "say": "숨 한 번 크게 쉬어.",
+  "ids": [
+   "base.roast.countdown.03"
+  ]
+ },
+ {
+  "file": "base_roast_countdown_04",
+  "text": "도망갈 데는 없다.",
+  "say": "도망갈 데는 없다.",
+  "ids": [
+   "base.roast.countdown.04"
+  ]
+ },
+ {
+  "file": "base_roast_countdown_05",
+  "text": "신발 끈은 괜찮지?",
+  "say": "신발 끈은 괜찮지?",
+  "ids": [
+   "base.roast.countdown.05"
+  ]
+ },
+ {
+  "file": "base_roast_countdown_06",
+  "text": "손에 힘부터 빼.",
+  "say": "손에 힘부터 빼.",
+  "ids": [
+   "base.roast.countdown.06"
+  ]
+ },
+ {
+  "file": "base_roast_countdown_07",
+  "text": "기대해도 좋아.",
+  "say": "기대해도 좋아.",
+  "ids": [
+   "base.roast.countdown.07"
+  ]
+ },
+ {
+  "file": "base_roast_countdown_08",
+  "text": "어깨 한 번 털고.",
+  "say": "어깨 한 번 털고.",
+  "ids": [
+   "base.roast.countdown.08"
+  ]
+ },
+ {
+  "file": "base_roast_countdown_09",
+  "text": "다리한테 귀띔해 줘.",
+  "say": "다리한테 귀띔해 줘.",
+  "ids": [
+   "base.roast.countdown.09"
+  ]
+ },
+ {
+  "file": "base_roast_countdown_10",
+  "text": "지금 자세 좋다. 그대로 간다.",
+  "say": "지금 자세 좋다. 그대로 간다.",
+  "ids": [
+   "base.roast.countdown.10"
+  ]
+ },
+ {
+  "file": "base_roast_countdown_11",
+  "text": "물 마실 거면 지금이야.",
+  "say": "물 마실 거면 지금이야.",
+  "ids": [
+   "base.roast.countdown.11"
+  ]
+ },
+ {
+  "file": "base_roast_countdown_12",
+  "text": "룰렛이 골랐어. 나 아니야.",
+  "say": "룰렛이 골랐어. 나 아니야.",
+  "ids": [
+   "base.roast.countdown.12"
+  ]
+ },
+ {
+  "file": "base_roast_countdown_13",
+  "text": "미리 웃어 둬.",
+  "say": "미리 웃어 둬.",
+  "ids": [
+   "base.roast.countdown.13"
+  ]
+ },
+ {
+  "file": "base_roast_countdown_14",
+  "text": "자, 간다 간다.",
+  "say": "자, 간다 간다.",
+  "ids": [
+   "base.roast.countdown.14"
+  ]
+ },
+ {
+  "file": "base_roast_chaos_warmup_01",
+  "text": "미친 페이스 룰렛 시작! 뭐가 나올지는 나도 몰라. 일단 몸부터 풀자.",
+  "say": "미친 페이스 룰렛 시작! 뭐가 나올지는 나도 몰라. 일단 몸부터 풀자.",
+  "ids": [
+   "base.roast.chaos_warmup.01"
+  ]
+ },
+ {
+  "file": "base_roast_chaos_warmup_02",
+  "text": "룰렛 돌린다. 처음엔 살살, 재밌는 건 조금 있다가.",
+  "say": "룰렛 돌린다. 처음엔 살살, 재밌는 건 조금 있다가.",
+  "ids": [
+   "base.roast.chaos_warmup.02"
+  ]
+ },
+ {
+  "file": "base_roast_chaos_warmup_03",
+  "text": "오늘의 코스는 예측 불가. 지금은 산책하듯이 가.",
+  "say": "오늘의 코스는 예측 불가. 지금은 산책하듯이 가.",
+  "ids": [
+   "base.roast.chaos_warmup.03"
+  ]
+ },
+ {
+  "file": "base_roast_chaos_warmup_04",
+  "text": "자, 안전벨트 매고. 처음 몇 분은 천천히 출발합니다.",
+  "say": "자, 안전벨트 매고. 처음 몇 분은 천천히 출발합니다.",
+  "ids": [
+   "base.roast.chaos_warmup.04"
+  ]
+ },
+ {
+  "file": "base_roast_chaos_warmup_05",
+  "text": "아직은 사람답게. 인간 포기는 조금 이따가 할 거야.",
+  "say": "아직은 사람답게. 인간 포기는 조금 이따가 할 거야.",
+  "ids": [
+   "base.roast.chaos_warmup.05"
+  ]
+ },
+ {
+  "file": "base_roast_chaos_warmup_06",
+  "text": "워밍업이야. 발목, 무릎, 어깨한테 인사부터 해.",
+  "say": "워밍업이야. 발목, 무릎, 어깨한테 인사부터 해.",
+  "ids": [
+   "base.roast.chaos_warmup.06"
+  ]
+ },
+ {
+  "file": "base_roast_chaos_warmup_07",
+  "text": "지금은 예고편. 본편은 몸 풀리면 틀어줄게.",
+  "say": "지금은 예고편. 본편은 몸 풀리면 틀어줄게.",
+  "ids": [
+   "base.roast.chaos_warmup.07"
+  ]
+ },
+ {
+  "file": "base_roast_chaos_warmup_08",
+  "text": "룰렛은 이미 돌아가고 있어. 너는 천천히 숨만 맞춰.",
+  "say": "룰렛은 이미 돌아가고 있어. 너는 천천히 숨만 맞춰.",
+  "ids": [
+   "base.roast.chaos_warmup.08"
+  ]
+ },
+ {
+  "file": "base_roast_chaos_warmup_09",
+  "text": "힘은 주머니에 넣어 둬. 곧 쓸 데가 많아.",
+  "say": "힘은 주머니에 넣어 둬. 곧 쓸 데가 많아.",
+  "ids": [
+   "base.roast.chaos_warmup.09"
+  ]
+ },
+ {
+  "file": "base_roast_chaos_warmup_10",
+  "text": "오늘도 정상적인 러닝은 아닐 거야. 그래도 시작은 정상적으로.",
+  "say": "오늘도 정상적인 러닝은 아닐 거야. 그래도 시작은 정상적으로.",
+  "ids": [
+   "base.roast.chaos_warmup.10"
+  ]
+ },
+ {
+  "file": "base_roast_chaos_cooldown_01",
+  "text": "룰렛 끝! 살아남았다. 이제 천천히 식히자.",
+  "say": "룰렛 끝! 살아남았다. 이제 천천히 식히자.",
+  "ids": [
+   "base.roast.chaos_cooldown.01"
+  ]
+ },
+ {
+  "file": "base_roast_chaos_cooldown_02",
+  "text": "끝났어. 이제 다시 인간으로 돌아오자. 슬슬 걸어도 돼.",
+  "say": "끝났어. 이제 다시 인간으로 돌아오자. 슬슬 걸어도 돼.",
+  "ids": [
+   "base.roast.chaos_cooldown.02"
+  ]
+ },
+ {
+  "file": "base_roast_chaos_cooldown_03",
+  "text": "여기까지 온 네가 이겼다. 숨 크게 쉬고 천천히.",
+  "say": "여기까지 온 네가 이겼다. 숨 크게 쉬고 천천히.",
+  "ids": [
+   "base.roast.chaos_cooldown.03"
+  ]
+ },
+ {
+  "file": "base_roast_chaos_cooldown_04",
+  "text": "기어 다 내렸다. 남은 건 자랑할 일뿐이야.",
+  "say": "기어 다 내렸다. 남은 건 자랑할 일뿐이야.",
+  "ids": [
+   "base.roast.chaos_cooldown.04"
+  ]
+ },
+ {
+  "file": "base_roast_chaos_cooldown_05",
+  "text": "롤러코스터 도착. 내리실 때까지 천천히 뛰어 주세요.",
+  "say": "롤러코스터 도착. 내리실 때까지 천천히 뛰어 주세요.",
+  "ids": [
+   "base.roast.chaos_cooldown.05"
+  ]
+ },
+ {
+  "file": "base_roast_chaos_cooldown_06",
+  "text": "다리한테 고맙다고 해. 오늘 진짜 일 많이 했다.",
+  "say": "다리한테 고맙다고 해. 오늘 진짜 일 많이 했다.",
+  "ids": [
+   "base.roast.chaos_cooldown.06"
+  ]
+ },
+ {
+  "file": "base_roast_chaos_cooldown_07",
+  "text": "어깨 툭 떨어뜨리고, 숨 길게. 이 시간이 제일 맛있어.",
+  "say": "어깨 툭 떨어뜨리고, 숨 길게. 이 시간이 제일 맛있어.",
+  "ids": [
+   "base.roast.chaos_cooldown.07"
+  ]
+ },
+ {
+  "file": "base_roast_chaos_cooldown_08",
+  "text": "오늘 페이스 그래프 엄청 웃기게 나왔을 거다. 기대해.",
+  "say": "오늘 페이스 그래프 엄청 웃기게 나왔을 거다. 기대해.",
+  "ids": [
+   "base.roast.chaos_cooldown.08"
+  ]
+ },
+ {
+  "file": "base_roast_start_warmup_01",
+  "text": "자, 시작. 처음엔 몸 깨우는 시간이야. 천천히.",
+  "say": "자, 시작. 처음엔 몸 깨우는 시간이야. 천천히.",
+  "ids": [
+   "base.roast.start_warmup.01"
+  ]
+ },
+ {
+  "file": "base_roast_start_warmup_02",
+  "text": "출발. 다리한테 오늘 일정 설명하는 시간.",
+  "say": "출발. 다리한테 오늘 일정 설명하는 시간.",
+  "ids": [
+   "base.roast.start_warmup.02"
+  ]
+ },
+ {
+  "file": "base_roast_start_warmup_03",
+  "text": "천천히 가자. 처음에 아낀 힘은 나중에 이자 붙어서 와.",
+  "say": "천천히 가자. 처음에 아낀 힘은 나중에 이자 붙어서 와.",
+  "ids": [
+   "base.roast.start_warmup.03"
+  ]
+ },
+ {
+  "file": "base_roast_start_warmup_04",
+  "text": "몸이 덜 풀린 건 정상이야. 5분만 지나면 달라져.",
+  "say": "몸이 덜 풀린 건 정상이야. 오 분만 지나면 달라져.",
+  "ids": [
+   "base.roast.start_warmup.04"
+  ]
+ },
+ {
+  "file": "base_roast_start_warmup_05",
+  "text": "첫 구간은 가볍게. 관절에 기름칠하는 중.",
+  "say": "첫 구간은 가볍게. 관절에 기름칠하는 중.",
+  "ids": [
+   "base.roast.start_warmup.05"
+  ]
+ },
+ {
+  "file": "base_roast_start_warmup_06",
+  "text": "운동화 끈 괜찮지? 그럼 슬슬 가자.",
+  "say": "운동화 끈 괜찮지? 그럼 슬슬 가자.",
+  "ids": [
+   "base.roast.start_warmup.06"
+  ]
+ },
+ {
+  "file": "base_roast_start_warmup_07",
+  "text": "지금은 느릴수록 잘하는 거야.",
+  "say": "지금은 느릴수록 잘하는 거야.",
+  "ids": [
+   "base.roast.start_warmup.07"
+  ]
+ },
+ {
+  "file": "base_roast_start_warmup_08",
+  "text": "숨은 코로도 되고 입으로도 돼. 편한 대로 가자.",
+  "say": "숨은 코로도 되고 입으로도 돼. 편한 대로 가자.",
+  "ids": [
+   "base.roast.start_warmup.08"
+  ]
+ },
+ {
+  "file": "base_roast_start_build_01",
+  "text": "몸 풀렸지? 조금씩 올려 보자.",
+  "say": "몸 풀렸지? 조금씩 올려 보자.",
+  "ids": [
+   "base.roast.start_build.01"
+  ]
+ },
+ {
+  "file": "base_roast_start_build_02",
+  "text": "시동 걸렸다. 한 단만 올릴게.",
+  "say": "시동 걸렸다. 한 단만 올릴게.",
+  "ids": [
+   "base.roast.start_build.02"
+  ]
+ },
+ {
+  "file": "base_roast_start_build_03",
+  "text": "이제 다리가 말을 듣기 시작했을 거야. 슬슬 올려.",
+  "say": "이제 다리가 말을 듣기 시작했을 거야. 슬슬 올려.",
+  "ids": [
+   "base.roast.start_build.03"
+  ]
+ },
+ {
+  "file": "base_roast_start_build_04",
+  "text": "급하게 말고, 볼륨 키우듯이 천천히 올려.",
+  "say": "급하게 말고, 볼륨 키우듯이 천천히 올려.",
+  "ids": [
+   "base.roast.start_build.04"
+  ]
+ },
+ {
+  "file": "base_roast_start_build_05",
+  "text": "팔을 조금 더 흔들어 봐. 다리는 알아서 따라와.",
+  "say": "팔을 조금 더 흔들어 봐. 다리는 알아서 따라와.",
+  "ids": [
+   "base.roast.start_build.05"
+  ]
+ },
+ {
+  "file": "base_roast_start_build_06",
+  "text": "엔진 소리 좋다. 살짝 더 가 보자.",
+  "say": "엔진 소리 좋다. 살짝 더 가 보자.",
+  "ids": [
+   "base.roast.start_build.06"
+  ]
+ },
+ {
+  "file": "base_roast_start_build_07",
+  "text": "여기부터 조금 재밌어진다.",
+  "say": "여기부터 조금 재밌어진다.",
+  "ids": [
+   "base.roast.start_build.07"
+  ]
+ },
+ {
+  "file": "base_roast_start_build_08",
+  "text": "한 칸 올라간다. 숨은 그대로 편하게.",
+  "say": "한 칸 올라간다. 숨은 그대로 편하게.",
+  "ids": [
+   "base.roast.start_build.08"
+  ]
+ },
+ {
+  "file": "base_roast_start_steady_01",
+  "text": "본게임이다. 여기서부터 쭉 가 보자.",
+  "say": "본게임이다. 여기서부터 쭉 가 보자.",
+  "ids": [
+   "base.roast.start_steady.01"
+  ]
+ },
+ {
+  "file": "base_roast_start_steady_02",
+  "text": "이제 네 리듬이야. 나는 옆에서 조용히 있을게.",
+  "say": "이제 네 리듬이야. 나는 옆에서 조용히 있을게.",
+  "ids": [
+   "base.roast.start_steady.02"
+  ]
+ },
+ {
+  "file": "base_roast_start_steady_03",
+  "text": "여기가 오늘의 메인 요리다. 천천히 음미해.",
+  "say": "여기가 오늘의 메인 요리다. 천천히 음미해.",
+  "ids": [
+   "base.roast.start_steady.03"
+  ]
+ },
+ {
+  "file": "base_roast_start_steady_04",
+  "text": "편한 리듬 하나 찾아서 거기 눌러앉자.",
+  "say": "편한 리듬 하나 찾아서 거기 눌러앉자.",
+  "ids": [
+   "base.roast.start_steady.04"
+  ]
+ },
+ {
+  "file": "base_roast_start_steady_05",
+  "text": "시선은 멀리, 어깨는 편하게. 가자.",
+  "say": "시선은 멀리, 어깨는 편하게. 가자.",
+  "ids": [
+   "base.roast.start_steady.05"
+  ]
+ },
+ {
+  "file": "base_roast_start_steady_06",
+  "text": "자동 운전 모드 켰다. 핸들만 잘 잡아.",
+  "say": "자동 운전 모드 켰다. 핸들만 잘 잡아.",
+  "ids": [
+   "base.roast.start_steady.06"
+  ]
+ },
+ {
+  "file": "base_roast_start_steady_07",
+  "text": "발소리 들어 봐. 일정하면 잘 가고 있는 거야.",
+  "say": "발소리 들어 봐. 일정하면 잘 가고 있는 거야.",
+  "ids": [
+   "base.roast.start_steady.07"
+  ]
+ },
+ {
+  "file": "base_roast_start_steady_08",
+  "text": "이 구간은 꾸준한 사람이 이긴다. 너 얘기야.",
+  "say": "이 구간은 꾸준한 사람이 이긴다. 너 얘기야.",
+  "ids": [
+   "base.roast.start_steady.08"
+  ]
+ },
+ {
+  "file": "base_roast_start_work_01",
+  "text": "빠른 구간! 지금 간다!",
+  "say": "빠른 구간! 지금 간다!",
+  "ids": [
+   "base.roast.start_work.01"
+  ]
+ },
+ {
+  "file": "base_roast_start_work_02",
+  "text": "기어 올린다! 팔부터 흔들어!",
+  "say": "기어 올린다! 팔부터 흔들어!",
+  "ids": [
+   "base.roast.start_work.02"
+  ]
+ },
+ {
+  "file": "base_roast_start_work_03",
+  "text": "자, 힘 쓰는 시간이다. 가자!",
+  "say": "자, 힘 쓰는 시간이다. 가자!",
+  "ids": [
+   "base.roast.start_work.03"
+  ]
+ },
+ {
+  "file": "base_roast_start_work_04",
+  "text": "이번 거 하나만 생각해. 하나씩 부수자!",
+  "say": "이번 거 하나만 생각해. 하나씩 부수자!",
+  "ids": [
+   "base.roast.start_work.04"
+  ]
+ },
+ {
+  "file": "base_roast_start_work_05",
+  "text": "아껴 둔 힘 꺼낼 시간이야!",
+  "say": "아껴 둔 힘 꺼낼 시간이야!",
+  "ids": [
+   "base.roast.start_work.05"
+  ]
+ },
+ {
+  "file": "base_roast_start_work_06",
+  "text": "땅을 뒤로 민다는 느낌으로! 출발!",
+  "say": "땅을 뒤로 민다는 느낌으로! 출발!",
+  "ids": [
+   "base.roast.start_work.06"
+  ]
+ },
+ {
+  "file": "base_roast_start_work_07",
+  "text": "짧고 굵게! 가 보자!",
+  "say": "짧고 굵게! 가 보자!",
+  "ids": [
+   "base.roast.start_work.07"
+  ]
+ },
+ {
+  "file": "base_roast_start_work_08",
+  "text": "숨 크게 한 번 쉬고, 간다!",
+  "say": "숨 크게 한 번 쉬고, 간다!",
+  "ids": [
+   "base.roast.start_work.08"
+  ]
+ },
+ {
+  "file": "base_roast_start_jog_01",
+  "text": "잘했다! 이제 숨 골라. 걸어도 돼.",
+  "say": "잘했다! 이제 숨 골라. 걸어도 돼.",
+  "ids": [
+   "base.roast.start_jog.01"
+  ]
+ },
+ {
+  "file": "base_roast_start_jog_02",
+  "text": "휴식. 물 마시고, 어깨 털고.",
+  "say": "휴식. 물 마시고, 어깨 털고.",
+  "ids": [
+   "base.roast.start_jog.02"
+  ]
+ },
+ {
+  "file": "base_roast_start_jog_03",
+  "text": "방금 거 좋았어. 지금은 아무것도 하지 마.",
+  "say": "방금 거 좋았어. 지금은 아무것도 하지 마.",
+  "ids": [
+   "base.roast.start_jog.03"
+  ]
+ },
+ {
+  "file": "base_roast_start_jog_04",
+  "text": "쉬는 것도 실력이야. 천천히.",
+  "say": "쉬는 것도 실력이야. 천천히.",
+  "ids": [
+   "base.roast.start_jog.04"
+  ]
+ },
+ {
+  "file": "base_roast_start_jog_05",
+  "text": "숨 길게 내쉬어. 후우.",
+  "say": "숨 길게 내쉬어. 후우.",
+  "ids": [
+   "base.roast.start_jog.05"
+  ]
+ },
+ {
+  "file": "base_roast_start_jog_06",
+  "text": "심장한테 커피 한 잔 사 주는 시간이야.",
+  "say": "심장한테 커피 한 잔 사 주는 시간이야.",
+  "ids": [
+   "base.roast.start_jog.06"
+  ]
+ },
+ {
+  "file": "base_roast_start_jog_07",
+  "text": "다리 털고, 손 털고, 표정도 풀고.",
+  "say": "다리 털고, 손 털고, 표정도 풀고.",
+  "ids": [
+   "base.roast.start_jog.07"
+  ]
+ },
+ {
+  "file": "base_roast_start_jog_08",
+  "text": "회복 중. 다음 거 생각은 아직 하지 마.",
+  "say": "회복 중. 다음 거 생각은 아직 하지 마.",
+  "ids": [
+   "base.roast.start_jog.08"
+  ]
+ },
+ {
+  "file": "base_roast_start_cooldown_01",
+  "text": "다 왔다! 이제 천천히 식히자.",
+  "say": "다 왔다! 이제 천천히 식히자.",
+  "ids": [
+   "base.roast.start_cooldown.01"
+  ]
+ },
+ {
+  "file": "base_roast_start_cooldown_02",
+  "text": "큰일은 끝났어. 슬렁슬렁 마무리하자.",
+  "say": "큰일은 끝났어. 슬렁슬렁 마무리하자.",
+  "ids": [
+   "base.roast.start_cooldown.02"
+  ]
+ },
+ {
+  "file": "base_roast_start_cooldown_03",
+  "text": "오늘 할 거 다 했다. 산책하듯이 가.",
+  "say": "오늘 할 거 다 했다. 산책하듯이 가.",
+  "ids": [
+   "base.roast.start_cooldown.03"
+  ]
+ },
+ {
+  "file": "base_roast_start_cooldown_04",
+  "text": "속도 내리고, 숨 길게. 집에 갈 준비 하자.",
+  "say": "속도 내리고, 숨 길게. 집에 갈 준비 하자.",
+  "ids": [
+   "base.roast.start_cooldown.04"
+  ]
+ },
+ {
+  "file": "base_roast_start_cooldown_05",
+  "text": "엔진 끄기 전에 천천히 한 바퀴.",
+  "say": "엔진 끄기 전에 천천히 한 바퀴.",
+  "ids": [
+   "base.roast.start_cooldown.05"
+  ]
+ },
+ {
+  "file": "base_roast_start_cooldown_06",
+  "text": "여기부터는 자기 칭찬하는 구간이야.",
+  "say": "여기부터는 자기 칭찬하는 구간이야.",
+  "ids": [
+   "base.roast.start_cooldown.06"
+  ]
+ },
+ {
+  "file": "base_roast_start_cooldown_07",
+  "text": "내일의 다리를 위해 지금 천천히.",
+  "say": "내일의 다리를 위해 지금 천천히.",
+  "ids": [
+   "base.roast.start_cooldown.07"
+  ]
+ },
+ {
+  "file": "base_roast_start_cooldown_08",
+  "text": "마지막은 우아하게. 급할 거 하나도 없어.",
+  "say": "마지막은 우아하게. 급할 거 하나도 없어.",
+  "ids": [
+   "base.roast.start_cooldown.08"
+  ]
+ },
+ {
+  "file": "base_roast_split_first_01",
+  "text": "첫 1킬로가 제일 어려운 건데 끝났다.",
+  "say": "첫 일 킬로가 제일 어려운 건데 끝났다.",
+  "ids": [
+   "base.roast.split_first.01"
+  ]
+ },
+ {
+  "file": "base_roast_split_first_02",
+  "text": "시작 좋다. 몸 풀렸지?",
+  "say": "시작 좋다. 몸 풀렸지?",
+  "ids": [
+   "base.roast.split_first.02"
+  ]
+ },
+ {
+  "file": "base_roast_split_first_03",
+  "text": "첫 단추 잘 끼웠어.",
+  "say": "첫 단추 잘 끼웠어.",
+  "ids": [
+   "base.roast.split_first.03"
+  ]
+ },
+ {
+  "file": "base_roast_split_first_04",
+  "text": "이제 나머지는 이거 반복이야.",
+  "say": "이제 나머지는 이거 반복이야.",
+  "ids": [
+   "base.roast.split_first.04"
+  ]
+ },
+ {
+  "file": "base_roast_split_first_05",
+  "text": "첫 1킬로 도장 쾅.",
+  "say": "첫 일 킬로 도장 쾅.",
+  "ids": [
+   "base.roast.split_first.05"
+  ]
+ },
+ {
+  "file": "base_roast_split_first_06",
+  "text": "출발 깔끔하다.",
+  "say": "출발 깔끔하다.",
+  "ids": [
+   "base.roast.split_first.06"
+  ]
+ },
+ {
+  "file": "base_roast_split_first_07",
+  "text": "벌써 1킬로야. 생각보다 금방이지?",
+  "say": "벌써 일 킬로야. 생각보다 금방이지?",
+  "ids": [
+   "base.roast.split_first.07"
+  ]
+ },
+ {
+  "file": "base_roast_split_first_08",
+  "text": "좋아, 이제부터가 진짜 네 러닝이야.",
+  "say": "좋아, 이제부터가 진짜 네 러닝이야.",
+  "ids": [
+   "base.roast.split_first.08"
+  ]
+ },
+ {
+  "file": "base_roast_split_faster_01",
+  "text": "아까보다 빨라졌어. 몸이 풀렸네.",
+  "say": "아까보다 빨라졌어. 몸이 풀렸네.",
+  "ids": [
+   "base.roast.split_faster.01"
+  ]
+ },
+ {
+  "file": "base_roast_split_faster_02",
+  "text": "방금 1킬로 전의 너를 추월했다.",
+  "say": "방금 일 킬로 전의 너를 추월했다.",
+  "ids": [
+   "base.roast.split_faster.02"
+  ]
+ },
+ {
+  "file": "base_roast_split_faster_03",
+  "text": "점점 빨라지네. 뭐 먹고 나왔어?",
+  "say": "점점 빨라지네. 뭐 먹고 나왔어?",
+  "ids": [
+   "base.roast.split_faster.03"
+  ]
+ },
+ {
+  "file": "base_roast_split_faster_04",
+  "text": "속도 올라간다. 숨만 잘 챙겨.",
+  "say": "속도 올라간다. 숨만 잘 챙겨.",
+  "ids": [
+   "base.roast.split_faster.04"
+  ]
+ },
+ {
+  "file": "base_roast_split_faster_05",
+  "text": "다리가 이제 재밌나 보다.",
+  "say": "다리가 이제 재밌나 보다.",
+  "ids": [
+   "base.roast.split_faster.05"
+  ]
+ },
+ {
+  "file": "base_roast_split_faster_06",
+  "text": "뒤로 갈수록 빨라지는 거, 고수들이 하는 건데.",
+  "say": "뒤로 갈수록 빨라지는 거, 고수들이 하는 건데.",
+  "ids": [
+   "base.roast.split_faster.06"
+  ]
+ },
+ {
+  "file": "base_roast_split_faster_07",
+  "text": "아까의 네가 뒤에서 손 흔든다.",
+  "say": "아까의 네가 뒤에서 손 흔든다.",
+  "ids": [
+   "base.roast.split_faster.07"
+  ]
+ },
+ {
+  "file": "base_roast_split_faster_08",
+  "text": "엔진 예열 끝났나 보다.",
+  "say": "엔진 예열 끝났나 보다.",
+  "ids": [
+   "base.roast.split_faster.08"
+  ]
+ },
+ {
+  "file": "base_roast_split_faster_09",
+  "text": "기록이 자꾸 좋아지면 내가 할 말이 없는데.",
+  "say": "기록이 자꾸 좋아지면 내가 할 말이 없는데.",
+  "ids": [
+   "base.roast.split_faster.09"
+  ]
+ },
+ {
+  "file": "base_roast_split_faster_10",
+  "text": "빨라졌다. 무리한 거 아니면 그대로 가자.",
+  "say": "빨라졌다. 무리한 거 아니면 그대로 가자.",
+  "ids": [
+   "base.roast.split_faster.10"
+  ]
+ },
+ {
+  "file": "base_roast_split_faster_11",
+  "text": "이번 1킬로, 액자에 넣자.",
+  "say": "이번 일 킬로, 액자에 넣자.",
+  "ids": [
+   "base.roast.split_faster.11"
+  ]
+ },
+ {
+  "file": "base_roast_split_faster_12",
+  "text": "좋다. 지금 흐름 탔다.",
+  "say": "좋다. 지금 흐름 탔다.",
+  "ids": [
+   "base.roast.split_faster.12"
+  ]
+ },
+ {
+  "file": "base_roast_split_slower_01",
+  "text": "조금 여유 있게 왔네. 숨은 괜찮지?",
+  "say": "조금 여유 있게 왔네. 숨은 괜찮지?",
+  "ids": [
+   "base.roast.split_slower.01"
+  ]
+ },
+ {
+  "file": "base_roast_split_slower_02",
+  "text": "이번엔 풍경 구경 좀 했구나. 좋아.",
+  "say": "이번엔 풍경 구경 좀 했구나. 좋아.",
+  "ids": [
+   "base.roast.split_slower.02"
+  ]
+ },
+ {
+  "file": "base_roast_split_slower_03",
+  "text": "한 킬로 더 쌓았다. 그게 중요해.",
+  "say": "한 킬로 더 쌓았다. 그게 중요해.",
+  "ids": [
+   "base.roast.split_slower.03"
+  ]
+ },
+ {
+  "file": "base_roast_split_slower_04",
+  "text": "힘 조절 잘하고 있어. 아직 길잖아.",
+  "say": "힘 조절 잘하고 있어. 아직 길잖아.",
+  "ids": [
+   "base.roast.split_slower.04"
+  ]
+ },
+ {
+  "file": "base_roast_split_slower_05",
+  "text": "천천히 와도 1킬로는 1킬로야.",
+  "say": "천천히 와도 일 킬로는 일 킬로야.",
+  "ids": [
+   "base.roast.split_slower.05"
+  ]
+ },
+ {
+  "file": "base_roast_split_slower_06",
+  "text": "이번 건 쉬어 가는 킬로라고 치자.",
+  "say": "이번 건 쉬어 가는 킬로라고 치자.",
+  "ids": [
+   "base.roast.split_slower.06"
+  ]
+ },
+ {
+  "file": "base_roast_split_slower_07",
+  "text": "물 마실 타이밍이면 한 모금 하고 가자.",
+  "say": "물 마실 타이밍이면 한 모금 하고 가자.",
+  "ids": [
+   "base.roast.split_slower.07"
+  ]
+ },
+ {
+  "file": "base_roast_split_slower_08",
+  "text": "언덕이었나? 수고했어.",
+  "say": "언덕이었나? 수고했어.",
+  "ids": [
+   "base.roast.split_slower.08"
+  ]
+ },
+ {
+  "file": "base_roast_split_slower_09",
+  "text": "숨 고르고, 다음 거 가볍게 가 보자.",
+  "say": "숨 고르고, 다음 거 가볍게 가 보자.",
+  "ids": [
+   "base.roast.split_slower.09"
+  ]
+ },
+ {
+  "file": "base_roast_split_slower_10",
+  "text": "중요한 건 아직 뛰고 있다는 거야.",
+  "say": "중요한 건 아직 뛰고 있다는 거야.",
+  "ids": [
+   "base.roast.split_slower.10"
+  ]
+ },
+ {
+  "file": "base_roast_split_slower_11",
+  "text": "몸이 완급 조절을 하네. 똑똑하다.",
+  "say": "몸이 완급 조절을 하네. 똑똑하다.",
+  "ids": [
+   "base.roast.split_slower.11"
+  ]
+ },
+ {
+  "file": "base_roast_split_slower_12",
+  "text": "좋아, 하나 더 지웠다.",
+  "say": "좋아, 하나 더 지웠다.",
+  "ids": [
+   "base.roast.split_slower.12"
+  ]
+ },
+ {
+  "file": "base_roast_split_even_01",
+  "text": "아까랑 거의 똑같아. 사람이야, 기계야?",
+  "say": "아까랑 거의 똑같아. 사람이야, 기계야?",
+  "ids": [
+   "base.roast.split_even.01"
+  ]
+ },
+ {
+  "file": "base_roast_split_even_02",
+  "text": "자로 잰 것 같네.",
+  "say": "자로 잰 것 같네.",
+  "ids": [
+   "base.roast.split_even.02"
+  ]
+ },
+ {
+  "file": "base_roast_split_even_03",
+  "text": "이 정도면 시계 필요 없겠다.",
+  "say": "이 정도면 시계 필요 없겠다.",
+  "ids": [
+   "base.roast.split_even.03"
+  ]
+ },
+ {
+  "file": "base_roast_split_even_04",
+  "text": "일정하다. 이게 제일 어려운 건데.",
+  "say": "일정하다. 이게 제일 어려운 건데.",
+  "ids": [
+   "base.roast.split_even.04"
+  ]
+ },
+ {
+  "file": "base_roast_split_even_05",
+  "text": "복사해서 붙여넣기 한 줄 알았어.",
+  "say": "복사해서 붙여넣기 한 줄 알았어.",
+  "ids": [
+   "base.roast.split_even.05"
+  ]
+ },
+ {
+  "file": "base_roast_split_even_06",
+  "text": "한결같은 사람이네. 믿음 간다.",
+  "say": "한결같은 사람이네. 믿음 간다.",
+  "ids": [
+   "base.roast.split_even.06"
+  ]
+ },
+ {
+  "file": "base_roast_split_even_07",
+  "text": "페이스가 아주 고르게 구워졌어.",
+  "say": "페이스가 아주 고르게 구워졌어.",
+  "ids": [
+   "base.roast.split_even.07"
+  ]
+ },
+ {
+  "file": "base_roast_split_even_08",
+  "text": "이대로 가면 끝까지 편하다.",
+  "say": "이대로 가면 끝까지 편하다.",
+  "ids": [
+   "base.roast.split_even.08"
+  ]
+ },
+ {
+  "file": "base_roast_split_even_09",
+  "text": "흔들림이 없네. 멋있다.",
+  "say": "흔들림이 없네. 멋있다.",
+  "ids": [
+   "base.roast.split_even.09"
+  ]
+ },
+ {
+  "file": "base_roast_split_even_10",
+  "text": "리듬이 몸에 붙었어.",
+  "say": "리듬이 몸에 붙었어.",
+  "ids": [
+   "base.roast.split_even.10"
+  ]
+ },
+ {
+  "file": "base_roast_halfway_01",
+  "text": "반 왔다! 이제 집에 가는 길이야.",
+  "say": "반 왔다! 이제 집에 가는 길이야.",
+  "ids": [
+   "base.roast.halfway.01"
+  ]
+ },
+ {
+  "file": "base_roast_halfway_02",
+  "text": "절반 끝. 남은 건 지금까지 한 거 한 번 더.",
+  "say": "절반 끝. 남은 건 지금까지 한 거 한 번 더.",
+  "ids": [
+   "base.roast.halfway.02"
+  ]
+ },
+ {
+  "file": "base_roast_halfway_03",
+  "text": "반환점이다. 여기부터는 줄어들기만 해.",
+  "say": "반환점이다. 여기부터는 줄어들기만 해.",
+  "ids": [
+   "base.roast.halfway.03"
+  ]
+ },
+ {
+  "file": "base_roast_halfway_04",
+  "text": "벌써 반이야. 시간 도둑 여기 있네.",
+  "say": "벌써 반이야. 시간 도둑 여기 있네.",
+  "ids": [
+   "base.roast.halfway.04"
+  ]
+ },
+ {
+  "file": "base_roast_halfway_05",
+  "text": "반 지났다. 어깨 한 번 털고 가자.",
+  "say": "반 지났다. 어깨 한 번 털고 가자.",
+  "ids": [
+   "base.roast.halfway.05"
+  ]
+ },
+ {
+  "file": "base_roast_halfway_06",
+  "text": "절반 완료. 나머지 절반이 더 맛있어.",
+  "say": "절반 완료. 나머지 절반이 더 맛있어.",
+  "ids": [
+   "base.roast.halfway.06"
+  ]
+ },
+ {
+  "file": "base_roast_halfway_07",
+  "text": "여기까지 온 다리한테 박수.",
+  "say": "여기까지 온 다리한테 박수.",
+  "ids": [
+   "base.roast.halfway.07"
+  ]
+ },
+ {
+  "file": "base_roast_halfway_08",
+  "text": "반이나 했어. 반밖에 안 남았고.",
+  "say": "반이나 했어. 반밖에 안 남았고.",
+  "ids": [
+   "base.roast.halfway.08"
+  ]
+ },
+ {
+  "file": "base_roast_halfway_09",
+  "text": "중간 점검. 숨 좋고, 다리 있고. 통과.",
+  "say": "중간 점검. 숨 좋고, 다리 있고. 통과.",
+  "ids": [
+   "base.roast.halfway.09"
+  ]
+ },
+ {
+  "file": "base_roast_halfway_10",
+  "text": "이제 내리막이다. 마음이.",
+  "say": "이제 내리막이다. 마음이.",
+  "ids": [
+   "base.roast.halfway.10"
+  ]
+ },
+ {
+  "file": "base_roast_halfway_11",
+  "text": "영화로 치면 지금부터 재밌어지는 부분이야.",
+  "say": "영화로 치면 지금부터 재밌어지는 부분이야.",
+  "ids": [
+   "base.roast.halfway.11"
+  ]
+ },
+ {
+  "file": "base_roast_halfway_12",
+  "text": "하프타임. 쉬지는 않지만 축하는 하자.",
+  "say": "하프타임. 쉬지는 않지만 축하는 하자.",
+  "ids": [
+   "base.roast.halfway.12"
+  ]
+ },
+ {
+  "file": "base_roast_adjusted_01",
+  "text": "오늘 몸에 맞게 목표 바꿨어. 이게 진짜 똑똑한 거야.",
+  "say": "오늘 몸에 맞게 목표 바꿨어. 이게 진짜 똑똑한 거야.",
+  "ids": [
+   "base.roast.adjusted.01"
+  ]
+ },
+ {
+  "file": "base_roast_adjusted_02",
+  "text": "목표를 네 쪽으로 조금 당겨 놨어.",
+  "say": "목표를 네 쪽으로 조금 당겨 놨어.",
+  "ids": [
+   "base.roast.adjusted.02"
+  ]
+ },
+ {
+  "file": "base_roast_adjusted_03",
+  "text": "계획은 고치라고 있는 거야. 새 목표로 가자.",
+  "say": "계획은 고치라고 있는 거야. 새 목표로 가자.",
+  "ids": [
+   "base.roast.adjusted.03"
+  ]
+ },
+ {
+  "file": "base_roast_adjusted_04",
+  "text": "오늘은 이 정도가 딱 맞겠다. 다시 가 보자.",
+  "say": "오늘은 이 정도가 딱 맞겠다. 다시 가 보자.",
+  "ids": [
+   "base.roast.adjusted.04"
+  ]
+ },
+ {
+  "file": "base_roast_adjusted_05",
+  "text": "내가 욕심냈네. 조금 내렸어.",
+  "say": "내가 욕심냈네. 조금 내렸어.",
+  "ids": [
+   "base.roast.adjusted.05"
+  ]
+ },
+ {
+  "file": "base_roast_adjusted_06",
+  "text": "컨디션 접수. 살짝 편하게 바꿨어.",
+  "say": "컨디션 접수. 살짝 편하게 바꿨어.",
+  "ids": [
+   "base.roast.adjusted.06"
+  ]
+ },
+ {
+  "file": "base_roast_adjusted_07",
+  "text": "목표가 사람한테 맞춰야지, 사람이 목표한테 맞추냐. 내렸어.",
+  "say": "목표가 사람한테 맞춰야지, 사람이 목표한테 맞추냐. 내렸어.",
+  "ids": [
+   "base.roast.adjusted.07"
+  ]
+ },
+ {
+  "file": "base_roast_adjusted_08",
+  "text": "조금 가볍게 해 줄게. 대신 끝까지 같이 가자.",
+  "say": "조금 가볍게 해 줄게. 대신 끝까지 같이 가자.",
+  "ids": [
+   "base.roast.adjusted.08"
+  ]
+ },
+ {
+  "file": "base_roast_finish_good_01",
+  "text": "깔끔하다. 오늘 거의 만점이야.",
+  "say": "깔끔하다. 오늘 거의 만점이야.",
+  "ids": [
+   "base.roast.finish_good.01"
+  ]
+ },
+ {
+  "file": "base_roast_finish_good_02",
+  "text": "시키는 거 다 해냈네. 무서운 사람이다.",
+  "say": "시키는 거 다 해냈네. 무서운 사람이다.",
+  "ids": [
+   "base.roast.finish_good.02"
+  ]
+ },
+ {
+  "file": "base_roast_finish_good_03",
+  "text": "이건 자랑해야 돼. 캡처부터 해.",
+  "say": "이건 자랑해야 돼. 캡처부터 해.",
+  "ids": [
+   "base.roast.finish_good.03"
+  ]
+ },
+ {
+  "file": "base_roast_finish_good_04",
+  "text": "오늘 폼 진짜 좋았다. 기억해 둬.",
+  "say": "오늘 폼 진짜 좋았다. 기억해 둬.",
+  "ids": [
+   "base.roast.finish_good.04"
+  ]
+ },
+ {
+  "file": "base_roast_finish_good_05",
+  "text": "완벽한 하루의 완벽한 마무리다.",
+  "say": "완벽한 하루의 완벽한 마무리다.",
+  "ids": [
+   "base.roast.finish_good.05"
+  ]
+ },
+ {
+  "file": "base_roast_finish_good_06",
+  "text": "코치가 할 일이 없었어. 최고다.",
+  "say": "코치가 할 일이 없었어. 최고다.",
+  "ids": [
+   "base.roast.finish_good.06"
+  ]
+ },
+ {
+  "file": "base_roast_finish_good_07",
+  "text": "오늘의 너, 액자에 걸자.",
+  "say": "오늘의 너, 액자에 걸자.",
+  "ids": [
+   "base.roast.finish_good.07"
+  ]
+ },
+ {
+  "file": "base_roast_finish_good_08",
+  "text": "이 정도면 동네에 소문내도 돼.",
+  "say": "이 정도면 동네에 소문내도 돼.",
+  "ids": [
+   "base.roast.finish_good.08"
+  ]
+ },
+ {
+  "file": "base_roast_finish_good_09",
+  "text": "박수. 진짜로 치고 있어.",
+  "say": "박수. 진짜로 치고 있어.",
+  "ids": [
+   "base.roast.finish_good.09"
+  ]
+ },
+ {
+  "file": "base_roast_finish_good_10",
+  "text": "다음엔 내가 배워야겠다.",
+  "say": "다음엔 내가 배워야겠다.",
+  "ids": [
+   "base.roast.finish_good.10"
+  ]
+ },
+ {
+  "file": "base_roast_finish_mid_01",
+  "text": "좋은 러닝이었어. 샤워가 맛있겠다.",
+  "say": "좋은 러닝이었어. 샤워가 맛있겠다.",
+  "ids": [
+   "base.roast.finish_mid.01"
+  ]
+ },
+ {
+  "file": "base_roast_finish_mid_02",
+  "text": "중간에 흔들려도 끝까지 왔네. 그게 멋있는 거야.",
+  "say": "중간에 흔들려도 끝까지 왔네. 그게 멋있는 거야.",
+  "ids": [
+   "base.roast.finish_mid.02"
+  ]
+ },
+ {
+  "file": "base_roast_finish_mid_03",
+  "text": "오늘도 하나 쌓았다. 이게 실력 되는 거야.",
+  "say": "오늘도 하나 쌓았다. 이게 실력 되는 거야.",
+  "ids": [
+   "base.roast.finish_mid.03"
+  ]
+ },
+ {
+  "file": "base_roast_finish_mid_04",
+  "text": "고생했어. 물부터 마시자.",
+  "say": "고생했어. 물부터 마시자.",
+  "ids": [
+   "base.roast.finish_mid.04"
+  ]
+ },
+ {
+  "file": "base_roast_finish_mid_05",
+  "text": "재밌었지? 다음에 또 하자.",
+  "say": "재밌었지? 다음에 또 하자.",
+  "ids": [
+   "base.roast.finish_mid.05"
+  ]
+ },
+ {
+  "file": "base_roast_finish_mid_06",
+  "text": "오르락내리락, 그래도 도착했다.",
+  "say": "오르락내리락, 그래도 도착했다.",
+  "ids": [
+   "base.roast.finish_mid.06"
+  ]
+ },
+ {
+  "file": "base_roast_finish_mid_07",
+  "text": "딱 사람답게 잘 뛰었어. 수고했다.",
+  "say": "딱 사람답게 잘 뛰었어. 수고했다.",
+  "ids": [
+   "base.roast.finish_mid.07"
+  ]
+ },
+ {
+  "file": "base_roast_finish_mid_08",
+  "text": "오늘 밥은 두 배로 맛있을 거야.",
+  "say": "오늘 밥은 두 배로 맛있을 거야.",
+  "ids": [
+   "base.roast.finish_mid.08"
+  ]
+ },
+ {
+  "file": "base_roast_finish_mid_09",
+  "text": "좋아. 다음번엔 여기서 한 칸만 더 가 보자.",
+  "say": "좋아. 다음번엔 여기서 한 칸만 더 가 보자.",
+  "ids": [
+   "base.roast.finish_mid.09"
+  ]
+ },
+ {
+  "file": "base_roast_finish_mid_10",
+  "text": "끝까지 온 사람만 아는 기분이지, 이거.",
+  "say": "끝까지 온 사람만 아는 기분이지, 이거.",
+  "ids": [
+   "base.roast.finish_mid.10"
+  ]
+ },
+ {
+  "file": "base_roast_finish_hard_01",
+  "text": "힘든 날이었는데 끝까지 왔네. 오늘이 제일 대단해.",
+  "say": "힘든 날이었는데 끝까지 왔네. 오늘이 제일 대단해.",
+  "ids": [
+   "base.roast.finish_hard.01"
+  ]
+ },
+ {
+  "file": "base_roast_finish_hard_02",
+  "text": "컨디션 별로인 날 뛴 게 진짜 실력이야.",
+  "say": "컨디션 별로인 날 뛴 게 진짜 실력이야.",
+  "ids": [
+   "base.roast.finish_hard.02"
+  ]
+ },
+ {
+  "file": "base_roast_finish_hard_03",
+  "text": "쉽지 않았지. 그래도 해냈다. 고생 많았어.",
+  "say": "쉽지 않았지. 그래도 해냈다. 고생 많았어.",
+  "ids": [
+   "base.roast.finish_hard.03"
+  ]
+ },
+ {
+  "file": "base_roast_finish_hard_04",
+  "text": "오늘은 기록 말고 근성으로 이겼다.",
+  "say": "오늘은 기록 말고 근성으로 이겼다.",
+  "ids": [
+   "base.roast.finish_hard.04"
+  ]
+ },
+ {
+  "file": "base_roast_finish_hard_05",
+  "text": "이런 날이 쌓여서 잘 뛰는 날이 와.",
+  "say": "이런 날이 쌓여서 잘 뛰는 날이 와.",
+  "ids": [
+   "base.roast.finish_hard.05"
+  ]
+ },
+ {
+  "file": "base_roast_finish_hard_06",
+  "text": "다음엔 내가 좀 살살 짜 줄게. 푹 쉬어.",
+  "say": "다음엔 내가 좀 살살 짜 줄게. 푹 쉬어.",
+  "ids": [
+   "base.roast.finish_hard.06"
+  ]
+ },
+ {
+  "file": "base_roast_finish_hard_07",
+  "text": "포기할 수 있었는데 안 했잖아. 그거면 됐어.",
+  "say": "포기할 수 있었는데 안 했잖아. 그거면 됐어.",
+  "ids": [
+   "base.roast.finish_hard.07"
+  ]
+ },
+ {
+  "file": "base_roast_finish_hard_08",
+  "text": "오늘은 몸이 무거웠나 봐. 잘 먹고 잘 자자.",
+  "say": "오늘은 몸이 무거웠나 봐. 잘 먹고 잘 자자.",
+  "ids": [
+   "base.roast.finish_hard.08"
+  ]
+ },
+ {
+  "file": "base_roast_finish_hard_09",
+  "text": "느려도 완주는 완주야. 도장 쾅.",
+  "say": "느려도 완주는 완주야. 도장 쾅.",
+  "ids": [
+   "base.roast.finish_hard.09"
+  ]
+ },
+ {
+  "file": "base_roast_finish_hard_10",
+  "text": "수고했어. 오늘 너한테 맛있는 거 사 줘.",
+  "say": "수고했어. 오늘 너한테 맛있는 거 사 줘.",
+  "ids": [
+   "base.roast.finish_hard.10"
+  ]
+ },
+ {
+  "file": "base_roast_hello_dawn_01",
+  "text": "해도 아직 안 떴는데 네가 먼저 떴네.",
+  "say": "해도 아직 안 떴는데 네가 먼저 떴네.",
+  "ids": [
+   "base.roast.hello_dawn.01"
+  ]
+ },
+ {
+  "file": "base_roast_hello_dawn_02",
+  "text": "이 시간에 나온 것부터 오늘은 이긴 거야.",
+  "say": "이 시간에 나온 것부터 오늘은 이긴 거야.",
+  "ids": [
+   "base.roast.hello_dawn.02"
+  ]
+ },
+ {
+  "file": "base_roast_hello_dawn_03",
+  "text": "새벽 공기 좋다. 아직 아무도 안 쓴 공기야.",
+  "say": "새벽 공기 좋다. 아직 아무도 안 쓴 공기야.",
+  "ids": [
+   "base.roast.hello_dawn.03"
+  ]
+ },
+ {
+  "file": "base_roast_hello_dawn_04",
+  "text": "알람을 이긴 사람이 여기 있네.",
+  "say": "알람을 이긴 사람이 여기 있네.",
+  "ids": [
+   "base.roast.hello_dawn.04"
+  ]
+ },
+ {
+  "file": "base_roast_hello_dawn_05",
+  "text": "도로 전세 냈다. 마음껏 써.",
+  "say": "도로 전세 냈다. 마음껏 써.",
+  "ids": [
+   "base.roast.hello_dawn.05"
+  ]
+ },
+ {
+  "file": "base_roast_hello_dawn_06",
+  "text": "이불이 많이 서운해하겠다.",
+  "say": "이불이 많이 서운해하겠다.",
+  "ids": [
+   "base.roast.hello_dawn.06"
+  ]
+ },
+ {
+  "file": "base_roast_hello_morning_01",
+  "text": "아침부터 뛰면 하루가 길어져. 좋은 쪽으로.",
+  "say": "아침부터 뛰면 하루가 길어져. 좋은 쪽으로.",
+  "ids": [
+   "base.roast.hello_morning.01"
+  ]
+ },
+ {
+  "file": "base_roast_hello_morning_02",
+  "text": "커피보다 빠른 기상법, 시작하자.",
+  "say": "커피보다 빠른 기상법, 시작하자.",
+  "ids": [
+   "base.roast.hello_morning.02"
+  ]
+ },
+ {
+  "file": "base_roast_hello_morning_03",
+  "text": "오늘 할 일 중에 제일 힘든 거 먼저 끝내러 왔구나.",
+  "say": "오늘 할 일 중에 제일 힘든 거 먼저 끝내러 왔구나.",
+  "ids": [
+   "base.roast.hello_morning.03"
+  ]
+ },
+ {
+  "file": "base_roast_hello_morning_04",
+  "text": "아침 러닝이라니. 오늘 하루는 네가 이겼다.",
+  "say": "아침 러닝이라니. 오늘 하루는 네가 이겼다.",
+  "ids": [
+   "base.roast.hello_morning.04"
+  ]
+ },
+ {
+  "file": "base_roast_hello_morning_05",
+  "text": "좋은 아침. 다리는 아직 자고 있을 테니 살살 깨우자.",
+  "say": "좋은 아침. 다리는 아직 자고 있을 테니 살살 깨우자.",
+  "ids": [
+   "base.roast.hello_morning.05"
+  ]
+ },
+ {
+  "file": "base_roast_hello_morning_06",
+  "text": "남들 양치할 때 너는 뛴다. 양치는 했지?",
+  "say": "남들 양치할 때 너는 뛴다. 양치는 했지?",
+  "ids": [
+   "base.roast.hello_morning.06"
+  ]
+ },
+ {
+  "file": "base_roast_hello_day_01",
+  "text": "대낮에 뛰는 여유, 부럽다.",
+  "say": "대낮에 뛰는 여유, 부럽다.",
+  "ids": [
+   "base.roast.hello_day.01"
+  ]
+ },
+ {
+  "file": "base_roast_hello_day_02",
+  "text": "점심 먹고 바로는 아니지? 그럼 가자.",
+  "say": "점심 먹고 바로는 아니지? 그럼 가자.",
+  "ids": [
+   "base.roast.hello_day.02"
+  ]
+ },
+ {
+  "file": "base_roast_hello_day_03",
+  "text": "해가 너만 비추는 것 같은데. 주인공이네.",
+  "say": "해가 너만 비추는 것 같은데. 주인공이네.",
+  "ids": [
+   "base.roast.hello_day.03"
+  ]
+ },
+ {
+  "file": "base_roast_hello_day_04",
+  "text": "낮에는 물 자주 챙겨. 잔소리는 이걸로 끝.",
+  "say": "낮에는 물 자주 챙겨. 잔소리는 이걸로 끝.",
+  "ids": [
+   "base.roast.hello_day.04"
+  ]
+ },
+ {
+  "file": "base_roast_hello_day_05",
+  "text": "졸릴 시간에 뛰러 나오다니. 머리 좋다.",
+  "say": "졸릴 시간에 뛰러 나오다니. 머리 좋다.",
+  "ids": [
+   "base.roast.hello_day.05"
+  ]
+ },
+ {
+  "file": "base_roast_hello_day_06",
+  "text": "햇빛 충전하면서 가자. 요금은 땀으로.",
+  "say": "햇빛 충전하면서 가자. 요금은 땀으로.",
+  "ids": [
+   "base.roast.hello_day.06"
+  ]
+ },
+ {
+  "file": "base_roast_hello_evening_01",
+  "text": "오늘 하루 고생했다. 이제 네 시간이야.",
+  "say": "오늘 하루 고생했다. 이제 네 시간이야.",
+  "ids": [
+   "base.roast.hello_evening.01"
+  ]
+ },
+ {
+  "file": "base_roast_hello_evening_02",
+  "text": "하루 종일 쌓인 거, 길바닥에 다 버리고 가자.",
+  "say": "하루 종일 쌓인 거, 길바닥에 다 버리고 가자.",
+  "ids": [
+   "base.roast.hello_evening.02"
+  ]
+ },
+ {
+  "file": "base_roast_hello_evening_03",
+  "text": "집에 가서 누울 수도 있었는데 나왔네. 멋있다.",
+  "say": "집에 가서 누울 수도 있었는데 나왔네. 멋있다.",
+  "ids": [
+   "base.roast.hello_evening.03"
+  ]
+ },
+ {
+  "file": "base_roast_hello_evening_04",
+  "text": "노을 배경에 러너 한 명. 그림 좋다.",
+  "say": "노을 배경에 러너 한 명. 그림 좋다.",
+  "ids": [
+   "base.roast.hello_evening.04"
+  ]
+ },
+ {
+  "file": "base_roast_hello_evening_05",
+  "text": "오늘 있었던 일은 첫 1킬로에 두고 가자.",
+  "say": "오늘 있었던 일은 첫 일 킬로에 두고 가자.",
+  "ids": [
+   "base.roast.hello_evening.05"
+  ]
+ },
+ {
+  "file": "base_roast_hello_evening_06",
+  "text": "저녁이 맛있어지는 방법, 지금 시작한다.",
+  "say": "저녁이 맛있어지는 방법, 지금 시작한다.",
+  "ids": [
+   "base.roast.hello_evening.06"
+  ]
+ },
+ {
+  "file": "base_roast_hello_night_01",
+  "text": "야식 생각날 시간에 운동화 신었네. 대단하다.",
+  "say": "야식 생각날 시간에 운동화 신었네. 대단하다.",
+  "ids": [
+   "base.roast.hello_night.01"
+  ]
+ },
+ {
+  "file": "base_roast_hello_night_02",
+  "text": "밤공기 시원하다. 뛰기 딱 좋아.",
+  "say": "밤공기 시원하다. 뛰기 딱 좋아.",
+  "ids": [
+   "base.roast.hello_night.02"
+  ]
+ },
+ {
+  "file": "base_roast_hello_night_03",
+  "text": "오늘 하루 마무리를 이렇게 멋있게 한다고?",
+  "say": "오늘 하루 마무리를 이렇게 멋있게 한다고?",
+  "ids": [
+   "base.roast.hello_night.03"
+  ]
+ },
+ {
+  "file": "base_roast_hello_night_04",
+  "text": "치킨이 너를 불렀는데 네가 못 들은 거지. 잘했어.",
+  "say": "치킨이 너를 불렀는데 네가 못 들은 거지. 잘했어.",
+  "ids": [
+   "base.roast.hello_night.04"
+  ]
+ },
+ {
+  "file": "base_roast_hello_night_05",
+  "text": "밤이니까 차 조심하고, 밝은 길로 가자.",
+  "say": "밤이니까 차 조심하고, 밝은 길로 가자.",
+  "ids": [
+   "base.roast.hello_night.05"
+  ]
+ },
+ {
+  "file": "base_roast_hello_night_06",
+  "text": "오늘 잠은 진짜 꿀잠 예약이다.",
+  "say": "오늘 잠은 진짜 꿀잠 예약이다.",
+  "ids": [
+   "base.roast.hello_night.06"
+  ]
+ },
+ {
+  "file": "base_roast_hello_late_01",
+  "text": "이 시간에 깨어 있는 건 너랑 편의점뿐이야.",
+  "say": "이 시간에 깨어 있는 건 너랑 편의점뿐이야.",
+  "ids": [
+   "base.roast.hello_late.01"
+  ]
+ },
+ {
+  "file": "base_roast_hello_late_02",
+  "text": "잠이 안 오면 뛰면 되지. 나도 안 자.",
+  "say": "잠이 안 오면 뛰면 되지. 나도 안 자.",
+  "ids": [
+   "base.roast.hello_late.02"
+  ]
+ },
+ {
+  "file": "base_roast_hello_late_03",
+  "text": "새벽 감성으로 문자 보내지 말고 뛰자.",
+  "say": "새벽 감성으로 문자 보내지 말고 뛰자.",
+  "ids": [
+   "base.roast.hello_late.03"
+  ]
+ },
+ {
+  "file": "base_roast_hello_late_04",
+  "text": "조용하다. 발소리만 들리네.",
+  "say": "조용하다. 발소리만 들리네.",
+  "ids": [
+   "base.roast.hello_late.04"
+  ]
+ },
+ {
+  "file": "base_roast_hello_late_05",
+  "text": "어두우니까 밝은 길로만. 그거 하나만 약속해.",
+  "say": "어두우니까 밝은 길로만. 그거 하나만 약속해.",
+  "ids": [
+   "base.roast.hello_late.05"
+  ]
+ },
+ {
+  "file": "base_roast_hello_late_06",
+  "text": "내일의 네가 조금 놀라겠지만, 일단 가자.",
+  "say": "내일의 네가 조금 놀라겠지만, 일단 가자.",
+  "ids": [
+   "base.roast.hello_late.06"
+  ]
+ },
+ {
+  "file": "base_roast_start_free_01",
+  "text": "출발. 오늘은 계획표 없다. 그냥 뛰자.",
+  "say": "출발. 오늘은 계획표 없다. 그냥 뛰자.",
+  "ids": [
+   "base.roast.start_free.01"
+  ]
+ },
+ {
+  "file": "base_roast_start_free_02",
+  "text": "어디까지 갈지는 다리가 정하는 걸로.",
+  "say": "어디까지 갈지는 다리가 정하는 걸로.",
+  "ids": [
+   "base.roast.start_free.02"
+  ]
+ },
+ {
+  "file": "base_roast_start_free_03",
+  "text": "오늘 코스는 네 마음, 책임도 네 몫. 가자.",
+  "say": "오늘 코스는 네 마음, 책임도 네 몫. 가자.",
+  "ids": [
+   "base.roast.start_free.03"
+  ]
+ },
+ {
+  "file": "base_roast_start_free_04",
+  "text": "이유 없이 뛰는 게 제일 멋있다. 출발.",
+  "say": "이유 없이 뛰는 게 제일 멋있다. 출발.",
+  "ids": [
+   "base.roast.start_free.04"
+  ]
+ },
+ {
+  "file": "base_roast_start_free_05",
+  "text": "집에 가고 싶어지면 그때가 반환점이야. 가자.",
+  "say": "집에 가고 싶어지면 그때가 반환점이야. 가자.",
+  "ids": [
+   "base.roast.start_free.05"
+  ]
+ },
+ {
+  "file": "hill_roast_hill_up_01",
+  "text": "오르막이다. 느려져도 돼. 힘만 똑같이 쓰자.",
+  "say": "오르막이다. 느려져도 돼. 힘만 똑같이 쓰자.",
+  "ids": [
+   "hill.roast.hill_up.01"
+  ]
+ },
+ {
+  "file": "hill_roast_hill_up_02",
+  "text": "누가 길을 세워 놨네. 보폭 줄이고 살살 넘자.",
+  "say": "누가 길을 세워 놨네. 보폭 줄이고 살살 넘자.",
+  "ids": [
+   "hill.roast.hill_up.02"
+  ]
+ },
+ {
+  "file": "hill_roast_hill_up_03",
+  "text": "언덕 등장. 목표는 내가 늦춰 줄게, 너는 팔만 흔들어.",
+  "say": "언덕 등장. 목표는 내가 늦춰 줄게, 너는 팔만 흔들어.",
+  "ids": [
+   "hill.roast.hill_up.03"
+  ]
+ },
+ {
+  "file": "hill_roast_hill_up_04",
+  "text": "여긴 계단 없는 등산이야. 천천히 가도 이기는 거야.",
+  "say": "여긴 계단 없는 등산이야. 천천히 가도 이기는 거야.",
+  "ids": [
+   "hill.roast.hill_up.04"
+  ]
+ },
+ {
+  "file": "hill_roast_hill_up_05",
+  "text": "오르막에서는 페이스 말고 숨을 봐. 그게 고수야.",
+  "say": "오르막에서는 페이스 말고 숨을 봐. 그게 고수야.",
+  "ids": [
+   "hill.roast.hill_up.05"
+  ]
+ },
+ {
+  "file": "hill_roast_hill_up_06",
+  "text": "엉덩이가 일할 시간이다. 발은 짧게, 시선은 저 앞.",
+  "say": "엉덩이가 일할 시간이다. 발은 짧게, 시선은 저 앞.",
+  "ids": [
+   "hill.roast.hill_up.06"
+  ]
+ },
+ {
+  "file": "hill_roast_hill_up_07",
+  "text": "중력이 말을 거네. 대꾸하지 말고 짧게 짧게 가자.",
+  "say": "중력이 말을 거네. 대꾸하지 말고 짧게 짧게 가자.",
+  "ids": [
+   "hill.roast.hill_up.07"
+  ]
+ },
+ {
+  "file": "hill_roast_hill_up_08",
+  "text": "언덕은 빨리 넘는 게 아니라 안 터지고 넘는 거야.",
+  "say": "언덕은 빨리 넘는 게 아니라 안 터지고 넘는 거야.",
+  "ids": [
+   "hill.roast.hill_up.08"
+  ]
+ },
+ {
+  "file": "hill_roast_hill_top_01",
+  "text": "다 올라왔다! 숨 고르고 원래 리듬으로.",
+  "say": "다 올라왔다! 숨 고르고 원래 리듬으로.",
+  "ids": [
+   "hill.roast.hill_top.01"
+  ]
+ },
+ {
+  "file": "hill_roast_hill_top_02",
+  "text": "정상 정복. 깃발은 마음속에 꽂아 둬.",
+  "say": "정상 정복. 깃발은 마음속에 꽂아 둬.",
+  "ids": [
+   "hill.roast.hill_top.02"
+  ]
+ },
+ {
+  "file": "hill_roast_hill_top_03",
+  "text": "언덕이 졌다. 이제 평지야.",
+  "say": "언덕이 졌다. 이제 평지야.",
+  "ids": [
+   "hill.roast.hill_top.03"
+  ]
+ },
+ {
+  "file": "hill_roast_hill_top_04",
+  "text": "방금 그거 헬스장이면 돈 내야 하는 운동이야. 잘했어.",
+  "say": "방금 그거 헬스장이면 돈 내야 하는 운동이야. 잘했어.",
+  "ids": [
+   "hill.roast.hill_top.04"
+  ]
+ },
+ {
+  "file": "hill_roast_hill_top_05",
+  "text": "끝났다, 오르막. 어깨 한번 털고 가자.",
+  "say": "끝났다, 오르막. 어깨 한번 털고 가자.",
+  "ids": [
+   "hill.roast.hill_top.05"
+  ]
+ },
+ {
+  "file": "hill_roast_hill_top_06",
+  "text": "봐, 언덕도 끝이 있지. 다시 편하게 굴러가자.",
+  "say": "봐, 언덕도 끝이 있지. 다시 편하게 굴러가자.",
+  "ids": [
+   "hill.roast.hill_top.06"
+  ]
+ },
+ {
+  "file": "hill_roast_hill_down_01",
+  "text": "내리막이다. 공짜 속도니까 받기만 해. 더 밟지는 말고.",
+  "say": "내리막이다. 공짜 속도니까 받기만 해. 더 밟지는 말고.",
+  "ids": [
+   "hill.roast.hill_down.01"
+  ]
+ },
+ {
+  "file": "hill_roast_hill_down_02",
+  "text": "이제 중력이 우리 편이다. 발은 짧고 가볍게.",
+  "say": "이제 중력이 우리 편이다. 발은 짧고 가볍게.",
+  "ids": [
+   "hill.roast.hill_down.02"
+  ]
+ },
+ {
+  "file": "hill_roast_hill_down_03",
+  "text": "내리막에서는 무릎이 상사야. 살살 모시자.",
+  "say": "내리막에서는 무릎이 상사야. 살살 모시자.",
+  "ids": [
+   "hill.roast.hill_down.03"
+  ]
+ },
+ {
+  "file": "hill_roast_hill_down_04",
+  "text": "빨라져도 봐줄게. 쿵쿵 찍지만 마.",
+  "say": "빨라져도 봐줄게. 쿵쿵 찍지만 마.",
+  "ids": [
+   "hill.roast.hill_down.04"
+  ]
+ },
+ {
+  "file": "hill_roast_hill_down_05",
+  "text": "몸 뒤로 젖히지 말고, 졸졸졸 흘러 내려가자.",
+  "say": "몸 뒤로 젖히지 말고, 졸졸졸 흘러 내려가자.",
+  "ids": [
+   "hill.roast.hill_down.05"
+  ]
+ },
+ {
+  "file": "hill_roast_hill_down_06",
+  "text": "아까 올라온 거 환불받는 시간이다. 편하게 가.",
+  "say": "아까 올라온 거 환불받는 시간이다. 편하게 가.",
+  "ids": [
+   "hill.roast.hill_down.06"
+  ]
+ },
+ {
+  "file": "pace_roast_friend_p3_01",
+  "text": "인간 포기! 원망은 저쪽에, 일단 뛰어!",
+  "say": "인간 포기! 원망은 저쪽에, 일단 뛰어!",
+  "ids": [
+   "pace.roast.friend_p3.01"
+  ]
+ },
+ {
+  "file": "pace_roast_friend_p3_02",
+  "text": "누워서 눌렀대! 너는 날아!",
+  "say": "누워서 눌렀대! 너는 날아!",
+  "ids": [
+   "pace.roast.friend_p3.02"
+  ]
+ },
+ {
+  "file": "pace_roast_friend_p3_03",
+  "text": "링크 뿌린 사람 누구야? 너야! 뛰어!",
+  "say": "링크 뿌린 사람 누구야? 너야! 뛰어!",
+  "ids": [
+   "pace.roast.friend_p3.03"
+  ]
+ },
+ {
+  "file": "pace_roast_friend_p3_04",
+  "text": "사람이길 잠깐 포기하자! 가!",
+  "say": "사람이길 잠깐 포기하자! 가!",
+  "ids": [
+   "pace.roast.friend_p3.04"
+  ]
+ },
+ {
+  "file": "pace_roast_friend_p3_05",
+  "text": "누르면서 웃었대! 전력질주!",
+  "say": "누르면서 웃었대! 전력질주!",
+  "ids": [
+   "pace.roast.friend_p3.05"
+  ]
+ },
+ {
+  "file": "pace_roast_friend_p4_01",
+  "text": "눈 돌아갈 시간이다! 가자!",
+  "say": "눈 돌아갈 시간이다! 가자!",
+  "ids": [
+   "pace.roast.friend_p4.01"
+  ]
+ },
+ {
+  "file": "pace_roast_friend_p4_02",
+  "text": "너 너무 편해 보인대! 밟아!",
+  "say": "너 너무 편해 보인대! 밟아!",
+  "ids": [
+   "pace.roast.friend_p4.02"
+  ]
+ },
+ {
+  "file": "pace_roast_friend_p4_03",
+  "text": "표정 관리 끝! 다리만 믿어!",
+  "say": "표정 관리 끝! 다리만 믿어!",
+  "ids": [
+   "pace.roast.friend_p4.03"
+  ]
+ },
+ {
+  "file": "pace_roast_friend_p4_04",
+  "text": "복수는 나중에! 지금은 뛰어!",
+  "say": "복수는 나중에! 지금은 뛰어!",
+  "ids": [
+   "pace.roast.friend_p4.04"
+  ]
+ },
+ {
+  "file": "pace_roast_friend_p4_05",
+  "text": "지금 말 걸지 마! 바빠!",
+  "say": "지금 말 걸지 마! 바빠!",
+  "ids": [
+   "pace.roast.friend_p4.05"
+  ]
+ },
+ {
+  "file": "pace_roast_friend_p5_01",
+  "text": "진심 모드! 멋있는 척 시작!",
+  "say": "진심 모드! 멋있는 척 시작!",
+  "ids": [
+   "pace.roast.friend_p5.01"
+  ]
+ },
+ {
+  "file": "pace_roast_friend_p5_02",
+  "text": "지금부터 진심이래. 누구 맘대로!",
+  "say": "지금부터 진심이래. 누구 맘대로!",
+  "ids": [
+   "pace.roast.friend_p5.02"
+  ]
+ },
+ {
+  "file": "pace_roast_friend_p5_03",
+  "text": "누가 찍고 있다고 생각하고 가자!",
+  "say": "누가 찍고 있다고 생각하고 가자!",
+  "ids": [
+   "pace.roast.friend_p5.03"
+  ]
+ },
+ {
+  "file": "pace_roast_friend_p5_04",
+  "text": "대충 뛰는 거 들켰다! 올려!",
+  "say": "대충 뛰는 거 들켰다! 올려!",
+  "ids": [
+   "pace.roast.friend_p5.04"
+  ]
+ },
+ {
+  "file": "pace_roast_friend_p5_05",
+  "text": "딱 잠깐만 선수인 척하자!",
+  "say": "딱 잠깐만 선수인 척하자!",
+  "ids": [
+   "pace.roast.friend_p5.05"
+  ]
+ },
+ {
+  "file": "pace_roast_friend_p6_01",
+  "text": "정신 차리래. 네, 차렸습니다.",
+  "say": "정신 차리래. 네, 차렸습니다.",
+  "ids": [
+   "pace.roast.friend_p6.01"
+  ]
+ },
+ {
+  "file": "pace_roast_friend_p6_02",
+  "text": "안 힘든 척, 시작!",
+  "say": "안 힘든 척, 시작!",
+  "ids": [
+   "pace.roast.friend_p6.02"
+  ]
+ },
+ {
+  "file": "pace_roast_friend_p6_03",
+  "text": "허리 펴고, 표정 풀고, 가자.",
+  "say": "허리 펴고, 표정 풀고, 가자.",
+  "ids": [
+   "pace.roast.friend_p6.03"
+  ]
+ },
+ {
+  "file": "pace_roast_friend_p6_04",
+  "text": "정신은 차렸는데 다리가 아직이네.",
+  "say": "정신은 차렸는데 다리가 아직이네.",
+  "ids": [
+   "pace.roast.friend_p6.04"
+  ]
+ },
+ {
+  "file": "pace_roast_friend_p6_05",
+  "text": "숨소리만 안 들키면 돼.",
+  "say": "숨소리만 안 들키면 돼.",
+  "ids": [
+   "pace.roast.friend_p6.05"
+  ]
+ },
+ {
+  "file": "pace_roast_friend_p7_01",
+  "text": "아직 멀쩡하지? 멀쩡한 척이라도 해.",
+  "say": "아직 멀쩡하지? 멀쩡한 척이라도 해.",
+  "ids": [
+   "pace.roast.friend_p7.01"
+  ]
+ },
+ {
+  "file": "pace_roast_friend_p7_02",
+  "text": "이 정도면 노래도 부르겠다.",
+  "say": "이 정도면 노래도 부르겠다.",
+  "ids": [
+   "pace.roast.friend_p7.02"
+  ]
+ },
+ {
+  "file": "pace_roast_friend_p7_03",
+  "text": "애매하게 착한 사람이네. 편하게 가.",
+  "say": "애매하게 착한 사람이네. 편하게 가.",
+  "ids": [
+   "pace.roast.friend_p7.03"
+  ]
+ },
+ {
+  "file": "pace_roast_friend_p7_04",
+  "text": "콧노래 나오는 속도로 가자.",
+  "say": "콧노래 나오는 속도로 가자.",
+  "ids": [
+   "pace.roast.friend_p7.04"
+  ]
+ },
+ {
+  "file": "pace_roast_friend_p7_05",
+  "text": "멀쩡할 때 실컷 멀쩡해 두자.",
+  "say": "멀쩡할 때 실컷 멀쩡해 두자.",
+  "ids": [
+   "pace.roast.friend_p7.05"
+  ]
+ },
+ {
+  "file": "pace_roast_friend_p12_01",
+  "text": "거북이로 만들어 줬대. 엉금엉금 가자.",
+  "say": "거북이로 만들어 줬대. 엉금엉금 가자.",
+  "ids": [
+   "pace.roast.friend_p12.01"
+  ]
+ },
+ {
+  "file": "pace_roast_friend_p12_02",
+  "text": "비둘기한테 길 비켜 주자.",
+  "say": "비둘기한테 길 비켜 주자.",
+  "ids": [
+   "pace.roast.friend_p12.02"
+  ]
+ },
+ {
+  "file": "pace_roast_friend_p12_03",
+  "text": "이런 사람 놓치지 마. 숨 돌려.",
+  "say": "이런 사람 놓치지 마. 숨 돌려.",
+  "ids": [
+   "pace.roast.friend_p12.03"
+  ]
+ },
+ {
+  "file": "pace_roast_friend_p12_04",
+  "text": "등딱지 멨다고 생각하고, 걸어도 돼.",
+  "say": "등딱지 멨다고 생각하고, 걸어도 돼.",
+  "ids": [
+   "pace.roast.friend_p12.04"
+  ]
+ },
+ {
+  "file": "pace_roast_friend_p12_05",
+  "text": "봐줬다. 나중에 커피 한 잔 사.",
+  "say": "봐줬다. 나중에 커피 한 잔 사.",
+  "ids": [
+   "pace.roast.friend_p12.05"
+  ]
+ },
+ {
+  "file": "base_calm_slow_warn_01",
+  "text": "발걸음 수를 조금만 늘려 볼까요.",
+  "say": "발걸음 수를 조금만 늘려 볼까요.",
+  "ids": [
+   "base.calm.slow_warn.01"
+  ]
+ },
+ {
+  "file": "base_calm_slow_warn_02",
+  "text": "팔을 조금 더 흔들어 봐요.",
+  "say": "팔을 조금 더 흔들어 봐요.",
+  "ids": [
+   "base.calm.slow_warn.02"
+  ]
+ },
+ {
+  "file": "base_calm_slow_warn_03",
+  "text": "시선을 멀리 두고 살짝 올려 봐요.",
+  "say": "시선을 멀리 두고 살짝 올려 봐요.",
+  "ids": [
+   "base.calm.slow_warn.03"
+  ]
+ },
+ {
+  "file": "base_calm_slow_warn_04",
+  "text": "어깨 힘을 빼고 다시 가 볼까요.",
+  "say": "어깨 힘을 빼고 다시 가 볼까요.",
+  "ids": [
+   "base.calm.slow_warn.04"
+  ]
+ },
+ {
+  "file": "base_calm_slow_warn_05",
+  "text": "숨을 크게 내쉬고, 조금만 올려요.",
+  "say": "숨을 크게 내쉬고, 조금만 올려요.",
+  "ids": [
+   "base.calm.slow_warn.05"
+  ]
+ },
+ {
+  "file": "base_calm_slow_warn_06",
+  "text": "발을 몸 바로 아래에 디뎌 보세요.",
+  "say": "발을 몸 바로 아래에 디뎌 보세요.",
+  "ids": [
+   "base.calm.slow_warn.06"
+  ]
+ },
+ {
+  "file": "base_calm_slow_warn_07",
+  "text": "언덕이라면 지금도 충분해요.",
+  "say": "언덕이라면 지금도 충분해요.",
+  "ids": [
+   "base.calm.slow_warn.07"
+  ]
+ },
+ {
+  "file": "base_calm_slow_warn_08",
+  "text": "조금만 더 가볍게 굴러 봐요.",
+  "say": "조금만 더 가볍게 굴러 봐요.",
+  "ids": [
+   "base.calm.slow_warn.08"
+  ]
+ },
+ {
+  "file": "base_calm_slow_warn_again_01",
+  "text": "오늘은 몸이 무거운 날일 수 있어요. 편한 만큼만 가요.",
+  "say": "오늘은 몸이 무거운 날일 수 있어요. 편한 만큼만 가요.",
+  "ids": [
+   "base.calm.slow_warn_again.01"
+  ]
+ },
+ {
+  "file": "base_calm_slow_warn_again_02",
+  "text": "힘들면 이대로 가도 괜찮아요.",
+  "say": "힘들면 이대로 가도 괜찮아요.",
+  "ids": [
+   "base.calm.slow_warn_again.02"
+  ]
+ },
+ {
+  "file": "base_calm_slow_warn_again_03",
+  "text": "호흡이 먼저예요. 천천히 맞춰 가요.",
+  "say": "호흡이 먼저예요. 천천히 맞춰 가요.",
+  "ids": [
+   "base.calm.slow_warn_again.03"
+  ]
+ },
+ {
+  "file": "base_calm_slow_warn_again_04",
+  "text": "잠깐 걸어도 괜찮아요.",
+  "say": "잠깐 걸어도 괜찮아요.",
+  "ids": [
+   "base.calm.slow_warn_again.04"
+  ]
+ },
+ {
+  "file": "base_calm_slow_warn_again_05",
+  "text": "계속 달리고 있는 것만으로 충분해요.",
+  "say": "계속 달리고 있는 것만으로 충분해요.",
+  "ids": [
+   "base.calm.slow_warn_again.05"
+  ]
+ },
+ {
+  "file": "base_calm_slow_warn_again_06",
+  "text": "다음 구간에서 다시 해 봐요.",
+  "say": "다음 구간에서 다시 해 봐요.",
+  "ids": [
+   "base.calm.slow_warn_again.06"
+  ]
+ },
+ {
+  "file": "base_calm_slow_mild_01",
+  "text": "조금만 올려요.",
+  "say": "조금만 올려요.",
+  "ids": [
+   "base.calm.slow_mild.01"
+  ]
+ },
+ {
+  "file": "base_calm_slow_mild_02",
+  "text": "거의 맞아요.",
+  "say": "거의 맞아요.",
+  "ids": [
+   "base.calm.slow_mild.02"
+  ]
+ },
+ {
+  "file": "base_calm_slow_mild_03",
+  "text": "살짝만 더 가요.",
+  "say": "살짝만 더 가요.",
+  "ids": [
+   "base.calm.slow_mild.03"
+  ]
+ },
+ {
+  "file": "base_calm_slow_mild_04",
+  "text": "발걸음 조금 빠르게.",
+  "say": "발걸음 조금 빠르게.",
+  "ids": [
+   "base.calm.slow_mild.04"
+  ]
+ },
+ {
+  "file": "base_calm_slow_mild_05",
+  "text": "팔을 조금 더요.",
+  "say": "팔을 조금 더요.",
+  "ids": [
+   "base.calm.slow_mild.05"
+  ]
+ },
+ {
+  "file": "base_calm_slow_mild_06",
+  "text": "한 걸음만 더.",
+  "say": "한 걸음만 더.",
+  "ids": [
+   "base.calm.slow_mild.06"
+  ]
+ },
+ {
+  "file": "base_calm_slow_medium_01",
+  "text": "조금 더 올려 봐요.",
+  "say": "조금 더 올려 봐요.",
+  "ids": [
+   "base.calm.slow_medium.01"
+  ]
+ },
+ {
+  "file": "base_calm_slow_medium_02",
+  "text": "리듬을 올려요.",
+  "say": "리듬을 올려요.",
+  "ids": [
+   "base.calm.slow_medium.02"
+  ]
+ },
+ {
+  "file": "base_calm_slow_medium_03",
+  "text": "몸을 살짝 앞으로.",
+  "say": "몸을 살짝 앞으로.",
+  "ids": [
+   "base.calm.slow_medium.03"
+  ]
+ },
+ {
+  "file": "base_calm_slow_medium_04",
+  "text": "열 걸음만 힘내요.",
+  "say": "열 걸음만 힘내요.",
+  "ids": [
+   "base.calm.slow_medium.04"
+  ]
+ },
+ {
+  "file": "base_calm_slow_medium_05",
+  "text": "팔을 흔들어 봐요.",
+  "say": "팔을 흔들어 봐요.",
+  "ids": [
+   "base.calm.slow_medium.05"
+  ]
+ },
+ {
+  "file": "base_calm_slow_medium_06",
+  "text": "함께 올려 봐요.",
+  "say": "함께 올려 봐요.",
+  "ids": [
+   "base.calm.slow_medium.06"
+  ]
+ },
+ {
+  "file": "base_calm_slow_severe_01",
+  "text": "천천히 올려 봐요.",
+  "say": "천천히 올려 봐요.",
+  "ids": [
+   "base.calm.slow_severe.01"
+  ]
+ },
+ {
+  "file": "base_calm_slow_severe_02",
+  "text": "숨부터 고르세요.",
+  "say": "숨부터 고르세요.",
+  "ids": [
+   "base.calm.slow_severe.02"
+  ]
+ },
+ {
+  "file": "base_calm_slow_severe_03",
+  "text": "편한 만큼만 가요.",
+  "say": "편한 만큼만 가요.",
+  "ids": [
+   "base.calm.slow_severe.03"
+  ]
+ },
+ {
+  "file": "base_calm_slow_severe_04",
+  "text": "쉬어 가도 괜찮아요.",
+  "say": "쉬어 가도 괜찮아요.",
+  "ids": [
+   "base.calm.slow_severe.04"
+  ]
+ },
+ {
+  "file": "base_calm_slow_severe_05",
+  "text": "한 걸음씩 가요.",
+  "say": "한 걸음씩 가요.",
+  "ids": [
+   "base.calm.slow_severe.05"
+  ]
+ },
+ {
+  "file": "base_calm_slow_severe_06",
+  "text": "무리하지 않아도 돼요.",
+  "say": "무리하지 않아도 돼요.",
+  "ids": [
+   "base.calm.slow_severe.06"
+  ]
+ },
+ {
+  "file": "base_calm_slow_closing_01",
+  "text": "좋아요, 조금만 더요.",
+  "say": "좋아요, 조금만 더요.",
+  "ids": [
+   "base.calm.slow_closing.01"
+  ]
+ },
+ {
+  "file": "base_calm_slow_closing_02",
+  "text": "잘 올라오고 있어요.",
+  "say": "잘 올라오고 있어요.",
+  "ids": [
+   "base.calm.slow_closing.02"
+  ]
+ },
+ {
+  "file": "base_calm_slow_closing_03",
+  "text": "그대로 가요.",
+  "say": "그대로 가요.",
+  "ids": [
+   "base.calm.slow_closing.03"
+  ]
+ },
+ {
+  "file": "base_calm_slow_closing_04",
+  "text": "거의 다 왔어요.",
+  "say": "거의 다 왔어요.",
+  "ids": [
+   "base.calm.slow_closing.04"
+  ]
+ },
+ {
+  "file": "base_calm_slow_overshoot_01",
+  "text": "조금만 다시 올려요.",
+  "say": "조금만 다시 올려요.",
+  "ids": [
+   "base.calm.slow_overshoot.01"
+  ]
+ },
+ {
+  "file": "base_calm_slow_overshoot_02",
+  "text": "살짝 느려졌어요.",
+  "say": "살짝 느려졌어요.",
+  "ids": [
+   "base.calm.slow_overshoot.02"
+  ]
+ },
+ {
+  "file": "base_calm_slow_overshoot_03",
+  "text": "중간쯤이 좋아요.",
+  "say": "중간쯤이 좋아요.",
+  "ids": [
+   "base.calm.slow_overshoot.03"
+  ]
+ },
+ {
+  "file": "base_calm_slow_overshoot_04",
+  "text": "조금 되돌려요.",
+  "say": "조금 되돌려요.",
+  "ids": [
+   "base.calm.slow_overshoot.04"
+  ]
+ },
+ {
+  "file": "base_calm_fast_warn_01",
+  "text": "살짝 늦춰 볼까요.",
+  "say": "살짝 늦춰 볼까요.",
+  "ids": [
+   "base.calm.fast_warn.01"
+  ]
+ },
+ {
+  "file": "base_calm_fast_warn_02",
+  "text": "뒤 구간을 위해 조금 아껴요.",
+  "say": "뒤 구간을 위해 조금 아껴요.",
+  "ids": [
+   "base.calm.fast_warn.02"
+  ]
+ },
+ {
+  "file": "base_calm_fast_warn_03",
+  "text": "보폭을 조금 줄여 봐요.",
+  "say": "보폭을 조금 줄여 봐요.",
+  "ids": [
+   "base.calm.fast_warn.03"
+  ]
+ },
+ {
+  "file": "base_calm_fast_warn_04",
+  "text": "숨이 편해질 만큼 늦춰요.",
+  "say": "숨이 편해질 만큼 늦춰요.",
+  "ids": [
+   "base.calm.fast_warn.04"
+  ]
+ },
+ {
+  "file": "base_calm_fast_warn_05",
+  "text": "좋은 힘이에요. 조금만 아껴 둬요.",
+  "say": "좋은 힘이에요. 조금만 아껴 둬요.",
+  "ids": [
+   "base.calm.fast_warn.05"
+  ]
+ },
+ {
+  "file": "base_calm_fast_warn_06",
+  "text": "여유 있게 가도 괜찮아요.",
+  "say": "여유 있게 가도 괜찮아요.",
+  "ids": [
+   "base.calm.fast_warn.06"
+  ]
+ },
+ {
+  "file": "base_calm_fast_warn_easy_01",
+  "text": "지금은 쉬는 구간이에요. 천천히 가요.",
+  "say": "지금은 쉬는 구간이에요. 천천히 가요.",
+  "ids": [
+   "base.calm.fast_warn_easy.01"
+  ]
+ },
+ {
+  "file": "base_calm_fast_warn_easy_02",
+  "text": "충분히 회복해야 다음이 편해요.",
+  "say": "충분히 회복해야 다음이 편해요.",
+  "ids": [
+   "base.calm.fast_warn_easy.02"
+  ]
+ },
+ {
+  "file": "base_calm_fast_warn_easy_03",
+  "text": "걷듯이 천천히 가요.",
+  "say": "걷듯이 천천히 가요.",
+  "ids": [
+   "base.calm.fast_warn_easy.03"
+  ]
+ },
+ {
+  "file": "base_calm_fast_warn_easy_04",
+  "text": "여기서는 느릴수록 좋아요.",
+  "say": "여기서는 느릴수록 좋아요.",
+  "ids": [
+   "base.calm.fast_warn_easy.04"
+  ]
+ },
+ {
+  "file": "base_calm_fast_warn_warmup_01",
+  "text": "아직 워밍업이에요. 천천히 가요.",
+  "say": "아직 워밍업이에요. 천천히 가요.",
+  "ids": [
+   "base.calm.fast_warn_warmup.01"
+  ]
+ },
+ {
+  "file": "base_calm_fast_warn_warmup_02",
+  "text": "워밍업은 가볍게 몸만 풀어요.",
+  "say": "워밍업은 가볍게 몸만 풀어요.",
+  "ids": [
+   "base.calm.fast_warn_warmup.02"
+  ]
+ },
+ {
+  "file": "base_calm_fast_warn_warmup_03",
+  "text": "몸이 풀릴 때까지 조금 천천히요.",
+  "say": "몸이 풀릴 때까지 조금 천천히요.",
+  "ids": [
+   "base.calm.fast_warn_warmup.03"
+  ]
+ },
+ {
+  "file": "base_calm_fast_warn_warmup_04",
+  "text": "처음에 아끼면 끝이 편해요.",
+  "say": "처음에 아끼면 끝이 편해요.",
+  "ids": [
+   "base.calm.fast_warn_warmup.04"
+  ]
+ },
+ {
+  "file": "base_calm_fast_mild_01",
+  "text": "조금만 늦춰요.",
+  "say": "조금만 늦춰요.",
+  "ids": [
+   "base.calm.fast_mild.01"
+  ]
+ },
+ {
+  "file": "base_calm_fast_mild_02",
+  "text": "살짝만 천천히.",
+  "say": "살짝만 천천히.",
+  "ids": [
+   "base.calm.fast_mild.02"
+  ]
+ },
+ {
+  "file": "base_calm_fast_mild_03",
+  "text": "힘을 조금 빼요.",
+  "say": "힘을 조금 빼요.",
+  "ids": [
+   "base.calm.fast_mild.03"
+  ]
+ },
+ {
+  "file": "base_calm_fast_mild_04",
+  "text": "숨을 길게 쉬어요.",
+  "say": "숨을 길게 쉬어요.",
+  "ids": [
+   "base.calm.fast_mild.04"
+  ]
+ },
+ {
+  "file": "base_calm_fast_mild_05",
+  "text": "보폭을 줄여요.",
+  "say": "보폭을 줄여요.",
+  "ids": [
+   "base.calm.fast_mild.05"
+  ]
+ },
+ {
+  "file": "base_calm_fast_mild_06",
+  "text": "여유 있게 가요.",
+  "say": "여유 있게 가요.",
+  "ids": [
+   "base.calm.fast_mild.06"
+  ]
+ },
+ {
+  "file": "base_calm_fast_medium_01",
+  "text": "조금 더 늦춰요.",
+  "say": "조금 더 늦춰요.",
+  "ids": [
+   "base.calm.fast_medium.01"
+  ]
+ },
+ {
+  "file": "base_calm_fast_medium_02",
+  "text": "힘을 아껴 둬요.",
+  "say": "힘을 아껴 둬요.",
+  "ids": [
+   "base.calm.fast_medium.02"
+  ]
+ },
+ {
+  "file": "base_calm_fast_medium_03",
+  "text": "천천히 가도 돼요.",
+  "say": "천천히 가도 돼요.",
+  "ids": [
+   "base.calm.fast_medium.03"
+  ]
+ },
+ {
+  "file": "base_calm_fast_medium_04",
+  "text": "호흡을 가다듬어요.",
+  "say": "호흡을 가다듬어요.",
+  "ids": [
+   "base.calm.fast_medium.04"
+  ]
+ },
+ {
+  "file": "base_calm_fast_medium_05",
+  "text": "속도를 내려요.",
+  "say": "속도를 내려요.",
+  "ids": [
+   "base.calm.fast_medium.05"
+  ]
+ },
+ {
+  "file": "base_calm_fast_medium_06",
+  "text": "한 단계 낮춰요.",
+  "say": "한 단계 낮춰요.",
+  "ids": [
+   "base.calm.fast_medium.06"
+  ]
+ },
+ {
+  "file": "base_calm_fast_severe_01",
+  "text": "많이 빨라요. 천천히.",
+  "say": "많이 빨라요. 천천히.",
+  "ids": [
+   "base.calm.fast_severe.01"
+  ]
+ },
+ {
+  "file": "base_calm_fast_severe_02",
+  "text": "속도를 많이 줄여요.",
+  "say": "속도를 많이 줄여요.",
+  "ids": [
+   "base.calm.fast_severe.02"
+  ]
+ },
+ {
+  "file": "base_calm_fast_severe_03",
+  "text": "숨부터 고르세요, 천천히.",
+  "say": "숨부터 고르세요, 천천히.",
+  "ids": [
+   "base.calm.fast_severe.03"
+  ]
+ },
+ {
+  "file": "base_calm_fast_severe_04",
+  "text": "크게 늦춰 주세요.",
+  "say": "크게 늦춰 주세요.",
+  "ids": [
+   "base.calm.fast_severe.04"
+  ]
+ },
+ {
+  "file": "base_calm_fast_severe_05",
+  "text": "지금은 아껴야 해요.",
+  "say": "지금은 아껴야 해요.",
+  "ids": [
+   "base.calm.fast_severe.05"
+  ]
+ },
+ {
+  "file": "base_calm_fast_severe_06",
+  "text": "잠깐, 천천히 가요.",
+  "say": "잠깐, 천천히 가요.",
+  "ids": [
+   "base.calm.fast_severe.06"
+  ]
+ },
+ {
+  "file": "base_calm_fast_closing_01",
+  "text": "좋아요, 조금만 더 천천히.",
+  "say": "좋아요, 조금만 더 천천히.",
+  "ids": [
+   "base.calm.fast_closing.01"
+  ]
+ },
+ {
+  "file": "base_calm_fast_closing_02",
+  "text": "잘 내려오고 있어요.",
+  "say": "잘 내려오고 있어요.",
+  "ids": [
+   "base.calm.fast_closing.02"
+  ]
+ },
+ {
+  "file": "base_calm_fast_closing_03",
+  "text": "그대로 편하게요.",
+  "say": "그대로 편하게요.",
+  "ids": [
+   "base.calm.fast_closing.03"
+  ]
+ },
+ {
+  "file": "base_calm_fast_closing_04",
+  "text": "거의 맞았어요.",
+  "say": "거의 맞았어요.",
+  "ids": [
+   "base.calm.fast_closing.04"
+  ]
+ },
+ {
+  "file": "base_calm_fast_overshoot_01",
+  "text": "이번엔 조금 빨라요.",
+  "say": "이번엔 조금 빨라요.",
+  "ids": [
+   "base.calm.fast_overshoot.01"
+  ]
+ },
+ {
+  "file": "base_calm_fast_overshoot_02",
+  "text": "살짝만 풀어 줘요.",
+  "say": "살짝만 풀어 줘요.",
+  "ids": [
+   "base.calm.fast_overshoot.02"
+  ]
+ },
+ {
+  "file": "base_calm_fast_overshoot_03",
+  "text": "중간쯤으로 가요.",
+  "say": "중간쯤으로 가요.",
+  "ids": [
+   "base.calm.fast_overshoot.03"
+  ]
+ },
+ {
+  "file": "base_calm_fast_overshoot_04",
+  "text": "힘을 조금 빼 봐요.",
+  "say": "힘을 조금 빼 봐요.",
+  "ids": [
+   "base.calm.fast_overshoot.04"
+  ]
+ },
+ {
+  "file": "base_calm_back_01",
+  "text": "좋아요, 지금 그대로!",
+  "say": "좋아요, 지금 그대로!",
+  "ids": [
+   "base.calm.back.01"
+  ]
+ },
+ {
+  "file": "base_calm_back_02",
+  "text": "딱 맞아요.",
+  "say": "딱 맞아요.",
+  "ids": [
+   "base.calm.back.02"
+  ]
+ },
+ {
+  "file": "base_calm_back_03",
+  "text": "아주 안정적이에요.",
+  "say": "아주 안정적이에요.",
+  "ids": [
+   "base.calm.back.03"
+  ]
+ },
+ {
+  "file": "base_calm_back_04",
+  "text": "이 느낌을 기억해요.",
+  "say": "이 느낌을 기억해요.",
+  "ids": [
+   "base.calm.back.04"
+  ]
+ },
+ {
+  "file": "base_calm_back_05",
+  "text": "호흡이 편해 보여요.",
+  "say": "호흡이 편해 보여요.",
+  "ids": [
+   "base.calm.back.05"
+  ]
+ },
+ {
+  "file": "base_calm_back_06",
+  "text": "완벽해요. 계속 가요.",
+  "say": "완벽해요. 계속 가요.",
+  "ids": [
+   "base.calm.back.06"
+  ]
+ },
+ {
+  "file": "base_calm_back_from_slow_01",
+  "text": "잘 올라왔어요!",
+  "say": "잘 올라왔어요!",
+  "ids": [
+   "base.calm.back_from_slow.01"
+  ]
+ },
+ {
+  "file": "base_calm_back_from_slow_02",
+  "text": "힘든데도 해냈네요.",
+  "say": "힘든데도 해냈네요.",
+  "ids": [
+   "base.calm.back_from_slow.02"
+  ]
+ },
+ {
+  "file": "base_calm_back_from_slow_03",
+  "text": "다시 리듬을 찾았어요.",
+  "say": "다시 리듬을 찾았어요.",
+  "ids": [
+   "base.calm.back_from_slow.03"
+  ]
+ },
+ {
+  "file": "base_calm_back_from_slow_04",
+  "text": "멋져요. 이대로 유지해요.",
+  "say": "멋져요. 이대로 유지해요.",
+  "ids": [
+   "base.calm.back_from_slow.04"
+  ]
+ },
+ {
+  "file": "base_calm_back_from_slow_05",
+  "text": "끝까지 해내는 힘이 있네요.",
+  "say": "끝까지 해내는 힘이 있네요.",
+  "ids": [
+   "base.calm.back_from_slow.05"
+  ]
+ },
+ {
+  "file": "base_calm_gear_crawl_01",
+  "text": "아주 천천히, 숨을 고르세요.",
+  "say": "아주 천천히, 숨을 고르세요.",
+  "ids": [
+   "base.calm.gear_crawl.01"
+  ]
+ },
+ {
+  "file": "base_calm_gear_crawl_02",
+  "text": "쉬는 구간이에요. 어깨 힘을 빼요.",
+  "say": "쉬는 구간이에요. 어깨 힘을 빼요.",
+  "ids": [
+   "base.calm.gear_crawl.02"
+  ]
+ },
+ {
+  "file": "base_calm_gear_crawl_03",
+  "text": "걷듯이 편하게 가요.",
+  "say": "걷듯이 편하게 가요.",
+  "ids": [
+   "base.calm.gear_crawl.03"
+  ]
+ },
+ {
+  "file": "base_calm_gear_crawl_04",
+  "text": "회복하는 시간이에요.",
+  "say": "회복하는 시간이에요.",
+  "ids": [
+   "base.calm.gear_crawl.04"
+  ]
+ },
+ {
+  "file": "base_calm_gear_easy_01",
+  "text": "대화할 수 있을 만큼 편하게 가요.",
+  "say": "대화할 수 있을 만큼 편하게 가요.",
+  "ids": [
+   "base.calm.gear_easy.01"
+  ]
+ },
+ {
+  "file": "base_calm_gear_easy_02",
+  "text": "가볍고 편안한 구간이에요.",
+  "say": "가볍고 편안한 구간이에요.",
+  "ids": [
+   "base.calm.gear_easy.02"
+  ]
+ },
+ {
+  "file": "base_calm_gear_easy_03",
+  "text": "콧노래가 나올 정도면 좋아요.",
+  "say": "콧노래가 나올 정도면 좋아요.",
+  "ids": [
+   "base.calm.gear_easy.03"
+  ]
+ },
+ {
+  "file": "base_calm_gear_easy_04",
+  "text": "주변 풍경도 한번 보세요.",
+  "say": "주변 풍경도 한번 보세요.",
+  "ids": [
+   "base.calm.gear_easy.04"
+  ]
+ },
+ {
+  "file": "base_calm_gear_cruise_01",
+  "text": "조금 속도를 올려요. 리듬을 타 봐요.",
+  "say": "조금 속도를 올려요. 리듬을 타 봐요.",
+  "ids": [
+   "base.calm.gear_cruise.01"
+  ]
+ },
+ {
+  "file": "base_calm_gear_cruise_02",
+  "text": "안정적으로 쭉 가는 구간이에요.",
+  "say": "안정적으로 쭉 가는 구간이에요.",
+  "ids": [
+   "base.calm.gear_cruise.02"
+  ]
+ },
+ {
+  "file": "base_calm_gear_cruise_03",
+  "text": "힘차지만 여유 있게 가요.",
+  "say": "힘차지만 여유 있게 가요.",
+  "ids": [
+   "base.calm.gear_cruise.03"
+  ]
+ },
+ {
+  "file": "base_calm_gear_cruise_04",
+  "text": "호흡과 발걸음을 맞춰 봐요.",
+  "say": "호흡과 발걸음을 맞춰 봐요.",
+  "ids": [
+   "base.calm.gear_cruise.04"
+  ]
+ },
+ {
+  "file": "base_calm_gear_tempo_01",
+  "text": "조금 힘든 구간이에요. 할 수 있어요!",
+  "say": "조금 힘든 구간이에요. 할 수 있어요!",
+  "ids": [
+   "base.calm.gear_tempo.01"
+  ]
+ },
+ {
+  "file": "base_calm_gear_tempo_02",
+  "text": "속도를 올려요. 팔을 힘차게!",
+  "say": "속도를 올려요. 팔을 힘차게!",
+  "ids": [
+   "base.calm.gear_tempo.02"
+  ]
+ },
+ {
+  "file": "base_calm_gear_tempo_03",
+  "text": "숨이 차는 게 정상이에요. 가 볼까요!",
+  "say": "숨이 차는 게 정상이에요. 가 볼까요!",
+  "ids": [
+   "base.calm.gear_tempo.03"
+  ]
+ },
+ {
+  "file": "base_calm_gear_tempo_04",
+  "text": "집중해서 가 봐요!",
+  "say": "집중해서 가 봐요!",
+  "ids": [
+   "base.calm.gear_tempo.04"
+  ]
+ },
+ {
+  "file": "base_calm_gear_fast_01",
+  "text": "빠른 구간이에요. 힘차게!",
+  "say": "빠른 구간이에요. 힘차게!",
+  "ids": [
+   "base.calm.gear_fast.01"
+  ]
+ },
+ {
+  "file": "base_calm_gear_fast_02",
+  "text": "무릎을 들고, 팔을 당겨요!",
+  "say": "무릎을 들고, 팔을 당겨요!",
+  "ids": [
+   "base.calm.gear_fast.02"
+  ]
+ },
+ {
+  "file": "base_calm_gear_fast_03",
+  "text": "짧게 집중해 봐요!",
+  "say": "짧게 집중해 봐요!",
+  "ids": [
+   "base.calm.gear_fast.03"
+  ]
+ },
+ {
+  "file": "base_calm_gear_fast_04",
+  "text": "지금이에요. 속도를 내요!",
+  "say": "지금이에요. 속도를 내요!",
+  "ids": [
+   "base.calm.gear_fast.04"
+  ]
+ },
+ {
+  "file": "base_calm_gear_sprint_01",
+  "text": "전력으로 달려요! 아주 짧아요!",
+  "say": "전력으로 달려요! 아주 짧아요!",
+  "ids": [
+   "base.calm.gear_sprint.01"
+  ]
+ },
+ {
+  "file": "base_calm_gear_sprint_02",
+  "text": "있는 힘껏! 금방 끝나요!",
+  "say": "있는 힘껏! 금방 끝나요!",
+  "ids": [
+   "base.calm.gear_sprint.02"
+  ]
+ },
+ {
+  "file": "base_calm_gear_sprint_03",
+  "text": "마지막 힘까지, 가요!",
+  "say": "마지막 힘까지, 가요!",
+  "ids": [
+   "base.calm.gear_sprint.03"
+  ]
+ },
+ {
+  "file": "base_calm_gear_sprint_04",
+  "text": "몸이 불편하면 바로 멈추세요. 자, 가요!",
+  "say": "몸이 불편하면 바로 멈추세요. 자, 가요!",
+  "ids": [
+   "base.calm.gear_sprint.04"
+  ]
+ },
+ {
+  "file": "base_calm_countdown_01",
+  "text": "준비해 주세요.",
+  "say": "준비해 주세요.",
+  "ids": [
+   "base.calm.countdown.01"
+  ]
+ },
+ {
+  "file": "base_calm_countdown_02",
+  "text": "숨을 한번 고르세요.",
+  "say": "숨을 한번 고르세요.",
+  "ids": [
+   "base.calm.countdown.02"
+  ]
+ },
+ {
+  "file": "base_calm_countdown_03",
+  "text": "어깨 힘을 빼요.",
+  "say": "어깨 힘을 빼요.",
+  "ids": [
+   "base.calm.countdown.03"
+  ]
+ },
+ {
+  "file": "base_calm_countdown_04",
+  "text": "곧 바뀌어요.",
+  "say": "곧 바뀌어요.",
+  "ids": [
+   "base.calm.countdown.04"
+  ]
+ },
+ {
+  "file": "base_calm_countdown_05",
+  "text": "천천히 준비해요.",
+  "say": "천천히 준비해요.",
+  "ids": [
+   "base.calm.countdown.05"
+  ]
+ },
+ {
+  "file": "base_calm_chaos_warmup_01",
+  "text": "오늘은 속도가 계속 바뀌어요. 먼저 천천히 몸을 풀어요.",
+  "say": "오늘은 속도가 계속 바뀌어요. 먼저 천천히 몸을 풀어요.",
+  "ids": [
+   "base.calm.chaos_warmup.01"
+  ]
+ },
+ {
+  "file": "base_calm_chaos_warmup_02",
+  "text": "변화가 많은 러닝이에요. 처음은 편안하게 시작해요.",
+  "say": "변화가 많은 러닝이에요. 처음은 편안하게 시작해요.",
+  "ids": [
+   "base.calm.chaos_warmup.02"
+  ]
+ },
+ {
+  "file": "base_calm_chaos_warmup_03",
+  "text": "곧 재미있어질 거예요. 지금은 가볍게 가요.",
+  "say": "곧 재미있어질 거예요. 지금은 가볍게 가요.",
+  "ids": [
+   "base.calm.chaos_warmup.03"
+  ]
+ },
+ {
+  "file": "base_calm_chaos_cooldown_01",
+  "text": "모든 변화를 잘 해냈어요. 천천히 식혀요.",
+  "say": "모든 변화를 잘 해냈어요. 천천히 식혀요.",
+  "ids": [
+   "base.calm.chaos_cooldown.01"
+  ]
+ },
+ {
+  "file": "base_calm_chaos_cooldown_02",
+  "text": "이제 마무리예요. 숨을 길게 쉬어요.",
+  "say": "이제 마무리예요. 숨을 길게 쉬어요.",
+  "ids": [
+   "base.calm.chaos_cooldown.02"
+  ]
+ },
+ {
+  "file": "base_calm_chaos_cooldown_03",
+  "text": "정말 잘했어요. 편안하게 속도를 내려요.",
+  "say": "정말 잘했어요. 편안하게 속도를 내려요.",
+  "ids": [
+   "base.calm.chaos_cooldown.03"
+  ]
+ },
+ {
+  "file": "base_calm_start_warmup_01",
+  "text": "러닝을 시작해요. 천천히 몸을 풀어요.",
+  "say": "러닝을 시작해요. 천천히 몸을 풀어요.",
+  "ids": [
+   "base.calm.start_warmup.01"
+  ]
+ },
+ {
+  "file": "base_calm_start_warmup_02",
+  "text": "옆 사람과 대화할 수 있을 만큼만 가요.",
+  "say": "옆 사람과 대화할 수 있을 만큼만 가요.",
+  "ids": [
+   "base.calm.start_warmup.02"
+  ]
+ },
+ {
+  "file": "base_calm_start_warmup_03",
+  "text": "처음 몇 분은 가볍게 갈게요.",
+  "say": "처음 몇 분은 가볍게 갈게요.",
+  "ids": [
+   "base.calm.start_warmup.03"
+  ]
+ },
+ {
+  "file": "base_calm_start_warmup_04",
+  "text": "몸이 따뜻해질 때까지 천천히 가요.",
+  "say": "몸이 따뜻해질 때까지 천천히 가요.",
+  "ids": [
+   "base.calm.start_warmup.04"
+  ]
+ },
+ {
+  "file": "base_calm_start_warmup_05",
+  "text": "편안한 호흡으로 시작해요.",
+  "say": "편안한 호흡으로 시작해요.",
+  "ids": [
+   "base.calm.start_warmup.05"
+  ]
+ },
+ {
+  "file": "base_calm_start_build_01",
+  "text": "몸이 풀렸어요. 조금씩 올려 볼게요.",
+  "say": "몸이 풀렸어요. 조금씩 올려 볼게요.",
+  "ids": [
+   "base.calm.start_build.01"
+  ]
+ },
+ {
+  "file": "base_calm_start_build_02",
+  "text": "서두르지 말고 천천히 속도를 올려요.",
+  "say": "서두르지 말고 천천히 속도를 올려요.",
+  "ids": [
+   "base.calm.start_build.02"
+  ]
+ },
+ {
+  "file": "base_calm_start_build_03",
+  "text": "팔을 조금 더 흔들어 볼까요.",
+  "say": "팔을 조금 더 흔들어 볼까요.",
+  "ids": [
+   "base.calm.start_build.03"
+  ]
+ },
+ {
+  "file": "base_calm_start_build_04",
+  "text": "호흡은 그대로, 발걸음만 조금 빠르게요.",
+  "say": "호흡은 그대로, 발걸음만 조금 빠르게요.",
+  "ids": [
+   "base.calm.start_build.04"
+  ]
+ },
+ {
+  "file": "base_calm_start_steady_01",
+  "text": "이제 본 구간이에요. 편한 리듬을 찾아요.",
+  "say": "이제 본 구간이에요. 편한 리듬을 찾아요.",
+  "ids": [
+   "base.calm.start_steady.01"
+  ]
+ },
+ {
+  "file": "base_calm_start_steady_02",
+  "text": "시선은 멀리, 어깨는 편하게요.",
+  "say": "시선은 멀리, 어깨는 편하게요.",
+  "ids": [
+   "base.calm.start_steady.02"
+  ]
+ },
+ {
+  "file": "base_calm_start_steady_03",
+  "text": "일정하게 가는 게 제일 중요해요.",
+  "say": "일정하게 가는 게 제일 중요해요.",
+  "ids": [
+   "base.calm.start_steady.03"
+  ]
+ },
+ {
+  "file": "base_calm_start_steady_04",
+  "text": "지금부터 꾸준히 가 볼게요.",
+  "say": "지금부터 꾸준히 가 볼게요.",
+  "ids": [
+   "base.calm.start_steady.04"
+  ]
+ },
+ {
+  "file": "base_calm_start_steady_05",
+  "text": "발소리에 귀를 기울여 봐요.",
+  "say": "발소리에 귀를 기울여 봐요.",
+  "ids": [
+   "base.calm.start_steady.05"
+  ]
+ },
+ {
+  "file": "base_calm_start_work_01",
+  "text": "빠른 구간이에요. 힘차게 가요!",
+  "say": "빠른 구간이에요. 힘차게 가요!",
+  "ids": [
+   "base.calm.start_work.01"
+  ]
+ },
+ {
+  "file": "base_calm_start_work_02",
+  "text": "이번 구간만 집중해요!",
+  "say": "이번 구간만 집중해요!",
+  "ids": [
+   "base.calm.start_work.02"
+  ]
+ },
+ {
+  "file": "base_calm_start_work_03",
+  "text": "팔을 흔들며 속도를 올려요!",
+  "say": "팔을 흔들며 속도를 올려요!",
+  "ids": [
+   "base.calm.start_work.03"
+  ]
+ },
+ {
+  "file": "base_calm_start_work_04",
+  "text": "준비됐죠? 시작할게요!",
+  "say": "준비됐죠? 시작할게요!",
+  "ids": [
+   "base.calm.start_work.04"
+  ]
+ },
+ {
+  "file": "base_calm_start_jog_01",
+  "text": "잘했어요. 천천히 숨을 고르세요.",
+  "say": "잘했어요. 천천히 숨을 고르세요.",
+  "ids": [
+   "base.calm.start_jog.01"
+  ]
+ },
+ {
+  "file": "base_calm_start_jog_02",
+  "text": "걸어도 괜찮아요. 충분히 쉬어요.",
+  "say": "걸어도 괜찮아요. 충분히 쉬어요.",
+  "ids": [
+   "base.calm.start_jog.02"
+  ]
+ },
+ {
+  "file": "base_calm_start_jog_03",
+  "text": "어깨를 털고 편하게 가요.",
+  "say": "어깨를 털고 편하게 가요.",
+  "ids": [
+   "base.calm.start_jog.03"
+  ]
+ },
+ {
+  "file": "base_calm_start_jog_04",
+  "text": "숨을 길게 내쉬어 봐요.",
+  "say": "숨을 길게 내쉬어 봐요.",
+  "ids": [
+   "base.calm.start_jog.04"
+  ]
+ },
+ {
+  "file": "base_calm_start_cooldown_01",
+  "text": "마지막이에요. 천천히 마무리해요.",
+  "say": "마지막이에요. 천천히 마무리해요.",
+  "ids": [
+   "base.calm.start_cooldown.01"
+  ]
+ },
+ {
+  "file": "base_calm_start_cooldown_02",
+  "text": "속도를 내리고 몸을 식혀요.",
+  "say": "속도를 내리고 몸을 식혀요.",
+  "ids": [
+   "base.calm.start_cooldown.02"
+  ]
+ },
+ {
+  "file": "base_calm_start_cooldown_03",
+  "text": "오늘 할 일을 다 했어요. 편하게 가요.",
+  "say": "오늘 할 일을 다 했어요. 편하게 가요.",
+  "ids": [
+   "base.calm.start_cooldown.03"
+  ]
+ },
+ {
+  "file": "base_calm_start_cooldown_04",
+  "text": "숨을 고르며 천천히 정리해요.",
+  "say": "숨을 고르며 천천히 정리해요.",
+  "ids": [
+   "base.calm.start_cooldown.04"
+  ]
+ },
+ {
+  "file": "base_calm_split_first_01",
+  "text": "시작이 좋아요.",
+  "say": "시작이 좋아요.",
+  "ids": [
+   "base.calm.split_first.01"
+  ]
+ },
+ {
+  "file": "base_calm_split_first_02",
+  "text": "첫 1킬로를 잘 지났어요.",
+  "say": "첫 일 킬로를 잘 지났어요.",
+  "ids": [
+   "base.calm.split_first.02"
+  ]
+ },
+ {
+  "file": "base_calm_split_first_03",
+  "text": "몸이 풀렸을 거예요.",
+  "say": "몸이 풀렸을 거예요.",
+  "ids": [
+   "base.calm.split_first.03"
+  ]
+ },
+ {
+  "file": "base_calm_split_faster_01",
+  "text": "조금 더 빨라졌어요.",
+  "say": "조금 더 빨라졌어요.",
+  "ids": [
+   "base.calm.split_faster.01"
+  ]
+ },
+ {
+  "file": "base_calm_split_faster_02",
+  "text": "좋은 흐름이에요.",
+  "say": "좋은 흐름이에요.",
+  "ids": [
+   "base.calm.split_faster.02"
+  ]
+ },
+ {
+  "file": "base_calm_split_faster_03",
+  "text": "속도가 올라왔어요. 호흡을 챙겨요.",
+  "say": "속도가 올라왔어요. 호흡을 챙겨요.",
+  "ids": [
+   "base.calm.split_faster.03"
+  ]
+ },
+ {
+  "file": "base_calm_split_faster_04",
+  "text": "점점 좋아지고 있어요.",
+  "say": "점점 좋아지고 있어요.",
+  "ids": [
+   "base.calm.split_faster.04"
+  ]
+ },
+ {
+  "file": "base_calm_split_slower_01",
+  "text": "여유 있게 잘 왔어요.",
+  "say": "여유 있게 잘 왔어요.",
+  "ids": [
+   "base.calm.split_slower.01"
+  ]
+ },
+ {
+  "file": "base_calm_split_slower_02",
+  "text": "힘을 잘 나누고 있어요.",
+  "say": "힘을 잘 나누고 있어요.",
+  "ids": [
+   "base.calm.split_slower.02"
+  ]
+ },
+ {
+  "file": "base_calm_split_slower_03",
+  "text": "숨을 고르고 계속 가요.",
+  "say": "숨을 고르고 계속 가요.",
+  "ids": [
+   "base.calm.split_slower.03"
+  ]
+ },
+ {
+  "file": "base_calm_split_slower_04",
+  "text": "한 킬로를 더 쌓았어요.",
+  "say": "한 킬로를 더 쌓았어요.",
+  "ids": [
+   "base.calm.split_slower.04"
+  ]
+ },
+ {
+  "file": "base_calm_split_even_01",
+  "text": "아주 일정해요.",
+  "say": "아주 일정해요.",
+  "ids": [
+   "base.calm.split_even.01"
+  ]
+ },
+ {
+  "file": "base_calm_split_even_02",
+  "text": "페이스 조절이 훌륭해요.",
+  "say": "페이스 조절이 훌륭해요.",
+  "ids": [
+   "base.calm.split_even.02"
+  ]
+ },
+ {
+  "file": "base_calm_split_even_03",
+  "text": "흔들림이 없네요.",
+  "say": "흔들림이 없네요.",
+  "ids": [
+   "base.calm.split_even.03"
+  ]
+ },
+ {
+  "file": "base_calm_halfway_01",
+  "text": "절반 왔어요. 지금처럼만 가요.",
+  "say": "절반 왔어요. 지금처럼만 가요.",
+  "ids": [
+   "base.calm.halfway.01"
+  ]
+ },
+ {
+  "file": "base_calm_halfway_02",
+  "text": "반을 지났어요. 어깨를 한번 털어요.",
+  "say": "반을 지났어요. 어깨를 한번 털어요.",
+  "ids": [
+   "base.calm.halfway.02"
+  ]
+ },
+ {
+  "file": "base_calm_halfway_03",
+  "text": "이제 남은 거리가 더 짧아요.",
+  "say": "이제 남은 거리가 더 짧아요.",
+  "ids": [
+   "base.calm.halfway.03"
+  ]
+ },
+ {
+  "file": "base_calm_halfway_04",
+  "text": "절반을 해냈어요. 잘하고 있어요.",
+  "say": "절반을 해냈어요. 잘하고 있어요.",
+  "ids": [
+   "base.calm.halfway.04"
+  ]
+ },
+ {
+  "file": "base_calm_adjusted_01",
+  "text": "오늘 몸 상태에 맞춰 목표를 늦췄어요.",
+  "say": "오늘 몸 상태에 맞춰 목표를 늦췄어요.",
+  "ids": [
+   "base.calm.adjusted.01"
+  ]
+ },
+ {
+  "file": "base_calm_adjusted_02",
+  "text": "조금 더 편한 목표로 바꿨어요.",
+  "say": "조금 더 편한 목표로 바꿨어요.",
+  "ids": [
+   "base.calm.adjusted.02"
+  ]
+ },
+ {
+  "file": "base_calm_adjusted_03",
+  "text": "괜찮아요. 목표를 다시 맞췄어요.",
+  "say": "괜찮아요. 목표를 다시 맞췄어요.",
+  "ids": [
+   "base.calm.adjusted.03"
+  ]
+ },
+ {
+  "file": "base_calm_adjusted_04",
+  "text": "무리하지 않게 조정했어요.",
+  "say": "무리하지 않게 조정했어요.",
+  "ids": [
+   "base.calm.adjusted.04"
+  ]
+ },
+ {
+  "file": "base_calm_finish_good_01",
+  "text": "계획대로 완벽하게 달렸어요.",
+  "say": "계획대로 완벽하게 달렸어요.",
+  "ids": [
+   "base.calm.finish_good.01"
+  ]
+ },
+ {
+  "file": "base_calm_finish_good_02",
+  "text": "정말 훌륭한 러닝이었어요.",
+  "say": "정말 훌륭한 러닝이었어요.",
+  "ids": [
+   "base.calm.finish_good.02"
+  ]
+ },
+ {
+  "file": "base_calm_finish_good_03",
+  "text": "오늘 페이스 조절이 최고였어요.",
+  "say": "오늘 페이스 조절이 최고였어요.",
+  "ids": [
+   "base.calm.finish_good.03"
+  ]
+ },
+ {
+  "file": "base_calm_finish_good_04",
+  "text": "멋진 완주예요. 물 한 잔 드세요.",
+  "say": "멋진 완주예요. 물 한 잔 드세요.",
+  "ids": [
+   "base.calm.finish_good.04"
+  ]
+ },
+ {
+  "file": "base_calm_finish_mid_01",
+  "text": "끝까지 잘 달렸어요.",
+  "say": "끝까지 잘 달렸어요.",
+  "ids": [
+   "base.calm.finish_mid.01"
+  ]
+ },
+ {
+  "file": "base_calm_finish_mid_02",
+  "text": "오늘도 한 걸음 성장했어요.",
+  "say": "오늘도 한 걸음 성장했어요.",
+  "ids": [
+   "base.calm.finish_mid.02"
+  ]
+ },
+ {
+  "file": "base_calm_finish_mid_03",
+  "text": "수고하셨어요. 천천히 스트레칭해요.",
+  "say": "수고하셨어요. 천천히 스트레칭해요.",
+  "ids": [
+   "base.calm.finish_mid.03"
+  ]
+ },
+ {
+  "file": "base_calm_finish_mid_04",
+  "text": "좋은 러닝이었어요.",
+  "say": "좋은 러닝이었어요.",
+  "ids": [
+   "base.calm.finish_mid.04"
+  ]
+ },
+ {
+  "file": "base_calm_finish_hard_01",
+  "text": "힘든 날에도 끝까지 왔네요.",
+  "say": "힘든 날에도 끝까지 왔네요.",
+  "ids": [
+   "base.calm.finish_hard.01"
+  ]
+ },
+ {
+  "file": "base_calm_finish_hard_02",
+  "text": "오늘의 완주가 더 값져요.",
+  "say": "오늘의 완주가 더 값져요.",
+  "ids": [
+   "base.calm.finish_hard.02"
+  ]
+ },
+ {
+  "file": "base_calm_finish_hard_03",
+  "text": "정말 고생하셨어요. 푹 쉬어요.",
+  "say": "정말 고생하셨어요. 푹 쉬어요.",
+  "ids": [
+   "base.calm.finish_hard.03"
+  ]
+ },
+ {
+  "file": "base_calm_finish_hard_04",
+  "text": "다음엔 더 편하게 준비할게요.",
+  "say": "다음엔 더 편하게 준비할게요.",
+  "ids": [
+   "base.calm.finish_hard.04"
+  ]
+ },
+ {
+  "file": "base_calm_hello_dawn_01",
+  "text": "이른 시간에 나오셨네요.",
+  "say": "이른 시간에 나오셨네요.",
+  "ids": [
+   "base.calm.hello_dawn.01"
+  ]
+ },
+ {
+  "file": "base_calm_hello_dawn_02",
+  "text": "조용한 새벽이에요. 천천히 시작해요.",
+  "say": "조용한 새벽이에요. 천천히 시작해요.",
+  "ids": [
+   "base.calm.hello_dawn.02"
+  ]
+ },
+ {
+  "file": "base_calm_hello_dawn_03",
+  "text": "새벽 공기와 함께 가요.",
+  "say": "새벽 공기와 함께 가요.",
+  "ids": [
+   "base.calm.hello_dawn.03"
+  ]
+ },
+ {
+  "file": "base_calm_hello_morning_01",
+  "text": "좋은 아침이에요.",
+  "say": "좋은 아침이에요.",
+  "ids": [
+   "base.calm.hello_morning.01"
+  ]
+ },
+ {
+  "file": "base_calm_hello_morning_02",
+  "text": "상쾌한 아침이에요. 몸을 깨워 볼까요.",
+  "say": "상쾌한 아침이에요. 몸을 깨워 볼까요.",
+  "ids": [
+   "base.calm.hello_morning.02"
+  ]
+ },
+ {
+  "file": "base_calm_hello_morning_03",
+  "text": "오늘 하루를 달리기로 시작하네요.",
+  "say": "오늘 하루를 달리기로 시작하네요.",
+  "ids": [
+   "base.calm.hello_morning.03"
+  ]
+ },
+ {
+  "file": "base_calm_hello_day_01",
+  "text": "오늘도 만나서 반가워요.",
+  "say": "오늘도 만나서 반가워요.",
+  "ids": [
+   "base.calm.hello_day.01"
+  ]
+ },
+ {
+  "file": "base_calm_hello_day_02",
+  "text": "햇볕이 강하면 그늘로 가요.",
+  "say": "햇볕이 강하면 그늘로 가요.",
+  "ids": [
+   "base.calm.hello_day.02"
+  ]
+ },
+ {
+  "file": "base_calm_hello_day_03",
+  "text": "낮에는 물을 자주 챙겨요.",
+  "say": "낮에는 물을 자주 챙겨요.",
+  "ids": [
+   "base.calm.hello_day.03"
+  ]
+ },
+ {
+  "file": "base_calm_hello_evening_01",
+  "text": "오늘 하루도 고생하셨어요.",
+  "say": "오늘 하루도 고생하셨어요.",
+  "ids": [
+   "base.calm.hello_evening.01"
+  ]
+ },
+ {
+  "file": "base_calm_hello_evening_02",
+  "text": "하루의 긴장을 풀어 볼까요.",
+  "say": "하루의 긴장을 풀어 볼까요.",
+  "ids": [
+   "base.calm.hello_evening.02"
+  ]
+ },
+ {
+  "file": "base_calm_hello_evening_03",
+  "text": "편안한 저녁 러닝이에요.",
+  "say": "편안한 저녁 러닝이에요.",
+  "ids": [
+   "base.calm.hello_evening.03"
+  ]
+ },
+ {
+  "file": "base_calm_hello_night_01",
+  "text": "밤에는 밝은 길로 달려요.",
+  "say": "밤에는 밝은 길로 달려요.",
+  "ids": [
+   "base.calm.hello_night.01"
+  ]
+ },
+ {
+  "file": "base_calm_hello_night_02",
+  "text": "하루를 잘 마무리해 봐요.",
+  "say": "하루를 잘 마무리해 봐요.",
+  "ids": [
+   "base.calm.hello_night.02"
+  ]
+ },
+ {
+  "file": "base_calm_hello_night_03",
+  "text": "시원한 밤이에요. 차 조심하세요.",
+  "say": "시원한 밤이에요. 차 조심하세요.",
+  "ids": [
+   "base.calm.hello_night.03"
+  ]
+ },
+ {
+  "file": "base_calm_hello_late_01",
+  "text": "늦은 시간이에요. 밝은 길로 가요.",
+  "say": "늦은 시간이에요. 밝은 길로 가요.",
+  "ids": [
+   "base.calm.hello_late.01"
+  ]
+ },
+ {
+  "file": "base_calm_hello_late_02",
+  "text": "조용한 밤이에요. 주변을 살피며 가요.",
+  "say": "조용한 밤이에요. 주변을 살피며 가요.",
+  "ids": [
+   "base.calm.hello_late.02"
+  ]
+ },
+ {
+  "file": "base_calm_hello_late_03",
+  "text": "오늘은 가볍게 달리고 푹 쉬어요.",
+  "say": "오늘은 가볍게 달리고 푹 쉬어요.",
+  "ids": [
+   "base.calm.hello_late.03"
+  ]
+ },
+ {
+  "file": "base_calm_start_free_01",
+  "text": "출발할게요. 오늘은 계획 없이 가볍게 달려요.",
+  "say": "출발할게요. 오늘은 계획 없이 가볍게 달려요.",
+  "ids": [
+   "base.calm.start_free.01"
+  ]
+ },
+ {
+  "file": "base_calm_start_free_02",
+  "text": "가고 싶은 만큼만 가요. 시작할까요.",
+  "say": "가고 싶은 만큼만 가요. 시작할까요.",
+  "ids": [
+   "base.calm.start_free.02"
+  ]
+ },
+ {
+  "file": "base_calm_start_free_03",
+  "text": "내 리듬대로 가 봐요.",
+  "say": "내 리듬대로 가 봐요.",
+  "ids": [
+   "base.calm.start_free.03"
+  ]
+ },
+ {
+  "file": "base_calm_start_free_04",
+  "text": "끝나는 곳은 천천히 정해도 돼요.",
+  "say": "끝나는 곳은 천천히 정해도 돼요.",
+  "ids": [
+   "base.calm.start_free.04"
+  ]
+ },
+ {
+  "file": "hill_calm_hill_up_01",
+  "text": "오르막이에요. 느려져도 괜찮으니 힘만 비슷하게 써요.",
+  "say": "오르막이에요. 느려져도 괜찮으니 힘만 비슷하게 써요.",
+  "ids": [
+   "hill.calm.hill_up.01"
+  ]
+ },
+ {
+  "file": "hill_calm_hill_up_02",
+  "text": "보폭을 줄이고 팔을 가볍게 흔들어요.",
+  "say": "보폭을 줄이고 팔을 가볍게 흔들어요.",
+  "ids": [
+   "hill.calm.hill_up.02"
+  ]
+ },
+ {
+  "file": "hill_calm_hill_up_03",
+  "text": "언덕에 맞춰 목표를 늦췄어요. 숨을 먼저 챙겨요.",
+  "say": "언덕에 맞춰 목표를 늦췄어요. 숨을 먼저 챙겨요.",
+  "ids": [
+   "hill.calm.hill_up.03"
+  ]
+ },
+ {
+  "file": "hill_calm_hill_up_04",
+  "text": "시선은 조금 앞에 두고 짧게 디뎌요.",
+  "say": "시선은 조금 앞에 두고 짧게 디뎌요.",
+  "ids": [
+   "hill.calm.hill_up.04"
+  ]
+ },
+ {
+  "file": "hill_calm_hill_top_01",
+  "text": "다 올라왔어요. 숨을 고르고 원래 리듬으로 가요.",
+  "say": "다 올라왔어요. 숨을 고르고 원래 리듬으로 가요.",
+  "ids": [
+   "hill.calm.hill_top.01"
+  ]
+ },
+ {
+  "file": "hill_calm_hill_top_02",
+  "text": "오르막이 끝났어요. 정말 잘했어요.",
+  "say": "오르막이 끝났어요. 정말 잘했어요.",
+  "ids": [
+   "hill.calm.hill_top.02"
+  ]
+ },
+ {
+  "file": "hill_calm_hill_top_03",
+  "text": "이제 편한 길이에요. 어깨 힘을 빼요.",
+  "say": "이제 편한 길이에요. 어깨 힘을 빼요.",
+  "ids": [
+   "hill.calm.hill_top.03"
+  ]
+ },
+ {
+  "file": "hill_calm_hill_top_04",
+  "text": "언덕을 잘 넘었어요. 천천히 리듬을 찾아요.",
+  "say": "언덕을 잘 넘었어요. 천천히 리듬을 찾아요.",
+  "ids": [
+   "hill.calm.hill_top.04"
+  ]
+ },
+ {
+  "file": "hill_calm_hill_down_01",
+  "text": "내리막이에요. 발을 짧고 가볍게 디뎌요.",
+  "say": "내리막이에요. 발을 짧고 가볍게 디뎌요.",
+  "ids": [
+   "hill.calm.hill_down.01"
+  ]
+ },
+ {
+  "file": "hill_calm_hill_down_02",
+  "text": "조금 빨라져도 괜찮아요. 일부러 밀지는 마세요.",
+  "say": "조금 빨라져도 괜찮아요. 일부러 밀지는 마세요.",
+  "ids": [
+   "hill.calm.hill_down.02"
+  ]
+ },
+ {
+  "file": "hill_calm_hill_down_03",
+  "text": "무릎을 살짝 굽히고 부드럽게 내려가요.",
+  "say": "무릎을 살짝 굽히고 부드럽게 내려가요.",
+  "ids": [
+   "hill.calm.hill_down.03"
+  ]
+ },
+ {
+  "file": "hill_calm_hill_down_04",
+  "text": "길이 도와주는 구간이에요. 편하게 가요.",
+  "say": "길이 도와주는 구간이에요. 편하게 가요.",
+  "ids": [
+   "hill.calm.hill_down.04"
+  ]
+ },
+ {
+  "file": "pace_calm_friend_p3_01",
+  "text": "잠깐 전력으로 달려요!",
+  "say": "잠깐 전력으로 달려요!",
+  "ids": [
+   "pace.calm.friend_p3.01"
+  ]
+ },
+ {
+  "file": "pace_calm_friend_p3_02",
+  "text": "짧고 빠르게 가 볼까요!",
+  "say": "짧고 빠르게 가 볼까요!",
+  "ids": [
+   "pace.calm.friend_p3.02"
+  ]
+ },
+ {
+  "file": "pace_calm_friend_p3_03",
+  "text": "무리는 말고 갈 수 있는 만큼만요!",
+  "say": "무리는 말고 갈 수 있는 만큼만요!",
+  "ids": [
+   "pace.calm.friend_p3.03"
+  ]
+ },
+ {
+  "file": "pace_calm_friend_p4_01",
+  "text": "페이스를 확 올려요!",
+  "say": "페이스를 확 올려요!",
+  "ids": [
+   "pace.calm.friend_p4.01"
+  ]
+ },
+ {
+  "file": "pace_calm_friend_p4_02",
+  "text": "잠시 빠르게 달려 봐요!",
+  "say": "잠시 빠르게 달려 봐요!",
+  "ids": [
+   "pace.calm.friend_p4.02"
+  ]
+ },
+ {
+  "file": "pace_calm_friend_p4_03",
+  "text": "짧아요. 힘내요!",
+  "say": "짧아요. 힘내요!",
+  "ids": [
+   "pace.calm.friend_p4.03"
+  ]
+ },
+ {
+  "file": "pace_calm_friend_p5_01",
+  "text": "조금 진지하게 달려 봐요.",
+  "say": "조금 진지하게 달려 봐요.",
+  "ids": [
+   "pace.calm.friend_p5.01"
+  ]
+ },
+ {
+  "file": "pace_calm_friend_p5_02",
+  "text": "속도를 올려 볼까요.",
+  "say": "속도를 올려 볼까요.",
+  "ids": [
+   "pace.calm.friend_p5.02"
+  ]
+ },
+ {
+  "file": "pace_calm_friend_p5_03",
+  "text": "자세를 세우고 가 봐요.",
+  "say": "자세를 세우고 가 봐요.",
+  "ids": [
+   "pace.calm.friend_p5.03"
+  ]
+ },
+ {
+  "file": "pace_calm_friend_p6_01",
+  "text": "호흡을 고르게 하고 달려요.",
+  "say": "호흡을 고르게 하고 달려요.",
+  "ids": [
+   "pace.calm.friend_p6.01"
+  ]
+ },
+ {
+  "file": "pace_calm_friend_p6_02",
+  "text": "리듬을 맞춰 가요.",
+  "say": "리듬을 맞춰 가요.",
+  "ids": [
+   "pace.calm.friend_p6.02"
+  ]
+ },
+ {
+  "file": "pace_calm_friend_p6_03",
+  "text": "어깨 힘을 빼고 가 봐요.",
+  "say": "어깨 힘을 빼고 가 봐요.",
+  "ids": [
+   "pace.calm.friend_p6.03"
+  ]
+ },
+ {
+  "file": "pace_calm_friend_p7_01",
+  "text": "편하게 달려요.",
+  "say": "편하게 달려요.",
+  "ids": [
+   "pace.calm.friend_p7.01"
+  ]
+ },
+ {
+  "file": "pace_calm_friend_p7_02",
+  "text": "말할 수 있는 속도로 가요.",
+  "say": "말할 수 있는 속도로 가요.",
+  "ids": [
+   "pace.calm.friend_p7.02"
+  ]
+ },
+ {
+  "file": "pace_calm_friend_p7_03",
+  "text": "여유 있게 가 봐요.",
+  "say": "여유 있게 가 봐요.",
+  "ids": [
+   "pace.calm.friend_p7.03"
+  ]
+ },
+ {
+  "file": "pace_calm_friend_p12_01",
+  "text": "천천히 쉬어 가요. 걸어도 좋아요.",
+  "say": "천천히 쉬어 가요. 걸어도 좋아요.",
+  "ids": [
+   "pace.calm.friend_p12.01"
+  ]
+ },
+ {
+  "file": "pace_calm_friend_p12_02",
+  "text": "숨을 고르는 시간이에요.",
+  "say": "숨을 고르는 시간이에요.",
+  "ids": [
+   "pace.calm.friend_p12.02"
+  ]
+ },
+ {
+  "file": "pace_calm_friend_p12_03",
+  "text": "고마운 휴식이에요. 편하게 가요.",
+  "say": "고마운 휴식이에요. 편하게 가요.",
+  "ids": [
+   "pace.calm.friend_p12.03"
+  ]
+ },
+ {
+  "file": "base_spicy_slow_warn_01",
+  "text": "아 씨, 다리 무겁지? 팔부터 흔들어 봐.",
+  "say": "아 씨, 다리 무겁지? 팔부터 흔들어 봐.",
+  "ids": [
+   "base.spicy.slow_warn.01"
+  ]
+ },
+ {
+  "file": "base_spicy_slow_warn_02",
+  "text": "시발 할 수 있어. 열 걸음만 같이 가자.",
+  "say": "시발 할 수 있어. 열 걸음만 같이 가자.",
+  "ids": [
+   "base.spicy.slow_warn.02"
+  ]
+ },
+ {
+  "file": "base_spicy_slow_warn_03",
+  "text": "오르막 존나 얄밉네. 살살 넘어가자.",
+  "say": "오르막 존나 얄밉네. 살살 넘어가자.",
+  "ids": [
+   "base.spicy.slow_warn.03"
+  ]
+ },
+ {
+  "file": "base_spicy_slow_warn_04",
+  "text": "발을 자주 굴러 봐. 존나 가벼워진다.",
+  "say": "발을 자주 굴러 봐. 존나 가벼워진다.",
+  "ids": [
+   "base.spicy.slow_warn.04"
+  ]
+ },
+ {
+  "file": "base_spicy_slow_warn_05",
+  "text": "바람 왜 이래 시발. 몸 살짝 숙이고 가자.",
+  "say": "바람 왜 이래 시발. 몸 살짝 숙이고 가자.",
+  "ids": [
+   "base.spicy.slow_warn.05"
+  ]
+ },
+ {
+  "file": "base_spicy_slow_warn_06",
+  "text": "숨 크게 뱉어. 후우, 시발. 다시 가자.",
+  "say": "숨 크게 뱉어. 후우, 시발. 다시 가자.",
+  "ids": [
+   "base.spicy.slow_warn.06"
+  ]
+ },
+ {
+  "file": "base_spicy_slow_warn_07",
+  "text": "저 가로등까지만. 시발 저건 이긴다.",
+  "say": "저 가로등까지만. 시발 저건 이긴다.",
+  "ids": [
+   "base.spicy.slow_warn.07"
+  ]
+ },
+ {
+  "file": "base_spicy_slow_warn_08",
+  "text": "어깨 풀어. 존나 뭉쳤다. 그리고 가자.",
+  "say": "어깨 풀어. 존나 뭉쳤다. 그리고 가자.",
+  "ids": [
+   "base.spicy.slow_warn.08"
+  ]
+ },
+ {
+  "file": "base_spicy_slow_warn_09",
+  "text": "여기만 넘기면 존나 편해진다.",
+  "say": "여기만 넘기면 존나 편해진다.",
+  "ids": [
+   "base.spicy.slow_warn.09"
+  ]
+ },
+ {
+  "file": "base_spicy_slow_warn_10",
+  "text": "리듬 다시 잡자. 너 이거 존나 잘하잖아.",
+  "say": "리듬 다시 잡자. 너 이거 존나 잘하잖아.",
+  "ids": [
+   "base.spicy.slow_warn.10"
+  ]
+ },
+ {
+  "file": "base_spicy_slow_warn_again_01",
+  "text": "오늘 존나 무거운 날이네. 되는 만큼만 가자.",
+  "say": "오늘 존나 무거운 날이네. 되는 만큼만 가자.",
+  "ids": [
+   "base.spicy.slow_warn_again.01"
+  ]
+ },
+ {
+  "file": "base_spicy_slow_warn_again_02",
+  "text": "힘들면 이대로 가. 시발 나온 게 어디야.",
+  "say": "힘들면 이대로 가. 시발 나온 게 어디야.",
+  "ids": [
+   "base.spicy.slow_warn_again.02"
+  ]
+ },
+ {
+  "file": "base_spicy_slow_warn_again_03",
+  "text": "걷고 싶으면 걸어. 아무도 뭐라 안 해, 시발.",
+  "say": "걷고 싶으면 걸어. 아무도 뭐라 안 해, 시발.",
+  "ids": [
+   "base.spicy.slow_warn_again.03"
+  ]
+ },
+ {
+  "file": "base_spicy_slow_warn_again_04",
+  "text": "컨디션 개떡 같은 날도 있지. 그래도 뛰고 있잖아.",
+  "say": "컨디션 개떡 같은 날도 있지. 그래도 뛰고 있잖아.",
+  "ids": [
+   "base.spicy.slow_warn_again.04"
+  ]
+ },
+ {
+  "file": "base_spicy_slow_warn_again_05",
+  "text": "숨부터 챙겨. 페이스는 시발 나중이야.",
+  "say": "숨부터 챙겨. 페이스는 시발 나중이야.",
+  "ids": [
+   "base.spicy.slow_warn_again.05"
+  ]
+ },
+ {
+  "file": "base_spicy_slow_warn_again_06",
+  "text": "이런 날 뛰는 게 존나 멋있는 거야.",
+  "say": "이런 날 뛰는 게 존나 멋있는 거야.",
+  "ids": [
+   "base.spicy.slow_warn_again.06"
+  ]
+ },
+ {
+  "file": "base_spicy_slow_mild_01",
+  "text": "아 씨, 거의 맞아.",
+  "say": "아 씨, 거의 맞아.",
+  "ids": [
+   "base.spicy.slow_mild.01"
+  ]
+ },
+ {
+  "file": "base_spicy_slow_mild_02",
+  "text": "살짝만, 시발 살짝.",
+  "say": "살짝만, 시발 살짝.",
+  "ids": [
+   "base.spicy.slow_mild.02"
+  ]
+ },
+ {
+  "file": "base_spicy_slow_mild_03",
+  "text": "조금만 더, 존나 좋아.",
+  "say": "조금만 더, 존나 좋아.",
+  "ids": [
+   "base.spicy.slow_mild.03"
+  ]
+ },
+ {
+  "file": "base_spicy_slow_mild_04",
+  "text": "한 뼘만 더, 가자.",
+  "say": "한 뼘만 더, 가자.",
+  "ids": [
+   "base.spicy.slow_mild.04"
+  ]
+ },
+ {
+  "file": "base_spicy_slow_mild_05",
+  "text": "아 씨 아깝다, 조금만.",
+  "say": "아 씨 아깝다, 조금만.",
+  "ids": [
+   "base.spicy.slow_mild.05"
+  ]
+ },
+ {
+  "file": "base_spicy_slow_mild_06",
+  "text": "존나 가까워, 더.",
+  "say": "존나 가까워, 더.",
+  "ids": [
+   "base.spicy.slow_mild.06"
+  ]
+ },
+ {
+  "file": "base_spicy_slow_medium_01",
+  "text": "시발 가 보자!",
+  "say": "시발 가 보자!",
+  "ids": [
+   "base.spicy.slow_medium.01"
+  ]
+ },
+ {
+  "file": "base_spicy_slow_medium_02",
+  "text": "팔 흔들어, 존나!",
+  "say": "팔 흔들어, 존나!",
+  "ids": [
+   "base.spicy.slow_medium.02"
+  ]
+ },
+ {
+  "file": "base_spicy_slow_medium_03",
+  "text": "아 씨, 할 수 있어!",
+  "say": "아 씨, 할 수 있어!",
+  "ids": [
+   "base.spicy.slow_medium.03"
+  ]
+ },
+ {
+  "file": "base_spicy_slow_medium_04",
+  "text": "존나 버텨, 가자!",
+  "say": "존나 버텨, 가자!",
+  "ids": [
+   "base.spicy.slow_medium.04"
+  ]
+ },
+ {
+  "file": "base_spicy_slow_medium_05",
+  "text": "열 걸음만, 시발!",
+  "say": "열 걸음만, 시발!",
+  "ids": [
+   "base.spicy.slow_medium.05"
+  ]
+ },
+ {
+  "file": "base_spicy_slow_medium_06",
+  "text": "리듬 올려, 아 씨!",
+  "say": "리듬 올려, 아 씨!",
+  "ids": [
+   "base.spicy.slow_medium.06"
+  ]
+ },
+ {
+  "file": "base_spicy_slow_severe_01",
+  "text": "괜찮아 시발, 천천히.",
+  "say": "괜찮아 시발, 천천히.",
+  "ids": [
+   "base.spicy.slow_severe.01"
+  ]
+ },
+ {
+  "file": "base_spicy_slow_severe_02",
+  "text": "숨 쉬어, 아 씨 힘들지.",
+  "say": "숨 쉬어, 아 씨 힘들지.",
+  "ids": [
+   "base.spicy.slow_severe.02"
+  ]
+ },
+ {
+  "file": "base_spicy_slow_severe_03",
+  "text": "존나 잘 버티고 있어.",
+  "say": "존나 잘 버티고 있어.",
+  "ids": [
+   "base.spicy.slow_severe.03"
+  ]
+ },
+ {
+  "file": "base_spicy_slow_severe_04",
+  "text": "시발 여기서 다시 가자!",
+  "say": "시발 여기서 다시 가자!",
+  "ids": [
+   "base.spicy.slow_severe.04"
+  ]
+ },
+ {
+  "file": "base_spicy_slow_severe_05",
+  "text": "안 멈췄잖아, 존나 멋져.",
+  "say": "안 멈췄잖아, 존나 멋져.",
+  "ids": [
+   "base.spicy.slow_severe.05"
+  ]
+ },
+ {
+  "file": "base_spicy_slow_severe_06",
+  "text": "아 씨, 한 걸음씩 가자.",
+  "say": "아 씨, 한 걸음씩 가자.",
+  "ids": [
+   "base.spicy.slow_severe.06"
+  ]
+ },
+ {
+  "file": "base_spicy_slow_closing_01",
+  "text": "시발 붙는다, 더!",
+  "say": "시발 붙는다, 더!",
+  "ids": [
+   "base.spicy.slow_closing.01"
+  ]
+ },
+ {
+  "file": "base_spicy_slow_closing_02",
+  "text": "온다 온다, 존나 좋다!",
+  "say": "온다 온다, 존나 좋다!",
+  "ids": [
+   "base.spicy.slow_closing.02"
+  ]
+ },
+ {
+  "file": "base_spicy_slow_closing_03",
+  "text": "아 씨 그거야!",
+  "say": "아 씨 그거야!",
+  "ids": [
+   "base.spicy.slow_closing.03"
+  ]
+ },
+ {
+  "file": "base_spicy_slow_closing_04",
+  "text": "존나 살아났다!",
+  "say": "존나 살아났다!",
+  "ids": [
+   "base.spicy.slow_closing.04"
+  ]
+ },
+ {
+  "file": "base_spicy_slow_closing_05",
+  "text": "그래 시발, 거의 다!",
+  "say": "그래 시발, 거의 다!",
+  "ids": [
+   "base.spicy.slow_closing.05"
+  ]
+ },
+ {
+  "file": "base_spicy_slow_overshoot_01",
+  "text": "아 씨, 너무 풀었다.",
+  "say": "아 씨, 너무 풀었다.",
+  "ids": [
+   "base.spicy.slow_overshoot.01"
+  ]
+ },
+ {
+  "file": "base_spicy_slow_overshoot_02",
+  "text": "조금만 다시, 시발.",
+  "say": "조금만 다시, 시발.",
+  "ids": [
+   "base.spicy.slow_overshoot.02"
+  ]
+ },
+ {
+  "file": "base_spicy_slow_overshoot_03",
+  "text": "존나 중간이 없네, 살짝.",
+  "say": "존나 중간이 없네, 살짝.",
+  "ids": [
+   "base.spicy.slow_overshoot.03"
+  ]
+ },
+ {
+  "file": "base_spicy_slow_overshoot_04",
+  "text": "아 씨, 반만 올려.",
+  "say": "아 씨, 반만 올려.",
+  "ids": [
+   "base.spicy.slow_overshoot.04"
+  ]
+ },
+ {
+  "file": "base_spicy_fast_warn_01",
+  "text": "야 시발 너무 빠른데? 브레이크 좀 밟아.",
+  "say": "야 시발 너무 빠른데? 브레이크 좀 밟아.",
+  "ids": [
+   "base.spicy.fast_warn.01"
+  ]
+ },
+ {
+  "file": "base_spicy_fast_warn_02",
+  "text": "아 씨, 신난 건 알겠는데 아껴.",
+  "say": "아 씨, 신난 건 알겠는데 아껴.",
+  "ids": [
+   "base.spicy.fast_warn.02"
+  ]
+ },
+ {
+  "file": "base_spicy_fast_warn_03",
+  "text": "존나 빠르네. 이따 써먹자, 그 힘.",
+  "say": "존나 빠르네. 이따 써먹자, 그 힘.",
+  "ids": [
+   "base.spicy.fast_warn.03"
+  ]
+ },
+ {
+  "file": "base_spicy_fast_warn_04",
+  "text": "시발 누가 쫓아와? 천천히 가.",
+  "say": "시발 누가 쫓아와? 천천히 가.",
+  "ids": [
+   "base.spicy.fast_warn.04"
+  ]
+ },
+ {
+  "file": "base_spicy_fast_warn_05",
+  "text": "3분 뒤에 시발 소리 나온다. 지금 줄여.",
+  "say": "삼 분 뒤에 시발 소리 나온다. 지금 줄여.",
+  "ids": [
+   "base.spicy.fast_warn.05"
+  ]
+ },
+ {
+  "file": "base_spicy_fast_warn_06",
+  "text": "다리 존나 좋네. 근데 아껴 쓰자.",
+  "say": "다리 존나 좋네. 근데 아껴 쓰자.",
+  "ids": [
+   "base.spicy.fast_warn.06"
+  ]
+ },
+ {
+  "file": "base_spicy_fast_warn_07",
+  "text": "아 씨, 과속이다. 살살.",
+  "say": "아 씨, 과속이다. 살살.",
+  "ids": [
+   "base.spicy.fast_warn.07"
+  ]
+ },
+ {
+  "file": "base_spicy_fast_warn_08",
+  "text": "존나 멋있는데 지금은 아니야.",
+  "say": "존나 멋있는데 지금은 아니야.",
+  "ids": [
+   "base.spicy.fast_warn.08"
+  ]
+ },
+ {
+  "file": "base_spicy_fast_warn_easy_01",
+  "text": "쉬라고 시발, 쉬라고.",
+  "say": "쉬라고 시발, 쉬라고.",
+  "ids": [
+   "base.spicy.fast_warn_easy.01"
+  ]
+ },
+ {
+  "file": "base_spicy_fast_warn_easy_02",
+  "text": "쉬는 시간인데 왜 존나 열심히 해.",
+  "say": "쉬는 시간인데 왜 존나 열심히 해.",
+  "ids": [
+   "base.spicy.fast_warn_easy.02"
+  ]
+ },
+ {
+  "file": "base_spicy_fast_warn_easy_03",
+  "text": "아 씨, 충전하라니까. 천천히.",
+  "say": "아 씨, 충전하라니까. 천천히.",
+  "ids": [
+   "base.spicy.fast_warn_easy.03"
+  ]
+ },
+ {
+  "file": "base_spicy_fast_warn_easy_04",
+  "text": "여기서 쉬어야 이따 존나 날아간다.",
+  "say": "여기서 쉬어야 이따 존나 날아간다.",
+  "ids": [
+   "base.spicy.fast_warn_easy.04"
+  ]
+ },
+ {
+  "file": "base_spicy_fast_warn_easy_05",
+  "text": "시발 산책이야, 산책. 살살.",
+  "say": "시발 산책이야, 산책. 살살.",
+  "ids": [
+   "base.spicy.fast_warn_easy.05"
+  ]
+ },
+ {
+  "file": "base_spicy_fast_warn_warmup_01",
+  "text": "아 씨, 아직 워밍업이야. 천천히.",
+  "say": "아 씨, 아직 워밍업이야. 천천히.",
+  "ids": [
+   "base.spicy.fast_warn_warmup.01"
+  ]
+ },
+ {
+  "file": "base_spicy_fast_warn_warmup_02",
+  "text": "몸도 안 풀렸는데 시발 왜 결승전이야.",
+  "say": "몸도 안 풀렸는데 시발 왜 결승전이야.",
+  "ids": [
+   "base.spicy.fast_warn_warmup.02"
+  ]
+ },
+ {
+  "file": "base_spicy_fast_warn_warmup_03",
+  "text": "무릎 존나 놀란다. 살살 가.",
+  "say": "무릎 존나 놀란다. 살살 가.",
+  "ids": [
+   "base.spicy.fast_warn_warmup.03"
+  ]
+ },
+ {
+  "file": "base_spicy_fast_warn_warmup_04",
+  "text": "시발 5분만 참아. 천천히.",
+  "say": "시발 오 분만 참아. 천천히.",
+  "ids": [
+   "base.spicy.fast_warn_warmup.04"
+  ]
+ },
+ {
+  "file": "base_spicy_fast_warn_warmup_05",
+  "text": "워밍업은 존나 느린 게 고수야.",
+  "say": "워밍업은 존나 느린 게 고수야.",
+  "ids": [
+   "base.spicy.fast_warn_warmup.05"
+  ]
+ },
+ {
+  "file": "base_spicy_fast_mild_01",
+  "text": "아 씨, 살짝 빨라.",
+  "say": "아 씨, 살짝 빨라.",
+  "ids": [
+   "base.spicy.fast_mild.01"
+  ]
+ },
+ {
+  "file": "base_spicy_fast_mild_02",
+  "text": "조금만 풀자, 시발.",
+  "say": "조금만 풀자, 시발.",
+  "ids": [
+   "base.spicy.fast_mild.02"
+  ]
+ },
+ {
+  "file": "base_spicy_fast_mild_03",
+  "text": "존나 살짝만 늦춰.",
+  "say": "존나 살짝만 늦춰.",
+  "ids": [
+   "base.spicy.fast_mild.03"
+  ]
+ },
+ {
+  "file": "base_spicy_fast_mild_04",
+  "text": "반 박자만, 아 씨.",
+  "say": "반 박자만, 아 씨.",
+  "ids": [
+   "base.spicy.fast_mild.04"
+  ]
+ },
+ {
+  "file": "base_spicy_fast_mild_05",
+  "text": "힘 빼, 존나 살살.",
+  "say": "힘 빼, 존나 살살.",
+  "ids": [
+   "base.spicy.fast_mild.05"
+  ]
+ },
+ {
+  "file": "base_spicy_fast_mild_06",
+  "text": "거의 맞아, 아 씨.",
+  "say": "거의 맞아, 아 씨.",
+  "ids": [
+   "base.spicy.fast_mild.06"
+  ]
+ },
+ {
+  "file": "base_spicy_fast_medium_01",
+  "text": "빠르다고 시발, 살살.",
+  "say": "빠르다고 시발, 살살.",
+  "ids": [
+   "base.spicy.fast_medium.01"
+  ]
+ },
+ {
+  "file": "base_spicy_fast_medium_02",
+  "text": "아 씨, 아껴 아껴.",
+  "say": "아 씨, 아껴 아껴.",
+  "ids": [
+   "base.spicy.fast_medium.02"
+  ]
+ },
+ {
+  "file": "base_spicy_fast_medium_03",
+  "text": "존나 빨라, 내려.",
+  "say": "존나 빨라, 내려.",
+  "ids": [
+   "base.spicy.fast_medium.03"
+  ]
+ },
+ {
+  "file": "base_spicy_fast_medium_04",
+  "text": "시발 숨 좀 쉬자.",
+  "say": "시발 숨 좀 쉬자.",
+  "ids": [
+   "base.spicy.fast_medium.04"
+  ]
+ },
+ {
+  "file": "base_spicy_fast_medium_05",
+  "text": "한 단 내려, 아 씨.",
+  "say": "한 단 내려, 아 씨.",
+  "ids": [
+   "base.spicy.fast_medium.05"
+  ]
+ },
+ {
+  "file": "base_spicy_fast_medium_06",
+  "text": "존나 신났네, 늦춰.",
+  "say": "존나 신났네, 늦춰.",
+  "ids": [
+   "base.spicy.fast_medium.06"
+  ]
+ },
+ {
+  "file": "base_spicy_fast_severe_01",
+  "text": "야 시발 너무 빨라!",
+  "say": "야 시발 너무 빨라!",
+  "ids": [
+   "base.spicy.fast_severe.01"
+  ]
+ },
+ {
+  "file": "base_spicy_fast_severe_02",
+  "text": "아 씨, 브레이크!",
+  "say": "아 씨, 브레이크!",
+  "ids": [
+   "base.spicy.fast_severe.02"
+  ]
+ },
+ {
+  "file": "base_spicy_fast_severe_03",
+  "text": "존나 빨라, 줄여!",
+  "say": "존나 빨라, 줄여!",
+  "ids": [
+   "base.spicy.fast_severe.03"
+  ]
+ },
+ {
+  "file": "base_spicy_fast_severe_04",
+  "text": "시발 로켓이냐, 내려!",
+  "say": "시발 로켓이냐, 내려!",
+  "ids": [
+   "base.spicy.fast_severe.04"
+  ]
+ },
+ {
+  "file": "base_spicy_fast_severe_05",
+  "text": "아 씨, 숨부터 쉬어!",
+  "say": "아 씨, 숨부터 쉬어!",
+  "ids": [
+   "base.spicy.fast_severe.05"
+  ]
+ },
+ {
+  "file": "base_spicy_fast_severe_06",
+  "text": "어디 가 시발, 천천히!",
+  "say": "어디 가 시발, 천천히!",
+  "ids": [
+   "base.spicy.fast_severe.06"
+  ]
+ },
+ {
+  "file": "base_spicy_fast_closing_01",
+  "text": "그래 시발 그거야.",
+  "say": "그래 시발 그거야.",
+  "ids": [
+   "base.spicy.fast_closing.01"
+  ]
+ },
+ {
+  "file": "base_spicy_fast_closing_02",
+  "text": "존나 부드럽다, 더.",
+  "say": "존나 부드럽다, 더.",
+  "ids": [
+   "base.spicy.fast_closing.02"
+  ]
+ },
+ {
+  "file": "base_spicy_fast_closing_03",
+  "text": "아 씨 좋다, 살살.",
+  "say": "아 씨 좋다, 살살.",
+  "ids": [
+   "base.spicy.fast_closing.03"
+  ]
+ },
+ {
+  "file": "base_spicy_fast_closing_04",
+  "text": "내려온다, 존나 좋아.",
+  "say": "내려온다, 존나 좋아.",
+  "ids": [
+   "base.spicy.fast_closing.04"
+  ]
+ },
+ {
+  "file": "base_spicy_fast_closing_05",
+  "text": "시발 거의 맞았다.",
+  "say": "시발 거의 맞았다.",
+  "ids": [
+   "base.spicy.fast_closing.05"
+  ]
+ },
+ {
+  "file": "base_spicy_fast_overshoot_01",
+  "text": "아 씨, 너무 갔다.",
+  "say": "아 씨, 너무 갔다.",
+  "ids": [
+   "base.spicy.fast_overshoot.01"
+  ]
+ },
+ {
+  "file": "base_spicy_fast_overshoot_02",
+  "text": "시발 힘 좋네, 살짝 풀어.",
+  "say": "시발 힘 좋네, 살짝 풀어.",
+  "ids": [
+   "base.spicy.fast_overshoot.02"
+  ]
+ },
+ {
+  "file": "base_spicy_fast_overshoot_03",
+  "text": "존나 넘쳤어, 반만.",
+  "say": "존나 넘쳤어, 반만.",
+  "ids": [
+   "base.spicy.fast_overshoot.03"
+  ]
+ },
+ {
+  "file": "base_spicy_fast_overshoot_04",
+  "text": "날아가겠다 시발, 살살.",
+  "say": "날아가겠다 시발, 살살.",
+  "ids": [
+   "base.spicy.fast_overshoot.04"
+  ]
+ },
+ {
+  "file": "base_spicy_back_01",
+  "text": "오 시발, 딱 맞았다.",
+  "say": "오 시발, 딱 맞았다.",
+  "ids": [
+   "base.spicy.back.01"
+  ]
+ },
+ {
+  "file": "base_spicy_back_02",
+  "text": "존나 정확해. 그대로.",
+  "say": "존나 정확해. 그대로.",
+  "ids": [
+   "base.spicy.back.02"
+  ]
+ },
+ {
+  "file": "base_spicy_back_03",
+  "text": "그래, 시발 이 맛이지.",
+  "say": "그래, 시발 이 맛이지.",
+  "ids": [
+   "base.spicy.back.03"
+  ]
+ },
+ {
+  "file": "base_spicy_back_04",
+  "text": "아 씨, 폼 좋다.",
+  "say": "아 씨, 폼 좋다.",
+  "ids": [
+   "base.spicy.back.04"
+  ]
+ },
+ {
+  "file": "base_spicy_back_05",
+  "text": "존나 부드럽네. 계속 가.",
+  "say": "존나 부드럽네. 계속 가.",
+  "ids": [
+   "base.spicy.back.05"
+  ]
+ },
+ {
+  "file": "base_spicy_back_06",
+  "text": "시발 완벽해. 나 조용히 할게.",
+  "say": "시발 완벽해. 나 조용히 할게.",
+  "ids": [
+   "base.spicy.back.06"
+  ]
+ },
+ {
+  "file": "base_spicy_back_07",
+  "text": "크, 존나 멋있다.",
+  "say": "크, 존나 멋있다.",
+  "ids": [
+   "base.spicy.back.07"
+  ]
+ },
+ {
+  "file": "base_spicy_back_08",
+  "text": "이대로 가, 시발 최고다.",
+  "say": "이대로 가, 시발 최고다.",
+  "ids": [
+   "base.spicy.back.08"
+  ]
+ },
+ {
+  "file": "base_spicy_back_from_slow_01",
+  "text": "시발 왔다! 존나 멋있어!",
+  "say": "시발 왔다! 존나 멋있어!",
+  "ids": [
+   "base.spicy.back_from_slow.01"
+  ]
+ },
+ {
+  "file": "base_spicy_back_from_slow_02",
+  "text": "봐, 되잖아 시발!",
+  "say": "봐, 되잖아 시발!",
+  "ids": [
+   "base.spicy.back_from_slow.02"
+  ]
+ },
+ {
+  "file": "base_spicy_back_from_slow_03",
+  "text": "아 씨, 방금 거 감동이다.",
+  "say": "아 씨, 방금 거 감동이다.",
+  "ids": [
+   "base.spicy.back_from_slow.03"
+  ]
+ },
+ {
+  "file": "base_spicy_back_from_slow_04",
+  "text": "존나 힘든데 올렸네. 최고다.",
+  "say": "존나 힘든데 올렸네. 최고다.",
+  "ids": [
+   "base.spicy.back_from_slow.04"
+  ]
+ },
+ {
+  "file": "base_spicy_back_from_slow_05",
+  "text": "부활했다 시발! 이대로 가!",
+  "say": "부활했다 시발! 이대로 가!",
+  "ids": [
+   "base.spicy.back_from_slow.05"
+  ]
+ },
+ {
+  "file": "base_spicy_back_from_slow_06",
+  "text": "이게 근성이지. 존나 대단해.",
+  "say": "이게 근성이지. 존나 대단해.",
+  "ids": [
+   "base.spicy.back_from_slow.06"
+  ]
+ },
+ {
+  "file": "base_spicy_back_from_slow_07",
+  "text": "다리 살아났다, 시발!",
+  "say": "다리 살아났다, 시발!",
+  "ids": [
+   "base.spicy.back_from_slow.07"
+  ]
+ },
+ {
+  "file": "base_spicy_gear_tempo_01",
+  "text": "시발 진심이다! 이제 간다!",
+  "say": "시발 진심이다! 이제 간다!",
+  "ids": [
+   "base.spicy.gear_tempo.01"
+  ]
+ },
+ {
+  "file": "base_spicy_gear_tempo_02",
+  "text": "아 씨, 연습 끝났다! 뛰어!",
+  "say": "아 씨, 연습 끝났다! 뛰어!",
+  "ids": [
+   "base.spicy.gear_tempo.02"
+  ]
+ },
+ {
+  "file": "base_spicy_gear_tempo_03",
+  "text": "슬슬 존나 재밌어진다. 올려!",
+  "say": "슬슬 존나 재밌어진다. 올려!",
+  "ids": [
+   "base.spicy.gear_tempo.03"
+  ]
+ },
+ {
+  "file": "base_spicy_gear_tempo_04",
+  "text": "숨 차지? 시발 그게 정상이야. 가자!",
+  "say": "숨 차지? 시발 그게 정상이야. 가자!",
+  "ids": [
+   "base.spicy.gear_tempo.04"
+  ]
+ },
+ {
+  "file": "base_spicy_gear_tempo_05",
+  "text": "핑계는 시발 이따 들어 줄게! 달려!",
+  "say": "핑계는 시발 이따 들어 줄게! 달려!",
+  "ids": [
+   "base.spicy.gear_tempo.05"
+  ]
+ },
+ {
+  "file": "base_spicy_gear_tempo_06",
+  "text": "한 단 올린다. 존나 잘할 거야 너.",
+  "say": "한 단 올린다. 존나 잘할 거야 너.",
+  "ids": [
+   "base.spicy.gear_tempo.06"
+  ]
+ },
+ {
+  "file": "base_spicy_gear_fast_01",
+  "text": "시발 눈 돌아간다! 앞만 봐!",
+  "say": "시발 눈 돌아간다! 앞만 봐!",
+  "ids": [
+   "base.spicy.gear_fast.01"
+  ]
+ },
+ {
+  "file": "base_spicy_gear_fast_02",
+  "text": "아 씨, 체면 버려! 달려!",
+  "say": "아 씨, 체면 버려! 달려!",
+  "ids": [
+   "base.spicy.gear_fast.02"
+  ]
+ },
+ {
+  "file": "base_spicy_gear_fast_03",
+  "text": "존나 멋있게 사라지자! 가!",
+  "say": "존나 멋있게 사라지자! 가!",
+  "ids": [
+   "base.spicy.gear_fast.03"
+  ]
+ },
+ {
+  "file": "base_spicy_gear_fast_04",
+  "text": "이성은 시발 두고 가! 밟아!",
+  "say": "이성은 시발 두고 가! 밟아!",
+  "ids": [
+   "base.spicy.gear_fast.04"
+  ]
+ },
+ {
+  "file": "base_spicy_gear_fast_05",
+  "text": "뇌 꺼! 다리만 켜! 시발 뛰어!",
+  "say": "뇌 꺼! 다리만 켜! 시발 뛰어!",
+  "ids": [
+   "base.spicy.gear_fast.05"
+  ]
+ },
+ {
+  "file": "base_spicy_gear_fast_06",
+  "text": "카메라 돈다! 존나 주인공처럼!",
+  "say": "카메라 돈다! 존나 주인공처럼!",
+  "ids": [
+   "base.spicy.gear_fast.06"
+  ]
+ },
+ {
+  "file": "base_spicy_gear_sprint_01",
+  "text": "시발 인간 포기! 튀어 나가!",
+  "say": "시발 인간 포기! 튀어 나가!",
+  "ids": [
+   "base.spicy.gear_sprint.01"
+  ]
+ },
+ {
+  "file": "base_spicy_gear_sprint_02",
+  "text": "아 씨, 사람인 척 그만! 달려!",
+  "say": "아 씨, 사람인 척 그만! 달려!",
+  "ids": [
+   "base.spicy.gear_sprint.02"
+  ]
+ },
+ {
+  "file": "base_spicy_gear_sprint_03",
+  "text": "전력질주! 시발 다 꺼내!",
+  "say": "전력질주! 시발 다 꺼내!",
+  "ids": [
+   "base.spicy.gear_sprint.03"
+  ]
+ },
+ {
+  "file": "base_spicy_gear_sprint_04",
+  "text": "네발로 뛰어도 돼 시발! 가!",
+  "say": "네발로 뛰어도 돼 시발! 가!",
+  "ids": [
+   "base.spicy.gear_sprint.04"
+  ]
+ },
+ {
+  "file": "base_spicy_gear_sprint_05",
+  "text": "짧다! 존나 터뜨려!",
+  "say": "짧다! 존나 터뜨려!",
+  "ids": [
+   "base.spicy.gear_sprint.05"
+  ]
+ },
+ {
+  "file": "base_spicy_gear_sprint_06",
+  "text": "로켓이다 시발! 발사!",
+  "say": "로켓이다 시발! 발사!",
+  "ids": [
+   "base.spicy.gear_sprint.06"
+  ]
+ },
+ {
+  "file": "base_spicy_halfway_01",
+  "text": "시발 반 왔다! 존나 잘했어!",
+  "say": "시발 반 왔다! 존나 잘했어!",
+  "ids": [
+   "base.spicy.halfway.01"
+  ]
+ },
+ {
+  "file": "base_spicy_halfway_02",
+  "text": "절반 끝! 아 씨, 할 만하네!",
+  "say": "절반 끝! 아 씨, 할 만하네!",
+  "ids": [
+   "base.spicy.halfway.02"
+  ]
+ },
+ {
+  "file": "base_spicy_halfway_03",
+  "text": "존나 많이 왔다. 이제 집에 가는 길이야.",
+  "say": "존나 많이 왔다. 이제 집에 가는 길이야.",
+  "ids": [
+   "base.spicy.halfway.03"
+  ]
+ },
+ {
+  "file": "base_spicy_halfway_04",
+  "text": "반밖에 안 남았다 시발!",
+  "say": "반밖에 안 남았다 시발!",
+  "ids": [
+   "base.spicy.halfway.04"
+  ]
+ },
+ {
+  "file": "base_spicy_finish_good_01",
+  "text": "시발 완벽했다. 존나 자랑해.",
+  "say": "시발 완벽했다. 존나 자랑해.",
+  "ids": [
+   "base.spicy.finish_good.01"
+  ]
+ },
+ {
+  "file": "base_spicy_finish_good_02",
+  "text": "오늘 폼 존나 미쳤다. 캡처해.",
+  "say": "오늘 폼 존나 미쳤다. 캡처해.",
+  "ids": [
+   "base.spicy.finish_good.02"
+  ]
+ },
+ {
+  "file": "base_spicy_finish_good_03",
+  "text": "아 씨, 코치가 할 말이 없네. 최고다.",
+  "say": "아 씨, 코치가 할 말이 없네. 최고다.",
+  "ids": [
+   "base.spicy.finish_good.03"
+  ]
+ },
+ {
+  "file": "base_spicy_finish_good_04",
+  "text": "존나 깔끔했어. 이건 액자감이야.",
+  "say": "존나 깔끔했어. 이건 액자감이야.",
+  "ids": [
+   "base.spicy.finish_good.04"
+  ]
+ },
+ {
+  "file": "base_spicy_finish_mid_01",
+  "text": "고생했다 시발. 샤워 존나 맛있겠다.",
+  "say": "고생했다 시발. 샤워 존나 맛있겠다.",
+  "ids": [
+   "base.spicy.finish_mid.01"
+  ]
+ },
+ {
+  "file": "base_spicy_finish_mid_02",
+  "text": "아 씨, 재밌었다. 또 하자.",
+  "say": "아 씨, 재밌었다. 또 하자.",
+  "ids": [
+   "base.spicy.finish_mid.02"
+  ]
+ },
+ {
+  "file": "base_spicy_finish_mid_03",
+  "text": "존나 잘 버텼어. 물부터 마셔.",
+  "say": "존나 잘 버텼어. 물부터 마셔.",
+  "ids": [
+   "base.spicy.finish_mid.03"
+  ]
+ },
+ {
+  "file": "base_spicy_finish_mid_04",
+  "text": "흔들려도 끝까지 왔네. 시발 멋있다.",
+  "say": "흔들려도 끝까지 왔네. 시발 멋있다.",
+  "ids": [
+   "base.spicy.finish_mid.04"
+  ]
+ },
+ {
+  "file": "base_spicy_finish_hard_01",
+  "text": "시발 힘든 날이었는데 끝까지 왔네. 존나 대단해.",
+  "say": "시발 힘든 날이었는데 끝까지 왔네. 존나 대단해.",
+  "ids": [
+   "base.spicy.finish_hard.01"
+  ]
+ },
+ {
+  "file": "base_spicy_finish_hard_02",
+  "text": "아 씨, 고생 많았다. 맛있는 거 먹어.",
+  "say": "아 씨, 고생 많았다. 맛있는 거 먹어.",
+  "ids": [
+   "base.spicy.finish_hard.02"
+  ]
+ },
+ {
+  "file": "base_spicy_finish_hard_03",
+  "text": "이런 날 완주가 존나 비싼 거야.",
+  "say": "이런 날 완주가 존나 비싼 거야.",
+  "ids": [
+   "base.spicy.finish_hard.03"
+  ]
+ },
+ {
+  "file": "base_spicy_finish_hard_04",
+  "text": "시발 안 멈춘 네가 이겼다. 푹 쉬어.",
+  "say": "시발 안 멈춘 네가 이겼다. 푹 쉬어.",
+  "ids": [
+   "base.spicy.finish_hard.04"
+  ]
+ },
+ {
+  "file": "hill_spicy_hill_up_01",
+  "text": "아 씨, 오르막이네. 느려져도 되니까 살살 넘자.",
+  "say": "아 씨, 오르막이네. 느려져도 되니까 살살 넘자.",
+  "ids": [
+   "hill.spicy.hill_up.01"
+  ]
+ },
+ {
+  "file": "hill_spicy_hill_up_02",
+  "text": "시발 누가 길을 세워 놨어. 보폭 줄여.",
+  "say": "시발 누가 길을 세워 놨어. 보폭 줄여.",
+  "ids": [
+   "hill.spicy.hill_up.02"
+  ]
+ },
+ {
+  "file": "hill_spicy_hill_up_03",
+  "text": "언덕 존나 얄밉다. 힘만 똑같이 쓰자.",
+  "say": "언덕 존나 얄밉다. 힘만 똑같이 쓰자.",
+  "ids": [
+   "hill.spicy.hill_up.03"
+  ]
+ },
+ {
+  "file": "hill_spicy_hill_up_04",
+  "text": "시발 등산이네. 천천히 가도 이기는 거야.",
+  "say": "시발 등산이네. 천천히 가도 이기는 거야.",
+  "ids": [
+   "hill.spicy.hill_up.04"
+  ]
+ },
+ {
+  "file": "hill_spicy_hill_top_01",
+  "text": "시발 다 올라왔다! 존나 잘했어!",
+  "say": "시발 다 올라왔다! 존나 잘했어!",
+  "ids": [
+   "hill.spicy.hill_top.01"
+  ]
+ },
+ {
+  "file": "hill_spicy_hill_top_02",
+  "text": "언덕 이겼다, 시발! 숨 고르고 가자.",
+  "say": "언덕 이겼다, 시발! 숨 고르고 가자.",
+  "ids": [
+   "hill.spicy.hill_top.02"
+  ]
+ },
+ {
+  "file": "hill_spicy_hill_top_03",
+  "text": "아 씨 끝났다, 오르막. 어깨 털어.",
+  "say": "아 씨 끝났다, 오르막. 어깨 털어.",
+  "ids": [
+   "hill.spicy.hill_top.03"
+  ]
+ },
+ {
+  "file": "hill_spicy_hill_top_04",
+  "text": "존나 멋있게 넘었네. 이제 평지야.",
+  "say": "존나 멋있게 넘었네. 이제 평지야.",
+  "ids": [
+   "hill.spicy.hill_top.04"
+  ]
+ },
+ {
+  "file": "hill_spicy_hill_down_01",
+  "text": "내리막이다! 존나 편하게 흘러가자.",
+  "say": "내리막이다! 존나 편하게 흘러가자.",
+  "ids": [
+   "hill.spicy.hill_down.01"
+  ]
+ },
+ {
+  "file": "hill_spicy_hill_down_02",
+  "text": "공짜 속도다, 시발. 받기만 하고 밟지는 마.",
+  "say": "공짜 속도다, 시발. 받기만 하고 밟지는 마.",
+  "ids": [
+   "hill.spicy.hill_down.02"
+  ]
+ },
+ {
+  "file": "hill_spicy_hill_down_03",
+  "text": "아 씨 좋다, 중력이 우리 편이야. 발은 짧게.",
+  "say": "아 씨 좋다, 중력이 우리 편이야. 발은 짧게.",
+  "ids": [
+   "hill.spicy.hill_down.03"
+  ]
+ },
+ {
+  "file": "hill_spicy_hill_down_04",
+  "text": "무릎 존나 소중하다. 쿵쿵 찍지 마.",
+  "say": "무릎 존나 소중하다. 쿵쿵 찍지 마.",
+  "ids": [
+   "hill.spicy.hill_down.04"
+  ]
+ },
+ {
+  "file": "pace_spicy_friend_p3_01",
+  "text": "시발 인간 포기! 뛰어!",
+  "say": "시발 인간 포기! 뛰어!",
+  "ids": [
+   "pace.spicy.friend_p3.01"
+  ]
+ },
+ {
+  "file": "pace_spicy_friend_p3_02",
+  "text": "존나 누워서 눌렀대! 날아!",
+  "say": "존나 누워서 눌렀대! 날아!",
+  "ids": [
+   "pace.spicy.friend_p3.02"
+  ]
+ },
+ {
+  "file": "pace_spicy_friend_p3_03",
+  "text": "아 씨, 링크 왜 뿌렸어! 달려!",
+  "say": "아 씨, 링크 왜 뿌렸어! 달려!",
+  "ids": [
+   "pace.spicy.friend_p3.03"
+  ]
+ },
+ {
+  "file": "pace_spicy_friend_p4_01",
+  "text": "눈 돌아간다 시발! 가자!",
+  "say": "눈 돌아간다 시발! 가자!",
+  "ids": [
+   "pace.spicy.friend_p4.01"
+  ]
+ },
+ {
+  "file": "pace_spicy_friend_p4_02",
+  "text": "존나 편해 보인대! 밟아!",
+  "say": "존나 편해 보인대! 밟아!",
+  "ids": [
+   "pace.spicy.friend_p4.02"
+  ]
+ },
+ {
+  "file": "pace_spicy_friend_p4_03",
+  "text": "아 씨, 표정 버려! 뛰어!",
+  "say": "아 씨, 표정 버려! 뛰어!",
+  "ids": [
+   "pace.spicy.friend_p4.03"
+  ]
+ },
+ {
+  "file": "pace_spicy_friend_p5_01",
+  "text": "시발 진심이다! 올려!",
+  "say": "시발 진심이다! 올려!",
+  "ids": [
+   "pace.spicy.friend_p5.01"
+  ]
+ },
+ {
+  "file": "pace_spicy_friend_p5_02",
+  "text": "존나 멋있는 척해! 가자!",
+  "say": "존나 멋있는 척해! 가자!",
+  "ids": [
+   "pace.spicy.friend_p5.02"
+  ]
+ },
+ {
+  "file": "pace_spicy_friend_p5_03",
+  "text": "아 씨, 대충 뛰는 거 들켰다!",
+  "say": "아 씨, 대충 뛰는 거 들켰다!",
+  "ids": [
+   "pace.spicy.friend_p5.03"
+  ]
+ },
+ {
+  "file": "pace_spicy_friend_p6_01",
+  "text": "시발 정신 차렸다. 가자.",
+  "say": "시발 정신 차렸다. 가자.",
+  "ids": [
+   "pace.spicy.friend_p6.01"
+  ]
+ },
+ {
+  "file": "pace_spicy_friend_p6_02",
+  "text": "존나 안 힘든 척해.",
+  "say": "존나 안 힘든 척해.",
+  "ids": [
+   "pace.spicy.friend_p6.02"
+  ]
+ },
+ {
+  "file": "pace_spicy_friend_p6_03",
+  "text": "아 씨, 숨소리 다 들린다.",
+  "say": "아 씨, 숨소리 다 들린다.",
+  "ids": [
+   "pace.spicy.friend_p6.03"
+  ]
+ },
+ {
+  "file": "pace_spicy_friend_p7_01",
+  "text": "아직 존나 멀쩡하네. 좋아.",
+  "say": "아직 존나 멀쩡하네. 좋아.",
+  "ids": [
+   "pace.spicy.friend_p7.01"
+  ]
+ },
+ {
+  "file": "pace_spicy_friend_p7_02",
+  "text": "시발 노래라도 불러.",
+  "say": "시발 노래라도 불러.",
+  "ids": [
+   "pace.spicy.friend_p7.02"
+  ]
+ },
+ {
+  "file": "pace_spicy_friend_p7_03",
+  "text": "아 씨, 애매하게 착하네.",
+  "say": "아 씨, 애매하게 착하네.",
+  "ids": [
+   "pace.spicy.friend_p7.03"
+  ]
+ },
+ {
+  "file": "pace_spicy_friend_p12_01",
+  "text": "시발 살았다. 걸어.",
+  "say": "시발 살았다. 걸어.",
+  "ids": [
+   "pace.spicy.friend_p12.01"
+  ]
+ },
+ {
+  "file": "pace_spicy_friend_p12_02",
+  "text": "존나 착하네. 숨 돌려.",
+  "say": "존나 착하네. 숨 돌려.",
+  "ids": [
+   "pace.spicy.friend_p12.02"
+  ]
+ },
+ {
+  "file": "pace_spicy_friend_p12_03",
+  "text": "아 씨, 거북이 새끼 됐다. 천천히.",
+  "say": "아 씨, 거북이 새끼 됐다. 천천히.",
+  "ids": [
+   "pace.spicy.friend_p12.03"
+  ]
+ },
+ {
+  "file": "name_seg_01",
+  "text": "그냥 뛰기",
+  "say": "그냥 뛰기.",
+  "ids": [
+   "name.seg.그냥 뛰기"
+  ]
+ },
+ {
+  "file": "name_seg_02",
+  "text": "동네 구경",
+  "say": "동네 구경.",
+  "ids": [
+   "name.seg.동네 구경"
+  ]
+ },
+ {
+  "file": "name_seg_03",
+  "text": "롱런",
+  "say": "롱런.",
+  "ids": [
+   "name.seg.롱런"
+  ]
+ },
+ {
+  "file": "name_seg_04",
+  "text": "마라톤 페이스",
+  "say": "마라톤 페이스.",
+  "ids": [
+   "name.seg.마라톤 페이스"
+  ]
+ },
+ {
+  "file": "name_seg_05",
+  "text": "본게임 1 · 왜 그랬대",
+  "say": "본게임 일, 왜 그랬대.",
+  "ids": [
+   "name.seg.본게임 1 · 왜 그랬대"
+  ]
+ },
+ {
+  "file": "name_seg_06",
+  "text": "본게임 2 · 내가 뭘 잘못했는데",
+  "say": "본게임 이, 내가 뭘 잘못했는데.",
+  "ids": [
+   "name.seg.본게임 2 · 내가 뭘 잘못했는데"
+  ]
+ },
+ {
+  "file": "name_seg_07",
+  "text": "본게임 3 · 잘 살아라",
+  "say": "본게임 삼, 잘 살아라.",
+  "ids": [
+   "name.seg.본게임 3 · 잘 살아라"
+  ]
+ },
+ {
+  "file": "name_seg_08",
+  "text": "본게임 · 나만 깨어 있음",
+  "say": "본게임, 나만 깨어 있음.",
+  "ids": [
+   "name.seg.본게임 · 나만 깨어 있음"
+  ]
+ },
+ {
+  "file": "name_seg_09",
+  "text": "본게임 · 대화 되는 속도",
+  "say": "본게임, 대화 되는 속도.",
+  "ids": [
+   "name.seg.본게임 · 대화 되는 속도"
+  ]
+ },
+ {
+  "file": "name_seg_10",
+  "text": "본게임 · 빗속 질주인 척",
+  "say": "본게임, 빗속 질주인 척.",
+  "ids": [
+   "name.seg.본게임 · 빗속 질주인 척"
+  ]
+ },
+ {
+  "file": "name_seg_11",
+  "text": "본게임 · 속 안 흔들리게",
+  "say": "본게임, 속 안 흔들리게.",
+  "ids": [
+   "name.seg.본게임 · 속 안 흔들리게"
+  ]
+ },
+ {
+  "file": "name_seg_12",
+  "text": "본게임 · 퇴사 각",
+  "say": "본게임, 퇴사 각.",
+  "ids": [
+   "name.seg.본게임 · 퇴사 각"
+  ]
+ },
+ {
+  "file": "name_seg_13",
+  "text": "본게임 · 현지인인 척",
+  "say": "본게임, 현지인인 척.",
+  "ids": [
+   "name.seg.본게임 · 현지인인 척"
+  ]
+ },
+ {
+  "file": "name_seg_14",
+  "text": "본런",
+  "say": "본런.",
+  "ids": [
+   "name.seg.본런"
+  ]
+ },
+ {
+  "file": "name_seg_15",
+  "text": "빌드업",
+  "say": "빌드업.",
+  "ids": [
+   "name.seg.빌드업"
+  ]
+ },
+ {
+  "file": "name_seg_16",
+  "text": "사진 찍는 구간 · 걸어도 돼요",
+  "say": "사진 찍는 구간, 걸어도 돼요.",
+  "ids": [
+   "name.seg.사진 찍는 구간 · 걸어도 돼요"
+  ]
+ },
+ {
+  "file": "name_seg_17",
+  "text": "상사 생각",
+  "say": "상사 생각.",
+  "ids": [
+   "name.seg.상사 생각"
+  ]
+ },
+ {
+  "file": "name_seg_18",
+  "text": "숨 고르기 · 연락 금지",
+  "say": "숨 고르기, 연락 금지.",
+  "ids": [
+   "name.seg.숨 고르기 · 연락 금지"
+  ]
+ },
+ {
+  "file": "name_seg_19",
+  "text": "숨 고르기 · 폰 넣어",
+  "say": "숨 고르기, 폰 넣어.",
+  "ids": [
+   "name.seg.숨 고르기 · 폰 넣어"
+  ]
+ },
+ {
+  "file": "name_seg_20",
+  "text": "쉬기",
+  "say": "쉬기.",
+  "ids": [
+   "name.seg.쉬기"
+  ]
+ },
+ {
+  "file": "name_seg_21",
+  "text": "슬슬 생각남",
+  "say": "슬슬 생각남.",
+  "ids": [
+   "name.seg.슬슬 생각남"
+  ]
+ },
+ {
+  "file": "name_seg_22",
+  "text": "워밍업",
+  "say": "워밍업.",
+  "ids": [
+   "name.seg.워밍업"
+  ]
+ },
+ {
+  "file": "name_seg_23",
+  "text": "워밍업 · 로그아웃",
+  "say": "워밍업, 로그아웃.",
+  "ids": [
+   "name.seg.워밍업 · 로그아웃"
+  ]
+ },
+ {
+  "file": "name_seg_24",
+  "text": "워밍업 · 멍하니",
+  "say": "워밍업, 멍하니.",
+  "ids": [
+   "name.seg.워밍업 · 멍하니"
+  ]
+ },
+ {
+  "file": "name_seg_25",
+  "text": "워밍업 · 살아 있나 확인",
+  "say": "워밍업, 살아 있나 확인.",
+  "ids": [
+   "name.seg.워밍업 · 살아 있나 확인"
+  ]
+ },
+ {
+  "file": "name_seg_26",
+  "text": "워밍업 · 숙소 탈출",
+  "say": "워밍업, 숙소 탈출.",
+  "ids": [
+   "name.seg.워밍업 · 숙소 탈출"
+  ]
+ },
+ {
+  "file": "name_seg_27",
+  "text": "워밍업 · 어색함 풀기",
+  "say": "워밍업, 어색함 풀기.",
+  "ids": [
+   "name.seg.워밍업 · 어색함 풀기"
+  ]
+ },
+ {
+  "file": "name_seg_28",
+  "text": "워밍업 · 잠 깨기",
+  "say": "워밍업, 잠 깨기.",
+  "ids": [
+   "name.seg.워밍업 · 잠 깨기"
+  ]
+ },
+ {
+  "file": "name_seg_29",
+  "text": "워밍업 · 젖을 각오",
+  "say": "워밍업, 젖을 각오.",
+  "ids": [
+   "name.seg.워밍업 · 젖을 각오"
+  ]
+ },
+ {
+  "file": "name_seg_30",
+  "text": "조금 빠르게",
+  "say": "조금 빠르게.",
+  "ids": [
+   "name.seg.조금 빠르게"
+  ]
+ },
+ {
+  "file": "name_seg_31",
+  "text": "쿨다운",
+  "say": "쿨다운.",
+  "ids": [
+   "name.seg.쿨다운"
+  ]
+ },
+ {
+  "file": "name_seg_32",
+  "text": "쿨다운 · 국밥집 방향",
+  "say": "쿨다운, 국밥집 방향.",
+  "ids": [
+   "name.seg.쿨다운 · 국밥집 방향"
+  ]
+ },
+ {
+  "file": "name_seg_33",
+  "text": "쿨다운 · 내일 걱정은 내일",
+  "say": "쿨다운, 내일 걱정은 내일.",
+  "ids": [
+   "name.seg.쿨다운 · 내일 걱정은 내일"
+  ]
+ },
+ {
+  "file": "name_seg_34",
+  "text": "쿨다운 · 뭐 먹을지 정하기",
+  "say": "쿨다운, 뭐 먹을지 정하기.",
+  "ids": [
+   "name.seg.쿨다운 · 뭐 먹을지 정하기"
+  ]
+ },
+ {
+  "file": "name_seg_35",
+  "text": "쿨다운 · 씻고 자기",
+  "say": "쿨다운, 씻고 자기.",
+  "ids": [
+   "name.seg.쿨다운 · 씻고 자기"
+  ]
+ },
+ {
+  "file": "name_seg_36",
+  "text": "쿨다운 · 얼른 집으로",
+  "say": "쿨다운, 얼른 집으로.",
+  "ids": [
+   "name.seg.쿨다운 · 얼른 집으로"
+  ]
+ },
+ {
+  "file": "name_seg_37",
+  "text": "쿨다운 · 하루 시작",
+  "say": "쿨다운, 하루 시작.",
+  "ids": [
+   "name.seg.쿨다운 · 하루 시작"
+  ]
+ },
+ {
+  "file": "name_seg_38",
+  "text": "털어내기",
+  "say": "털어내기.",
+  "ids": [
+   "name.seg.털어내기"
+  ]
+ },
+ {
+  "file": "name_seg_39",
+  "text": "템포",
+  "say": "템포.",
+  "ids": [
+   "name.seg.템포"
+  ]
+ },
+ {
+  "file": "name_seg_40",
+  "text": "편하게",
+  "say": "편하게.",
+  "ids": [
+   "name.seg.편하게"
+  ]
+ },
+ {
+  "file": "name_seg_41",
+  "text": "회복 조깅",
+  "say": "회복 조깅.",
+  "ids": [
+   "name.seg.회복 조깅"
+  ]
+ },
+ {
+  "file": "name_seg_42",
+  "text": "회의 생각",
+  "say": "회의 생각.",
+  "ids": [
+   "name.seg.회의 생각"
+  ]
+ },
+ {
+  "file": "name_seg_43",
+  "text": "빠르게",
+  "say": "빠르게.",
+  "ids": [
+   "name.seg.빠르게"
+  ]
+ },
+ {
+  "file": "name_seg_44",
+  "text": "1번째 뛰기",
+  "say": "첫 번째 뛰기.",
+  "ids": [
+   "name.seg.1번째 뛰기"
+  ]
+ },
+ {
+  "file": "name_seg_45",
+  "text": "2번째 뛰기",
+  "say": "두 번째 뛰기.",
+  "ids": [
+   "name.seg.2번째 뛰기"
+  ]
+ },
+ {
+  "file": "name_seg_46",
+  "text": "3번째 뛰기",
+  "say": "세 번째 뛰기.",
+  "ids": [
+   "name.seg.3번째 뛰기"
+  ]
+ },
+ {
+  "file": "name_seg_47",
+  "text": "4번째 뛰기",
+  "say": "네 번째 뛰기.",
+  "ids": [
+   "name.seg.4번째 뛰기"
+  ]
+ },
+ {
+  "file": "name_seg_48",
+  "text": "5번째 뛰기",
+  "say": "다섯 번째 뛰기.",
+  "ids": [
+   "name.seg.5번째 뛰기"
+  ]
+ },
+ {
+  "file": "name_seg_49",
+  "text": "6번째 뛰기",
+  "say": "여섯 번째 뛰기.",
+  "ids": [
+   "name.seg.6번째 뛰기"
+  ]
+ },
+ {
+  "file": "name_seg_50",
+  "text": "7번째 뛰기",
+  "say": "일곱 번째 뛰기.",
+  "ids": [
+   "name.seg.7번째 뛰기"
+  ]
+ },
+ {
+  "file": "name_seg_51",
+  "text": "8번째 뛰기",
+  "say": "여덟 번째 뛰기.",
+  "ids": [
+   "name.seg.8번째 뛰기"
+  ]
+ },
+ {
+  "file": "name_seg_52",
+  "text": "9번째 뛰기",
+  "say": "아홉 번째 뛰기.",
+  "ids": [
+   "name.seg.9번째 뛰기"
+  ]
+ },
+ {
+  "file": "name_seg_53",
+  "text": "10번째 뛰기",
+  "say": "열 번째 뛰기.",
+  "ids": [
+   "name.seg.10번째 뛰기"
+  ]
+ },
+ {
+  "file": "name_seg_54",
+  "text": "11번째 뛰기",
+  "say": "열한 번째 뛰기.",
+  "ids": [
+   "name.seg.11번째 뛰기"
+  ]
+ },
+ {
+  "file": "name_seg_55",
+  "text": "12번째 뛰기",
+  "say": "열두 번째 뛰기.",
+  "ids": [
+   "name.seg.12번째 뛰기"
+  ]
+ },
+ {
+  "file": "name_seg_56",
+  "text": "13번째 뛰기",
+  "say": "열세 번째 뛰기.",
+  "ids": [
+   "name.seg.13번째 뛰기"
+  ]
+ },
+ {
+  "file": "name_seg_57",
+  "text": "14번째 뛰기",
+  "say": "열네 번째 뛰기.",
+  "ids": [
+   "name.seg.14번째 뛰기"
+  ]
+ },
+ {
+  "file": "name_seg_58",
+  "text": "15번째 뛰기",
+  "say": "열다섯 번째 뛰기.",
+  "ids": [
+   "name.seg.15번째 뛰기"
+  ]
+ },
+ {
+  "file": "name_seg_59",
+  "text": "16번째 뛰기",
+  "say": "열여섯 번째 뛰기.",
+  "ids": [
+   "name.seg.16번째 뛰기"
+  ]
+ },
+ {
+  "file": "name_seg_60",
+  "text": "17번째 뛰기",
+  "say": "열일곱 번째 뛰기.",
+  "ids": [
+   "name.seg.17번째 뛰기"
+  ]
+ },
+ {
+  "file": "name_seg_61",
+  "text": "18번째 뛰기",
+  "say": "열여덟 번째 뛰기.",
+  "ids": [
+   "name.seg.18번째 뛰기"
+  ]
+ },
+ {
+  "file": "name_seg_62",
+  "text": "19번째 뛰기",
+  "say": "열아홉 번째 뛰기.",
+  "ids": [
+   "name.seg.19번째 뛰기"
+  ]
+ },
+ {
+  "file": "name_seg_63",
+  "text": "20번째 뛰기",
+  "say": "스무 번째 뛰기.",
+  "ids": [
+   "name.seg.20번째 뛰기"
+  ]
+ }
+]

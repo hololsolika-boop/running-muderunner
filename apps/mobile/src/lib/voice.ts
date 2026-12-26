@@ -3,8 +3,12 @@ import * as Speech from 'expo-speech';
 import { Platform } from 'react-native';
 import type { Cue, CueMood, CueTone, Voice } from '@mirun/pace-engine';
 
+import { COACH_CLIPS } from './coach-clips';
+import { COACH_CLIPS_MORE } from './coach-clips-more';
 import { EX_CLIPS } from './ex-clips';
 import { EXM_CLIPS } from './exm-clips';
+
+const CLIPS: Record<string, readonly [src: number, ms: number]> = { ...EX_CLIPS, ...COACH_CLIPS, ...COACH_CLIPS_MORE };
 
 /**
  * 코치 목소리.
@@ -16,7 +20,7 @@ import { EXM_CLIPS } from './exm-clips';
  * 3) 기기에 있는 한국어 음성 중 고품질(Enhanced/Premium)을 자동으로 고른다.
  * 4) 교정 말(interrupt)은 하던 말을 끊고 바로, 나머지는 차례로. 밀린 말은 오래되면 버린다.
  *
- * 5) 전 애인은 미리 뽑아 둔 음성(전여친 ex-clips.ts, 전남친 exm-clips.ts)을 이어서 재생한다. 파일이 없거나 못 틀면 기기 음성으로 읽는다.
+ * 5) 미리 뽑아 둔 음성을 이어서 재생한다. 코치와 전여친은 같은 목소리(ex-clips.ts, coach-clips.ts), 전남친은 exm-clips.ts. 파일이 없거나 못 틀면 기기 음성으로 읽는다.
  */
 export interface Speaker {
   say(cue: Cue): void;
@@ -80,7 +84,7 @@ export async function configureAudio(): Promise<void> {
 }
 
 /** 한국어 음성 중 제일 자연스러운 것 (고품질 > 기본) */
-export async function pickKoreanVoice(): Promise<Speech.Voice | undefined> {
+async function pickKoreanVoice(): Promise<Speech.Voice | undefined> {
   try {
     const voices = (await Speech.getAvailableVoicesAsync()).filter((v) => v.language?.toLowerCase().startsWith('ko'));
     const score = (v: Speech.Voice) =>
@@ -88,14 +92,6 @@ export async function pickKoreanVoice(): Promise<Speech.Voice | undefined> {
     return voices.sort((a, b) => score(b) - score(a))[0];
   } catch {
     return undefined;
-  }
-}
-
-export async function listKoreanVoices(): Promise<Speech.Voice[]> {
-  try {
-    return (await Speech.getAvailableVoicesAsync()).filter((v) => v.language?.toLowerCase().startsWith('ko'));
-  } catch {
-    return [];
   }
 }
 
@@ -107,11 +103,11 @@ type Part = { src: number; ms: number } | { tts: string };
 /** 미리 뽑은 음성으로 말할 수 있으면 그 조각들. 하나라도 파일이 없으면 null (통째로 기기 음성) */
 function clipParts(cue: Cue, voice?: Voice): Part[] | null {
   // 심박 경고는 어느 말투든 연기 없이 기기 음성으로
-  if ((voice !== 'exf' && voice !== 'exm') || cue.type === 'hr_high' || !cue.clips?.length) return null;
+  if (!voice || cue.type === 'hr_high' || !cue.clips?.length) return null;
   const parts: Part[] = [];
   for (const c of cue.clips) {
     if ('tts' in c) { parts.push(c); continue; }
-    const clip = (voice === 'exm' ? EXM_CLIPS : EX_CLIPS)[c.id];
+    const clip = (voice === 'exm' ? EXM_CLIPS : CLIPS)[c.id];
     if (!clip) return null;
     parts.push({ src: clip[0], ms: clip[1] });
   }
@@ -129,7 +125,7 @@ export class TtsSpeaker implements Speaker {
   private voiceId?: string;
 
   /** onTalk: 말하기 시작(true)·끝(false). 기어별 비트를 줄였다 올리는 데 쓴다 */
-  constructor(private opts: { earcons: boolean; voiceId?: string; voice?: Voice; muted?: boolean; onTalk?: (talking: boolean) => void }) {}
+  constructor(private opts: { earcons: boolean; voice?: Voice; muted?: boolean; onTalk?: (talking: boolean) => void }) {}
 
   /** 코치 소리 끄기·켜기. 끄면 하던 말도 바로 멈춘다 */
   setMuted(muted: boolean): void {
@@ -152,7 +148,7 @@ export class TtsSpeaker implements Speaker {
         try { this.players.set(tone, createAudioPlayer(src, { keepAudioSessionActive: true })); } catch { /* 효과음 없이 */ }
       }
     }
-    this.voiceId = this.opts.voiceId ?? (await pickKoreanVoice())?.identifier;
+    this.voiceId = (await pickKoreanVoice())?.identifier;
   }
 
   say(cue: Cue): void {

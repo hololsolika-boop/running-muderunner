@@ -999,6 +999,14 @@
   ]
  },
  {
+  "file": "info_rest",
+  "text": "쉬기",
+  "say": "쉬기.",
+  "ids": [
+   "info.rest"
+  ]
+ },
+ {
   "file": "name_gear_crawl",
   "text": "거북이 새끼",
   "say": "거북이 새끼.",
@@ -1044,6 +1052,14 @@
   "say": "인간 포기.",
   "ids": [
    "name.gear.sprint"
+  ]
+ },
+ {
+  "file": "num_min_1",
+  "text": "1분",
+  "say": "일 분.",
+  "ids": [
+   "num.min.1"
   ]
  },
  {
