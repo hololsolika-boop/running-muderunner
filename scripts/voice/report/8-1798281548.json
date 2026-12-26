@@ -1,0 +1,18 @@
+[
+ {
+  "file": "base_roast_gear_easy_04",
+  "text": "헉헉대면 반칙. 우아하게 가자.",
+  "heard": "확대면 반칙! 우아하게 가자",
+  "match": 0.87,
+  "sec": 2.56,
+  "seed": 12
+ },
+ {
+  "file": "name_seg_29",
+  "text": "워밍업 · 젖을 각오",
+  "heard": "워밍업 젖을까고",
+  "match": 0.71,
+  "sec": 1.71,
+  "seed": 22
+ }
+]
