@@ -1,7 +1,6 @@
 import type { Cue, Goal } from '@mirun/pace-engine';
-import type * as Speech from 'expo-speech';
 import { router } from 'expo-router';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -15,7 +14,7 @@ import { Button, Muted, Segmented, T } from '@/components/ui';
 import type { Settings } from '@/lib/storage';
 import { updateSettings, useApp } from '@/lib/store';
 import { usePalette } from '@/lib/theme';
-import { listKoreanVoices, TtsSpeaker } from '@/lib/voice';
+import { TtsSpeaker } from '@/lib/voice';
 
 type Voice = Settings['voice'];
 
@@ -37,17 +36,16 @@ export default function Me() {
   const { settings } = useApp();
   const insets = useSafeAreaInsets();
   const p = settings.profile;
-  const [voices, setVoices] = useState<Speech.Voice[]>([]);
   const preview = useRef<TtsSpeaker | null>(null);
 
-  useEffect(() => { void listKoreanVoices().then(setVoices); return () => { preview.current?.stop(); preview.current = null; }; }, []);
+  useEffect(() => { return () => { preview.current?.stop(); preview.current = null; }; }, []);
 
-  const listen = async (voice: Voice, voiceId = settings.voiceId) => {
+  const listen = async (voice: Voice) => {
     preview.current?.stop();
-    const s = new TtsSpeaker({ earcons: settings.earcons, voiceId });
+    const s = new TtsSpeaker({ earcons: settings.earcons });
     preview.current = s;
     await s.init();
-    if (preview.current !== s) { s.stop(); return; } // 준비하는 동안 다른 목소리를 눌렀거나 화면을 나갔다
+    if (preview.current !== s) { s.stop(); return; } // 준비하는 동안 다시 눌렀거나 화면을 나갔다
     s.say(SAMPLE[voice]);
   };
 
@@ -104,26 +102,6 @@ export default function Me() {
           <SwitchRow title="기어별 비트" about="비트 한 번에 발 한 번. 발걸음을 맞추면 목표 페이스에 저절로 가까워져요. 코치가 말할 땐 작아져요." value={settings.beats} onChange={(beats) => set({ beats })} />
         </Section>
 
-        {voices.length > 1 && (
-          <Section title="목소리">
-            <Muted>기기에 있는 한국어 목소리예요. ‘고품질’ 목소리를 기기 설정에서 내려받으면 훨씬 자연스러워요.</Muted>
-            {[{ identifier: undefined, name: '자동 (제일 좋은 목소리)', quality: undefined }, ...voices].map((v) => {
-              const on = settings.voiceId === v.identifier;
-              return (
-                <Pressable
-                  key={v.identifier ?? 'auto'}
-                  accessibilityRole="button"
-                  accessibilityState={{ selected: on }}
-                  onPress={() => { set({ voiceId: v.identifier }); void listen(settings.voice, v.identifier); }}
-                  style={[styles.voice, { backgroundColor: on ? '#ffffff' : c.card }]}>
-                  <T w="heavy" color={on ? '#000000' : c.ink} style={{ flex: 1 }}>{v.name}{v.quality === 'Enhanced' ? ', 고품질' : ''}</T>
-                  <Icon name="play" size={20} color={on ? '#000000' : '#ffffff'} />
-                </Pressable>
-              );
-            })}
-          </Section>
-        )}
-
         <Section title="거리 단위">
           <Segmented<'km' | 'mi'> value={p.unit ?? 'km'} onChange={(unit) => set({ profile: { ...p, unit } })} options={[{ value: 'km', label: 'km' }, { value: 'mi', label: '마일' }]} />
           <Muted>화면, 스티커, 코치가 읽어 주는 숫자가 바뀌어요. 다음 러닝부터 적용돼요.</Muted>
@@ -144,5 +122,4 @@ export default function Me() {
 
 const styles = StyleSheet.create({
   me: { flexDirection: 'row', alignItems: 'center', gap: 14 },
-  voice: { flexDirection: 'row', alignItems: 'center', minHeight: 56, borderRadius: 14, paddingHorizontal: 16 },
 });

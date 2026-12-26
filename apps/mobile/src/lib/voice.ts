@@ -79,7 +79,7 @@ export async function configureAudio(): Promise<void> {
 }
 
 /** 한국어 음성 중 제일 자연스러운 것 (고품질 > 기본) */
-export async function pickKoreanVoice(): Promise<Speech.Voice | undefined> {
+async function pickKoreanVoice(): Promise<Speech.Voice | undefined> {
   try {
     const voices = (await Speech.getAvailableVoicesAsync()).filter((v) => v.language?.toLowerCase().startsWith('ko'));
     const score = (v: Speech.Voice) =>
@@ -87,14 +87,6 @@ export async function pickKoreanVoice(): Promise<Speech.Voice | undefined> {
     return voices.sort((a, b) => score(b) - score(a))[0];
   } catch {
     return undefined;
-  }
-}
-
-export async function listKoreanVoices(): Promise<Speech.Voice[]> {
-  try {
-    return (await Speech.getAvailableVoicesAsync()).filter((v) => v.language?.toLowerCase().startsWith('ko'));
-  } catch {
-    return [];
   }
 }
 
@@ -128,7 +120,7 @@ export class TtsSpeaker implements Speaker {
   private voiceId?: string;
 
   /** onTalk: 말하기 시작(true)·끝(false). 기어별 비트를 줄였다 올리는 데 쓴다 */
-  constructor(private opts: { earcons: boolean; voiceId?: string; voice?: Voice; muted?: boolean; onTalk?: (talking: boolean) => void }) {}
+  constructor(private opts: { earcons: boolean; voice?: Voice; muted?: boolean; onTalk?: (talking: boolean) => void }) {}
 
   /** 코치 소리 끄기·켜기. 끄면 하던 말도 바로 멈춘다 */
   setMuted(muted: boolean): void {
@@ -151,7 +143,7 @@ export class TtsSpeaker implements Speaker {
         try { this.players.set(tone, createAudioPlayer(src, { keepAudioSessionActive: true })); } catch { /* 효과음 없이 */ }
       }
     }
-    this.voiceId = this.opts.voiceId ?? (await pickKoreanVoice())?.identifier;
+    this.voiceId = (await pickKoreanVoice())?.identifier;
   }
 
   say(cue: Cue): void {
