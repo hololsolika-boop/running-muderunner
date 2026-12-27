@@ -90,6 +90,21 @@ describe('페이스 점수', () => {
     expect(play(plan, all.slice(0, 150)).score()).toBeNull();
   });
 
+  it('화면 시간으로 3분을 넘기면 점수가 나온다 (채점을 쉰 시간 때문에 모자라지 않게)', () => {
+    for (const plan of [easy(), chaos()]) {
+      const all = simulate(plan, () => 961); // 16'01"로 걷기
+      expect(play(plan, all.filter((s) => s.t <= 182)).score()).not.toBeNull();
+      expect(play(plan, all.filter((s) => s.t <= 170)).score()).toBeNull();
+    }
+  });
+
+  it('3분이 지나도 거의 서 있었으면 점수 없음', () => {
+    const plan = easy();
+    const all = simulate(plan, (_, __, p) => p).filter((s) => s.t <= 300);
+    const stop = all[40]!.d;
+    expect(play(plan, all.map((s) => ({ ...s, d: Math.min(s.d, stop) }))).score()).toBeNull();
+  });
+
   it('친구이 페이스를 바꾸면 바뀐 목표로 채점한다', () => {
     const ride = (follow: boolean) => {
       const plan = chaos();

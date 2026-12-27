@@ -13,11 +13,18 @@ export function T({ w = 'regular', size = 16, color, style, ...rest }: TextProps
   return <Text maxFontSizeMultiplier={MAX_SCALE} {...rest} style={[{ fontFamily: font[w], fontSize: size, color: color ?? c.ink, lineHeight: Math.round(size * 1.4) }, style]} />;
 }
 
+/** 기울어진 숫자는 오른쪽 끝이 글자 칸 밖으로 나가서 잘린다. 칸만 넓히고 바깥 여백을 그만큼 빼서 자리는 그대로 둔다 */
+export function slant(size: number, letterSpacing = 0) {
+  const room = Math.ceil(size * 0.07 + Math.max(0, -letterSpacing));
+  return { paddingRight: room, marginRight: -room };
+}
+
 /** 숫자: 페이스·거리·시간 */
 export function Num({ size = 44, color, style, children }: { size?: number; color?: string; style?: StyleProp<TextStyle>; children: ReactNode }) {
   const c = usePalette();
+  const spacing = StyleSheet.flatten(style)?.letterSpacing;
   return (
-    <Text style={[{ fontFamily: font.num, fontSize: size, color: color ?? c.ink, lineHeight: Math.round(size * 1.02), letterSpacing: -0.3 }, style]} numberOfLines={1} maxFontSizeMultiplier={1}>
+    <Text style={[slant(size, typeof spacing === 'number' ? spacing : -0.3), { fontFamily: font.num, fontSize: size, color: color ?? c.ink, lineHeight: Math.round(size * 1.02), letterSpacing: -0.3 }, style]} numberOfLines={1} maxFontSizeMultiplier={1}>
       {children}
     </Text>
   );

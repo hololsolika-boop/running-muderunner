@@ -20,7 +20,7 @@ export function PaceScoreCard({ score }: { score: PaceScore }) {
           <View style={[styles.track, { backgroundColor: c.line }]}>
             <View style={{ width: `${score.parts[p.key]}%`, backgroundColor: p === weak ? c.acc : c.ink, borderRadius: 99 }} />
           </View>
-          <Num size={23} color={p === weak ? c.accText : c.ink} style={{ width: 38, textAlign: 'right' }}>{score.parts[p.key]}</Num>
+          <Num size={23} color={p === weak ? c.accText : c.ink} style={{ width: 40, textAlign: 'right' }}>{score.parts[p.key]}</Num>
         </View>
       ))}
       <T w="semibold">{score.total === 100 ? '만점이에요. 이건 진짜 거의 안 나와요.' : weak ? weak.tip : '거의 완벽했어요. 남은 건 아주 작은 흔들림뿐이에요.'}</T>

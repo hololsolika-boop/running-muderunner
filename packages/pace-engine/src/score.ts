@@ -42,8 +42,13 @@ export const SCORE_RULES = {
   maxMiss: 5,
   /** 허용 오차가 이보다 빡빡한 구간(인터벌)도 이만큼으로 보고 잰다 */
   minTolerance: 8,
-  /** 채점한 시간이 이보다 짧으면 점수를 안 낸다 / 이만큼은 돼야 온전한 점수 */
-  minScoredS: 180,
+  /**
+   * 목표가 있는 구간을 이만큼(3분) 뛰어야 점수를 낸다. 출발 직후처럼 채점을 쉬는 시간도 뛴 시간이라 같이 센다.
+   * 화면 시간보다 마지막 몇 초가 늦게 들어와서 5초 여유를 둔다. 안 그러면 화면은 3:02인데 점수가 없다
+   */
+  minRunS: 175,
+  /** 그중 실제로 채점한 시간이 이보다 짧으면(거의 서 있었으면) 점수를 안 낸다 / 이만큼은 돼야 온전한 점수 */
+  minScoredS: 60,
   fullScoredS: 720,
   /** 플랜을 이만큼(비율) 채우면 다 뛴 걸로 본다 */
   doneAt: 0.98,
@@ -116,8 +121,13 @@ export class PaceScorer {
   private input: ScoreInput | null = null;
   /** 구간이 바뀔 때마다 목표가 뛴 폭의 합 (로그 비율: 6'00" → 4'00"이면 약 0.4) */
   private jumps = 0;
+  /** 목표가 있는 구간을 뛴 시간(초). 채점을 쉰 시간도 들어가고, 일시정지는 빠진다 */
+  private runS = 0;
+  private seenT: number | null = null;
 
   push(s: ScoreInput): void {
+    if (!s.free) this.runS += s.t - (this.seenT ?? s.t);
+    this.seenT = s.t;
     if (!this.last) { this.last = { t: s.t, d: s.d }; this.holdUntil = s.t + SCORE_RULES.startGraceS; }
     if (s.seg !== this.seg) {
       this.flush();
@@ -154,6 +164,7 @@ export class PaceScorer {
   /** 일시정지했다가 돌아왔을 때 */
   resume(t: number): void {
     this.flush();
+    if (this.seenT !== null) this.seenT = t;
     if (this.last) this.last = { t, d: this.last.d };
     this.holdUntil = Math.max(this.holdUntil, t + SCORE_RULES.resumeGraceS);
     this.run++;
@@ -185,7 +196,7 @@ export class PaceScorer {
   result(completion: number): PaceScore | null {
     // 덜 찬 마지막 칸은 넣지 않는다 (다음 샘플을 계속 받을 수 있게 상태도 안 바꾼다)
     const raw = this.raw();
-    if (!raw || raw.scoredS < SCORE_RULES.minScoredS) return null;
+    if (!raw || this.runS < SCORE_RULES.minRunS || raw.scoredS < SCORE_RULES.minScoredS) return null;
     // 페이스가 자주, 크게 바뀐 플랜은 맞추기 더 어려우니 그만큼 봐준다. 편한 조깅만 100점이 나오지 않게
     const hard = 1 + Math.min(raw.jump, 0.4);
     const x = {} as Record<ScorePart, number>;
