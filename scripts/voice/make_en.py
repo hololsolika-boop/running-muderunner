@@ -13,7 +13,7 @@ if making_ref and (here / "m1-en.mp3").exists(): sys.exit(0)
 H4_EN = "Running to forget me? It took me a day to forget you. That's it? You think this is hard? I dated you. That's the third time today I've been glad we broke up. You did it. Why are you telling me?"
 M1_KO = "네가? 그래, 뭐. 며칠 가나 보자. 그럼 그렇지. 힘들면 그만둬. 너 그거 잘하잖아. 또 말없이 느려지네. 답장도 그렇게 느려지더니. 너랑 왜 헤어졌는지, 까먹을 뻔했는데, 고맙다. 바로 생각났어."
 HIS = ["You? Running? Okay. Let's see how many days this lasts.", "If it's hard, just quit. You're good at that.", "Slowing down without a word. Your texts did the same thing.", "I almost forgot why we broke up. Thanks. It just came back to me."]
-FIRST = 401  # 다시 뽑을 때는 이 숫자를 바꿔야 다른 소리가 나온다
+FIRST = 501  # 다시 뽑을 때는 이 숫자를 바꿔야 다른 소리가 나온다
 LIMIT_S = 150 * 60
 
 flags = pathlib.Path("/proc/cpuinfo").read_text()

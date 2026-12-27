@@ -467,7 +467,6 @@ export const EN_COACH_CLIPS: Clips = {
   "base.roast.fast_severe.06": [require('../../assets/voice/en/coach/en_3967ba2a1c.m4a'), 2053],
   "base.roast.fast_severe.07": [require('../../assets/voice/en/coach/en_fb94dcc09c.m4a'), 1887],
   "base.roast.fast_severe.08": [require('../../assets/voice/en/coach/en_bc076e3517.m4a'), 1658],
-  "base.roast.fast_severe.09": [require('../../assets/voice/en/coach/en_c8c582cbcf.m4a'), 2220],
   "base.roast.fast_closing.01": [require('../../assets/voice/en/coach/en_b76581b994.m4a'), 2298],
   "base.roast.fast_closing.02": [require('../../assets/voice/en/coach/en_957ae0c3d1.m4a'), 1751],
   "base.roast.fast_closing.03": [require('../../assets/voice/en/coach/en_00666d9162.m4a'), 1489],
