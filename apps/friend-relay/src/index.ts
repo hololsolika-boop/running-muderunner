@@ -5,7 +5,6 @@ import { PACES } from './paces';
 import type { FriendInfo, FriendMove, FriendProfile, FriendStats, FriendStatus, GuestMsg, MeInfo, Rank, RunnerMsg, RunnerState, Suggestion, ToGuest, ToRunner, Watcher } from './protocol';
 import { REASONS, REPORT_RULES, reportsPage, type Reason, type Report } from './reports';
 import { storeFor } from './store';
-import { fakeRun, TEST_CODES, testFriend } from './test-friend';
 
 /**
  * 페이스 바꾸기 서버: 링크로 들어온 사람의 버튼을 러너에게 전하고, 친구 목록을 보관한다.
@@ -104,8 +103,7 @@ export default {
     }
     const live = path.match(new RegExp(`^/live/(${CODE})(?:/(${INVITE}))?$`));
     if (live) {
-      const fake = testFriend(live[1]!);
-      const who = fake?.open ? { name: fake.name, icon: fake.icon } : await room(live[1]!).liveCard(live[2] ?? '');
+      const who = await room(live[1]!).liveCard(live[2] ?? '');
       return html(livePage(live[1]!, live[2] ?? '', who, url.origin), who === null ? 404 : 200);
     }
     const add = path.match(new RegExp(`^/add/(${CODE})/(${INVITE})$`));
@@ -124,7 +122,6 @@ export default {
       const v = url.searchParams.get('v') ?? '';
       if (!/^[a-z0-9]{12,40}$/.test(v)) return fail(400, 'bad id');
       const name = cleanName(url.searchParams.get('name')) || '익명';
-      if (testFriend(open[1]!)?.open) return fakeRun(testFriend(open[1]!)!.name, name, true);
       return join(room(open[1]!), req, `web-${v}`, name, url.searchParams.get('t') ?? '');
     }
     const auth = (req.headers.get('authorization') ?? '').match(/^Bearer ([a-z0-9]+)\.([a-z0-9]+)$/);
@@ -135,7 +132,6 @@ export default {
     const me = room(code);
 
     if (path === '/api/me' && req.method === 'PUT') {
-      if (testFriend(code)) return fail(409, '이미 쓰는 코드예요.');
       const name = cleanName((await body(req)).name);
       if (!name) return fail(400, '이름을 적어 주세요.');
       return (await me.register(code, hash, name)) ? json({ ok: true }) : fail(409, '이미 쓰는 코드예요.');
@@ -146,7 +142,7 @@ export default {
     if (path === '/api/me' && req.method === 'GET') {
       const rows = await me.friendRows();
       const friends = await Promise.all(rows.map(async (f): Promise<FriendInfo> => {
-        const p = testFriend(f.code) ?? await room(f.code).peek(code);
+        const p = await room(f.code).peek(code);
         return {
           code: f.code, status: f.status, name: p?.name ?? f.name, icon: p?.icon ?? '', running: f.status === 'ok' && !!p?.running, open: f.status === 'ok' && !!p?.open,
           stats: f.status === 'ok' ? p?.stats ?? null : null, ...(f.since ? { since: f.since } : {}),
@@ -199,13 +195,13 @@ export default {
       }
       if (req.method !== 'POST' && req.method !== 'GET') return fail(405, 'GET, POST or DELETE');
       if (other === code) return fail(400, '내 링크예요. 친구 링크나 코드를 넣어 주세요.');
-      const name = testFriend(other)?.name ?? await room(other).card();
+      const name = await room(other).card();
       if (name === null) return fail(404, '없는 친구예요. 링크를 다시 받아 주세요.');
       if (req.method === 'GET') return json({ name, status: (await me.friendRows()).find((f) => f.code === other)?.status ?? null });
       const invite = str((await body(req)).invite, 20);
       const mineNow = await me.outgoing(other, name);
       if (mineNow === 'full') return fail(409, `친구는 ${MAX_FRIENDS}명까지예요.`);
-      const theirs = testFriend(other) ? 'ok' : await room(other).incoming(code, mine, invite, await placeOf(req, other));
+      const theirs = await room(other).incoming(code, mine, invite, await placeOf(req, other));
       if (theirs === 'full') { await me.forget(other); return fail(409, '상대방의 친구 목록이 꽉 찼어요.'); }
       if (theirs === 'many') { await me.forget(other); return fail(429, '이 사람에게 신청이 너무 많이 갔어요. 친구 링크를 받아서 열어 주세요.'); }
       if (theirs === 'ok') await me.accepted(other);
@@ -214,8 +210,6 @@ export default {
 
     if (path === '/api/run') return me.fetch(req);
     const watch = path.match(new RegExp(`^/api/watch/(${CODE})$`));
-    const fake = watch && testFriend(watch[1]!);
-    if (fake?.open) return fakeRun(fake.name, mine);
     if (watch) return join(room(watch[1]!), req, `app-${code}`, mine, url.searchParams.get('t') ?? '');
     return fail(404, 'not found');
   },
@@ -252,18 +246,12 @@ async function suggest(env: Env, code: string): Promise<Suggestion[]> {
   const room = (c: string) => env.ROOMS.get(env.ROOMS.idFromName(c));
   const [rows, skipped] = await Promise.all([room(code).friendRows(), room(code).skipped()]);
   const known = new Set([code, ...rows.map((f) => f.code), ...skipped]);
-  const lists = await Promise.all(rows.filter((f) => f.status === 'ok').slice(0, SUGGEST_FROM).map(async (f) => {
-    const fake = testFriend(f.code);
-    if (fake) return { name: fake.name, codes: TEST_CODES };
-    const l = await room(f.code).friendsFor(code);
-    // 가상 친구는 가상 친구를 통해서만 추천한다
-    return l && { ...l, codes: l.codes.filter((c) => !testFriend(c)) };
-  }));
+  const lists = await Promise.all(rows.filter((f) => f.status === 'ok').slice(0, SUGGEST_FROM).map((f) => room(f.code).friendsFor(code)));
   const via = new Map<string, string[]>();
   for (const l of lists) for (const c of l?.codes ?? []) if (!known.has(c)) via.set(c, [...(via.get(c) ?? []), l!.name]);
   // 추천을 꺼 둔 사람이 섞여 있을 수 있어 넉넉히 물어본다
   const top = [...via].sort((a, b) => b[1].length - a[1].length).slice(0, MAX_SUGGEST * 3);
-  const names = await Promise.all(top.map(([c]) => testFriend(c)?.name ?? room(c).suggestable(code)));
+  const names = await Promise.all(top.map(([c]) => room(c).suggestable(code)));
   return top.flatMap(([c, v], i) => (names[i] ? [{ code: c, name: names[i]!, via: v.slice(0, 2), mutual: v.length }] : [])).slice(0, MAX_SUGGEST);
 }
 

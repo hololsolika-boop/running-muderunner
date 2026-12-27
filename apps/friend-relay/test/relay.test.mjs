@@ -123,39 +123,6 @@ test('친구: 서로 신청해야 친구가 되고, 거절하면 다시 안 보�
   assert.equal((await fetch(`http://${BASE}/live/${a.code}`)).status, 404);
 });
 
-test('가상 친구: 코드로 신청하면 바로 친구, 끊었다가 다시 할 수 있고, 진짜 친구에게 추천되지 않고, 아무도 못 차지한다', async () => {
-  const [a, b] = [await person('지훈'), await person('민수')];
-  const bot = { code: 'chingu22' };
-  assert.deepEqual(await a.api('GET', `/friends/${bot.code}`), { status: null, name: '가상친구' });
-  for (let i = 0; i < 2; i++) {
-    assert.deepEqual(await a.api('POST', `/friends/${bot.code}`), { status: 'ok', name: '가상친구' });
-    const f = await a.friend(bot);
-    assert.deepEqual([f.status, f.name, f.icon, f.running, f.stats.runs], ['ok', '가상친구', 'dog', true, 42]);
-    assert.match(f.stats.week, /^\d{4}-\d{2}-\d{2}$/);
-    await a.api('DELETE', `/friends/${bot.code}`);
-    assert.equal(await a.friend(bot), undefined);
-  }
-  await a.api('POST', `/friends/${bot.code}`);
-  await befriend(a, b);
-  assert.deepEqual((await b.api('GET', '/suggest')).people, []);
-  assert.deepEqual((await a.api('GET', '/suggest')).people.map((p) => p.name), ['새벽러너', '작심삼일', '장비만풀셋']);
-  const steal = await fetch(`http://${BASE}/api/me`, { method: 'PUT', headers: { authorization: `Bearer ${bot.code}.${rand(32)}` }, body: '{"name":"도둑"}' });
-  assert.equal(steal.status, 409);
-});
-
-test('가상 친구: 뛰는 척하고, 페이스를 바꾸면 바뀌고 잠긴다', async () => {
-  const a = await person('지훈');
-  const w = await a.watch({ code: 'chingu22' });
-  assert.equal((await w.next((m) => m.t === 'live')).state.no.p5, null);
-  w.send({ t: 'press', move: 'p5' });
-  assert.match((await w.next((m) => m.t === 'event')).text, /지훈의 공격/);
-  const l = await w.next((m) => m.t === 'live' && m.state.gapS > 0);
-  assert.deepEqual([l.state.targetPace, l.last.me], [300, true]);
-  w.send({ t: 'press', move: 'p12' });
-  assert.match((await w.next((m) => m.t === 'say')).text, /초 뒤에/);
-  w.ws.close();
-});
-
 test('뛰는 중: 링크를 안 열어도 친구에게만 보이고, 페이스는 못 바꾸고, 끝나면 꺼진다', async () => {
   const [a, b] = [await person('지훈'), await person('민수')];
   await a.api('POST', `/friends/${b.code}`);
@@ -513,16 +480,6 @@ test('악마 순위와 결과: 많이 누른 순서로 보이고, 끝나면 보�
   next.send({ t: 'block', id: bully });
   assert.deepEqual((await one.next((m) => m.t === 'live' && m.last && m.top.length === 0)).top, []);
   for (const x of [one, two, late, runner, next]) x.ws.close();
-});
-
-test('가상 친구: 웹 링크로도 뛰는 척을 볼 수 있다', async () => {
-  assert.equal((await fetch(`http://${BASE}/live/chingu22`)).status, 200);
-  const w = client(`/api/live/chingu22?v=${'demo'.padEnd(12, '0')}&name=${encodeURIComponent('지우')}`);
-  await w.opened;
-  assert.equal((await w.next((m) => m.t === 'live')).state.line.who, 'exf');
-  w.send({ t: 'press', move: 'p4' });
-  assert.ok((await w.next((m) => m.t === 'live' && m.top.some((r) => r.me))).last.me);
-  w.ws.close();
 });
 
 test('누가 보는지: 러너에게만 이름이 보이고, 친구가 위로, 나가면 빠지고, 막으면 표시된다', async () => {

@@ -19,9 +19,8 @@ import { Button, Muted, Num, T } from '@/components/ui';
 import { Watchers } from '@/components/watchers';
 import { liveUrl, type Reported } from '@/lib/friend';
 import { readyToOpen } from '@/lib/open-run';
-import { clearSession, getSession, type RunSession } from '@/lib/session';
+import { clearSession, getSession, MIN_RUN_M, type RunSession } from '@/lib/session';
 import { getApp, refreshRecords, refreshUnfinished, updateSettings, useApp } from '@/lib/store';
-import { MIN_RUN_M } from '@/lib/testing';
 import { usePalette } from '@/lib/theme';
 
 export default function RunScreen() {

@@ -12,8 +12,10 @@ import { friendEnabled, Presence, RunRoom, type CrewInfo, type FriendId, type Re
 import { distanceM, onFixes, requestPermissions, startTracking, stopTracking, type Fix, type TrackingMode } from './location';
 import { clearLive, RunLog, type LiveRun } from './run-log';
 import { saveRun, type SavedRun, type Settings, type SpokenLine, type TrackPoint } from './storage';
-import { MIN_RUN_M } from './testing';
 import { TtsSpeaker, configureAudio } from './voice';
+
+/** 이만큼은 뛰어야 저장한다 */
+export const MIN_RUN_M = 50;
 
 
 /**
