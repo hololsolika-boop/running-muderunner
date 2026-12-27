@@ -4,13 +4,13 @@ import type { Plan, RunEvent } from '@mirun/pace-engine';
 import type { Settings } from './storage';
 
 /**
- * 달리는 중 5초마다 기기에 저장하는 기록. 앱이 꺼지거나 배터리가 나가도 여기서 되살린다.
+ * 달리는 중 10초마다, 그리고 앱이 뒤로 갈 때 기기에 저장하는 기록. 앱이 꺼지거나 배터리가 나가도 여기서 되살린다.
  * 전체를 매번 다시 쓰지 않고 새로 생긴 만큼만 새 칸에 덧붙인다 (오래 뛰어도 저장이 안 느려지게).
  */
 const PREFIX = 'mirun:live:';
 const K_META = `${PREFIX}meta`;
 const kChunk = (id: string, n: number) => `${PREFIX}${id}:${n}`;
-const FLUSH_MS = 5000;
+const FLUSH_MS = 10_000;
 const READ_AT_ONCE = 50;
 
 export interface LiveMeta {

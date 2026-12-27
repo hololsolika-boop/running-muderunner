@@ -135,6 +135,9 @@ export class RunSession {
   private ticker: ReturnType<typeof setInterval> | null = null;
   private unsub: (() => void) | null = null;
   private listeners = new Set<() => void>();
+  /** 화면이 꺼졌거나 다른 앱을 보는 중. 안 보이는 화면은 다시 그리지 않는다 */
+  private hidden = false;
+  private changedAt = 0;
   private snap: RunSnapshot;
 
   constructor(plan: Plan, private settings: Settings, history: RunRecord[], live?: LiveRun) {
@@ -193,7 +196,8 @@ export class RunSession {
         return;
       }
       // 비트·효과음이 하나라도 울리기 전에 '다른 앱 음악과 섞기' 모드를 먼저 건다 (안 그러면 음악이 멈춤)
-      await configureAudio();
+      await configureAudio(true);
+      this.watchApp();
       const tts = new TtsSpeaker({ earcons: this.settings.earcons, voice: this.voice, muted: this.muted, onTalk: (on) => this.beats?.duck(on) });
       await tts.init();
       if (this.is('finished')) { tts.stop(); return; }
@@ -273,8 +277,6 @@ export class RunSession {
       this.breakTrack();
       this.announce(this.say3(tr('이어서 달릴게요.', "Picking up where you left off."), tr('어디까지 했더라. 아, 여기. 다시 간다!', "Where were we? Oh, right here. Let's go!"), tr('중간에 껐네. 너답다.', "Quit halfway. So you.")));
     } else this.handle(this.coach.start());
-    // 앱이 뒤로 가면 언제 꺼질지 모르니 바로 저장
-    this.appState = AppState.addEventListener('change', (s) => { if (s !== 'active') this.log?.flush(); });
     this.ticker = setInterval(() => this.tick(), 1000);
     const me = this.settings.friendId;
     // 되살린 러닝은 링크를 닫아 둔 채였을 수 있어서 저절로 안 연다. 러닝 화면에서 다시 열 수 있다
@@ -283,12 +285,24 @@ export class RunSession {
     this.changed();
   }
 
+  private watchApp() {
+    this.appState?.remove();
+    this.appState = AppState.addEventListener('change', (s) => {
+      this.hidden = s === 'background';
+      // 앱이 뒤로 가면 언제 꺼질지 모르니 바로 저장
+      if (s !== 'active') { this.log?.flush(); return; }
+      // 음악 앱에 갔다 오면 소리 설정이 풀려 있을 수 있다. 다시 걸어서 틀어 둔 노래를 안 끊는다
+      void configureAudio(true);
+      this.changed();
+    });
+  }
+
   /** 1초 시계. GPS 점이 잘 오고 있으면 화면의 시간만 바꾼다 */
   private tick() {
     const t = this.elapsedAt(Date.now());
     // 멈춘 동안에도 링크로 상태를 계속 보내야 끊긴 걸로 안 보인다
     if (this.status === 'running' && t - this.lastPushT >= CLOCK_AFTER_S) this.push(t);
-    else this.changed();
+    else this.pulse();
   }
 
   /** 멈췄다 다시 갈 때: 경로를 끊고, 멈춘 동안의 고도·페이스를 이어 붙이지 않는다 */
@@ -522,7 +536,7 @@ export class RunSession {
       this.log?.add(alt ? ['p', pt.lat, pt.lng, pt.t, pt.acc ?? null, pt.alt, alt.source] : ['p', pt.lat, pt.lng, pt.t, pt.acc ?? null]);
       this.push(t, alt);
     }
-    this.changed();
+    this.pulse();
   }
 
   /** 지도에 그릴 점인지: 튄 점과 제자리 흔들림은 뺀다 (거리와는 상관없다) */
@@ -541,8 +555,9 @@ export class RunSession {
     this.heldAlt = null;
     const d = Math.round(this.dist * 100) / 100;
     this.log?.add(alt ? ['s', t, d, alt.alt, alt.source] : ['s', t, d]);
-    this.handle(this.coach.push({ t, d, ...(alt ? { alt: alt.alt, altSource: alt.source } : {}) }));
-    this.changed();
+    const cues = this.coach.push({ t, d, ...(alt ? { alt: alt.alt, altSource: alt.source } : {}) });
+    this.handle(cues);
+    if (cues.length) this.changed(); else this.pulse();
   }
 
   private handle(cues: Cue[]) {
@@ -564,12 +579,18 @@ export class RunSession {
     if (c.type === 'finish') this.planDone = true;
   }
 
+  /** 자주 일어나는 일(GPS 점, 시계)이 부른다. 1초에 한 번만 화면과 링크에 알린다 */
+  private pulse() {
+    if (Date.now() - this.changedAt >= 950) this.changed();
+  }
+
   private changed() {
+    this.changedAt = Date.now();
     this.snap = this.makeSnapshot();
     this.syncBeat();
     this.syncFriend();
     this.presence?.keep(); // 뒤에서는 타이머가 안 돌 수 있어서 GPS 점이 올 때도 불린다
-    this.listeners.forEach((fn) => fn());
+    if (!this.hidden) this.listeners.forEach((fn) => fn());
   }
 
   private syncBeat() {

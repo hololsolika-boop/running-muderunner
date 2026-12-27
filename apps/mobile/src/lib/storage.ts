@@ -57,6 +57,8 @@ export interface Settings {
   intervals: { mild: number; medium: number; severe: number };
   /** 오르막·내리막을 목표 페이스에 반영할지 */
   hills: boolean;
+  /** 뛰는 중 30초 동안 안 만지면 검은 절전 화면으로 바꿀지. 없으면 켬 */
+  saver?: boolean;
   /** 신호등처럼 멈춰 서면 시간을 저절로 멈출지 */
   autoPause: boolean;
   /** 만 14세 이상 확인과 약관 동의. 약관이 크게 바뀌면 AGREEMENT를 올려서 다시 받는다 */

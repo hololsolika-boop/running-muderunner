@@ -1,9 +1,9 @@
 import { tr } from '@/lib/lang';
 import { routeArt } from '@mirun/track-art';
 import Constants from 'expo-constants';
-import { useEffect, useRef, useState } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
 import { Platform, View, type StyleProp, type ViewStyle } from 'react-native';
-import MapView, { Circle as MapCircle, Marker, Polyline, type LatLng } from 'react-native-maps';
+import MapView, { Circle as MapCircle, Marker, Polyline } from 'react-native-maps';
 import Svg, { Circle, Path } from 'react-native-svg';
 
 import { Muted } from '@/components/ui';
@@ -25,10 +25,30 @@ type Props = {
   center?: { lat: number; lng: number } | null;
   /** 달리는 중 가장 최근 위치(정확도 상관없이). 실내처럼 GPS가 약해 경로가 없을 때도 대략 어디인지 보여 준다 */
   here?: { lat: number; lng: number; acc: number | null } | null;
+  /** 달리는 중이면 이 값이 바뀔 때만 다시 그린다. 지도는 그릴 때마다 배터리를 많이 쓴다 */
+  rev?: number;
 };
 
-export function RouteMap(props: Props) {
+/** 정확한 점이 없을 때 쓰는 대략적인 위치. 40m쯤 달라져야 다른 곳으로 친다 */
+const spot = (h: Props['here']) => (h ? `${h.lat.toFixed(3)},${h.lng.toFixed(3)}` : '');
+
+export const RouteMap = memo(function RouteMap(props: Props) {
   return NO_ANDROID_MAP ? <RouteSketch {...props} /> : <RealMap {...props} />;
+}, (a, b) => !!a.live && !!b.live && a.rev === b.rev && a.rev !== undefined && a.style === b.style && spot(a.here) === spot(b.here));
+
+/** 경로를 이만큼씩 토막 내서, 이미 그린 토막은 다시 안 그린다. 한 줄로 두면 오래 뛸수록 매번 전부 다시 보낸다 */
+const CHUNK = 60;
+const Piece = memo(function Piece({ pts, color }: { pts: TrackPoint[]; color: string }) {
+  return <Polyline coordinates={pts.map((p) => ({ latitude: p.lat, longitude: p.lng }))} strokeColor={color} strokeWidth={6} lineCap="round" lineJoin="round" />;
+}, (a, b) => a.color === b.color && a.pts.length === b.pts.length && a.pts[0] === b.pts[0]);
+
+function pieces(track: TrackPoint[][]): { key: string; pts: TrackPoint[] }[] {
+  return track.flatMap((seg, s) => {
+    const out: { key: string; pts: TrackPoint[] }[] = [];
+    // 토막끼리 끝점 하나를 같이 써서 틈이 안 보이게
+    for (let i = 0; i < seg.length - 1; i += CHUNK) out.push({ key: `${s}-${i}`, pts: seg.slice(i, i + CHUNK + 1) });
+    return out;
+  });
 }
 
 /** 지도 없이 경로 모양만 (북쪽이 위). 달리는 중이면 지금 위치에 점 */
@@ -57,7 +77,6 @@ function RouteSketch({ track, live, style, here }: Props) {
 function RealMap({ track, live, style, center, here }: Props) {
   const c = usePalette();
   const ref = useRef<MapView>(null);
-  const lines: LatLng[][] = track.filter((s) => s.length > 1).map((s) => s.map((p) => ({ latitude: p.lat, longitude: p.lng })));
   const all = track.flat();
   const last = all[all.length - 1];
   const first = all[0];
@@ -101,9 +120,7 @@ function RealMap({ track, live, style, center, here }: Props) {
       {live && here?.acc != null && here.acc > 35 && (
         <MapCircle center={{ latitude: here.lat, longitude: here.lng }} radius={here.acc} strokeColor={c.acc} fillColor="rgba(255,90,31,0.12)" strokeWidth={1} />
       )}
-      {lines.map((coords, i) => (
-        <Polyline key={i} coordinates={coords} strokeColor={c.acc} strokeWidth={6} lineCap="round" lineJoin="round" />
-      ))}
+      {pieces(track).map(({ key, pts }) => <Piece key={key} pts={pts} color={c.acc} />)}
       {!live && first && <Marker coordinate={{ latitude: first.lat, longitude: first.lng }} title={tr('출발', "Start")} pinColor="green" />}
       {!live && last && all.length > 1 && <Marker coordinate={{ latitude: last.lat, longitude: last.lng }} title={tr('도착', "Finish")} pinColor={c.acc} />}
     </MapView>

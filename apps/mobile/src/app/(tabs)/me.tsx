@@ -108,6 +108,7 @@ export default function Me() {
         <Section title={tr('뛸 때 도와주기', "While you run")}>
           <SwitchRow title={tr('경사에 맞춰 목표 바꾸기', "Adjust target for hills")} about={tr('오르막에선 목표를 늦추고, 내리막에선 조금 빨라져도 봐줘요. 폰의 기압계로 재고, 없으면 GPS 고도를 써요.', "Eases your target uphill and lets you go a bit faster downhill. Uses your phone's barometer, or GPS altitude if it doesn't have one.")} value={settings.hills} onChange={(hills) => set({ hills })} />
           <SwitchRow title={tr('멈춰 서면 시간도 멈추기', "Auto-pause")} about={tr('신호등처럼 6~10초쯤 서 있으면 저절로 멈추고, 다시 움직이면 저절로 이어져요.', "Pauses by itself when you stand still for 6 to 10 seconds, like at a red light, and picks up again when you move.")} value={settings.autoPause} onChange={(autoPause) => set({ autoPause })} />
+          <SwitchRow title={tr('절전 화면', "Battery saver screen")} about={tr('뛰는 중 30초 동안 안 만지면 페이스만 남은 검은 화면으로 바뀌어요. 누르면 돌아와요. 배터리가 덜 닳아요.', "If you don't touch the screen for 30 seconds mid-run, it turns black with just your pace. Tap to come back. Saves battery.")} value={settings.saver !== false} onChange={(saver) => set({ saver })} />
           <SwitchRow title={tr('기어별 비트', "Beat for each gear")} about={tr('비트 한 번에 발 한 번. 발걸음을 맞추면 목표 페이스에 저절로 가까워져요. 코치가 말할 땐 작아져요.', "One step per beat. Match your feet to it and you'll drift toward your target pace. It gets quieter when the coach talks.")} value={settings.beats} onChange={(beats) => set({ beats })} />
         </Section>
 

@@ -254,7 +254,9 @@ export class RunRoom {
   info: CrewInfo = { online: false, watching: 0, only: false, who: [], last: null };
   private link: Link<ToRunner>;
   private lastState = '';
+  /** 바뀌면 바로 알려야 하는 것들 */
   private lastStatus = '';
+  private lastRun = '';
   private lastSentAt = 0;
   /** 답을 못 받은 가장 오래된 상태를 보낸 때. 다 받았으면 0 */
   private waitingFrom = 0;
@@ -263,20 +265,24 @@ export class RunRoom {
 
   constructor(id: FriendId, runId: string, onPress: (move: FriendMove, name: string, who: string) => { ok: boolean; text: string }, private onChange: () => void) {
     this.link = new Link<ToRunner>(id, `/run?run=${runId}`, {
-      status: (online) => { this.lastState = ''; this.lastStatus = ''; this.waitingFrom = 0; this.set({ online }); },
+      status: (online) => { this.lastState = ''; this.lastRun = ''; this.waitingFrom = 0; this.set({ online }); },
       message: (m) => {
         if (m.t === 'ack') { this.acks = true; this.waitingFrom = 0; } else if (m.t === 'press') {
           const who = m.reqId.split(':')[0]!;
           const r = onPress(m.move, m.name, who);
           this.link.send({ t: 'result', reqId: m.reqId, ok: r.ok, text: r.text });
           if (r.ok) this.set({ last: { id: who, name: m.name, move: m.move } });
-        } else if (m.t === 'crew') this.set({ watching: m.watching, only: m.only === true, who: m.who ?? [] });
+        } else if (m.t === 'crew') { if (m.watching > this.info.watching) this.lastSentAt = 0; this.set({ watching: m.watching, only: m.only === true, who: m.who ?? [] }); }
       },
     });
     this.link.open();
   }
 
-  /** 상태 보내기. 1초에 한 번, 바뀐 게 없으면 5초에 한 번. 일시정지는 뒤이어 보낼 기회가 없어서 바로 보낸다 */
+  /**
+   * 상태 보내기. 매초 보내면 폰의 통신 칩이 러닝 내내 못 쉬어서 배터리를 많이 쓴다.
+   * - 멈춤, 목표가 바뀜, 버튼이 열리거나 잠김: 바로
+   * - 누가 보고 있으면 2초에 한 번, 아무도 없으면 8초에 한 번 (서버는 15초 조용하면 끊긴 걸로 본다)
+   */
   sendState(state: RunnerState): void {
     const json = JSON.stringify({ t: 'state', state });
     const now = Date.now();
@@ -285,8 +291,10 @@ export class RunRoom {
       this.link.reconnect();
       return; // 붙으면 다음 차례에 지금 상태를 보낸다
     }
-    if (state.status === this.lastStatus && now - this.lastSentAt < (json !== this.lastState ? 900 : 5000)) return;
-    if (this.link.send(json)) { this.lastState = json; this.lastStatus = state.status; this.lastSentAt = now; this.waitingFrom ||= now; }
+    const status = [state.status, ...(this.info.watching ? [state.gearName, state.targetPace, ...Object.values(state.no).map((x) => (x ? 1 : 0))] : [])].join();
+    const every = this.info.watching && json !== this.lastState ? 1900 : 7900;
+    if (now - this.lastSentAt < (status !== this.lastStatus ? 900 : every) && state.status === this.lastRun) return;
+    if (this.link.send(json)) { this.lastState = json; this.lastStatus = status; this.lastRun = state.status; this.lastSentAt = now; this.waitingFrom ||= now; }
   }
 
   /** 모르는 사람을 다 내보내거나 다시 받는다. 연결이 끊겨서 못 보냈으면 false */

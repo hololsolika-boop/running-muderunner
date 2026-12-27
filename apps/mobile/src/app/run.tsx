@@ -1,7 +1,7 @@
 import { tr } from '@/lib/lang';
 import { formatDuration, formatPace, friendPace, hillPace, isExVoice, runTitle, segmentTitle, type Effort, type RunReport, formatDistance, perUnit } from '@mirun/pace-engine';
 import * as Haptics from 'expo-haptics';
-import { useKeepAwake } from 'expo-keep-awake';
+import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import { Redirect, router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { Alert, BackHandler, Linking, Pressable, ScrollView, Share, StyleSheet, useWindowDimensions, View } from 'react-native';
@@ -16,8 +16,10 @@ import { PaceScoreCard } from '@/components/pace-score';
 import { TextLink } from '@/components/parts';
 import { reportQuestion } from '@/components/report';
 import { RouteMap } from '@/components/route-map';
+import { SAVER_AFTER_MS, SaverScreen } from '@/components/saver-screen';
 import { Button, Muted, Num, T } from '@/components/ui';
 import { Watchers } from '@/components/watchers';
+import { musicQuestion } from '@/lib/music';
 import { liveUrl, type Reported } from '@/lib/friend';
 import { readyToOpen } from '@/lib/open-run';
 import { clearSession, getSession, MIN_RUN_M, type RunSession } from '@/lib/session';
@@ -39,11 +41,10 @@ const EFFORTS: { v: Effort; label: string }[] = [
 ];
 
 function Live({ session }: { session: RunSession }) {
-  useKeepAwake();
   const c = usePalette();
   const insets = useSafeAreaInsets();
   const { height, width } = useWindowDimensions();
-  const { settings: { profile: { unit = 'km' } } } = useApp();
+  const { settings: { profile: { unit = 'km' }, saver = true } } = useApp();
   const s = useSyncExternalStore(session.subscribe, session.getSnapshot);
   const [opening, setOpening] = useState(false);
   const [ending, setEnding] = useState(false);
@@ -56,6 +57,26 @@ function Live({ session }: { session: RunSession }) {
   const [result, setResult] = useState<{ report: RunReport; id: string } | null | 'short'>(null);
 
   useEffect(() => { void session.start(); }, [session]);
+
+  // 화면이 꺼져도 기록되는 폰이면 보통 때처럼 꺼지게 둔다 (배터리의 대부분은 화면이 쓴다). 안 되는 폰(Expo Go 등)만 켜 둔다
+  const lit = s.status !== 'finished' && !(s.status !== 'locating' && s.status !== 'countdown' && s.trackingMode === 'background');
+  useEffect(() => {
+    if (!lit) return;
+    void activateKeepAwakeAsync('run').catch(() => undefined);
+    return () => { void deactivateKeepAwake('run').catch(() => undefined); };
+  }, [lit]);
+
+  // 30초 동안 안 만지면 절전 화면
+  const [resting, setResting] = useState(false);
+  const touchedAt = useRef(0);
+  const canRest = saver && !resting && s.status === 'running' && !ending && !showWho && !question && !result;
+  useEffect(() => {
+    if (!canRest) return;
+    touchedAt.current = Date.now();
+    const id = setInterval(() => { if (Date.now() - touchedAt.current >= SAVER_AFTER_MS) setResting(true); }, 3000);
+    return () => clearInterval(id);
+  }, [canRest]);
+  const wake = () => { touchedAt.current = Date.now(); setResting(false); };
   // 안드로이드 뒤로 가기로 달리는 화면이 닫혀 버리지 않게. 위에 다른 화면이 떠 있으면 그 화면은 닫힌다
   useFocusEffect(useCallback(() => {
     const sub = BackHandler.addEventListener('hardwareBackPress', () => true);
@@ -192,7 +213,9 @@ function Live({ session }: { session: RunSession }) {
             {!s.error && s.status === 'locating' && <Button kind="white" style={{ flex: 2 }} title={tr('기다리지 않고 출발', "Start without waiting")} onPress={() => session.skipLocating()} />}
             <Button style={[styles.fill, !s.error && { minHeight: 60 }]} title={tr('취소', "Cancel")} onPress={cancel} />
           </View>
+          {!s.error && <Pressable accessibilityRole="button" onPress={() => setQuestion(musicQuestion(true))} style={styles.under}><T w="semibold" style={styles.underline}>{tr('노래 먼저 틀기', 'Play music first')}</T></Pressable>}
         </View>
+        {reportSheet}
       </View>
     );
   }
@@ -285,7 +308,8 @@ function Live({ session }: { session: RunSession }) {
   const plate = restS !== null ? { color: c.sup, text: tr('걸어도 돼요', "You can walk"), top: tr('다시 뛰기까지', "Next rep in"), sub: tr('서 있어도 돼요', "Standing is fine too") }
     : loose ? { color: '#ffffff', text: hill ? tr(`${hill === 'up' ? '오르막' : '내리막'} ${pct}%`, `${hill === 'up' ? 'Uphill' : 'Downhill'} ${pct}%`) : tr('마음대로 뛰는 중', "Running free"), top: tr('목표 없음', "No target"), sub: tr(`1${unit}마다 기록만`, `Just splits every ${unit}`) }
       : {
-        ...(off ? { color: c.acc, text: tr(`${gap}초 ${pace > target ? '느려요' : '빨라요'}`, `${gap}s ${pace > target ? 'too slow' : 'too fast'}`) }
+        ...(off && s.live.closing ? { color: c.sup, text: pace !== null && pace > target ? tr('좋아요, 조금만 더', 'Good, a bit more') : tr('좋아요, 그대로 늦춰요', 'Good, keep easing') }
+          : off ? { color: c.acc, text: tr(`${gap}초 ${pace > target ? '느려요' : '빨라요'}`, `${gap}s ${pace > target ? 'too slow' : 'too fast'}`) }
           : hill ? { color: c.sup, text: tr(`${hill === 'up' ? '오르막' : '내리막'} ${pct}%`, `${hill === 'up' ? 'Uphill' : 'Downhill'} ${pct}%`) }
             : pace === null || s.paceSettling ? { color: '#ffffff', text: tr('페이스 재는 중', "Reading your pace") }
               : { color: c.sup, text: seg.kind === 'jog' ? tr('편하게 가요', "Take it easy") : tr('딱 좋아요', "Right on") }),
@@ -307,8 +331,12 @@ function Live({ session }: { session: RunSession }) {
     </Pressable>
   );
 
+  if (resting && s.status === 'running' && !showWho && !question) {
+    return <SaverScreen s={s} unit={unit} plate={plate} restS={restS} onWake={wake} />;
+  }
+
   return (
-    <View style={[styles.fill, { backgroundColor: c.bg, paddingTop: insets.top, paddingBottom: insets.bottom + 8 }]}>
+    <View onTouchStart={() => { touchedAt.current = Date.now(); }} style={[styles.fill, { backgroundColor: c.bg, paddingTop: insets.top, paddingBottom: insets.bottom + 8 }]}>
       <View style={styles.head}>
         <Pressable
           accessibilityRole={s.crew ? 'button' : undefined} accessibilityHint={s.crew ? tr('누가 보고 있는지 보기', "See who's watching") : undefined}
@@ -316,6 +344,7 @@ function Live({ session }: { session: RunSession }) {
           <T w="heavy" size={17} numberOfLines={1}>{runTitle(session.plan)}</T>
           <T size={13} w={s.gpsWeak ? 'bold' : 'regular'} color={s.gpsWeak ? c.accText : c.mute} numberOfLines={2} style={s.crew?.online && !s.gpsWeak && styles.underline}>{gps}</T>
         </Pressable>
+        {tool('music', tr('노래 틀기', 'Play music'), false, () => setQuestion(musicQuestion(s.trackingMode !== 'background')))}
         {tool('pin', showMap ? tr('지도 닫기', "Close map") : tr('지도 보기', "Open map"), showMap, () => { setShowMap(!showMap); void updateSettings({ hideRunMap: showMap }); })}
         {tool(s.muted ? 'mute' : 'sound', s.muted ? tr('코치 소리 켜기', "Unmute coach") : tr('코치 소리 끄기', "Mute coach"), s.muted, () => { session.setMuted(!s.muted); void updateSettings({ muted: !s.muted }); })}
         {s.friendAvailable && tool('share', s.crew ? tr('내 링크 관리', "Manage my link") : opening ? tr('링크 여는 중', "Opening link") : tr('링크 다시 열기', "Reopen link"), false, () => void linkPressed())}
@@ -336,7 +365,7 @@ function Live({ session }: { session: RunSession }) {
 
       <View style={[styles.view, showMap && { maxHeight: 420 }]}>
         {showMap
-          ? <RouteMap track={s.track} live here={s.here} style={styles.fill} />
+          ? <RouteMap track={s.track} live rev={Math.floor(s.elapsedS / 3)} here={s.here} style={styles.fill} />
           : <PaceTrack pace={pace} target={target} tolerance={seg.tolerance} mode={restS !== null ? 'rest' : loose || seg.kind === 'jog' ? 'free' : 'target'} />}
       </View>
 
@@ -391,7 +420,7 @@ function Live({ session }: { session: RunSession }) {
           onBlock={(p) => { tap(); if (!session.block(p)) Alert.alert(tr('연결이 잠깐 끊겼어요', "Connection dropped for a moment"), tr('조금 뒤에 다시 눌러 주세요.', "Try again in a moment.")); }}
         />
       )}
-      {s.status === 'paused' && <PauseScreen s={s} unit={unit} voice={voice} onResume={() => { tap(); session.resume(); }} onEnd={end} />}
+      {s.status === 'paused' && <PauseScreen s={s} unit={unit} voice={voice} onResume={() => { tap(); wake(); session.resume(); }} onEnd={end} />}
       {reportSheet}
     </View>
   );

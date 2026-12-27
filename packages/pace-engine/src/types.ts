@@ -260,6 +260,8 @@ export interface LiveState {
   paceBand: PaceBand;
   /** 화면에 보여 줄 지금 페이스 (5초 단위, 자잘하게 안 바뀜) */
   currentPace: number | null;
+  /** 벗어나 있지만 맞춰 가는 중 */
+  closing: boolean;
   avgPace: number | null;
   distanceM: number;
   elapsedS: number;
