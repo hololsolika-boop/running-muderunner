@@ -393,7 +393,7 @@ export class LiveCoach {
       const chill = seg.kind === 'warmup' || seg.kind === 'cooldown' || freeSlow(seg) || freeFast(seg);
       // 룰렛 워밍업은 5분이나 돼서, 많이 느리면 가끔은 말을 건다
       const lazy = this.plan.mode === 'chaos' && seg.kind === 'warmup';
-      const c = this.corr.update(t, cur, target, seg.tolerance, { slow: !chill || lazy, soon: this.live.ahead(PACE_RULES.aheadS) });
+      const c = this.corr.update(t, cur, target, seg.tolerance, { slow: !chill || lazy, soon: this.live.ahead(PACE_RULES.aheadS), doubt: Math.min(this.live.doubt() * PACE_RULES.sure, seg.tolerance * PACE_RULES.maxDoubt) });
       const wait = lazy && c && c.dir === 'slow' && c.kind !== 'back' && t - this.lastLazyT < LAZY_GAP_S;
       if (lazy && c?.dir === 'slow' && !wait) this.lastLazyT = t;
       if (c && !wait) out.push(this.correctionCue(c, seg, target, t));

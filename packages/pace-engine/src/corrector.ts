@@ -13,6 +13,7 @@
  * 7) 허용 오차 안으로 4초 이상 들어오면 한 번만 "그거야"(back).
  *
  * 8) 지금처럼 가면 몇 초 안에 맞을 것 같으면(soon) 잠깐 기다려 준다. 이미 고치고 있는 사람에게 또 말하지 않게.
+ * 9) GPS가 떨려서 재는 값이 못 미더우면(doubt) 그만큼 더 벗어나야 말을 꺼낸다. 틀린 잔소리를 줄인다.
  *
  * 순수 상태 기계라서 LiveCoach 말고도 어디서든 쓸 수 있다.
  */
@@ -49,6 +50,8 @@ export interface CorrectorOptions {
   minGapS?: number;
   /** 맞춰 가는 중이면 이만큼까지 말을 참는다(초) */
   patienceS?: number;
+  /** 이만큼 계속 벗어나 있으면 GPS를 더 의심하지 않는다(초) */
+  doubtS?: number;
 }
 
 export const DEFAULT_CORRECTOR: Required<CorrectorOptions> = {
@@ -60,6 +63,7 @@ export const DEFAULT_CORRECTOR: Required<CorrectorOptions> = {
   closingRatio: 0.3,
   minGapS: 3,
   patienceS: 6,
+  doubtS: 12,
 };
 
 export function severityOf(absDelta: number, tolerance: number, o: Pick<Required<CorrectorOptions>, 'mediumAt' | 'severeAt'> = DEFAULT_CORRECTOR): Severity | null {
@@ -84,6 +88,9 @@ export class PaceCorrector {
   /** 이번 벗어남에서 한 번이라도 말했는지 */
   private spoke = false;
   private lastDir: 'fast' | 'slow' | null = null;
+  /** 재는 값이 허용 범위를 한쪽으로 벗어나 있기 시작한 때 */
+  private leanDir: 'fast' | 'slow' | null = null;
+  private leanSince = 0;
   /** 맞춰 가는 중이라 참기 시작한 때 */
   private waitSince: number | null = null;
 
@@ -93,14 +100,20 @@ export class PaceCorrector {
 
   /** 구간이 바뀌면 호출 (목표가 바뀌었으니 처음부터) */
   reset(): void {
-    this.offDir = null; this.inSince = null; this.nextAt = Infinity; this.count = 0; this.spoke = false; this.lastDir = null; this.waitSince = null;
+    this.offDir = null; this.inSince = null; this.nextAt = Infinity; this.count = 0; this.spoke = false; this.lastDir = null; this.waitSince = null; this.leanDir = null;
   }
 
-  /** 지금 말할 게 있으면 Correction, 없으면 null. dt마다 불러도 된다. soon = 지금처럼 가면 몇 초 뒤에 될 페이스 */
-  update(t: number, current: number | null, target: number, tolerance: number, allow: { fast?: boolean; slow?: boolean; soon?: number | null } = {}): Correction | null {
+  /** 지금 말할 게 있으면 Correction, 없으면 null. dt마다 불러도 된다. soon = 지금처럼 가면 몇 초 뒤에 될 페이스, doubt = 재는 값이 틀릴 수 있는 폭(초) */
+  update(t: number, current: number | null, target: number, tolerance: number, allow: { fast?: boolean; slow?: boolean; soon?: number | null; doubt?: number } = {}): Correction | null {
     if (current === null) return null;
     const delta = current - target;
-    let dir: 'fast' | 'slow' | null = delta < -tolerance ? 'fast' : delta > tolerance ? 'slow' : null;
+    // 말을 꺼낼 때만 의심한 만큼 더 벗어나야 한다. 이미 말한 쪽은 허용 범위에 들어와야 그친다
+    // 한쪽으로 오래 벗어나 있으면 GPS 탓이 아니므로 의심을 차츰 거둔다
+    const side = delta < -tolerance ? 'fast' : delta > tolerance ? 'slow' : null;
+    if (side !== this.leanDir) { this.leanDir = side; this.leanSince = t; }
+    const doubt = (allow.doubt ?? 0) * Math.max(0, 1 - (t - this.leanSince) / this.o.doubtS);
+    const edge = (d: 'fast' | 'slow') => tolerance + (this.spoke && this.lastDir === d ? 0 : doubt);
+    let dir: 'fast' | 'slow' | null = delta < -edge('fast') ? 'fast' : delta > edge('slow') ? 'slow' : null;
     if (dir === 'fast' && allow.fast === false) dir = null;
     if (dir === 'slow' && allow.slow === false) dir = null;
     const abs = Math.abs(delta);

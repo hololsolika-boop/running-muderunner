@@ -137,4 +137,14 @@ describe('코치에 붙은 교정 루프', () => {
     expect(said[0]).toBeGreaterThanOrEqual(6);
     expect(said.length).toBeGreaterThan(0);
   });
+
+  it('GPS가 못 미더우면 조금 벗어난 걸로는 말 안 하다가, 계속 벗어나 있으면 말한다', () => {
+    const first = (doubt: number) => {
+      const c = new PaceCorrector();
+      for (let t = 0; t < 40; t++) if (c.update(t, 345, 330, 10, { doubt })) return t;
+      return Infinity;
+    };
+    expect(first(20)).toBeGreaterThan(first(0));
+    expect(first(20)).toBeLessThan(20);
+  });
 });

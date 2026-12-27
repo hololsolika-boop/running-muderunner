@@ -42,6 +42,9 @@ export const PACE_RULES = {
   trendS: 4,
   /** 코치가 이만큼 앞을 내다보고, 곧 맞을 것 같으면 참는다(초) */
   aheadS: 4,
+  /** 코치는 GPS가 틀렸을 가능성의 이만큼 배를 더 벗어나야 말을 꺼낸다. 다만 허용 범위의 maxDoubt배까지만 기다린다 */
+  sure: 1.5,
+  maxDoubt: 2,
 } as const;
 const P = PACE_RULES;
 
@@ -127,6 +130,14 @@ export class PaceMeter {
 
   /** 초/km. 아직 모르거나 서 있으면 null */
   pace(): number | null { return this.ready ? 1000 / this.speed : null; }
+
+  /** 지금 페이스가 이만큼(초/km)은 틀릴 수 있다. GPS가 떨리거나 속도를 바꾸는 중이면 커진다 */
+  doubt(): number {
+    if (!this.ready) return Infinity;
+    const v = this.speed;
+    const s2 = [this.calm, this.quick].reduce((a, m) => a + m.w * (m.p + (m.v - v) ** 2), 0);
+    return (1000 / v ** 2) * Math.sqrt(s2);
+  }
 
   /** 지금처럼 빨라지거나 느려지면 sec초 뒤에 될 페이스(초/km). 모르면 null */
   ahead(sec: number): number | null {
