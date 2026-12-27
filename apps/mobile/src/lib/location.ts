@@ -74,8 +74,12 @@ export async function requestPermissions(): Promise<{ ok: boolean; background: b
   return { ok: true, background };
 }
 
+/**
+ * BestForNavigation은 충전기를 꽂은 차량용 길 안내에 맞춘 것이라, 다른 센서까지 계속 켜서 배터리를 훨씬 많이 쓴다.
+ * 달리기에는 GPS를 제일 정확하게 쓰는 Highest면 된다.
+ */
 const OPTIONS: Location.LocationOptions = {
-  accuracy: Location.Accuracy.BestForNavigation,
+  accuracy: Location.Accuracy.Highest,
   timeInterval: 1000,
   distanceInterval: 0,
 };

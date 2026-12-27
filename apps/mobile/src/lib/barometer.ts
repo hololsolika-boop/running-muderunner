@@ -21,7 +21,7 @@ export async function watchAltitude(onAltitude: (altM: number) => void): Promise
   try {
     if (!(await baro.isAvailableAsync())) return () => undefined;
     const sub = baro.addListener('barometerDidUpdate', (m) => onAltitude(m.relativeAltitude ?? altitudeFromPressure(m.pressure)));
-    void baro.setUpdateInterval(500).catch(() => undefined);
+    void baro.setUpdateInterval(1000).catch(() => undefined);
     return () => sub.remove();
   } catch {
     return () => undefined;

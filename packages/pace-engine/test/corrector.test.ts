@@ -129,4 +129,12 @@ describe('코치에 붙은 교정 루프', () => {
     const cues = drive(new LiveCoach(plan), (i, _t, target) => (plan.segments[i]!.kind === 'warmup' || plan.segments[i]!.kind === 'cooldown' ? target + 60 : target));
     expect(cues.some((c) => c.type === 'too_slow')).toBe(false);
   });
+
+  it('스스로 맞춰 가는 중이면 잠깐 참고, 계속 안 맞으면 말한다', () => {
+    const c = new PaceCorrector();
+    const said: number[] = [];
+    for (let t = 0; t < 20; t++) if (c.update(t, 380, 330, 10, { soon: 335 })) said.push(t);
+    expect(said[0]).toBeGreaterThanOrEqual(6);
+    expect(said.length).toBeGreaterThan(0);
+  });
 });

@@ -28,6 +28,24 @@ describe('지금 페이스 재기', () => {
       expect(Math.abs(got[115]! - b)).toBeLessThan(Math.abs(a - b) * 0.2);
     }
   });
+  it('3분처럼 확 바꾸면 10초 남짓이면 거의 맞게 나온다', () => {
+    for (const [a, b] of [[360, 180], [420, 240]] as const) {
+      const got = feed(new PaceMeter(), 140, (t) => (t <= 100 ? a : b), 0.05);
+      expect(Math.abs(got[112]! - b)).toBeLessThan(b * 0.08);
+    }
+  });
+  it('조금만 바꿔도(6분에서 5분 20초) 25초 안에 따라간다', () => {
+    const got = feed(new PaceMeter(), 160, (t) => (t <= 100 ? 360 : 320), 0.05);
+    expect(Math.abs(got[125]! - 320)).toBeLessThan(12);
+  });
+  it('빨라지는 중이면 앞을 내다보고, 고르게 뛰면 그대로다', () => {
+    const m = new PaceMeter();
+    let d = 0;
+    for (let t = 0; t <= 60; t++) { d += 1000 / 360; m.push(t, d); }
+    expect(Math.abs(m.ahead(4)! - m.pace()!)).toBeLessThan(2);
+    for (let t = 61; t <= 66; t++) { d += 1000 / 240; m.push(t, d); }
+    expect(m.ahead(4)!).toBeLessThan(m.pace()!);
+  });
   it('거리가 한 번 튀어도 안 흔들린다', () => {
     const m = new PaceMeter();
     let d = 0;

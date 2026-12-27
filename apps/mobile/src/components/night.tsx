@@ -1,6 +1,6 @@
 import { useEffect, useId, type ReactNode } from 'react';
 import { Image, StyleSheet, View, type ImageSourcePropType, type ImageStyle, type StyleProp, type ViewStyle } from 'react-native';
-import Animated, { cancelAnimation, Easing, useAnimatedStyle, useSharedValue, withRepeat, withTiming, ZoomIn } from 'react-native-reanimated';
+import Animated, { cancelAnimation, Easing, useAnimatedStyle, useDerivedValue, useSharedValue, withRepeat, withTiming, ZoomIn } from 'react-native-reanimated';
 import Svg, { Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 
 import { T } from '@/components/ui';
@@ -71,8 +71,10 @@ export function Runner({ size, pace = 330, low, style }: { size: number; pace?: 
     frame.set(withRepeat(withTiming(FRAMES, { duration: ms, easing: Easing.linear }), -1));
     return () => cancelAnimation(frame);
   }, [frame, ms]);
+  // 그림이 바뀔 때만(1초에 20번쯤) 다시 그린다. 화면 주사율(60~120번)대로 그리면 배터리만 쓴다
+  const index = useDerivedValue(() => Math.floor(frame.get()) % FRAMES);
   const sheet = useAnimatedStyle(() => {
-    const i = Math.floor(frame.get()) % FRAMES;
+    const i = index.get();
     return { transform: [{ translateX: -(i % COLS) * size }, { translateY: -Math.floor(i / COLS) * size }] };
   });
   const cell = (shadow: boolean) => (

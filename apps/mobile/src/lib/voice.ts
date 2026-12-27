@@ -77,16 +77,26 @@ const START_LIMIT_MS = 1500;
  * - 'mixWithOthers': iOS는 다른 앱 소리와 섞어 재생, 안드로이드는 오디오 포커스를 아예 요청하지 않는다.
  *   ('duckOthers'는 안드로이드에서 포커스를 가져가서 일부 음악 앱이 일시정지하고, iOS에선 러닝 내내 음악이 작아진다)
  * - 코치 목소리(기기 TTS)는 포커스를 요청하지 않고 음악 위에 겹쳐 나온다.
- * 앱 시작 때와 러닝 시작 때(비트·효과음보다 먼저) 부른다. 여러 번 불러도 된다.
+ * 앱 시작 때, 러닝 시작 때(비트·효과음보다 먼저), 음악 앱에 갔다 돌아왔을 때 부른다. 여러 번 불러도 된다.
+ *
+ * '섞기'가 안 걸린 채로 소리를 켜면 듣던 음악이 끊긴다. 그래서 섞기부터 걸고, 걸린 다음에만 켠다.
+ * on: 앱 소리도 켤지. 소리를 켜 두면 배터리를 쓰므로 뛸 때만 켠다.
  */
-export async function configureAudio(): Promise<void> {
-  await setAudioModeAsync({
-    playsInSilentMode: true,
-    interruptionMode: 'mixWithOthers',
-    shouldPlayInBackground: true,
-    allowsRecording: false,
-  }).catch(() => undefined);
-  await setIsAudioActiveAsync(true).catch(() => undefined);
+export async function configureAudio(on = false): Promise<void> {
+  for (let i = 0; i < 3; i++) {
+    try {
+      await setAudioModeAsync({
+        playsInSilentMode: true,
+        interruptionMode: 'mixWithOthers',
+        shouldPlayInBackground: true,
+        allowsRecording: false,
+      });
+      if (on) await setIsAudioActiveAsync(true).catch(() => undefined);
+      return;
+    } catch {
+      await new Promise((ok) => setTimeout(ok, 200)); // 전화가 막 끝났을 때처럼 잠깐 안 될 수 있다
+    }
+  }
 }
 
 /** 앱 언어로 된 음성 중 제일 자연스러운 것 (고품질 > 기본) */
@@ -147,7 +157,7 @@ export class TtsSpeaker implements Speaker {
   }
 
   async init(): Promise<void> {
-    await configureAudio();
+    await configureAudio(true);
     if (this.opts.earcons) {
       for (const [tone, src] of Object.entries(TONES) as [CueTone, number][]) {
         // keepAudioSessionActive가 없으면 아이폰에서 효과음이 끝나고 0.1초 뒤 앱 소리가 통째로 꺼져서, 막 시작한 코치 말이 안 들린다

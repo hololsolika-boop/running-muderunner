@@ -12,6 +12,8 @@
  * 6) 더 나빠져서 심각도가 올라가면 다음 차례를 기다리지 않고 바로 말한다(최소 3초 간격).
  * 7) 허용 오차 안으로 4초 이상 들어오면 한 번만 "그거야"(back).
  *
+ * 8) 지금처럼 가면 몇 초 안에 맞을 것 같으면(soon) 잠깐 기다려 준다. 이미 고치고 있는 사람에게 또 말하지 않게.
+ *
  * 순수 상태 기계라서 LiveCoach 말고도 어디서든 쓸 수 있다.
  */
 
@@ -45,6 +47,8 @@ export interface CorrectorOptions {
   closingRatio?: number;
   /** 어떤 말이든 최소 간격(초) */
   minGapS?: number;
+  /** 맞춰 가는 중이면 이만큼까지 말을 참는다(초) */
+  patienceS?: number;
 }
 
 export const DEFAULT_CORRECTOR: Required<CorrectorOptions> = {
@@ -55,6 +59,7 @@ export const DEFAULT_CORRECTOR: Required<CorrectorOptions> = {
   backAfterS: 4,
   closingRatio: 0.3,
   minGapS: 3,
+  patienceS: 6,
 };
 
 export function severityOf(absDelta: number, tolerance: number, o: Pick<Required<CorrectorOptions>, 'mediumAt' | 'severeAt'> = DEFAULT_CORRECTOR): Severity | null {
@@ -79,6 +84,8 @@ export class PaceCorrector {
   /** 이번 벗어남에서 한 번이라도 말했는지 */
   private spoke = false;
   private lastDir: 'fast' | 'slow' | null = null;
+  /** 맞춰 가는 중이라 참기 시작한 때 */
+  private waitSince: number | null = null;
 
   constructor(opts: CorrectorOptions = {}) {
     this.o = { ...DEFAULT_CORRECTOR, ...opts, intervals: { ...DEFAULT_CORRECTOR.intervals, ...opts.intervals } };
@@ -86,11 +93,11 @@ export class PaceCorrector {
 
   /** 구간이 바뀌면 호출 (목표가 바뀌었으니 처음부터) */
   reset(): void {
-    this.offDir = null; this.inSince = null; this.nextAt = Infinity; this.count = 0; this.spoke = false; this.lastDir = null;
+    this.offDir = null; this.inSince = null; this.nextAt = Infinity; this.count = 0; this.spoke = false; this.lastDir = null; this.waitSince = null;
   }
 
-  /** 지금 말할 게 있으면 Correction, 없으면 null. dt마다 불러도 된다 */
-  update(t: number, current: number | null, target: number, tolerance: number, allow: { fast?: boolean; slow?: boolean } = {}): Correction | null {
+  /** 지금 말할 게 있으면 Correction, 없으면 null. dt마다 불러도 된다. soon = 지금처럼 가면 몇 초 뒤에 될 페이스 */
+  update(t: number, current: number | null, target: number, tolerance: number, allow: { fast?: boolean; slow?: boolean; soon?: number | null } = {}): Correction | null {
     if (current === null) return null;
     const delta = current - target;
     let dir: 'fast' | 'slow' | null = delta < -tolerance ? 'fast' : delta > tolerance ? 'slow' : null;
@@ -101,7 +108,7 @@ export class PaceCorrector {
 
     // 허용 범위 안
     if (!dir) {
-      this.offDir = null;
+      this.offDir = null; this.waitSince = null;
       this.inSince ??= t;
       if (this.spoke && this.lastDir && t - this.inSince >= this.o.backAfterS && gap >= this.o.minGapS) {
         const out = this.emit('back', this.lastDir, 'mild', delta, t, 0);
@@ -125,6 +132,12 @@ export class PaceCorrector {
     }
 
     if (this.offDir !== dir) { this.offDir = dir; this.offSince = t; }
+
+    // 스스로 맞춰 가는 중이면 끼어들지 않는다. 목표를 지나쳐 버릴 기세면 맞춰 가는 게 아니다
+    if (allow.soon != null && Math.abs(allow.soon - target) <= tolerance) {
+      this.waitSince ??= t;
+      if (t - this.waitSince < this.o.patienceS) return null;
+    } else this.waitSince = null;
 
     // 첫 경고
     if (!this.spoke) {

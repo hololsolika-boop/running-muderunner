@@ -143,9 +143,7 @@ export class LiveCoach {
   private live = new PaceMeter();
   private shown: SteadyPace;
   private shownPace: number | null = null;
-  /** 이번 구간에서만 잰 페이스 (코치의 판단용). 앞 구간의 페이스가 섞이지 않는다 */
-  private inSeg: PaceMeter;
-  /** 이 시각 전 샘플은 구간 페이스에 안 넣는다 */
+  /** 이 시각 전에는 페이스에 앞 구간이 섞여 있을 수 있어서 코치가 판단하지 않는다 */
   private segFrom = 0;
   private friendAttacks = 0;
   private lastFriendT = -Infinity;
@@ -170,7 +168,6 @@ export class LiveCoach {
       unit: opts.profile?.unit ?? 'km', autoAdjust: true, hills: true, seed: plan.seed ?? 1, startHour: -1, packs: opts.packs ?? activePacks(new Date()), ...opts,
     };
     this.shown = new SteadyPace(this.o.unit);
-    this.inSeg = new PaceMeter(chaos ? PACE_RULES.shortS : PACE_RULES.slowS);
     this.corr = new PaceCorrector({ firstDelayS: this.o.sustainS, ...this.o.corrector });
     this.lines = new LinePicker(this.o.packs, this.o.voice, makeRng(this.o.seed + 7));
     let acc = 0;
@@ -207,7 +204,6 @@ export class LiveCoach {
     this.samples.push(sample);
     this.live.push(sample.t, sample.d);
     this.shownPace = this.shown.update(this.live.pace());
-    if (sample.t >= this.segFrom) this.inSeg.push(sample.t, sample.d);
     if (this.samples.length > 2000) this.samples.splice(0, 1000);
     // 플랜이 끝난 뒤에 더 뛰어도 거리와 시간은 기록에 남긴다. 말과 채점은 없다
     if (this.done) { this.passSplits(sample.d); return []; }
@@ -221,7 +217,7 @@ export class LiveCoach {
     const dd = prev ? sample.d - prev.d : 0;
     if (this.o.hills) this.meter.push(d, sample.alt, sample.altSource);
     const unit = paceBand(1, this.grade);
-    this.slopes = [...this.slopes.filter((s) => t - s.t < PACE_RULES.slowS), { ...unit, t }];
+    this.slopes = [...this.slopes.filter((s) => t - s.t < PACE_RULES.slopeS), { ...unit, t }];
     st.t += dt; st.d += dd;
     st.fastK += dd * unit.fast; st.slowK += dd * unit.slow; st.flatD += dd * paceFactor(this.grade);
     if (sample.hr) { st.hrSum += sample.hr * dt; st.hrT += dt; }
@@ -342,7 +338,6 @@ export class LiveCoach {
     this.live.reset();
     this.shown.reset();
     this.shownPace = null;
-    this.inSeg.reset();
     this.corr.reset();
     this.offSince = { dir: null, t: this.lastT() };
     this.scorer.resume(this.lastT());
@@ -398,7 +393,7 @@ export class LiveCoach {
       const chill = seg.kind === 'warmup' || seg.kind === 'cooldown' || freeSlow(seg) || freeFast(seg);
       // 룰렛 워밍업은 5분이나 돼서, 많이 느리면 가끔은 말을 건다
       const lazy = this.plan.mode === 'chaos' && seg.kind === 'warmup';
-      const c = this.corr.update(t, cur, target, seg.tolerance, { slow: !chill || lazy });
+      const c = this.corr.update(t, cur, target, seg.tolerance, { slow: !chill || lazy, soon: this.live.ahead(PACE_RULES.aheadS) });
       const wait = lazy && c && c.dir === 'slow' && c.kind !== 'back' && t - this.lastLazyT < LAZY_GAP_S;
       if (lazy && c?.dir === 'slow' && !wait) this.lastLazyT = t;
       if (c && !wait) out.push(this.correctionCue(c, seg, target, t));
@@ -526,14 +521,14 @@ export class LiveCoach {
     return { type, t, text: said.text, clips: said.clips, speak: true, data, tone, mood: this.o.voice === 'calm' && mood !== 'urgent' ? 'neutral' : mood, interrupt: INTERRUPTS.has(type) };
   }
 
-  /** 구간이 바뀌면 3초 뒤부터 새로 잰다 */
+  /** 구간이 바뀌면 곧 속도가 바뀔 테니 빨리 따라갈 준비를 하고, 바뀌는 몇 초는 판단하지 않는다 */
   private newSegPace(): void {
-    this.inSeg.reset();
-    this.segFrom = this.segStartT + 3;
+    this.live.expectChange();
+    this.segFrom = this.segStartT + PACE_RULES.switchS;
   }
 
   /** 이번 구간의 페이스. 아직 모르거나 서 있으면 null */
-  segmentPace(): number | null { return this.inSeg.pace(); }
+  segmentPace(): number | null { return this.lastT() < this.segFrom ? null : this.live.pace(); }
 
   /** 지금 페이스 */
   currentPace(): number | null { return this.live.pace(); }
@@ -691,6 +686,15 @@ export class LiveCoach {
     return h.t + h.restS > t ? { reason: 'recovering', waitS: Math.ceil(h.t + h.restS - t) } : { reason: null, waitS: 0 };
   }
 
+  /** 목표에서 벗어났지만 지금처럼 가면 곧 맞는지. 화면에서 다그치지 않는 데 쓴다 */
+  private closing(): boolean {
+    const cur = this.segmentPace(), soon = this.live.ahead(PACE_RULES.aheadS);
+    const seg = this.plan.segments[this.seg];
+    if (cur === null || soon === null || !seg || seg.anyPace) return false;
+    const off = (p: number) => Math.abs(p - this.aim(p));
+    return off(cur) > seg.tolerance && off(soon) <= seg.tolerance;
+  }
+
   private lastT(): number {
     return this.samples[this.samples.length - 1]?.t ?? 0;
   }
@@ -706,6 +710,7 @@ export class LiveCoach {
       grade: this.grade,
       paceBand: paceBand(this.targets[i]!, this.grade),
       currentPace: this.shownPace,
+      closing: this.closing(),
       avgPace: last.d > 50 ? last.t / (last.d / 1000) : null,
       distanceM: last.d,
       elapsedS: last.t,
