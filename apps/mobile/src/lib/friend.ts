@@ -64,6 +64,7 @@ export interface RunnerState {
 export interface Watcher { id: string; name: string; friend: boolean; blocked: boolean }
 
 type ToRunner =
+  | { t: 'ack' }
   | { t: 'press'; reqId: string; move: FriendMove; name: string }
   | { t: 'crew'; watching: number; only?: boolean; who?: Watcher[] };
 
@@ -169,8 +170,9 @@ class Link<In> {
     const url = `${FRIEND_URL.replace(/^http/, 'ws')}/api${this.path}${this.path.includes('?') ? '&' : '?'}me=${this.id.code}&key=${this.id.key}`;
     const ws = new WebSocket(url);
     this.ws = ws;
-    ws.onopen = () => { this.retry = 0; this.on.status(true); };
+    ws.onopen = () => { if (this.ws !== ws) return; this.retry = 0; this.on.status(true); };
     ws.onmessage = (ev) => {
+      if (this.ws !== ws) return;
       let m: In;
       try { m = JSON.parse(String(ev.data)) as In; } catch { return; }
       this.on.message(m);
@@ -188,6 +190,17 @@ class Link<In> {
   send(msg: unknown): boolean {
     if (this.ws?.readyState !== WebSocket.OPEN) return false;
     try { this.ws.send(typeof msg === 'string' ? msg : JSON.stringify(msg)); return true; } catch { return false; }
+  }
+
+  /** 열려 있어 보여도 죽은 연결(와이파이에서 LTE로 바뀜, 앱이 멈췄다 깨어남)을 버리고 바로 새로 붙는다 */
+  reconnect(): void {
+    if (this.closed) return;
+    if (this.timer) clearTimeout(this.timer);
+    const old = this.ws;
+    this.ws = null; // 예전 연결이 닫혀도 onclose가 또 붙지 않게 먼저 비운다
+    try { old?.close(); } catch { /* 이미 닫힘 */ }
+    this.on.status(false);
+    this.open();
   }
 
   close(): void {
@@ -221,6 +234,9 @@ export class Presence {
   private send(on: boolean) { this.queue = this.queue.then(() => setRunning(this.id, on)).catch(() => undefined); }
 }
 
+/** 이만큼 답이나 소식이 없으면 연결이 죽은 걸로 본다 */
+const QUIET_MS = 15_000;
+
 /** 러닝 화면에 보여 줄 링크 상황 */
 export interface CrewInfo {
   online: boolean;
@@ -240,12 +256,16 @@ export class RunRoom {
   private lastState = '';
   private lastStatus = '';
   private lastSentAt = 0;
+  /** 답을 못 받은 가장 오래된 상태를 보낸 때. 다 받았으면 0 */
+  private waitingFrom = 0;
+  /** 답을 해 주는 서버인지. 예전 서버는 답이 없어서 기다리면 안 된다 */
+  private acks = false;
 
   constructor(id: FriendId, runId: string, onPress: (move: FriendMove, name: string, who: string) => { ok: boolean; text: string }, private onChange: () => void) {
     this.link = new Link<ToRunner>(id, `/run?run=${runId}`, {
-      status: (online) => { this.lastState = ''; this.set({ online }); },
+      status: (online) => { this.lastState = ''; this.lastStatus = ''; this.waitingFrom = 0; this.set({ online }); },
       message: (m) => {
-        if (m.t === 'press') {
+        if (m.t === 'ack') { this.acks = true; this.waitingFrom = 0; } else if (m.t === 'press') {
           const who = m.reqId.split(':')[0]!;
           const r = onPress(m.move, m.name, who);
           this.link.send({ t: 'result', reqId: m.reqId, ok: r.ok, text: r.text });
@@ -260,8 +280,13 @@ export class RunRoom {
   sendState(state: RunnerState): void {
     const json = JSON.stringify({ t: 'state', state });
     const now = Date.now();
+    if (this.acks && this.waitingFrom && now - this.waitingFrom > QUIET_MS) {
+      this.waitingFrom = 0;
+      this.link.reconnect();
+      return; // 붙으면 다음 차례에 지금 상태를 보낸다
+    }
     if (state.status === this.lastStatus && now - this.lastSentAt < (json !== this.lastState ? 900 : 5000)) return;
-    if (this.link.send(json)) { this.lastState = json; this.lastStatus = state.status; this.lastSentAt = now; }
+    if (this.link.send(json)) { this.lastState = json; this.lastStatus = state.status; this.lastSentAt = now; this.waitingFrom ||= now; }
   }
 
   /** 모르는 사람을 다 내보내거나 다시 받는다. 연결이 끊겨서 못 보냈으면 false */
@@ -301,13 +326,20 @@ function mine(l: LiveInfo): LiveInfo {
 export function watchFriend(id: FriendId, code: string, via: string, on: {
   live: (l: LiveInfo) => void; event: (e: { name: string; ok: boolean; text: string }) => void; say: (text: string) => void; status: (online: boolean) => void;
 }) {
+  let heard = Date.now(), running = false;
   const link = new Link<ToGuest>(id, `/watch/${code}?t=${via}`, {
     status: on.status,
-    message: (m) => { if (m.t === 'live') on.live(mine(m)); else if (m.t === 'event') on.event({ ...m, text: inLang(m.text, getLang()) }); else if (m.t === 'say') on.say(inLang(m.text, getLang())); },
+    message: (m) => { heard = Date.now(); if (m.t === 'live') { running = !!m.state; on.live(mine(m)); } else if (m.t === 'event') on.event({ ...m, text: inLang(m.text, getLang()) }); else if (m.t === 'say') on.say(inLang(m.text, getLang())); },
   });
   link.open();
+  // 뛰는 중이면 늦어도 5초마다 소식이 온다. 오래 조용하면 연결이 죽은 것이다
+  const timer = setInterval(() => {
+    if (!running || Date.now() - heard < QUIET_MS) return;
+    heard = Date.now();
+    link.reconnect();
+  }, 3000);
   return {
     press: (move: FriendMove) => link.send({ t: 'press', move }),
-    close: () => link.close(),
+    close: () => { clearInterval(timer); link.close(); },
   };
 }

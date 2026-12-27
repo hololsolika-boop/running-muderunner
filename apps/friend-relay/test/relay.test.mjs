@@ -556,3 +556,28 @@ test('도배: 한 곳에서 신청을 쏟아부어도 진짜 친구의 신청은
   assert.equal(got.length, 30);
   assert.ok(got.some((f) => f.code === real.code));
 });
+
+test('워밍업 중에 러너 폰이 조용해지면 옛날 상태로 막지 않고, 다시 붙으면 바로 눌린다', async () => {
+  const a = await person('지훈');
+  const warm = Object.fromEntries(Object.keys(free).map((m) => [m, '아직 워밍업 중이에요.']));
+  const r1 = a.run();
+  await r1.opened;
+  r1.send({ t: 'state', state: { ...state, no: warm } });
+  await r1.next((m) => m.t === 'ack');
+  const g = await a.visit('quiet');
+  await g.next((m) => m.t === 'live' && m.online && m.state?.no.p6);
+  await new Promise((ok) => setTimeout(ok, 15_500));
+  // 연결은 열려 있지만 소식이 없다
+  g.send({ t: 'press', move: 'p6' });
+  assert.match((await g.next((m) => m.t === 'say')).text, /연결/);
+  const late = await a.visit('late');
+  assert.equal((await late.next((m) => m.t === 'live')).online, false);
+  // 앱이 새 연결로 돌아왔다. 같은 러닝이고 워밍업은 끝났다
+  const r2 = a.run();
+  await r2.opened;
+  r2.send({ t: 'state', state });
+  await g.next((m) => m.t === 'live' && m.online && m.state?.no.p6 === null);
+  g.send({ t: 'press', move: 'p6' });
+  assert.equal((await r2.next((m) => m.t === 'press')).move, 'p6');
+  for (const w of [g, late, r2]) w.ws.close();
+});

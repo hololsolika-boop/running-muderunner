@@ -105,6 +105,8 @@ export type GuestMsg = { t: 'press'; move: FriendMove };
 export interface Watcher { id: string; name: string; friend: boolean; blocked: boolean }
 
 export type ToRunner =
+  /** 상태를 잘 받았다는 답 */
+  | { t: 'ack' }
   | { t: 'press'; reqId: string; move: FriendMove; name: string }
   /** only = 모르는 사람을 다 내보내서 친구만 보는 중 */
   | { t: 'crew'; watching: number; only: boolean; who: Watcher[] };

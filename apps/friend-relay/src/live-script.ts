@@ -6,6 +6,8 @@ export const LIVE_SCRIPT = String.raw`
 (function () {
   /** GAP = 한 번 바뀌고 모두가 기다리는 시간, HOLD = 바뀐 페이스가 이어지는 시간, NEAR = 이만큼 안이면 따라붙은 것(초/km) */
   var GAP = 60, HOLD = 30, NEAR = 15;
+  /** 뛰는 중인데 이만큼 소식이 없으면 연결이 죽은 걸로 보고 새로 붙는다(ms) */
+  var QUIET = 15000, heard = 0;
   var $ = function (id) { return document.getElementById(id); };
   /** 보는 사람의 언어. tx는 서버나 러너 폰이 다른 언어로 보낸 정해진 말을 바꾼다 (packages/pace-engine/src/words.ts) */
   function t(ko, en) { return DATA.lang === 'en' ? en : ko; }
@@ -147,7 +149,7 @@ export const LIVE_SCRIPT = String.raw`
     $('pace').textContent = pace(s.currentPace);
 
     var all = live.blocked ? t('러너가 막았어요. 이번 러닝은 구경만 해요.', 'The runner blocked you. You can only watch this run.')
-      : !live.online ? t('러너 폰 연결이 잠깐 끊겼어요.', 'The runner\'s phone lost connection for a moment.') : s.status !== 'running' ? t('러너가 잠깐 멈췄어요.', 'The runner paused for a moment.') : '';
+      : !live.online ? t('러너 폰 연결이 끊겼어요. 러너 앱이 켜지면 다시 눌러요.', 'Lost the runner\'s phone. Try again once their app is open.') : s.status !== 'running' ? t('러너가 잠깐 멈췄어요.', 'The runner paused for a moment.') : '';
     var reasons = [], can = 0;
     tiles.forEach(function (b) {
       var move = b.getAttribute('data-move'), num = b.querySelector('[data-pace]'), sec = Math.round(PACE[move].pace * k), rest = sec % 60;
@@ -178,6 +180,10 @@ export const LIVE_SCRIPT = String.raw`
     $('hint').textContent = h || (left > 0 && live.last ? t((live.last.me ? '내가' : live.last.name + '님이') + ' 누름: ', (live.last.me ? 'You' : tx(live.last.name)) + ' pressed ') + PACE[live.last.move].name : t('뭘 누르든 30초 뒤에 풀려요', 'Whatever you press wears off in 30 seconds'));
   }
   setInterval(tick, 250);
+  setInterval(function () {
+    if (document.hidden || !ws || !live || !live.state || Date.now() - heard < QUIET) return;
+    var old = ws; ws = null; old.close(); connect();
+  }, 3000);
 
   function end() {
     var d = done, m = d.mine, stats = $('endStats');
@@ -199,11 +205,12 @@ export const LIVE_SCRIPT = String.raw`
   }
 
   function connect() {
-    clearTimeout(timer);
+    clearTimeout(timer); heard = Date.now();
     var proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
     var sock = ws = new WebSocket(proto + '//' + location.host + '/api/live/' + DATA.code + '?t=' + DATA.link + '&v=' + me + '&name=' + encodeURIComponent(name));
     sock.onmessage = function (ev) {
       if (ws !== sock) return;
+      heard = Date.now();
       var m; try { m = JSON.parse(ev.data); } catch (e) { return; }
       if (m.t === 'live') { retry = 0; live = m; freeAt = m.state && m.state.gapS ? Date.now() + m.state.gapS * 1000 : 0; render(); }
       else if (m.t === 'event') {

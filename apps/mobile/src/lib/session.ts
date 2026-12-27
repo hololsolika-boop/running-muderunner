@@ -286,7 +286,8 @@ export class RunSession {
   /** 1초 시계. GPS 점이 잘 오고 있으면 화면의 시간만 바꾼다 */
   private tick() {
     const t = this.elapsedAt(Date.now());
-    if (t - this.lastPushT >= CLOCK_AFTER_S) this.push(t);
+    // 멈춘 동안에도 링크로 상태를 계속 보내야 끊긴 걸로 안 보인다
+    if (this.status === 'running' && t - this.lastPushT >= CLOCK_AFTER_S) this.push(t);
     else this.changed();
   }
 
