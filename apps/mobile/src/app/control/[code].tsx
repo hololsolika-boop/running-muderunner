@@ -72,7 +72,7 @@ export default function Control() {
   const unit = s.unit ?? 'km';
   const down = !linked || !live.online;
   const status = down ? tr('연결이 잠깐 끊겼어요', "Connection dropped for a moment") : s.status === 'paused' ? tr('잠깐 멈췄어요', "Paused for a moment") : tr('지금 뛰는 중', "Running now");
-  const all = live.blocked ? tr('러너가 막았어요. 이번 러닝은 구경만 해요.', "The runner blocked you. You can only watch this run.") : down ? tr('러너 폰 연결이 잠깐 끊겼어요.', "The runner's phone lost connection for a moment.") : s.status !== 'running' ? tr('러너가 잠깐 멈췄어요.', "The runner paused for a moment.") : null;
+  const all = live.blocked ? tr('러너가 막았어요. 이번 러닝은 구경만 해요.', "The runner blocked you. You can only watch this run.") : down ? tr('러너 폰 연결이 끊겼어요. 러너 앱이 켜지면 다시 눌러요.', "Lost the runner's phone. Try again once their app is open.") : s.status !== 'running' ? tr('러너가 잠깐 멈췄어요.', "The runner paused for a moment.") : null;
   const by = live.last ? tr(`${live.last.me ? '내가' : `${live.last.name}님이`} ${friendPace(live.last.move)?.name ?? '페이스 바꿈'}!`, `${live.last.me ? 'You' : live.last.name}: ${friendPace(live.last.move)?.name ?? 'pace changed'}!`) : tr('방금 누가 바꿨어요.', "Someone just changed it.");
   const open = !all && FRIEND_PACES.some((m) => !s.no[m.move]);
   const reasons = [...new Set(FRIEND_PACES.map((m) => s.no[m.move]).filter((x): x is string => !!x))];
