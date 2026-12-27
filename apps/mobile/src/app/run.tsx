@@ -17,6 +17,7 @@ import { reportQuestion } from '@/components/report';
 import { RouteMap } from '@/components/route-map';
 import { Button, Muted, Num, T } from '@/components/ui';
 import { Watchers } from '@/components/watchers';
+import { finishHead } from '@/lib/finish-head';
 import { liveUrl, type Reported } from '@/lib/friend';
 import { readyToOpen } from '@/lib/open-run';
 import { clearSession, getSession, MIN_RUN_M, type RunSession } from '@/lib/session';
@@ -115,13 +116,16 @@ function Live({ session }: { session: RunSession }) {
   }
   if (result) {
     const last = s.lastCue?.type === 'finish' ? s.lastCue.text : null;
+    const noScore = s.live.segment.anyPace ? '페이스를 안 정하고 뛰어서 점수는 없어요.'
+      : s.elapsedS < 180 ? '페이스 점수는 3분 넘게 뛰어야 나와요.'
+        : '목표 페이스에 맞춰 뛴 시간이 짧아서 점수는 없어요.';
     return (
       <View style={styles.fill}>
       <ScrollView style={{ backgroundColor: c.bg }} contentContainerStyle={{ paddingBottom: insets.bottom + 20 }}>
         <View style={{ paddingTop: insets.top + 8 }}>
           <Scene name="floor" />
           <Fade style={{ top: '40%', bottom: 0 }} />
-          <T w="heavy" size={21} style={{ paddingHorizontal: 20 }}>수고했어요</T>
+          <T w="heavy" size={21} style={{ paddingHorizontal: 20 }}>{finishHead(voice, { distanceM: s.distanceM, planDone: s.planDone, free: session.plan.mode === 'free' })}</T>
           <Pose name="lie" size={210} style={{ alignSelf: 'center', marginTop: -6 }} />
           <View style={styles.finish}>
             <View style={[styles.baseline, { flexShrink: 1 }]}>
@@ -130,12 +134,16 @@ function Live({ session }: { session: RunSession }) {
             </View>
             <View style={{ alignItems: 'flex-end' }}>
               <Muted>시간</Muted><Num size={32}>{formatDuration(s.elapsedS)}</Num>
-              <Muted>평균</Muted><Num size={32}>{formatPace(s.live.avgPace ?? NaN, unit)}</Num>
+              <Muted>평균 페이스</Muted>
+              <View style={styles.baseline}>
+                <Num size={32}>{formatPace(s.live.avgPace ?? NaN, unit)}</Num>
+                <Muted>/{unit}</Muted>
+              </View>
             </View>
           </View>
         </View>
         <View style={styles.pad}>
-          {result.report.score ? <PaceScoreCard score={result.report.score} /> : <Muted>{s.live.segment.anyPace ? '페이스를 안 정하고 뛰어서 점수는 없어요.' : '페이스 점수는 3분 넘게 뛰어야 나와요.'}</Muted>}
+          {result.report.score ? <PaceScoreCard score={result.report.score} /> : <Muted>{noScore}</Muted>}
           {result.report.highlights.map((h, i) => <T key={i} w="semibold">{h}</T>)}
           {last && <Bubble {...speaker} text={last} />}
           <Button kind="go" title="인스타 스티커 만들기" onPress={() => void close(`/sticker/${result.id}`)} style={{ marginTop: 10 }} />
@@ -143,6 +151,10 @@ function Live({ session }: { session: RunSession }) {
             <Button style={styles.fill} title="기록 보기" onPress={() => void close(`/history/${result.id}`)} />
             <Button style={styles.fill} title="닫기" onPress={() => void close()} />
           </View>
+          {/* 손가락에 안 걸려야 지도 위에서도 화면이 밀린다. 크게 움직여 보는 건 기록 보기에서 */}
+          {s.track.some((seg) => seg.length > 1) && (
+            <View pointerEvents="none" style={styles.route}><RouteMap track={s.track} style={styles.fill} /></View>
+          )}
           {s.people.length > 0 && (
             <View style={{ marginTop: 14 }}>
               <T w="heavy" size={19}>내 페이스를 바꾼 사람</T>
@@ -342,7 +354,7 @@ function Live({ session }: { session: RunSession }) {
       <View style={styles.stats}>
         <Stat label={`거리 (${unit})`} value={formatDistance(s.distanceM, unit)} />
         <Stat label="시간" value={formatDuration(s.elapsedS)} />
-        <Stat label="평균" value={formatPace(s.live.avgPace ?? NaN, unit)} />
+        <Stat label="평균 페이스" value={formatPace(s.live.avgPace ?? NaN, unit)} />
       </View>
 
       <View style={styles.talk}>
@@ -426,6 +438,7 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', gap: 12, alignItems: 'center' },
   baseline: { flexDirection: 'row', alignItems: 'baseline', gap: 5 },
   finish: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', paddingHorizontal: 20, marginTop: -30 },
+  route: { height: 240, borderRadius: 18, overflow: 'hidden', marginTop: 6 },
   effort: { height: 64, borderRadius: 16, overflow: 'hidden', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20 },
   effortBar: { position: 'absolute', left: 0, bottom: 0, height: 7 },
   under: { minHeight: 44, alignSelf: 'center', justifyContent: 'center' },

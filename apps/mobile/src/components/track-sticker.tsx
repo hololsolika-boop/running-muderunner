@@ -6,6 +6,7 @@ import { StyleSheet, Text as RNText, View, type TextProps, type TextStyle } from
 import Svg, { Circle, G, Path } from 'react-native-svg';
 
 import { Face, Logo } from '@/components/night';
+import { slant } from '@/components/ui';
 import type { SavedRun } from '@/lib/storage';
 import { font } from '@/lib/theme';
 
@@ -189,16 +190,16 @@ const styles = StyleSheet.create({
   logo: { alignSelf: 'center', marginBottom: 2 },
   stats: { paddingHorizontal: 14, marginTop: 2 },
   big: { flexDirection: 'row', alignItems: 'baseline', gap: 4 },
-  bigNum: { fontFamily: font.num, fontSize: 84, lineHeight: 88, letterSpacing: -1 },
+  bigNum: { fontFamily: font.num, fontSize: 84, lineHeight: 88, letterSpacing: -1, ...slant(84, -1) },
   bigUnit: { fontFamily: font.num, fontSize: 30, lineHeight: 34 },
   row: { flexDirection: 'row', gap: 8, marginTop: 2 },
   spread: { justifyContent: 'space-between' },
   side: { marginLeft: 'auto', alignSelf: 'flex-end', marginBottom: 6 },
   hills: { flexDirection: 'row', alignItems: 'center' },
   label: { fontFamily: font.semibold, fontSize: 12, lineHeight: 16 },
-  num: { fontFamily: font.num, fontSize: 32, lineHeight: 36 },
+  num: { fontFamily: font.num, fontSize: 32, lineHeight: 36, ...slant(32) },
   unit: { fontFamily: font.heavy, fontSize: 18 },
-  oneLine: { fontFamily: font.num, fontSize: 30, lineHeight: 34, textAlign: 'center' },
+  oneLine: { fontFamily: font.num, fontSize: 30, lineHeight: 34, textAlign: 'center', ...slant(30) },
   quoteWrap: { marginTop: 14, paddingHorizontal: 10 },
   exRow: { flexDirection: 'row', gap: 10, marginTop: 14, paddingHorizontal: 10 },
   exName: { fontFamily: font.semibold, fontSize: 13, lineHeight: 18 },

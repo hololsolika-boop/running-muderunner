@@ -40,7 +40,7 @@ export default function RunDetail() {
           <Big value={formatDistance(r.distanceM, unit)} unit={unit} size={120} />
           <View style={styles.row}>
             <Stat label="시간" value={formatDuration(r.durationS)} />
-            <Stat label="평균" value={formatPace(r.durationS / (r.distanceM / 1000), unit)} />
+            <Stat label="평균 페이스" value={formatPace(r.durationS / (r.distanceM / 1000), unit)} />
             <Stat label="힘듦" value={`${r.effort ?? '-'}`} unit="/ 5" />
           </View>
         </View>
