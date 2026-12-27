@@ -1,3 +1,4 @@
+import { tr } from './lang';
 import { GEAR_INFO, makeRng } from './chaos';
 import { PaceCorrector, type Correction, type CorrectorOptions } from './corrector';
 import { estimateMaxHr } from './fitness';
@@ -98,7 +99,7 @@ export const FRIEND_RULES = {
 /** 친구 이름 정리: 공백·특수기호 정리, 최대 8글자. 비면 '익명의 친구' */
 export function cleanFriendName(raw: string | undefined | null): string {
   const s = Array.from(String(raw ?? '').replace(/[\u0000-\u001f{}<>\\]/g, '').replace(/\s+/g, ' ').trim()).slice(0, 8).join('').trim();
-  return s || '익명의 친구';
+  return s || tr('익명의 친구', "Some stranger");
 }
 
 /**
@@ -738,29 +739,29 @@ export class LiveCoach {
     }
     const highlights: string[] = [];
     const warm = segs.find((s) => s.kind === 'warmup');
-    if (warm && warm.deltaS < -15) highlights.push(`워밍업을 목표보다 ${Math.round(perUnit(-warm.deltaS, this.o.unit))}초 빠르게 달렸어요. 다음엔 처음을 더 천천히!`);
+    if (warm && warm.deltaS < -15) highlights.push(tr(`워밍업을 목표보다 ${Math.round(perUnit(-warm.deltaS, this.o.unit))}초 빠르게 달렸어요. 다음엔 처음을 더 천천히!`, `You ran the warm-up ${Math.round(perUnit(-warm.deltaS, this.o.unit))}s faster than target. Start slower next time!`));
     // 링크로 바뀐 빠른 구간은 내가 고른 게 아니라 뺀다
     const works = rows.filter((x) => x.r.kind === 'work' && !x.seg.move).map((x) => x.r);
     if (works.length >= 3 && this.plan.mode !== 'chaos') {
       // 언덕에서 뛴 구간은 경사만큼 빼고 견준다
       const paces = works.map((w) => w.actualPace - ((w.hillTargetPace ?? w.targetPace) - w.targetPace));
       const spread = Math.round(perUnit(Math.max(...paces) - Math.min(...paces), this.o.unit));
-      highlights.push(spread <= perUnit(8, this.o.unit) ? `빠른 구간 ${works.length}개를 ${spread}초 차이로 고르게 달렸어요.` : `빠른 구간끼리 ${spread}초 차이가 났어요. 첫 구간을 아끼면 더 고르게 갈 수 있어요.`);
+      highlights.push(spread <= perUnit(8, this.o.unit) ? tr(`빠른 구간 ${works.length}개를 ${spread}초 차이로 고르게 달렸어요.`, `You kept your ${works.length} fast segments within ${spread}s of each other.`) : tr(`빠른 구간끼리 ${spread}초 차이가 났어요. 첫 구간을 아끼면 더 고르게 갈 수 있어요.`, `Your fast segments varied by ${spread}s. Save a little on the first one to even them out.`));
     }
     if (this.splits.length >= 3) {
       const h = Math.floor(this.splits.length / 2);
       const a = avg(this.splits.slice(0, h)), b = avg(this.splits.slice(h));
-      if (b < a - perUnit(3, this.o.unit)) highlights.push('후반이 더 빨랐어요 (네거티브 스플릿). 아주 좋아요.');
-      if (b > a + perUnit(20, this.o.unit)) highlights.push('후반에 많이 느려졌어요. 초반을 조금 아껴봐요.');
+      if (b < a - perUnit(3, this.o.unit)) highlights.push(tr('후반이 더 빨랐어요 (네거티브 스플릿). 아주 좋아요.', "Your second half was faster (negative split). Really nice."));
+      if (b > a + perUnit(20, this.o.unit)) highlights.push(tr('후반에 많이 느려졌어요. 초반을 조금 아껴봐요.', "You slowed down a lot in the second half. Save a little early on."));
     }
     if (this.plan.mode === 'chaos') {
       const gears = rows.filter((x) => x.seg.gear && !freeFast(x.seg) && x.seg.kind !== 'warmup' && x.seg.kind !== 'cooldown');
       const nailed = gears.filter((x) => x.r.inRange >= 0.5 || Math.abs(x.r.deltaS) <= x.seg.tolerance).length;
-      if (gears.length) highlights.unshift(`기어 체인지 ${gears.length}번 중 ${nailed}번 성공. ${nailed / gears.length >= 0.75 ? 'W 확정 🏆' : nailed / gears.length >= 0.45 ? '반타작 ⚖️' : '오늘은 기어가 이겼네. 다음에 복수하자 🔥'}`);
+      if (gears.length) highlights.unshift(tr(`기어 체인지 ${gears.length}번 중 ${nailed}번 성공. ${nailed / gears.length >= 0.75 ? 'W 확정 🏆' : nailed / gears.length >= 0.45 ? '반타작 ⚖️' : '오늘은 기어가 이겼네. 다음에 복수하자 🔥'}`, `Nailed ${nailed} of ${gears.length} gear changes. ${nailed / gears.length >= 0.75 ? "That's a W 🏆" : nailed / gears.length >= 0.45 ? 'Call it a draw ⚖️' : 'The gears won today. Get them back next time 🔥'}`));
       const sprints = rows.filter((x) => x.seg.gear === 'sprint' || x.seg.gear === 'fast');
       if (sprints.length) {
         const best = Math.min(...sprints.map((x) => x.r.actualPace));
-        highlights.push(`오늘 최고 속도 구간 ${formatPace(best, this.o.unit)}/${this.o.unit}.`);
+        highlights.push(tr(`오늘 최고 속도 구간 ${formatPace(best, this.o.unit)}/${this.o.unit}.`, `Your fastest segment today: ${formatPace(best, this.o.unit)}/${this.o.unit}.`));
       }
     }
     return {

@@ -1,3 +1,4 @@
+import { tr } from './lang';
 import { CHASE_TITLE } from './chase';
 import { estimateFitness } from './fitness';
 import { computeLoad } from './load';
@@ -50,65 +51,65 @@ interface Recipe {
 
 const DEFS: Array<RunTheme & Recipe> = [
   {
-    id: 'rain', emoji: '🌧️', name: '우중런', about: '짧게 젖고 빨리 들어오기',
-    tip: '맨홀 뚜껑이랑 횡단보도 흰 줄은 미끄러워요. 천둥이 치면 바로 그만두세요.',
-    type: 'easy', mult: 0.8, warm: { label: '워밍업 · 젖을 각오', m: 1000 }, cool: { label: '쿨다운 · 얼른 집으로', m: 400 },
-    parts: (p) => [{ kind: 'steady', label: '본게임 · 빗속 질주인 척', share: 1, pace: p.easy + 12, tolerance: 20 }],
+    id: 'rain', emoji: '🌧️', name: tr('우중런', "Rain Run"), about: tr('짧게 젖고 빨리 들어오기', "Get wet, get home fast"),
+    tip: tr('맨홀 뚜껑이랑 횡단보도 흰 줄은 미끄러워요. 천둥이 치면 바로 그만두세요.', "Manhole covers and painted crosswalks are slippery. If you hear thunder, stop right away."),
+    type: 'easy', mult: 0.8, warm: { label: tr('워밍업 · 젖을 각오', "Warm-up · Accept the rain"), m: 1000 }, cool: { label: tr('쿨다운 · 얼른 집으로', "Cool-down · Get home quick"), m: 400 },
+    parts: (p) => [{ kind: 'steady', label: tr('본게임 · 빗속 질주인 척', "Main event · Movie rain scene"), share: 1, pace: p.easy + 12, tolerance: 20 }],
   },
   {
-    id: 'travel', emoji: '🧳', name: '여행런', about: '구경하면서 느긋하게',
-    tip: '모르는 길이니까 이어폰은 한쪽만 끼고, 돌아올 길을 먼저 봐 두세요.',
-    type: 'easy', mult: 1, warm: { label: '워밍업 · 숙소 탈출', m: 600 },
+    id: 'travel', emoji: '🧳', name: tr('여행런', "Travel Run"), about: tr('구경하면서 느긋하게', "Take your time and look around"),
+    tip: tr('모르는 길이니까 이어폰은 한쪽만 끼고, 돌아올 길을 먼저 봐 두세요.', "You don't know these streets, so keep one ear free and check your way back first."),
+    type: 'easy', mult: 1, warm: { label: tr('워밍업 · 숙소 탈출', "Warm-up · Escape the hotel"), m: 600 },
     parts: (p) => [
-      { kind: 'steady', label: '동네 구경', share: 0.4, pace: p.easy + 25, tolerance: 30 },
-      { kind: 'jog', label: '사진 찍는 구간 · 걸어도 돼요', m: 300, pace: p.recovery + 30 },
-      { kind: 'steady', label: '본게임 · 현지인인 척', share: 0.6, pace: p.easy + 10, tolerance: 25 },
+      { kind: 'steady', label: tr('동네 구경', "Neighborhood tour"), share: 0.4, pace: p.easy + 25, tolerance: 30 },
+      { kind: 'jog', label: tr('사진 찍는 구간 · 걸어도 돼요', "Photo stop · Walking is fine"), m: 300, pace: p.recovery + 30 },
+      { kind: 'steady', label: tr('본게임 · 현지인인 척', "Main event · Act like a local"), share: 0.6, pace: p.easy + 10, tolerance: 25 },
     ],
   },
   {
-    id: 'dumped', emoji: '💔', name: '차임런', about: '울면서 세 번 터뜨리기',
-    tip: '숨 고르는 구간에 연락하지 마세요. 그건 못 도와줘요.',
-    type: 'interval', mult: 0.9, hard: true, warm: { label: '워밍업 · 멍하니', m: 800 }, cool: { label: '쿨다운 · 씻고 자기', m: 600 },
+    id: 'dumped', emoji: '💔', name: tr('차임런', "Breakup Run"), about: tr('울면서 세 번 터뜨리기', "Cry through three sprints"),
+    tip: tr('숨 고르는 구간에 연락하지 마세요. 그건 못 도와줘요.', "Don't text them during the rest parts. We can't save you from that."),
+    type: 'interval', mult: 0.9, hard: true, warm: { label: tr('워밍업 · 멍하니', "Warm-up · Stare into space"), m: 800 }, cool: { label: tr('쿨다운 · 씻고 자기', "Cool-down · Shower and sleep"), m: 600 },
     parts: (p) => [
-      { kind: 'build', label: '슬슬 생각남', m: 400, pace: p.easy + 10 },
-      { kind: 'work', label: '본게임 1 · 왜 그랬대', m: 400, pace: p.interval },
-      { kind: 'jog', label: '숨 고르기 · 연락 금지', m: 300, pace: p.recovery },
-      { kind: 'work', label: '본게임 2 · 내가 뭘 잘못했는데', m: 400, pace: p.interval },
-      { kind: 'jog', label: '숨 고르기 · 폰 넣어', m: 300, pace: p.recovery },
-      { kind: 'work', label: '본게임 3 · 잘 살아라', m: 400, pace: p.interval },
-      { kind: 'steady', label: '털어내기', share: 1, pace: p.easy + 10 },
+      { kind: 'build', label: tr('슬슬 생각남', "It's coming back to you"), m: 400, pace: p.easy + 10 },
+      { kind: 'work', label: tr('본게임 1 · 왜 그랬대', "Main event 1 · How could you"), m: 400, pace: p.interval },
+      { kind: 'jog', label: tr('숨 고르기 · 연락 금지', "Breathe · No texting"), m: 300, pace: p.recovery },
+      { kind: 'work', label: tr('본게임 2 · 내가 뭘 잘못했는데', "Main event 2 · What did I do"), m: 400, pace: p.interval },
+      { kind: 'jog', label: tr('숨 고르기 · 폰 넣어', "Breathe · Phone away"), m: 300, pace: p.recovery },
+      { kind: 'work', label: tr('본게임 3 · 잘 살아라', "Main event 3 · Have a nice life"), m: 400, pace: p.interval },
+      { kind: 'steady', label: tr('털어내기', "Shake it off"), share: 1, pace: p.easy + 10 },
     ],
   },
   {
-    id: 'hangover', emoji: '🍺', name: '해장런', about: '땀만 살짝, 아주 천천히',
-    tip: '아직 취했거나 어지러우면 뛰지 말고 걸으세요. 물부터 마시고 나가요.',
-    type: 'recovery', mult: 0.8, warm: { label: '워밍업 · 살아 있나 확인', m: 600 }, cool: { label: '쿨다운 · 국밥집 방향', m: 400 },
-    parts: (p) => [{ kind: 'steady', label: '본게임 · 속 안 흔들리게', share: 1, pace: p.recovery + 15, tolerance: 25 }],
+    id: 'hangover', emoji: '🍺', name: tr('해장런', "Hangover Run"), about: tr('땀만 살짝, 아주 천천히', "Just a light sweat, very slow"),
+    tip: tr('아직 취했거나 어지러우면 뛰지 말고 걸으세요. 물부터 마시고 나가요.', "If you're still drunk or dizzy, walk instead. Drink water before you head out."),
+    type: 'recovery', mult: 0.8, warm: { label: tr('워밍업 · 살아 있나 확인', "Warm-up · Check for a pulse"), m: 600 }, cool: { label: tr('쿨다운 · 국밥집 방향', "Cool-down · Toward the diner"), m: 400 },
+    parts: (p) => [{ kind: 'steady', label: tr('본게임 · 속 안 흔들리게', "Main event · Don't shake the stomach"), share: 1, pace: p.recovery + 15, tolerance: 25 }],
   },
   {
-    id: 'offwork', emoji: '🏢', name: '퇴근런', about: '회사 생각날수록 빨라짐',
-    type: 'progression', mult: 0.9, hard: true, warm: { label: '워밍업 · 로그아웃', m: 800 }, cool: { label: '쿨다운 · 내일 걱정은 내일', m: 500 },
+    id: 'offwork', emoji: '🏢', name: tr('퇴근런', "After-Work Run"), about: tr('회사 생각날수록 빨라짐', "The more you think of work, the faster it gets"),
+    type: 'progression', mult: 0.9, hard: true, warm: { label: tr('워밍업 · 로그아웃', "Warm-up · Log out"), m: 800 }, cool: { label: tr('쿨다운 · 내일 걱정은 내일', "Cool-down · Tomorrow's problem"), m: 500 },
     parts: (p) => [
-      { kind: 'steady', label: '회의 생각', share: 0.35, pace: p.easy },
-      { kind: 'steady', label: '상사 생각', share: 0.35, pace: (p.easy + p.marathon) / 2 },
-      { kind: 'work', label: '본게임 · 퇴사 각', share: 0.3, pace: p.marathon },
+      { kind: 'steady', label: tr('회의 생각', "Thinking about meetings"), share: 0.35, pace: p.easy },
+      { kind: 'steady', label: tr('상사 생각', "Thinking about your boss"), share: 0.35, pace: (p.easy + p.marathon) / 2 },
+      { kind: 'work', label: tr('본게임 · 퇴사 각', "Main event · I quit"), share: 0.3, pace: p.marathon },
     ],
   },
   {
-    id: 'morning', emoji: '🌅', name: '모닝런', about: '눈 뜨고 짧게 한 바퀴',
-    tip: '일어나자마자는 몸이 굳어 있어요. 워밍업을 길게 잡았으니 건너뛰지 마세요.',
-    type: 'easy', mult: 0.7, warm: { label: '워밍업 · 잠 깨기', m: 1000 }, cool: { label: '쿨다운 · 하루 시작', m: 400 },
-    parts: (p) => [{ kind: 'steady', label: '본게임 · 나만 깨어 있음', share: 1, pace: p.easy + 5, tolerance: 15 }],
+    id: 'morning', emoji: '🌅', name: tr('모닝런', "Morning Run"), about: tr('눈 뜨고 짧게 한 바퀴', "A short lap right out of bed"),
+    tip: tr('일어나자마자는 몸이 굳어 있어요. 워밍업을 길게 잡았으니 건너뛰지 마세요.', "Your body is stiff right after waking up. The warm-up is long on purpose, so don't skip it."),
+    type: 'easy', mult: 0.7, warm: { label: tr('워밍업 · 잠 깨기', "Warm-up · Wake up"), m: 1000 }, cool: { label: tr('쿨다운 · 하루 시작', "Cool-down · Start the day"), m: 400 },
+    parts: (p) => [{ kind: 'steady', label: tr('본게임 · 나만 깨어 있음', "Main event · Only one awake"), share: 1, pace: p.easy + 5, tolerance: 15 }],
   },
   {
-    id: 'date', emoji: '💕', name: '데이트런', about: '둘이 수다 떨 수 있는 속도',
-    tip: '둘 중 숨찬 사람 속도가 오늘의 정답이에요.',
-    type: 'easy', mult: 0.8, warm: { label: '워밍업 · 어색함 풀기', m: 600 }, cool: { label: '쿨다운 · 뭐 먹을지 정하기', m: 500 },
-    parts: (p) => [{ kind: 'steady', label: '본게임 · 대화 되는 속도', share: 1, pace: p.easy + 35, tolerance: 40 }],
+    id: 'date', emoji: '💕', name: tr('데이트런', "Date Run"), about: tr('둘이 수다 떨 수 있는 속도', "Slow enough to chat"),
+    tip: tr('둘 중 숨찬 사람 속도가 오늘의 정답이에요.', "Whoever's out of breath sets the pace today."),
+    type: 'easy', mult: 0.8, warm: { label: tr('워밍업 · 어색함 풀기', "Warm-up · Break the ice"), m: 600 }, cool: { label: tr('쿨다운 · 뭐 먹을지 정하기', "Cool-down · Decide what to eat"), m: 500 },
+    parts: (p) => [{ kind: 'steady', label: tr('본게임 · 대화 되는 속도', "Main event · Talking pace"), share: 1, pace: p.easy + 35, tolerance: 40 }],
   },
-  { id: 'interval', emoji: '⏱️', name: '인터벌런', about: '거리도 휴식도 내 맘대로', type: 'interval', mult: 1, hard: true },
-  { id: 'record', emoji: '🏅', name: '기록런', about: '진지하게 빨라지고 싶은 날', type: 'tempo', mult: 1, hard: true },
-  { id: 'far', emoji: '🛣️', name: '장거리런', about: '오늘은 멀리, 대신 천천히', tip: '1시간 가까이 뛸 거면 물을 챙기세요.', type: 'long', mult: 1 },
+  { id: 'interval', emoji: '⏱️', name: tr('인터벌런', "Interval Run"), about: tr('거리도 휴식도 내 맘대로', "Your distance, your rest"), type: 'interval', mult: 1, hard: true },
+  { id: 'record', emoji: '🏅', name: tr('기록런', "Record Run"), about: tr('진지하게 빨라지고 싶은 날', "For days you seriously want to get faster"), type: 'tempo', mult: 1, hard: true },
+  { id: 'far', emoji: '🛣️', name: tr('장거리런', "Distance Run"), about: tr('오늘은 멀리, 대신 천천히', "Going far today, but slowly"), tip: tr('1시간 가까이 뛸 거면 물을 챙기세요.', "If you'll be out close to an hour, bring water."), type: 'long', mult: 1 },
 ];
 
 export const RUN_THEMES: readonly RunTheme[] = DEFS;
@@ -167,9 +168,9 @@ function paces(fit: FitnessEstimate, tired: boolean): Paces {
 function build(def: Recipe, main: Part[], distanceM: number, fit: FitnessEstimate): PlanSegment[] {
   const E = fit.easyPace;
   const parts: Part[] = [
-    { kind: 'warmup', label: def.warm?.label ?? '워밍업', m: def.warm?.m ?? 800, pace: Math.min(E + clamp(60 - (fit.vdot - 35) * 0.6, 35, 70), 600) },
+    { kind: 'warmup', label: def.warm?.label ?? tr('워밍업', "Warm-up"), m: def.warm?.m ?? 800, pace: Math.min(E + clamp(60 - (fit.vdot - 35) * 0.6, 35, 70), 600) },
     ...main,
-    { kind: 'cooldown', label: def.cool?.label ?? '쿨다운', m: def.cool?.m ?? 500, pace: Math.min(E + 50, 630) },
+    { kind: 'cooldown', label: def.cool?.label ?? tr('쿨다운', "Cool-down"), m: def.cool?.m ?? 500, pace: Math.min(E + 50, 630) },
   ];
   const fixed = parts.reduce((a, p) => a + (p.m ?? 0), 0);
   const rest = Math.max(600, distanceM - fixed);
@@ -210,10 +211,10 @@ export function planInterval(runs: RunRecord[], profile: Profile, ctx: PlanConte
   const auto = paces(fitness, false);
   const pace = fit('pace', setup.pace ?? Math.round(auto.interval));
   const main: PlanSegment[] = Array.from({ length: reps }, (_, i): PlanSegment[] => [
-    { kind: 'work', label: `${i + 1}번째 뛰기`, distanceM: distM, pace, tolerance: TOLERANCE.work },
-    { kind: 'jog', label: '쉬기', distanceM: Math.round((restS / auto.recovery) * 1000), durationS: restS, pace: Math.round(auto.recovery), tolerance: TOLERANCE.jog },
+    { kind: 'work', label: tr(`${i + 1}번째 뛰기`, `Rep ${i + 1}`), distanceM: distM, pace, tolerance: TOLERANCE.work },
+    { kind: 'jog', label: tr('쉬기', "Rest"), distanceM: Math.round((restS / auto.recovery) * 1000), durationS: restS, pace: Math.round(auto.recovery), tolerance: TOLERANCE.jog },
   ]).flat().slice(0, -1); // 마지막엔 안 쉬고 끝난다
-  const edge = build({ type: 'interval', mult: 1, warm: { label: '워밍업', m: 1000 }, cool: { label: '쿨다운', m: 600 } }, [], 0, fitness);
+  const edge = build({ type: 'interval', mult: 1, warm: { label: tr('워밍업', "Warm-up"), m: 1000 }, cool: { label: tr('쿨다운', "Cool-down"), m: 600 } }, [], 0, fitness);
   const segments = setup.warm ? [edge[0]!, ...main, edge[1]!] : main;
 
   const reasons: Reason[] = [];
@@ -241,7 +242,7 @@ export function planFree(runs: RunRecord[], profile: Profile, ctx: PlanContext, 
   const p = pace === null ? fitness.easyPace : clamp(pace, FREE_PACE.min, FREE_PACE.max);
   return {
     type: 'free', mode: 'free', reasons: [], fitness, load: computeLoad(runs, ctx.now),
-    segments: [{ kind: 'steady', label: '그냥 뛰기', distanceM: FREE_M, pace: p, tolerance: TOLERANCE.steady, ...(pace === null ? { anyPace: true } : {}) }],
+    segments: [{ kind: 'steady', label: tr('그냥 뛰기', "Just Run"), distanceM: FREE_M, pace: p, tolerance: TOLERANCE.steady, ...(pace === null ? { anyPace: true } : {}) }],
     totalDistanceM: FREE_M, estDurationS: Math.round((FREE_M / 1000) * p),
   };
 }

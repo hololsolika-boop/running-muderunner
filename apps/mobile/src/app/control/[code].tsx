@@ -1,3 +1,4 @@
+import { tr } from '@/lib/lang';
 import { formatPace, FRIEND_PACES, friendPace, formatDistance, type FriendMove } from '@mirun/pace-engine';
 import * as Haptics from 'expo-haptics';
 import { Redirect, useLocalSearchParams } from 'expo-router';
@@ -42,7 +43,7 @@ export default function Control() {
         say: setSaid,
         event: (e) => {
           setSaid('');
-          setFeed((f) => [{ key: n++, text: e.ok ? e.text : `코치가 막았어요. ${e.text}` }, ...f].slice(0, 10));
+          setFeed((f) => [{ key: n++, text: e.ok ? e.text : tr(`코치가 막았어요. ${e.text}`, `The coach said no. ${e.text}`) }, ...f].slice(0, 10));
         },
       });
     };
@@ -62,17 +63,17 @@ export default function Control() {
         <View style={{ alignSelf: 'center', marginTop: 80 }}><Avatar icon={who?.icon} code={code} size={180} /></View>
         <Fade style={{ top: '40%', bottom: 0 }} />
         <View style={styles.empty}>
-          <T w="heavy" size={28} style={{ letterSpacing: -1 }}>{!live ? (linked ? '불러오는 중…' : '연결 중…') : `${live.name}님은 지금 안 뛰어요`}</T>
-          {live && <T w="semibold" size={17}>뛰기 시작하면 이 화면이 저절로 바뀌어요.</T>}
+          <T w="heavy" size={28} style={{ letterSpacing: -1 }}>{!live ? (linked ? tr('불러오는 중…', "Loading…") : tr('연결 중…', "Connecting…")) : tr(`${live.name}님은 지금 안 뛰어요`, `${live.name} isn't running right now`)}</T>
+          {live && <T w="semibold" size={17}>{tr('뛰기 시작하면 이 화면이 저절로 바뀌어요.', "This screen changes by itself once they start.")}</T>}
         </View>
       </View>
     );
   }
   const unit = s.unit ?? 'km';
   const down = !linked || !live.online;
-  const status = down ? '연결이 잠깐 끊겼어요' : s.status === 'paused' ? '잠깐 멈췄어요' : '지금 뛰는 중';
-  const all = live.blocked ? '러너가 막았어요. 이번 러닝은 구경만 해요.' : down ? '러너 폰 연결이 잠깐 끊겼어요.' : s.status !== 'running' ? '러너가 잠깐 멈췄어요.' : null;
-  const by = live.last ? `${live.last.me ? '내가' : `${live.last.name}님이`} ${friendPace(live.last.move)?.name ?? '페이스 바꿈'}!` : '방금 누가 바꿨어요.';
+  const status = down ? tr('연결이 잠깐 끊겼어요', "Connection dropped for a moment") : s.status === 'paused' ? tr('잠깐 멈췄어요', "Paused for a moment") : tr('지금 뛰는 중', "Running now");
+  const all = live.blocked ? tr('러너가 막았어요. 이번 러닝은 구경만 해요.', "The runner blocked you. You can only watch this run.") : down ? tr('러너 폰 연결이 잠깐 끊겼어요.', "The runner's phone lost connection for a moment.") : s.status !== 'running' ? tr('러너가 잠깐 멈췄어요.', "The runner paused for a moment.") : null;
+  const by = live.last ? tr(`${live.last.me ? '내가' : `${live.last.name}님이`} ${friendPace(live.last.move)?.name ?? '페이스 바꿈'}!`, `${live.last.me ? 'You' : live.last.name}: ${friendPace(live.last.move)?.name ?? 'pace changed'}!`) : tr('방금 누가 바꿨어요.', "Someone just changed it.");
   const open = !all && FRIEND_PACES.some((m) => !s.no[m.move]);
   const reasons = [...new Set(FRIEND_PACES.map((m) => s.no[m.move]).filter((x): x is string => !!x))];
 
@@ -85,27 +86,27 @@ export default function Control() {
           <View style={styles.who}>
             <Avatar icon={who?.icon} code={code} size={60} live={!down} />
             <View style={{ flex: 1 }}>
-              <T w="heavy" size={24} style={{ letterSpacing: -1 }}>{live.name}의 러닝</T>
-              <T size={14} w="semibold">{status}, {live.watching}명 보는 중</T>
-              <T size={13} color={c.mute}>러너에게 내 이름이 보여요</T>
+              <T w="heavy" size={24} style={{ letterSpacing: -1 }}>{tr(`${live.name}의 러닝`, `${live.name}'s run`)}</T>
+              <T size={14} w="semibold">{tr(`${status}, ${live.watching}명 보는 중`, `${status}, ${live.watching} watching`)}</T>
+              <T size={13} color={c.mute}>{tr('러너에게 내 이름이 보여요', "The runner can see your name")}</T>
             </View>
           </View>
           <View style={styles.stats}>
-            <View style={{ flex: 1 }} accessible accessibilityLabel={`지금 페이스 ${formatPace(s.currentPace ?? NaN, unit)}, ${s.gearName}`}>
+            <View style={{ flex: 1 }} accessible accessibilityLabel={tr(`지금 페이스 ${formatPace(s.currentPace ?? NaN, unit)}, ${s.gearName}`, `Current pace ${formatPace(s.currentPace ?? NaN, unit)}, ${s.gearName}`)}>
               <T w="heavy" size={16}>{s.gearName}</T>
               <Num size={100}>{formatPace(s.currentPace ?? NaN, unit)}</Num>
             </View>
             <View style={{ alignItems: 'flex-end' }}>
-              <T size={14}>목표</T><Num size={36} color={c.sup}>{formatPace(s.targetPace, unit)}</Num>
-              <T size={14}>거리 {unit}</T><Num size={36}>{formatDistance(s.distanceM, unit)}</Num>
+              <T size={14}>{tr('목표', "Target")}</T><Num size={36} color={c.sup}>{formatPace(s.targetPace, unit)}</Num>
+              <T size={14}>{tr(`거리 ${unit}`, `Distance ${unit}`)}</T><Num size={36}>{formatDistance(s.distanceM, unit)}</Num>
             </View>
           </View>
         </Hero>
 
         <View style={styles.wrap}>
           <View accessibilityLiveRegion="polite" style={[styles.turn, { backgroundColor: ready ? c.sup : c.card }]}>
-            <T w="heavy" size={20} color={ready ? '#000000' : c.ink}>{all ?? (wait ? by : open ? '지금 바꿀 수 있어요' : reasons[0])}</T>
-            <T size={14} w="semibold" color={ready ? '#000000' : c.ink}>{said || (wait ? `${s.gapS}초 뒤에 바꿀 수 있어요` : '숫자가 작을수록 빨라요. 뭘 누르든 30초 뒤에 풀려요.')}</T>
+            <T w="heavy" size={20} color={ready ? '#000000' : c.ink}>{all ?? (wait ? by : open ? tr('지금 바꿀 수 있어요', "You can change it now") : reasons[0])}</T>
+            <T size={14} w="semibold" color={ready ? '#000000' : c.ink}>{said || (wait ? tr(`${s.gapS}초 뒤에 바꿀 수 있어요`, `You can change it in ${s.gapS}s`) : tr('숫자가 작을수록 빨라요. 뭘 누르든 30초 뒤에 풀려요.', "Smaller number, faster pace. Whatever you hit wears off in 30 seconds."))}</T>
             {wait && <View style={[styles.gap, { width: `${Math.min(100, (s.gapS / GAP_S) * 100)}%`, backgroundColor: c.acc }]} />}
           </View>
           {ROWS.map((row) => (
@@ -117,7 +118,7 @@ export default function Control() {
                   <Pressable
                     key={m.move}
                     accessibilityRole="button"
-                    accessibilityLabel={`${m.name}, 1${unit}에 ${pace}, ${m.about}`}
+                    accessibilityLabel={tr(`${m.name}, 1${unit}에 ${pace}, ${m.about}`, `${m.name}, ${pace} per ${unit}, ${m.about}`)}
                     accessibilityState={{ disabled: off }}
                     disabled={off}
                     onPress={() => { setSaid(''); void Haptics.selectionAsync().catch(() => undefined); conn.current?.press(m.move); }}

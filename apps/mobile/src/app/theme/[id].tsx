@@ -1,3 +1,4 @@
+import { tr } from '@/lib/lang';
 import { createPaceEngine, formatDistance, formatPace, INTERVAL, runTheme, SESSION_LABEL, type SessionType } from '@mirun/pace-engine';
 import { Redirect, Stack, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
@@ -34,22 +35,22 @@ export default function ThemeScreen() {
   const rest = plan.type === 'rest';
   return (
     <SafeAreaView edges={['bottom']} style={{ flex: 1, backgroundColor: c.bg }}>
-      <Stack.Screen options={{ title: theme?.name ?? '오늘의 추천' }} />
+      <Stack.Screen options={{ title: theme?.name ?? tr('오늘의 추천', "Today's pick") }} />
       <ScrollView contentContainerStyle={{ paddingBottom: 24 }}>
         <Hero style={styles.hero}>
           {rest ? <Pose name="sit" size={240} style={{ alignSelf: 'center' }} /> : <Runner size={210} pace={plan.segments.find((s) => s.kind === 'work')?.pace ?? 400} style={{ alignSelf: 'center' }} />}
-          {rest ? <T w="heavy" size={42} style={{ letterSpacing: -2 }}>오늘은 쉬는 날</T> : <Big value={formatDistance(plan.totalDistanceM, unit, 1)} unit={unit} size={104} />}
-          <T w="semibold">{rest ? '몸이 회복할 시간을 주는 것도 훈련이에요.' : `${theme ? theme.about : `${SESSION_LABEL[plan.type]}, 편한 페이스 ${formatPace(plan.fitness.easyPace, unit)}/${unit} 기준`}, ${Math.round(plan.estDurationS / 60)}분쯤`}</T>
+          {rest ? <T w="heavy" size={42} style={{ letterSpacing: -2 }}>{tr('오늘은 쉬는 날', "Rest day")}</T> : <Big value={formatDistance(plan.totalDistanceM, unit, 1)} unit={unit} size={104} />}
+          <T w="semibold">{rest ? tr('몸이 회복할 시간을 주는 것도 훈련이에요.', "Letting your body recover is training too.") : tr(`${theme ? theme.about : `${SESSION_LABEL[plan.type]}, 편한 페이스 ${formatPace(plan.fitness.easyPace, unit)}/${unit} 기준`}, ${Math.round(plan.estDurationS / 60)}분쯤`, `${theme ? theme.about : `${SESSION_LABEL[plan.type]}, based on your easy pace of ${formatPace(plan.fitness.easyPace, unit)}/${unit}`}, about ${Math.round(plan.estDurationS / 60)} min`)}</T>
         </Hero>
         <View style={styles.wrap}>
           {id === 'interval' && <IntervalSetupCard setup={setup} pace={plan.segments.find((s) => s.kind === 'work')!.pace} unit={unit} onChange={(next) => void updateSettings({ interval: next })} />}
           {!rest && <Segments plan={plan} />}
           {theme?.tip && <T w="heavy">{theme.tip}</T>}
           <Reasons plan={plan} />
-          {rest && <Button kind="white" title="그래도 가볍게 뛸래" onPress={() => setForce('recovery')} style={{ marginTop: 14 }} />}
+          {rest && <Button kind="white" title={tr('그래도 가볍게 뛸래', "I'll go for an easy one anyway")} onPress={() => setForce('recovery')} style={{ marginTop: 14 }} />}
         </View>
       </ScrollView>
-      {!rest && <StartBar title={busy ? '링크 여는 중…' : `${theme ? `${theme.name} ` : ''}시작`} disabled={busy} onPress={() => start(plan)} />}
+      {!rest && <StartBar title={busy ? tr('링크 여는 중…', "Opening link…") : tr(`${theme ? `${theme.name} ` : ''}시작`, `Start${theme ? ` ${theme.name}` : ''}`)} disabled={busy} onPress={() => start(plan)} />}
     </SafeAreaView>
   );
 }

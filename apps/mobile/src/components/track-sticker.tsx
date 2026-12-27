@@ -1,3 +1,4 @@
+import { tr } from '@/lib/lang';
 import { formatDuration, formatHeight, formatPace, formatScore, isExVoice, unitM, type Unit } from '@mirun/pace-engine';
 import { useApp } from '@/lib/store';
 import { routeArt, routeBox } from '@mirun/track-art';
@@ -55,8 +56,8 @@ export function TrackSticker({ run, theme, layout, quote, ref }: TrackStickerPro
   const time = formatDuration(r.durationS);
   /** 고도를 잰 기록만 경사 변화를 넣는다. 안 잰 기록에 0m라고 쓰면 거짓말이 된다 */
   const hills = r.elevationGainM !== undefined && run.track.some((s) => s.filter((p) => p.alt != null).length > 1);
-  const score = run.report.score ? { label: '페이스 점수', value: formatScore(run.report.score.total) }
-    : run.report.score === undefined && run.report.compliance > 0 ? { label: '페이스 지킴', value: `${run.report.compliance}` } : null;
+  const score = run.report.score ? { label: tr('페이스 점수', "Pace score"), value: formatScore(run.report.score.total) }
+    : run.report.score === undefined && run.report.compliance > 0 ? { label: tr('페이스 지킴', "On pace"), value: `${run.report.compliance}` } : null;
   /** 전 애인 모드면 앱과 똑같은 노란 말풍선 */
   const ex = isExVoice(run.voice) ? run.voice : null;
 
@@ -95,13 +96,13 @@ export function TrackSticker({ run, theme, layout, quote, ref }: TrackStickerPro
             <Text style={txt(styles.bigNum)}>{dist.toFixed(2)}</Text>
             <Text style={txt(styles.bigUnit)}>{unit}</Text>
             {/* 경사 변화가 셋째 칸을 쓰면 점수는 거리 오른쪽 빈자리로 */}
-            {hills && score && <View style={styles.side}><Stat {...score} unit="점" size={26} style={txt} /></View>}
+            {hills && score && <View style={styles.side}><Stat {...score} unit={tr('점', "pts")} size={26} style={txt} /></View>}
           </View>
           <View style={[styles.row, hills && styles.spread]}>
-            <Stat label="시간" value={time} fill={!hills} style={txt} />
-            <Stat label="평균 페이스" value={pace} fill={!hills} style={txt} />
+            <Stat label={tr('시간', "Time")} value={time} fill={!hills} style={txt} />
+            <Stat label={tr('평균 페이스', "Average pace")} value={pace} fill={!hills} style={txt} />
             {hills ? <Hills gainM={r.elevationGainM ?? 0} lossM={r.elevationLossM} unit={unit} color={th.text} style={txt} />
-              : score && <Stat {...score} unit="점" fill style={txt} />}
+              : score && <Stat {...score} unit={tr('점', "pts")} fill style={txt} />}
           </View>
         </View>
       ) : (
@@ -114,7 +115,7 @@ export function TrackSticker({ run, theme, layout, quote, ref }: TrackStickerPro
         <View style={styles.exRow}>
           <Face name={ex} size={42} />
           <View style={{ flexShrink: 1, gap: 3 }}>
-            <Text style={txt(styles.exName)}>{ex === 'exf' ? '전여친' : '전남친'}</Text>
+            <Text style={txt(styles.exName)}>{ex === 'exf' ? tr('전여친', "Ex-girlfriend") : tr('전남친', "Ex-boyfriend")}</Text>
             <View style={styles.exBubble}>
               <Text style={[styles.quote, { fontFamily: font.heavy, color: '#000000' }]} numberOfLines={3} lineBreakStrategyIOS="hangul-word">{quote}</Text>
             </View>
@@ -161,7 +162,7 @@ function Hills({ gainM, lossM, unit, color, style }: { gainM: number; lossM?: nu
   const num = [...style(styles.num), { fontSize }];
   return (
     <View>
-      <Text style={style(styles.label)} numberOfLines={1}>경사 변화</Text>
+      <Text style={style(styles.label)} numberOfLines={1}>{tr('경사 변화', "Elevation")}</Text>
       <View style={styles.hills}>
         <Tri d="M5 0 L10 9 L0 9 Z" color={color} />
         <Text style={num}>{down === null ? up : up.replace(/\D/g, '')}</Text>
@@ -176,12 +177,12 @@ function Tri({ d, color, left = 0 }: { d: string; color: string; left?: number }
   return <Svg width={10} height={9} viewBox="0 0 10 9" style={{ marginLeft: left, marginRight: 2 }}><Path d={d} fill={color} /></Svg>;
 }
 
-const DAYS = ['일', '월', '화', '수', '목', '금', '토'];
+const DAYS = [tr('일', "Sun"), tr('월', "Mon"), tr('화', "Tue"), tr('수', "Wed"), tr('목', "Thu"), tr('금', "Fri"), tr('토', "Sat")];
 function stamp(ms: number): string {
   const d = new Date(ms);
   const h = d.getHours();
-  const when = h < 5 ? '새벽' : h < 11 ? '아침' : h < 14 ? '점심' : h < 18 ? '오후' : h < 22 ? '저녁' : '밤';
-  return `${d.getMonth() + 1}월 ${d.getDate()}일 ${DAYS[d.getDay()]}요일 ${when}`;
+  const when = h < 5 ? tr('새벽', "before dawn") : h < 11 ? tr('아침', "morning") : h < 14 ? tr('점심', "midday") : h < 18 ? tr('오후', "afternoon") : h < 22 ? tr('저녁', "evening") : tr('밤', "night");
+  return tr(`${d.getMonth() + 1}월 ${d.getDate()}일 ${DAYS[d.getDay()]}요일 ${when}`, `${DAYS[d.getDay()]} ${when}, ${d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`);
 }
 
 const styles = StyleSheet.create({

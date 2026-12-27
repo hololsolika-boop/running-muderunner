@@ -1,4 +1,6 @@
+import { tr } from '../lang';
 import type { Gear, Voice } from '../types';
+import { EX_GEAR_EN, EX_STAGED_EN, EXF_EN, EXM_EN } from './en/ex';
 import type { LinePack, Moment, VoiceLines } from './types';
 
 /**
@@ -222,7 +224,7 @@ const EXF: VoiceLines = {
   friend_p12: ['12분. 기어가. 어울려.'],
 };
 
-export const EX_PACK: LinePack = { id: 'ex', name: '전 애인', lines: { exm: EXM, exf: EXF } };
+export const EX_PACK: LinePack = { id: 'ex', name: '전 애인', lines: tr({ exm: EXM, exf: EXF }, { exm: EXM_EN, exf: EXF_EN }) };
 
 /** 뛴 만큼 더 잔인해지는 말: 비웃음 → 들추기 → 확인 사살 */
 type Staged = readonly [readonly string[], readonly string[], readonly string[]];
@@ -233,7 +235,7 @@ export const EX_GROUP: Partial<Record<Moment, ExGroup>> = {
   split_first: 'split', split_faster: 'split', split_slower: 'split', split_even: 'split',
 };
 
-export const EX_STAGED: Record<ExVoice, Record<ExGroup, Staged>> = {
+const EX_STAGED_KO: Record<ExVoice, Record<ExGroup, Staged>> = {
   exm: {
     slow: [
       ['벌써야? 난 그래도 좀 더 갈 줄 알았지.', '그래, 이게 너지. 놀랍지도 않아.', '힘들면 그만둬. 너 그거 잘하잖아.', '봐 봐, 내가 뭐랬어. 아, 넌 남의 말 안 듣지.'],
@@ -270,11 +272,13 @@ export const EX_STAGED: Record<ExVoice, Record<ExGroup, Staged>> = {
   },
 };
 
+export const EX_STAGED = tr(EX_STAGED_KO, EX_STAGED_EN);
+
 /**
  * 위 gear_*의 첫 줄에 이어지는 이야기. 첫 줄이 나온 구간에서만 쓴다 (LinePicker.story).
  * 그 기어에서 처음 흔들렸을 때·처음 다시 맞췄을 때 한 번씩
  */
-export const EX_GEAR: Record<ExVoice, Record<Gear, { slow: string; back: string }>> = {
+const EX_GEAR_KO: Record<ExVoice, Record<Gear, { slow: string; back: string }>> = {
   exm: {
     crawl: { slow: '급하게 넘기다 좋아요 누른다.', back: '다 봤으면 지워. 못 지우지? 알아.' },
     easy: { slow: '숨차면 내 얘기 못 하잖아.', back: '다 했어? 난 네 얘기 3초도 안 하는데.' },
@@ -292,3 +296,4 @@ export const EX_GEAR: Record<ExVoice, Record<Gear, { slow: string; back: string 
     sprint: { slow: '늦어. 캡처하는 중.', back: '취소했네. 알림은 안 취소되더라.' },
   },
 };
+export const EX_GEAR = tr(EX_GEAR_KO, EX_GEAR_EN);

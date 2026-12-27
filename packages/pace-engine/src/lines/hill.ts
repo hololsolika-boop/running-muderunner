@@ -1,3 +1,5 @@
+import { tr } from '../lang';
+import { HILL_EN } from './en/coach';
 import type { LinePack } from './types';
 
 /**
@@ -7,7 +9,7 @@ import type { LinePack } from './types';
 export const HILL_PACK: LinePack = {
   id: 'hill',
   name: '언덕',
-  lines: {
+  lines: tr<LinePack['lines']>({
     roast: {
       hill_up: [
         '오르막이다. 느려져도 돼. 힘만 똑같이 쓰자.',
@@ -49,5 +51,5 @@ export const HILL_PACK: LinePack = {
       hill_top: ['시발 다 올라왔다! 존나 잘했어!', '언덕 이겼다, 시발! 숨 고르고 가자.', '아 씨 끝났다, 오르막. 어깨 털어.', '존나 멋있게 넘었네. 이제 평지야.'],
       hill_down: ['내리막이다! 존나 편하게 흘러가자.', '공짜 속도다, 시발. 받기만 하고 밟지는 마.', '아 씨 좋다, 중력이 우리 편이야. 발은 짧게.', '무릎 존나 소중하다. 쿵쿵 찍지 마.'],
     },
-  },
+  }, HILL_EN),
 };

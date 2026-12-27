@@ -1,3 +1,4 @@
+import { sayer, type Lang } from './lang';
 import { STORE } from './store';
 
 /**
@@ -39,11 +40,11 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline:3px solid #
 @media (prefers-reduced-motion:reduce) { *, *::before, *::after { animation:none !important; transition:none !important; } }
 `;
 
-export interface Shell { title: string; og?: { title: string; about: string; origin: string }; css?: string; body: string; script?: string }
+export interface Shell { lang: Lang; title: string; og?: { title: string; about: string; origin: string }; css?: string; body: string; script?: string }
 
-export function shell({ title, og, css = '', body, script }: Shell): string {
+export function shell({ lang, title, og, css = '', body, script }: Shell): string {
   return `<!DOCTYPE html>
-<html lang="ko">
+<html lang="${lang}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -79,16 +80,18 @@ ${art}
 export const pose = (name: 'look' | 'sit' | 'lie', alt: string) => `<img class="art" src="/w/${name}.webp" alt="${alt}">`;
 
 /** 앱 받기. 스토어 주소가 있으면 고르게 하고, 아직 없으면 곧 나온다고 알린다 */
-export function getPage(store = STORE): string {
-  const links = [store.ios && `<a class="go px" href="${esc(store.ios)}">아이폰 앱 받기</a>`, store.android && `<a class="go px" href="${esc(store.android)}">안드로이드 앱 받기</a>`].filter(Boolean).join('\n');
+export function getPage(lang: Lang = 'ko', store = STORE): string {
+  const t = sayer(lang);
+  const links = [store.ios && `<a class="go px" href="${esc(store.ios)}">${t('아이폰 앱 받기', 'Get the iPhone app')}</a>`, store.android && `<a class="go px" href="${esc(store.android)}">${t('안드로이드 앱 받기', 'Get the Android app')}</a>`].filter(Boolean).join('\n');
   return shell({
-    title: '앱 받기 · 미친런닝',
+    lang,
+    title: t('앱 받기 · 미친런닝', 'Get MIRUN'),
     css: `
 .sheet > .bg { background-image:url(/w/painted.webp); background-size:100% auto; background-repeat:no-repeat; }
 .sheet > .bg::after { background:linear-gradient(to bottom,rgba(0,0,0,0) 42%,rgba(0,0,0,.8) 60%,#000 70%); }
 .sheet > .logo { position:absolute; left:50%; top:16px; width:min(312px,80%); transform:translateX(-50%); }
 .sheet h1 { font-size:40px; letter-spacing:-2px; text-align:center; }
 .sheet p { text-align:center; color:#fff; font-size:16px; }`,
-    body: sheet('<img class="logo" src="/w/logo.webp" alt="MIRUN">', links ? '이제 네 차례야' : '곧 나와요', links ? '뛰는 동안 친구들이 네 페이스를 바꿀 수 있어요.' : '미친런닝은 출시 준비 중이에요. 나오면 이 링크에서 바로 받을 수 있어요.', links),
+    body: sheet('<img class="logo" src="/w/logo.webp" alt="MIRUN">', links ? t('이제 네 차례야', 'Your turn') : t('곧 나와요', 'Coming soon'), links ? t('뛰는 동안 친구들이 네 페이스를 바꿀 수 있어요.', 'Your friends can change your pace while you run.') : t('미친런닝은 출시 준비 중이에요. 나오면 이 링크에서 바로 받을 수 있어요.', "MIRUN is almost ready to launch. You'll be able to get it right here."), links),
   });
 }

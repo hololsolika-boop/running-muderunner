@@ -1,3 +1,4 @@
+import { tr } from '@/lib/lang';
 import { Tabs } from 'expo-router/js-tabs';
 import type { ColorValue } from 'react-native';
 
@@ -22,10 +23,10 @@ export default function TabsLayout() {
         tabBarLabelStyle: { fontFamily: font.bold, fontSize: 12 },
         tabBarLabelPosition: 'below-icon',
       }}>
-      <Tabs.Screen name="index" options={{ title: '오늘', tabBarIcon: ICONS.today }} />
-      <Tabs.Screen name="history" options={{ title: '기록', tabBarIcon: ICONS.history }} />
-      <Tabs.Screen name="friends" options={{ title: '친구', tabBarIcon: ICONS.friends, href: friendEnabled() ? undefined : null }} />
-      <Tabs.Screen name="me" options={{ title: '나', tabBarIcon: ICONS.me }} />
+      <Tabs.Screen name="index" options={{ title: tr('오늘', "Today"), tabBarIcon: ICONS.today }} />
+      <Tabs.Screen name="history" options={{ title: tr('기록', "History"), tabBarIcon: ICONS.history }} />
+      <Tabs.Screen name="friends" options={{ title: tr('친구', "Friends"), tabBarIcon: ICONS.friends, href: friendEnabled() ? undefined : null }} />
+      <Tabs.Screen name="me" options={{ title: tr('나', "Me"), tabBarIcon: ICONS.me }} />
     </Tabs>
   );
 }

@@ -1,3 +1,4 @@
+import { tr } from '@/lib/lang';
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
@@ -35,7 +36,7 @@ export function PaceTrack({ pace, target, tolerance, mode }: { /** 초/km */ pac
       style={styles.fill}
       onLayout={(e) => setSize({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}
       accessible
-      accessibilityLabel={mode === 'target' ? '가운데가 목표 페이스인 레인' : '레인'}>
+      accessibilityLabel={mode === 'target' ? tr('가운데가 목표 페이스인 레인', "Lane with your target pace in the middle") : tr('레인', "Lane")}>
       <Scene name="lane" />
       {h > 0 && (
         <>
@@ -49,8 +50,8 @@ export function PaceTrack({ pace, target, tolerance, mode }: { /** 초/km */ pac
           )}
           {mode === 'target' && (
             <View style={styles.labels}>
-              <T w="heavy" size={15}>느림</T>
-              <T w="heavy" size={15}>빠름</T>
+              <T w="heavy" size={15}>{tr('느림', "Slow")}</T>
+              <T w="heavy" size={15}>{tr('빠름', "Fast")}</T>
             </View>
           )}
         </>

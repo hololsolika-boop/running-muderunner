@@ -1,6 +1,7 @@
 import { GEAR_INFO, GEAR_ORDER } from './chaos';
 import { ALL_PACKS, BASE_PACK, lineId, MOMENTS, type LinePack, type Moment, type MomentInfo } from './lines';
 import { INFO_CLIPS, NUM_RANGE } from './lines/info';
+import { tr } from './lang';
 import type { CueMood, Voice } from './types';
 
 /**
@@ -29,18 +30,19 @@ const moments = Object.entries(MOMENTS) as Array<[Moment, MomentInfo]>;
 /** 숫자·이름 클립 (대사 앞뒤 안내에 끼우는 것) */
 export function numberClips(): ScriptLine[][] {
   const line = (id: string, text: string, when: string): ScriptLine => ({ id, text, when, mood: 'neutral', short: true });
-  const range = (kind: keyof typeof NUM_RANGE, unit: string, when: string) => {
+  const range = (kind: keyof typeof NUM_RANGE, say: (n: number) => string, when: string) => {
     const [a, b] = NUM_RANGE[kind];
-    return Array.from({ length: b - a + 1 }, (_, i) => line(`num.${kind}.${a + i}`, `${a + i}${unit}`, when));
+    return Array.from({ length: b - a + 1 }, (_, i) => line(`num.${kind}.${a + i}`, say(a + i), when));
   };
   return [
     [
-      ...Object.entries(INFO_CLIPS).map(([id, text]) => line(id, text, '숫자 앞뒤에 붙는 말')),
+      ...Object.entries(INFO_CLIPS).filter(([, text]) => text).map(([id, text]) => line(id, text, '숫자 앞뒤에 붙는 말')),
       ...GEAR_ORDER.map((g) => line(`name.gear.${g}`, GEAR_INFO[g].name, '룰렛 모드 이름')),
     ],
-    range('min', '분', '페이스의 분'),
-    range('sec', '초', '페이스와 카운트다운의 초'),
-    range('km', '킬로', '1킬로마다'),
+    range('min', (n) => tr(`${n}분`, `${n} ${n === 1 ? 'minute' : 'minutes'}`), '페이스의 분'),
+    range('sec', (n) => tr(`${n}초`, `${n} ${n === 1 ? 'second' : 'seconds'}`), '페이스와 카운트다운의 초'),
+    range('km', (n) => tr(`${n}킬로`, `Kilometer ${n}`), '1킬로마다'),
+    ...tr<ScriptLine[][]>([], [range('mi', (n) => `Mile ${n}`, '1마일마다')]),
   ];
 }
 

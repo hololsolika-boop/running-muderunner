@@ -1,3 +1,4 @@
+import { tr } from './lang';
 import { register, type FriendId } from './friend';
 import { noticeSafety } from './safety-notice';
 import { getApp, updateSettings } from './store';
@@ -7,7 +8,7 @@ export async function readyToOpen(): Promise<FriendId> {
   await noticeSafety();
   const { settings } = getApp();
   if (settings.friendId) return settings.friendId;
-  const nickname = settings.nickname.trim().slice(0, 8) || '러너';
+  const nickname = settings.nickname.trim().slice(0, 8) || tr('러너', "Runner");
   const friendId = await register(nickname);
   await updateSettings({ friendId, nickname });
   return friendId;

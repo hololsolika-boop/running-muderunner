@@ -1,4 +1,6 @@
 export * from './types';
+export * from './lang';
+export * from './words';
 export * from './vdot';
 export * from './fitness';
 export * from './load';

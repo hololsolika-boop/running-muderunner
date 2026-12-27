@@ -1,3 +1,4 @@
+import { tr } from '@/lib/lang';
 import { routeArt } from '@mirun/track-art';
 import Constants from 'expo-constants';
 import { useEffect, useRef, useState } from 'react';
@@ -46,7 +47,7 @@ function RouteSketch({ track, live, style, here }: Props) {
         </Svg>
       ) : (
         <Muted style={{ textAlign: 'center', paddingHorizontal: 24 }}>
-          {!live ? '경로가 없어요' : here ? `대략적인 위치만 잡혀요${here.acc != null ? ` (±${Math.round(here.acc)}m)` : ''}\n실내라면 밖으로 나가면 경로가 그려져요` : 'GPS 잡는 중…'}
+          {!live ? tr('경로가 없어요', "No route") : here ? tr(`대략적인 위치만 잡혀요${here.acc != null ? ` (±${Math.round(here.acc)}m)` : ''}\n실내라면 밖으로 나가면 경로가 그려져요`, `Only getting a rough location${here.acc != null ? ` (±${Math.round(here.acc)}m)` : ''}\nIf you're indoors, your route starts once you're outside`) : tr('GPS 잡는 중…', "Finding GPS…")}
         </Muted>
       )}
     </View>
@@ -103,8 +104,8 @@ function RealMap({ track, live, style, center, here }: Props) {
       {lines.map((coords, i) => (
         <Polyline key={i} coordinates={coords} strokeColor={c.acc} strokeWidth={6} lineCap="round" lineJoin="round" />
       ))}
-      {!live && first && <Marker coordinate={{ latitude: first.lat, longitude: first.lng }} title="출발" pinColor="green" />}
-      {!live && last && all.length > 1 && <Marker coordinate={{ latitude: last.lat, longitude: last.lng }} title="도착" pinColor={c.acc} />}
+      {!live && first && <Marker coordinate={{ latitude: first.lat, longitude: first.lng }} title={tr('출발', "Start")} pinColor="green" />}
+      {!live && last && all.length > 1 && <Marker coordinate={{ latitude: last.lat, longitude: last.lng }} title={tr('도착', "Finish")} pinColor={c.acc} />}
     </MapView>
   );
 }

@@ -1,3 +1,4 @@
+import { tr } from './lang';
 import type { Plan } from '@mirun/pace-engine';
 import { router } from 'expo-router';
 import { useState } from 'react';
@@ -21,14 +22,14 @@ export function useStart() {
     if (busy) return;
     setBusy(true);
     try { await readyToOpen(); then(); } catch (e) {
-      Alert.alert('링크를 못 만들었어요', `${e instanceof Error ? e.message : String(e)} 급하면 ‘페이스 방해받기’를 끄고 시작해요.`);
+      Alert.alert(tr('링크를 못 만들었어요', "Couldn't make the link"), tr(`${e instanceof Error ? e.message : String(e)} 급하면 ‘페이스 방해받기’를 끄고 시작해요.`, `${e instanceof Error ? e.message : String(e)} If you're in a hurry, turn off Pace Sabotage and start.`));
     } finally { setBusy(false); }
   };
 
   const start = (plan: Plan) => {
     const { unfinished } = getApp();
     if (unfinished) { // 새로 시작하면 그 기록이 사라진다
-      Alert.alert('못 끝낸 러닝이 있어요', '오늘 탭 맨 위에서 이어서 뛸지, 저장할지 먼저 골라 주세요.');
+      Alert.alert(tr('못 끝낸 러닝이 있어요', "You have an unfinished run"), tr('오늘 탭 맨 위에서 이어서 뛸지, 저장할지 먼저 골라 주세요.', "At the top of the Today tab, choose whether to keep running or save it first."));
       return;
     }
     const go = () => {

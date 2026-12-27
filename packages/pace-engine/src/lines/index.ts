@@ -1,5 +1,7 @@
+import { tr } from '../lang';
 import type { Gear, Voice } from '../types';
 import { CALM } from './calm';
+import { CALM_EN, ROAST_EN, SPICY_EN } from './en/coach';
 import { EX_GEAR, EX_GROUP, EX_PACK, EX_STAGED, isExVoice } from './ex';
 import { HILL_PACK } from './hill';
 import { PACE_PACK } from './pace';
@@ -12,7 +14,7 @@ export * from './types';
 export { isExVoice, type ExVoice } from './ex';
 export { SEASON_PACKS } from './seasons';
 
-export const BASE_PACK: LinePack = { id: 'base', name: '기본 세트', lines: { roast: ROAST, calm: CALM, spicy: SPICY } };
+export const BASE_PACK: LinePack = { id: 'base', name: '기본 세트', lines: tr<LinePack['lines']>({ roast: ROAST, calm: CALM, spicy: SPICY }, { roast: ROAST_EN, calm: CALM_EN, spicy: SPICY_EN }) };
 /** 늘 켜져 있는 팩. 시즌 대사처럼 먼저 뽑지 않는다 */
 export const CORE_PACKS: LinePack[] = [BASE_PACK, HILL_PACK, PACE_PACK, EX_PACK];
 export const ALL_PACKS: LinePack[] = [...CORE_PACKS, ...SEASON_PACKS];

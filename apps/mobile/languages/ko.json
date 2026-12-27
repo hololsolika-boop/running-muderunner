@@ -1,0 +1,15 @@
+{
+  "ios": {
+    "CFBundleDisplayName": "미친런닝",
+    "NSLocationWhenInUseUsageDescription": "달리는 경로와 거리, 페이스를 기록하려고 위치를 써요.",
+    "NSLocationAlwaysAndWhenInUseUsageDescription": "화면을 꺼도 러닝 기록과 음성 페이스 교정이 계속되도록 위치를 써요.",
+    "NSLocationAlwaysUsageDescription": "화면을 꺼도 러닝 기록과 음성 페이스 교정이 계속되도록 위치를 써요.",
+    "NSMotionUsageDescription": "오르막과 내리막을 재서 목표 페이스를 맞추려고 기압계를 써요.",
+    "NSPhotoLibraryAddUsageDescription": "러닝 스티커를 사진에 저장하려고 써요.",
+    "NSPhotoLibraryUsageDescription": "스티커 뒤에 깔 배경 사진을 고르려고 사진을 써요.",
+    "NSCameraUsageDescription": "친구의 QR을 찍어서 바로 친구가 되려고 카메라를 써요."
+  },
+  "android": {
+    "app_name": "미친런닝"
+  }
+}

@@ -1,3 +1,4 @@
+import { tr } from './lang';
 import { GEAR_INFO } from './chaos';
 import type { FriendMove, Gear, PlanSegment } from './types';
 
@@ -24,12 +25,12 @@ const pick = (move: FriendMove, gear: Gear, about: string, appOnly = false): Fri
 };
 
 export const FRIEND_PACES: readonly FriendPace[] = [
-  pick('p3', 'sprint', '우사인 볼트의 절반 속도', true),
-  pick('p4', 'fast', '따릉이랑 나란히 달리는 속도'),
-  pick('p5', 'tempo', '러닝머신 12. 옆 사람이 쳐다봄'),
-  pick('p6', 'cruise', '1시간에 10km. 자랑해도 됨'),
-  pick('p7', 'easy', '걷기보다 두 배 빠름. 아직 살 만함'),
-  pick('p12', 'crawl', '그냥 걷는 속도. 유모차가 추월함'),
+  pick('p3', 'sprint', tr('우사인 볼트의 절반 속도', "Half as fast as Usain Bolt"), true),
+  pick('p4', 'fast', tr('따릉이랑 나란히 달리는 속도', "Keeping up with a guy on a bike")),
+  pick('p5', 'tempo', tr('러닝머신 12. 옆 사람이 쳐다봄', "7.5 on the treadmill. People stare")),
+  pick('p6', 'cruise', tr('1시간에 10km. 자랑해도 됨', "A 10K in an hour. Brag about it")),
+  pick('p7', 'easy', tr('걷기보다 두 배 빠름. 아직 살 만함', "Twice as fast as walking. Still alive")),
+  pick('p12', 'crawl', tr('그냥 걷는 속도. 유모차가 추월함', "Just walking. Strollers pass you")),
 ];
 
 export const friendPace = (move: FriendMove): FriendPace | undefined => FRIEND_PACES.find((p) => p.move === move);

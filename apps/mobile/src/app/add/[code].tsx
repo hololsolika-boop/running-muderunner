@@ -1,3 +1,4 @@
+import { tr } from '@/lib/lang';
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Alert } from 'react-native';
@@ -12,7 +13,7 @@ export default function AddFriend() {
   useEffect(() => {
     if (!running) return;
     router.back();
-    Alert.alert('지금은 뛰는 중이에요', '러닝을 끝내고 친구 링크를 다시 열어 주세요.');
+    Alert.alert(tr('지금은 뛰는 중이에요', "You're running right now"), tr('러닝을 끝내고 친구 링크를 다시 열어 주세요.', "Finish your run, then open the friend link again."));
   }, [running]);
   return running ? null : <Redirect href={{ pathname: '/friends', params: { add: code, t } }} />;
 }

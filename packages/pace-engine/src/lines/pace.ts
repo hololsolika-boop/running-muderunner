@@ -1,3 +1,5 @@
+import { tr } from '../lang';
+import { PACE_EN } from './en/coach';
 import type { LinePack } from './types';
 
 /**
@@ -7,7 +9,7 @@ import type { LinePack } from './types';
 export const PACE_PACK: LinePack = {
   id: 'pace',
   name: '페이스 바꾸기',
-  lines: {
+  lines: tr<LinePack['lines']>({
     roast: {
       friend_p3: ['인간 포기! 원망은 저쪽에, 일단 뛰어!', '누워서 눌렀대! 너는 날아!', '링크 뿌린 사람 누구야? 너야! 뛰어!', '사람이길 잠깐 포기하자! 가!', '누르면서 웃었대! 전력질주!'],
       friend_p4: ['눈 돌아갈 시간이다! 가자!', '너 너무 편해 보인대! 밟아!', '표정 관리 끝! 다리만 믿어!', '복수는 나중에! 지금은 뛰어!', '지금 말 걸지 마! 바빠!'],
@@ -32,5 +34,5 @@ export const PACE_PACK: LinePack = {
       friend_p7: ['아직 존나 멀쩡하네. 좋아.', '시발 노래라도 불러.', '아 씨, 애매하게 착하네.'],
       friend_p12: ['시발 살았다. 걸어.', '존나 착하네. 숨 돌려.', '아 씨, 거북이 새끼 됐다. 천천히.'],
     },
-  },
+  }, PACE_EN),
 };

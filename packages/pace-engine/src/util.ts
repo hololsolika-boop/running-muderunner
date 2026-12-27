@@ -1,3 +1,5 @@
+import { tr } from './lang';
+
 export const HOUR = 3_600_000;
 export const DAY = 24 * HOUR;
 
@@ -39,7 +41,7 @@ export function formatPace(sec: number, unit: Unit = 'km'): string {
 export function spokenPace(sec: number, unit: Unit = 'km'): string {
   const s = Math.round(perUnit(sec, unit));
   const m = Math.floor(s / 60), r = s % 60;
-  return r ? `${m}분 ${r}초` : `${m}분`;
+  return r ? tr(`${m}분 ${r}초`, `${m} ${m === 1 ? 'minute' : 'minutes'} ${r} ${r === 1 ? 'second' : 'seconds'}`) : tr(`${m}분`, `${m} ${m === 1 ? 'minute' : 'minutes'}`);
 }
 
 export function formatDuration(sec: number): string {

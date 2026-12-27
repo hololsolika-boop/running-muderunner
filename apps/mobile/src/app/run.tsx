@@ -1,3 +1,4 @@
+import { tr } from '@/lib/lang';
 import { formatDuration, formatPace, friendPace, hillPace, isExVoice, runTitle, segmentTitle, type Effort, type RunReport, formatDistance, perUnit } from '@mirun/pace-engine';
 import * as Haptics from 'expo-haptics';
 import { useKeepAwake } from 'expo-keep-awake';
@@ -30,11 +31,11 @@ export default function RunScreen() {
 }
 
 const EFFORTS: { v: Effort; label: string }[] = [
-  { v: 1, label: '아주 쉬움' },
-  { v: 2, label: '쉬움' },
-  { v: 3, label: '적당히 힘듦' },
-  { v: 4, label: '힘듦' },
-  { v: 5, label: '한계' },
+  { v: 1, label: tr('아주 쉬움', "Very easy") },
+  { v: 2, label: tr('쉬움', "Easy") },
+  { v: 3, label: tr('적당히 힘듦', "Somewhat hard") },
+  { v: 4, label: tr('힘듦', "Hard") },
+  { v: 5, label: tr('한계', "All out") },
 ];
 
 function Live({ session }: { session: RunSession }) {
@@ -80,9 +81,9 @@ function Live({ session }: { session: RunSession }) {
       const out = await session.finish(effort);
       setResult(out ? { report: out.report, id: out.saved.record.id } : 'short');
     } catch {
-      Alert.alert('저장하지 못했어요', '기록은 아직 남아 있어요. 폰 저장 공간을 확인하고 다시 눌러 주세요.', [
-        { text: '나중에', style: 'cancel', onPress: () => void close() },
-        { text: '다시 저장', onPress: () => void finish(effort) },
+      Alert.alert(tr('저장하지 못했어요', "Couldn't save"), tr('기록은 아직 남아 있어요. 폰 저장 공간을 확인하고 다시 눌러 주세요.', "Your run is still here. Check your phone's storage and try again."), [
+        { text: tr('나중에', "Later"), style: 'cancel', onPress: () => void close() },
+        { text: tr('다시 저장', "Save again"), onPress: () => void finish(effort) },
       ]);
     }
   };
@@ -93,22 +94,22 @@ function Live({ session }: { session: RunSession }) {
   /** 달리는 화면은 따로 떠 있는 창이라 신고 화면을 여기서 직접 띄운다 */
   const reportOne = (who: Reported) => {
     const id = getApp().settings.friendId;
-    if (id) setQuestion(reportQuestion(id, who, '상대에게는 신고했다고 알리지 않아요.', () => setBlocked(null)));
+    if (id) setQuestion(reportQuestion(id, who, tr('상대에게는 신고했다고 알리지 않아요.', "They won't be told you reported them."), () => setBlocked(null)));
   };
   const reportSheet = question && <AskSheet q={question} onClose={() => setQuestion(null)} />;
 
   const voice = session.voice;
   const ex = isExVoice(voice);
-  const speaker = { face: ex ? voice : 'coach', name: !ex ? '코치' : voice === 'exf' ? '전여친' : '전남친', tone: ex ? 'ex' : 'plain' } as const;
+  const speaker = { face: ex ? voice : 'coach', name: !ex ? tr('코치', "Coach") : voice === 'exf' ? tr('전여친', "Ex-girlfriend") : tr('전남친', "Ex-boyfriend"), tone: ex ? 'ex' : 'plain' } as const;
 
   if (result === 'short') {
     return (
       <View style={[styles.fill, { backgroundColor: c.bg }]}>
         <Stage pose="look" />
         <View style={[styles.sheet, { paddingBottom: insets.bottom + 16 }]}>
-          <T w="heavy" size={28} style={styles.tight}>너무 짧아서 저장 안 했어요</T>
-          <T w="semibold" size={17}>{MIN_RUN_M}m 넘게 뛰면 기록돼요.</T>
-          <Button kind="go" title="닫기" onPress={() => void close()} style={{ marginTop: 16 }} />
+          <T w="heavy" size={28} style={styles.tight}>{tr('너무 짧아서 저장 안 했어요', "Too short to save")}</T>
+          <T w="semibold" size={17}>{tr(`${MIN_RUN_M}m 넘게 뛰면 기록돼요.`, `Runs over ${MIN_RUN_M}m get recorded.`)}</T>
+          <Button kind="go" title={tr('닫기', "Close")} onPress={() => void close()} style={{ marginTop: 16 }} />
         </View>
       </View>
     );
@@ -121,7 +122,7 @@ function Live({ session }: { session: RunSession }) {
         <View style={{ paddingTop: insets.top + 8 }}>
           <Scene name="floor" />
           <Fade style={{ top: '40%', bottom: 0 }} />
-          <T w="heavy" size={21} style={{ paddingHorizontal: 20 }}>수고했어요</T>
+          <T w="heavy" size={21} style={{ paddingHorizontal: 20 }}>{tr('수고했어요', "Nice work")}</T>
           <Pose name="lie" size={210} style={{ alignSelf: 'center', marginTop: -6 }} />
           <View style={styles.finish}>
             <View style={[styles.baseline, { flexShrink: 1 }]}>
@@ -129,27 +130,27 @@ function Live({ session }: { session: RunSession }) {
               <Num size={42}>{unit}</Num>
             </View>
             <View style={{ alignItems: 'flex-end' }}>
-              <Muted>시간</Muted><Num size={32}>{formatDuration(s.elapsedS)}</Num>
-              <Muted>평균</Muted><Num size={32}>{formatPace(s.live.avgPace ?? NaN, unit)}</Num>
+              <Muted>{tr('시간', "Time")}</Muted><Num size={32}>{formatDuration(s.elapsedS)}</Num>
+              <Muted>{tr('평균', "Average")}</Muted><Num size={32}>{formatPace(s.live.avgPace ?? NaN, unit)}</Num>
             </View>
           </View>
         </View>
         <View style={styles.pad}>
-          {result.report.score ? <PaceScoreCard score={result.report.score} /> : <Muted>{s.live.segment.anyPace ? '페이스를 안 정하고 뛰어서 점수는 없어요.' : '페이스 점수는 3분 넘게 뛰어야 나와요.'}</Muted>}
+          {result.report.score ? <PaceScoreCard score={result.report.score} /> : <Muted>{s.live.segment.anyPace ? tr('페이스를 안 정하고 뛰어서 점수는 없어요.', "No score, since you ran without a pace.") : tr('페이스 점수는 3분 넘게 뛰어야 나와요.', "You need to run over 3 minutes to get a pace score.")}</Muted>}
           {result.report.highlights.map((h, i) => <T key={i} w="semibold">{h}</T>)}
           {last && <Bubble {...speaker} text={last} />}
-          <Button kind="go" title="인스타 스티커 만들기" onPress={() => void close(`/sticker/${result.id}`)} style={{ marginTop: 10 }} />
+          <Button kind="go" title={tr('인스타 스티커 만들기', "Make an Instagram sticker")} onPress={() => void close(`/sticker/${result.id}`)} style={{ marginTop: 10 }} />
           <View style={styles.row}>
-            <Button style={styles.fill} title="기록 보기" onPress={() => void close(`/history/${result.id}`)} />
-            <Button style={styles.fill} title="닫기" onPress={() => void close()} />
+            <Button style={styles.fill} title={tr('기록 보기', "See details")} onPress={() => void close(`/history/${result.id}`)} />
+            <Button style={styles.fill} title={tr('닫기', "Close")} onPress={() => void close()} />
           </View>
           {s.people.length > 0 && (
             <View style={{ marginTop: 14 }}>
-              <T w="heavy" size={19}>내 페이스를 바꾼 사람</T>
+              <T w="heavy" size={19}>{tr('내 페이스를 바꾼 사람', "Who messed with your pace")}</T>
               {s.people.map((p) => (
                 <View key={p.id + p.name} style={[styles.person, { borderTopColor: c.line }]}>
                   <T w="semibold" numberOfLines={1} style={styles.fill}>{p.name}</T>
-                  <TextLink title="신고하기" onPress={() => reportOne(p)} />
+                  <TextLink title={tr('신고하기', "Report")} onPress={() => reportOne(p)} />
                 </View>
               ))}
             </View>
@@ -170,8 +171,8 @@ function Live({ session }: { session: RunSession }) {
           <Scene name={s.countdown >= 3 ? 'count3' : s.countdown === 2 ? 'count2' : 'count1'} />
           <View style={[styles.sheet, { alignItems: 'center', paddingBottom: insets.bottom + 12 }]}>
             <Pose name="set" size={Math.round(Math.min(280, height * 0.33))} />
-            <T w="heavy" size={26}>{s.restored ? '이어서 출발!' : '곧 출발!'}</T>
-            <Pressable accessibilityRole="button" onPress={cancel} style={styles.under}><T w="semibold" style={styles.underline}>취소</T></Pressable>
+            <T w="heavy" size={26}>{s.restored ? tr('이어서 출발!', "Back at it!") : tr('곧 출발!', "Here we go!")}</T>
+            <Pressable accessibilityRole="button" onPress={cancel} style={styles.under}><T w="semibold" style={styles.underline}>{tr('취소', "Cancel")}</T></Pressable>
           </View>
         </View>
       );
@@ -180,16 +181,16 @@ function Live({ session }: { session: RunSession }) {
       <View style={[styles.fill, { backgroundColor: c.bg }]}>
         <Stage pose="look" />
         <View style={[styles.sheet, { paddingBottom: insets.bottom + 16 }]}>
-          <T w="heavy" size={40} style={styles.tight}>{s.error ? '출발을 못 했어요' : 'GPS 잡는 중'}</T>
+          <T w="heavy" size={40} style={styles.tight}>{s.error ? tr('출발을 못 했어요', "Couldn't start") : tr('GPS 잡는 중', "Finding GPS")}</T>
           <T w="semibold" size={17}>
-            {s.error ?? (s.here?.acc != null ? `지금 오차 ${Math.round(s.here.acc)}m예요. 35m 안으로 들어오면 바로 출발해요. 시간은 아직 안 가요.` : '하늘이 보이는 곳이면 더 빨라요. 시간은 아직 안 가요.')}
+            {s.error ?? (s.here?.acc != null ? tr(`지금 오차 ${Math.round(s.here.acc)}m예요. 35m 안으로 들어오면 바로 출발해요. 시간은 아직 안 가요.`, `Accuracy is ${Math.round(s.here.acc)}m right now. We'll start once it's under 35m. The clock isn't running yet.`) : tr('하늘이 보이는 곳이면 더 빨라요. 시간은 아직 안 가요.', "It's faster with a clear view of the sky. The clock isn't running yet."))}
           </T>
           <View style={{ height: 8 }} />
-          {s.error && <Button kind="go" title="다시 시도" onPress={() => void session.start()} />}
+          {s.error && <Button kind="go" title={tr('다시 시도', "Try again")} onPress={() => void session.start()} />}
           <View style={styles.row}>
-            {s.error && <Button style={styles.fill} title="설정 열기" onPress={() => void Linking.openSettings()} />}
-            {!s.error && s.status === 'locating' && <Button kind="white" style={{ flex: 2 }} title="기다리지 않고 출발" onPress={() => session.skipLocating()} />}
-            <Button style={[styles.fill, !s.error && { minHeight: 60 }]} title="취소" onPress={cancel} />
+            {s.error && <Button style={styles.fill} title={tr('설정 열기', "Open Settings")} onPress={() => void Linking.openSettings()} />}
+            {!s.error && s.status === 'locating' && <Button kind="white" style={{ flex: 2 }} title={tr('기다리지 않고 출발', "Start without waiting")} onPress={() => session.skipLocating()} />}
+            <Button style={[styles.fill, !s.error && { minHeight: 60 }]} title={tr('취소', "Cancel")} onPress={cancel} />
           </View>
         </View>
       </View>
@@ -200,27 +201,27 @@ function Live({ session }: { session: RunSession }) {
     return (
       <SafeAreaView style={[styles.fill, { backgroundColor: c.bg }]}>
         <ScrollView contentContainerStyle={styles.pad}>
-          <T w="heavy" size={34} style={styles.tight}>{'오늘 얼마나\n힘들었어요?'}</T>
-          <T w="semibold" color={c.mute}>다음 추천이 여기에 맞춰져요.</T>
+          <T w="heavy" size={34} style={styles.tight}>{tr('오늘 얼마나\n힘들었어요?', "How hard\nwas that?")}</T>
+          <T w="semibold" color={c.mute}>{tr('다음 추천이 여기에 맞춰져요.', "Your next pick is based on this.")}</T>
           {EFFORTS.map((e) => (
-            <Pressable key={e.v} accessibilityRole="button" accessibilityLabel={`${e.label}, 5단계 중 ${e.v}`} onPress={() => void finish(e.v)} style={({ pressed }) => [styles.effort, { backgroundColor: c.card, opacity: pressed ? 0.6 : 1 }]}>
+            <Pressable key={e.v} accessibilityRole="button" accessibilityLabel={tr(`${e.label}, 5단계 중 ${e.v}`, `${e.label}, ${e.v} out of 5`)} onPress={() => void finish(e.v)} style={({ pressed }) => [styles.effort, { backgroundColor: c.card, opacity: pressed ? 0.6 : 1 }]}>
               <View style={[styles.effortBar, { width: `${e.v * 20}%`, backgroundColor: c.acc }]} />
               <T w="heavy" size={20}>{e.label}</T>
               <Num size={34}>{e.v}</Num>
             </Pressable>
           ))}
-          <Pressable accessibilityRole="button" onPress={() => void finish()} style={styles.under}><T w="semibold" style={styles.underline}>모르겠어요, 알아서 추정해 줘요</T></Pressable>
+          <Pressable accessibilityRole="button" onPress={() => void finish()} style={styles.under}><T w="semibold" style={styles.underline}>{tr('모르겠어요, 알아서 추정해 줘요', "Not sure, just estimate it")}</T></Pressable>
           <View style={styles.row}>
-            <Button style={styles.fill} title="계속 뛸래" onPress={() => { setEnding(false); session.resume(); }} />
-            <Button style={styles.fill} title="저장 안 하고 버리기" onPress={() => setDiscarding(true)} />
+            <Button style={styles.fill} title={tr('계속 뛸래', "Keep running")} onPress={() => { setEnding(false); session.resume(); }} />
+            <Button style={styles.fill} title={tr('저장 안 하고 버리기', "Discard without saving")} onPress={() => setDiscarding(true)} />
           </View>
         </ScrollView>
         {discarding && (
           <AskSheet
             onClose={() => setDiscarding(false)}
             q={{
-              title: '정말 버릴까요?', body: `${formatDistance(s.distanceM, unit)}${unit}, ${formatDuration(s.elapsedS)} 기록이 사라지고 되돌릴 수 없어요.`, art: { pose: 'lie' },
-              acts: [{ title: '안 버릴래', kind: 'white' }, { title: '버리기', onPress: () => { session.discard(); void close(); } }],
+              title: tr('정말 버릴까요?', "Really throw it away?"), body: tr(`${formatDistance(s.distanceM, unit)}${unit}, ${formatDuration(s.elapsedS)} 기록이 사라지고 되돌릴 수 없어요.`, `${formatDistance(s.distanceM, unit)}${unit} in ${formatDuration(s.elapsedS)} will be gone for good.`), art: { pose: 'lie' },
+              acts: [{ title: tr('안 버릴래', "Keep it"), kind: 'white' }, { title: tr('버리기', "Throw away"), onPress: () => { session.discard(); void close(); } }],
             }}
           />
         )}
@@ -233,25 +234,25 @@ function Live({ session }: { session: RunSession }) {
   const cue = s.lastCue;
 
   const shareLink = async (code: string) => {
-    await Share.share({ message: `나 지금 뛰는 중. 내 페이스 네가 바꿔 봐. 앱 없이 바로 돼\n${liveUrl(code, getApp().settings.liveLink)}` }).catch(() => undefined);
+    await Share.share({ message: tr(`나 지금 뛰는 중. 내 페이스 네가 바꿔 봐. 앱 없이 바로 돼\n${liveUrl(code, getApp().settings.liveLink)}`, `I'm running right now and you control my pace. No app needed\n${liveUrl(code, getApp().settings.liveLink)}`) }).catch(() => undefined);
   };
   /** 되돌릴 수 있으니 뛰면서 한 번에 되게 묻지 않는다 */
   const friendsOnly = (on: boolean) => {
     tap();
-    if (!session.friendsOnly(on)) Alert.alert('연결이 잠깐 끊겼어요', '조금 뒤에 다시 눌러 주세요.');
+    if (!session.friendsOnly(on)) Alert.alert(tr('연결이 잠깐 끊겼어요', "Connection dropped for a moment"), tr('조금 뒤에 다시 눌러 주세요.', "Try again in a moment."));
   };
   const linkPressed = async () => {
     const code = getApp().settings.friendId?.code;
     if (s.crew && code) {
       const { only } = s.crew;
       setQuestion({
-        title: only ? '친구만 보는 중이에요' : '링크가 열려 있어요', art: { pose: 'look' },
-        body: only ? '모르는 사람에게는 안 뛰는 중으로 보여요. 이번 러닝이 끝나면 풀려요.' : '링크로 들어온 누구나 내 페이스를 보고 바꿀 수 있어요. 어디서 뛰는지는 안 보여요.',
+        title: only ? tr('친구만 보는 중이에요', "Friends only") : tr('링크가 열려 있어요', "Your link is open"), art: { pose: 'look' },
+        body: only ? tr('모르는 사람에게는 안 뛰는 중으로 보여요. 이번 러닝이 끝나면 풀려요.', "Strangers will see you as not running. This resets after this run.") : tr('링크로 들어온 누구나 내 페이스를 보고 바꿀 수 있어요. 어디서 뛰는지는 안 보여요.', "Anyone with the link can see your pace and change it. They can't see where you are."),
         acts: [
-          only ? { title: '모르는 사람도 다시 받기', onPress: () => friendsOnly(false) } : { title: '모르는 사람 다 내보내기', onPress: () => friendsOnly(true) },
-          { title: '링크 보내기', kind: 'white', onPress: () => void shareLink(code) },
-          { title: '이번 러닝은 링크 닫기', kind: 'white', onPress: () => session.closeLink() },
-          { title: '취소', kind: 'plain' },
+          only ? { title: tr('모르는 사람도 다시 받기', "Let strangers back in"), onPress: () => friendsOnly(false) } : { title: tr('모르는 사람 다 내보내기', "Kick out all strangers"), onPress: () => friendsOnly(true) },
+          { title: tr('링크 보내기', "Send link"), kind: 'white', onPress: () => void shareLink(code) },
+          { title: tr('이번 러닝은 링크 닫기', "Close the link for this run"), kind: 'white', onPress: () => session.closeLink() },
+          { title: tr('취소', "Cancel"), kind: 'plain' },
         ],
       });
       return;
@@ -263,7 +264,7 @@ function Live({ session }: { session: RunSession }) {
       session.openLink(id);
       await shareLink(id.code);
     } catch (e) {
-      Alert.alert('링크를 못 열었어요', e instanceof Error ? e.message : String(e));
+      Alert.alert(tr('링크를 못 열었어요', "Couldn't open the link"), e instanceof Error ? e.message : String(e));
     } finally { setOpening(false); }
   };
   const { currentPace: pace, paceBand: band, grade } = s.live;
@@ -281,24 +282,24 @@ function Live({ session }: { session: RunSession }) {
   const gap = pace === null ? 0 : Math.round(perUnit(Math.abs(pace - target), unit));
 
   /** 맨 위 색 판: 지금 뭘 하면 되는지 한마디. 주황 = 벗어남, 하늘 = 괜찮음, 하양 = 맞출 게 없음 */
-  const plate = restS !== null ? { color: c.sup, text: '걸어도 돼요', top: '다시 뛰기까지', sub: '서 있어도 돼요' }
-    : loose ? { color: '#ffffff', text: hill ? `${hill === 'up' ? '오르막' : '내리막'} ${pct}%` : '마음대로 뛰는 중', top: '목표 없음', sub: `1${unit}마다 기록만` }
+  const plate = restS !== null ? { color: c.sup, text: tr('걸어도 돼요', "You can walk"), top: tr('다시 뛰기까지', "Next rep in"), sub: tr('서 있어도 돼요', "Standing is fine too") }
+    : loose ? { color: '#ffffff', text: hill ? tr(`${hill === 'up' ? '오르막' : '내리막'} ${pct}%`, `${hill === 'up' ? 'Uphill' : 'Downhill'} ${pct}%`) : tr('마음대로 뛰는 중', "Running free"), top: tr('목표 없음', "No target"), sub: tr(`1${unit}마다 기록만`, `Just splits every ${unit}`) }
       : {
-        ...(off ? { color: c.acc, text: `${gap}초 ${pace > target ? '느려요' : '빨라요'}` }
-          : hill ? { color: c.sup, text: `${hill === 'up' ? '오르막' : '내리막'} ${pct}%` }
-            : pace === null || s.paceSettling ? { color: '#ffffff', text: '페이스 재는 중' }
-              : { color: c.sup, text: seg.kind === 'jog' ? '편하게 가요' : '딱 좋아요' }),
+        ...(off ? { color: c.acc, text: tr(`${gap}초 ${pace > target ? '느려요' : '빨라요'}`, `${gap}s ${pace > target ? 'too slow' : 'too fast'}`) }
+          : hill ? { color: c.sup, text: tr(`${hill === 'up' ? '오르막' : '내리막'} ${pct}%`, `${hill === 'up' ? 'Uphill' : 'Downhill'} ${pct}%`) }
+            : pace === null || s.paceSettling ? { color: '#ffffff', text: tr('페이스 재는 중', "Reading your pace") }
+              : { color: c.sup, text: seg.kind === 'jog' ? tr('편하게 가요', "Take it easy") : tr('딱 좋아요', "Right on") }),
         top: segmentTitle(seg).name,
-        sub: hill === 'up' ? `${formatPace(s.live.targetPace, unit)}에서 ${formatPace(target, unit)}로 늦춤` : `목표 ${formatPace(target, unit)} ±${Math.round(perUnit(seg.tolerance, unit))}초`,
+        sub: hill === 'up' ? tr(`${formatPace(s.live.targetPace, unit)}에서 ${formatPace(target, unit)}로 늦춤`, `Eased from ${formatPace(s.live.targetPace, unit)} to ${formatPace(target, unit)}`) : tr(`목표 ${formatPace(target, unit)} ±${Math.round(perUnit(seg.tolerance, unit))}초`, `Target ${formatPace(target, unit)} ±${Math.round(perUnit(seg.tolerance, unit))}s`),
       };
-  const gps = s.gpsWeak ? (s.here ? 'GPS가 약해요. 하늘이 보이는 곳으로 가 주세요' : 'GPS 잡는 중이에요. 하늘이 보이는 곳으로 가 주세요')
-    : s.crew ? (s.crew.online ? `${s.crew.only ? '친구만 ' : ''}${s.crew.watching}명 보는 중, 누군지 보기` : '링크 연결 중') : 'GPS 정상';
+  const gps = s.gpsWeak ? (s.here ? tr('GPS가 약해요. 하늘이 보이는 곳으로 가 주세요', "GPS is weak. Move somewhere with open sky") : tr('GPS 잡는 중이에요. 하늘이 보이는 곳으로 가 주세요', "Finding GPS. Move somewhere with open sky"))
+    : s.crew ? (s.crew.online ? tr(`${s.crew.only ? '친구만 ' : ''}${s.crew.watching}명 보는 중, 누군지 보기`, `${s.crew.watching} ${s.crew.only ? 'friends ' : ''}watching, see who`) : tr('링크 연결 중', "Connecting link")) : tr('GPS 정상', "GPS is good");
   const small = height < 740;
   const digits = Math.round(Math.min(small ? 132 : 180, width * 0.46));
 
   const byFriend = cue?.type === 'friend' && s.crew?.last;
-  const talk = cue?.type === 'hr_high' ? { face: 'coach', name: '심박 경고', tone: 'alert' } as const
-    : byFriend ? { face: 'coach', name: `${byFriend.name}님이 바꿨어요`, tone: 'plain' } as const : speaker;
+  const talk = cue?.type === 'hr_high' ? { face: 'coach', name: tr('심박 경고', "Heart rate alert"), tone: 'alert' } as const
+    : byFriend ? { face: 'coach', name: tr(`${byFriend.name}님이 바꿨어요`, `${byFriend.name} changed it`), tone: 'plain' } as const : speaker;
 
   const tool = (icon: IconName, name: string, on: boolean, press: () => void) => (
     <Pressable accessibilityRole="button" accessibilityLabel={name} onPress={press} style={({ pressed }) => [styles.tool, on && { backgroundColor: '#ffffff' }, pressed && { opacity: 0.6 }]}>
@@ -310,14 +311,14 @@ function Live({ session }: { session: RunSession }) {
     <View style={[styles.fill, { backgroundColor: c.bg, paddingTop: insets.top, paddingBottom: insets.bottom + 8 }]}>
       <View style={styles.head}>
         <Pressable
-          accessibilityRole={s.crew ? 'button' : undefined} accessibilityHint={s.crew ? '누가 보고 있는지 보기' : undefined}
+          accessibilityRole={s.crew ? 'button' : undefined} accessibilityHint={s.crew ? tr('누가 보고 있는지 보기', "See who's watching") : undefined}
           disabled={!s.crew} onPress={() => setShowWho(true)} style={({ pressed }) => [{ flex: 1, minHeight: 46, justifyContent: 'center' }, pressed && { opacity: 0.6 }]}>
           <T w="heavy" size={17} numberOfLines={1}>{runTitle(session.plan)}</T>
           <T size={13} w={s.gpsWeak ? 'bold' : 'regular'} color={s.gpsWeak ? c.accText : c.mute} numberOfLines={2} style={s.crew?.online && !s.gpsWeak && styles.underline}>{gps}</T>
         </Pressable>
-        {tool('pin', showMap ? '지도 닫기' : '지도 보기', showMap, () => { setShowMap(!showMap); void updateSettings({ hideRunMap: showMap }); })}
-        {tool(s.muted ? 'mute' : 'sound', s.muted ? '코치 소리 켜기' : '코치 소리 끄기', s.muted, () => { session.setMuted(!s.muted); void updateSettings({ muted: !s.muted }); })}
-        {s.friendAvailable && tool('share', s.crew ? '내 링크 관리' : opening ? '링크 여는 중' : '링크 다시 열기', false, () => void linkPressed())}
+        {tool('pin', showMap ? tr('지도 닫기', "Close map") : tr('지도 보기', "Open map"), showMap, () => { setShowMap(!showMap); void updateSettings({ hideRunMap: showMap }); })}
+        {tool(s.muted ? 'mute' : 'sound', s.muted ? tr('코치 소리 켜기', "Unmute coach") : tr('코치 소리 끄기', "Mute coach"), s.muted, () => { session.setMuted(!s.muted); void updateSettings({ muted: !s.muted }); })}
+        {s.friendAvailable && tool('share', s.crew ? tr('내 링크 관리', "Manage my link") : opening ? tr('링크 여는 중', "Opening link") : tr('링크 다시 열기', "Reopen link"), false, () => void linkPressed())}
       </View>
 
       <View style={[styles.plate, { backgroundColor: plate.color, minHeight: small ? 60 : 74 }]}>
@@ -329,7 +330,7 @@ function Live({ session }: { session: RunSession }) {
         {!noBar && <View style={[styles.progress, { width: `${Math.round(s.live.segmentProgress * 100)}%` }]} />}
       </View>
 
-      <View accessible accessibilityLabel={restS !== null ? `다시 뛰기까지 ${restS}초` : `지금 페이스 ${formatPace(pace ?? NaN, unit)}`}>
+      <View accessible accessibilityLabel={restS !== null ? tr(`다시 뛰기까지 ${restS}초`, `${restS} seconds until the next rep`) : tr(`지금 페이스 ${formatPace(pace ?? NaN, unit)}`, `Current pace ${formatPace(pace ?? NaN, unit)}`)}>
         <Num size={digits} style={{ textAlign: 'center', letterSpacing: -4 }}>{restS !== null ? formatDuration(restS) : formatPace(pace ?? NaN, unit)}</Num>
       </View>
 
@@ -340,31 +341,31 @@ function Live({ session }: { session: RunSession }) {
       </View>
 
       <View style={styles.stats}>
-        <Stat label={`거리 (${unit})`} value={formatDistance(s.distanceM, unit)} />
-        <Stat label="시간" value={formatDuration(s.elapsedS)} />
-        <Stat label="평균" value={formatPace(s.live.avgPace ?? NaN, unit)} />
+        <Stat label={tr(`거리 (${unit})`, `Distance (${unit})`)} value={formatDistance(s.distanceM, unit)} />
+        <Stat label={tr('시간', "Time")} value={formatDuration(s.elapsedS)} />
+        <Stat label={tr('평균', "Average")} value={formatPace(s.live.avgPace ?? NaN, unit)} />
       </View>
 
       <View style={styles.talk}>
-        <View style={{ flex: 1 }}><Bubble {...talk} text={cue?.text ?? '출발!'} narrow={!!s.crew?.last || !!blocked} /></View>
+        <View style={{ flex: 1 }}><Bubble {...talk} text={cue?.text ?? tr('출발!', "Go!")} narrow={!!s.crew?.last || !!blocked} /></View>
         {(s.crew?.last || blocked) && (
           <View style={{ gap: 8 }}>
             {s.crew?.last && (
-              <Pressable accessibilityRole="button" accessibilityLabel={`${s.crew.last.name}님 막기`} onPress={() => setBlocked(session.blockLast())} style={[styles.block, { backgroundColor: c.card }]}>
+              <Pressable accessibilityRole="button" accessibilityLabel={tr(`${s.crew.last.name}님 막기`, `Block ${s.crew.last.name}`)} onPress={() => setBlocked(session.blockLast())} style={[styles.block, { backgroundColor: c.card }]}>
                 <T w="bold" size={13} numberOfLines={1}>{s.crew.last.name}</T>
-                <T w="bold" size={13} color={c.accText}>막기</T>
+                <T w="bold" size={13} color={c.accText}>{tr('막기', "Block")}</T>
               </Pressable>
             )}
             {!s.crew?.last && blocked && (
-              <Pressable accessibilityRole="button" accessibilityLabel={`막은 ${blocked.name}님 신고하기`} onPress={() => reportOne(blocked)} style={[styles.block, { backgroundColor: c.card }]}>
-                <T w="bold" size={13} color={c.mute}>막았어요</T>
-                <T w="bold" size={13} color={c.accText}>신고</T>
+              <Pressable accessibilityRole="button" accessibilityLabel={tr(`막은 ${blocked.name}님 신고하기`, `Report ${blocked.name}, who you blocked`)} onPress={() => reportOne(blocked)} style={[styles.block, { backgroundColor: c.card }]}>
+                <T w="bold" size={13} color={c.mute}>{tr('막았어요', "Blocked")}</T>
+                <T w="bold" size={13} color={c.accText}>{tr('신고', "Report")}</T>
               </Pressable>
             )}
             {s.crew && !s.crew.only && (
-              <Pressable accessibilityRole="button" accessibilityLabel="모르는 사람 다 내보내기" onPress={() => friendsOnly(true)} style={[styles.block, { backgroundColor: c.card }]}>
-                <T w="bold" size={13}>모르는 사람</T>
-                <T w="bold" size={13} color={c.accText}>다 내보내기</T>
+              <Pressable accessibilityRole="button" accessibilityLabel={tr('모르는 사람 다 내보내기', "Kick out all strangers")} onPress={() => friendsOnly(true)} style={[styles.block, { backgroundColor: c.card }]}>
+                <T w="bold" size={13}>{tr('모르는 사람', "Strangers")}</T>
+                <T w="bold" size={13} color={c.accText}>{tr('다 내보내기', "Kick all")}</T>
               </Pressable>
             )}
           </View>
@@ -373,21 +374,21 @@ function Live({ session }: { session: RunSession }) {
 
       {(s.planDone || s.trackingMode === 'foreground' || s.beat || lastPick) && (
         <T size={13} w="semibold" color={s.planDone ? c.sup : c.mute} numberOfLines={1} style={{ paddingHorizontal: 20 }}>
-          {s.planDone ? '오늘 플랜 끝! 더 뛰어도 되고, 끝내도 돼요.'
-            : s.trackingMode === 'foreground' ? '이 기기에선 화면이 켜져 있어야 기록돼요.'
-              : lastPick && s.crew?.last ? `마지막으로 바꾼 사람: ${s.crew.last.name}, ${lastPick.name}`
-                : s.beat ? `${s.beat.bpm} BPM, 발을 비트에 맞춰요` : ''}
+          {s.planDone ? tr('오늘 플랜 끝! 더 뛰어도 되고, 끝내도 돼요.', "Today's plan is done! Keep going or call it.")
+            : s.trackingMode === 'foreground' ? tr('이 기기에선 화면이 켜져 있어야 기록돼요.', "On this device, the screen has to stay on to record.")
+              : lastPick && s.crew?.last ? tr(`마지막으로 바꾼 사람: ${s.crew.last.name}, ${lastPick.name}`, `Last change: ${s.crew.last.name}, ${lastPick.name}`)
+                : s.beat ? tr(`${s.beat.bpm} BPM, 발을 비트에 맞춰요`, `${s.beat.bpm} BPM, step to the beat`) : ''}
         </T>
       )}
 
       <View style={[styles.row, { paddingHorizontal: 20 }]}>
-        <Button kind="white" style={{ flex: 2 }} title="멈추기" disabled={s.status !== 'running'} onPress={() => { tap(); session.pause(); }} />
-        <Button kind="dark" style={styles.fill} title="끝내기" onPress={end} />
+        <Button kind="white" style={{ flex: 2 }} title={tr('멈추기', "Pause")} disabled={s.status !== 'running'} onPress={() => { tap(); session.pause(); }} />
+        <Button kind="dark" style={styles.fill} title={tr('끝내기', "Finish")} onPress={end} />
       </View>
       {showWho && s.crew && (
         <Watchers
           crew={s.crew} onClose={closeWho} onReport={reportOne} onFriendsOnly={friendsOnly}
-          onBlock={(p) => { tap(); if (!session.block(p)) Alert.alert('연결이 잠깐 끊겼어요', '조금 뒤에 다시 눌러 주세요.'); }}
+          onBlock={(p) => { tap(); if (!session.block(p)) Alert.alert(tr('연결이 잠깐 끊겼어요', "Connection dropped for a moment"), tr('조금 뒤에 다시 눌러 주세요.', "Try again in a moment.")); }}
         />
       )}
       {s.status === 'paused' && <PauseScreen s={s} unit={unit} voice={voice} onResume={() => { tap(); session.resume(); }} onEnd={end} />}

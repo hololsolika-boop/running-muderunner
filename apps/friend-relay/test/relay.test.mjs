@@ -84,6 +84,19 @@ test('등록: 남의 코드를 못 차지하고, 비밀 키가 틀리면 아무�
   assert.equal((await a.api('GET', '/me')).name, '아주아주긴이름입');
 });
 
+test('링크 페이지의 언어: 브라우저 언어를 따르고, 안 알려 주면 주소의 lang을 본다', async () => {
+  const a = await person('Sam');
+  const page = async (lang, query = '') => (await fetch(`http://${BASE}/live/${a.code}${query}`, { headers: { 'accept-language': lang } })).text();
+  const english = /<html lang="en">[\s\S]*You control Sam's pace/;
+  assert.match(await page('en-US,en;q=0.9,ko;q=0.8'), english);
+  assert.match(await page('es-ES'), english);
+  assert.match(await page('ko-KR,ko;q=0.9', '?lang=en'), /<html lang="ko">/);
+  assert.match(await page('*', '?lang=en'), english);
+  assert.match(await page('*'), /<html lang="ko">/);
+  // 영어 화면에는 한국어가 안 보인다 (스크립트 안의 번역표는 빼고)
+  assert.doesNotMatch((await page('en')).split('<script>')[0], /[가-힣]/);
+});
+
 test('링크 페이지: 이름과 코드가 보이고, 이름으로 태그를 못 넣는다', async () => {
   const a = await person('<b>"&');
   const res = await fetch(`http://${BASE}/live/${a.code}`);

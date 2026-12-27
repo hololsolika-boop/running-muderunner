@@ -1,3 +1,4 @@
+import { tr } from '@/lib/lang';
 import { requireOptionalNativeModule } from 'expo';
 import type * as ExpoCamera from 'expo-camera';
 import { Linking, StyleSheet, View } from 'react-native';
@@ -15,7 +16,7 @@ const camera: typeof ExpoCamera | null = requireOptionalNativeModule('ExpoCamera
 
 /** 카메라로 QR을 읽는다. 같은 QR이 1초에도 여러 번 들어오므로 거르는 건 받는 쪽이 한다 */
 export function QrScanner({ onRead }: { onRead: (text: string) => void }) {
-  if (!camera) return <Muted>이 설치 파일에는 카메라 스캔이 없어요. 새 설치 파일로 바꾸거나, 폰 기본 카메라로 친구 QR을 찍어 주세요.</Muted>;
+  if (!camera) return <Muted>{tr('이 설치 파일에는 카메라 스캔이 없어요. 새 설치 파일로 바꾸거나, 폰 기본 카메라로 친구 QR을 찍어 주세요.', "This build can't scan with the camera. Update the app, or scan your friend's QR with your phone's regular camera.")}</Muted>;
   return <Scanner camera={camera} onRead={onRead} />;
 }
 
@@ -25,11 +26,11 @@ function Scanner({ camera: { CameraView, useCameraPermissions }, onRead }: { cam
   if (!permission.granted) {
     return (
       <View style={{ gap: 12 }}>
-        <T w="heavy" size={26}>카메라로 친구 QR을 찍어요</T>
-        <Muted>QR을 읽는 데만 쓰고, 사진은 저장하지 않아요.</Muted>
+        <T w="heavy" size={26}>{tr('카메라로 친구 QR을 찍어요', "Scan your friend's QR")}</T>
+        <Muted>{tr('QR을 읽는 데만 쓰고, 사진은 저장하지 않아요.', "Only used to read the QR. No photos are saved.")}</Muted>
         {permission.canAskAgain
-          ? <Button kind="go" title="카메라 켜기" onPress={() => void ask()} />
-          : <Button kind="go" title="설정에서 카메라 허용하기" onPress={() => void Linking.openSettings()} />}
+          ? <Button kind="go" title={tr('카메라 켜기', "Turn on camera")} onPress={() => void ask()} />
+          : <Button kind="go" title={tr('설정에서 카메라 허용하기', "Allow camera in Settings")} onPress={() => void Linking.openSettings()} />}
       </View>
     );
   }
@@ -39,8 +40,8 @@ function Scanner({ camera: { CameraView, useCameraPermissions }, onRead }: { cam
         <CameraView style={StyleSheet.absoluteFill} facing="back" barcodeScannerSettings={{ barcodeTypes: ['qr'] }} onBarcodeScanned={(r) => onRead(r.data)} />
         {(['tl', 'tr', 'bl', 'br'] as const).map((k) => <View key={k} pointerEvents="none" style={[styles.corner, styles[k]]} />)}
       </View>
-      <T w="heavy" size={24} style={{ textAlign: 'center', letterSpacing: -1 }}>{'친구 폰의 QR을\n네모 안에 맞춰 주세요'}</T>
-      <T w="semibold" size={15} style={{ textAlign: 'center' }}>QR을 읽는 데만 쓰고, 사진은 저장하지 않아요.</T>
+      <T w="heavy" size={24} style={{ textAlign: 'center', letterSpacing: -1 }}>{tr('친구 폰의 QR을\n네모 안에 맞춰 주세요', "Line up your friend's QR\ninside the box")}</T>
+      <T w="semibold" size={15} style={{ textAlign: 'center' }}>{tr('QR을 읽는 데만 쓰고, 사진은 저장하지 않아요.', "Only used to read the QR. No photos are saved.")}</T>
     </>
   );
 }

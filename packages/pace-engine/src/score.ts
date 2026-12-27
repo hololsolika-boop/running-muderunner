@@ -1,3 +1,4 @@
+import { tr } from './lang';
 import type { PaceBand } from './grade';
 import type { PaceScore, ScorePart } from './types';
 import { clamp } from './util';
@@ -59,11 +60,11 @@ const PARTS: Record<ScorePart, { weight: number; norm: number }> = {
 };
 
 export const SCORE_PARTS: Array<{ key: ScorePart; name: string; about: string; tip: string }> = [
-  { key: 'accuracy', name: '정확도', about: '목표 페이스와 얼마나 가까웠는지', tip: '전체적으로 목표에서 조금씩 벗어나 있었어요.' },
-  { key: 'steady', name: '고르기', about: '빨랐다 느렸다 출렁이지 않았는지', tip: '빨랐다 느렸다 출렁였어요. 평균이 맞아도 이건 깎여요.' },
-  { key: 'switching', name: '전환', about: '페이스가 바뀔 때 바로 맞췄는지', tip: '페이스가 바뀐 직후에 헤맸어요.' },
-  { key: 'worst', name: '고비', about: '제일 많이 벗어난 10%를 버텼는지', tip: '크게 무너진 순간이 있었어요. 그 몇 분이 제일 아까워요.' },
-  { key: 'drift', name: '쏠림', about: '초반·후반 한쪽으로 치우치지 않았는지', tip: '초반이나 후반 한쪽이 계속 빠르거나 느렸어요.' },
+  { key: 'accuracy', name: tr('정확도', "Accuracy"), about: tr('목표 페이스와 얼마나 가까웠는지', "How close you stayed to the target pace"), tip: tr('전체적으로 목표에서 조금씩 벗어나 있었어요.', "You were a little off target throughout.") },
+  { key: 'steady', name: tr('고르기', "Evenness"), about: tr('빨랐다 느렸다 출렁이지 않았는지', "Whether you ran steady instead of surging"), tip: tr('빨랐다 느렸다 출렁였어요. 평균이 맞아도 이건 깎여요.', "You kept surging and fading. That costs points even if the average is right.") },
+  { key: 'switching', name: tr('전환', "Switching"), about: tr('페이스가 바뀔 때 바로 맞췄는지', "How fast you adjusted when the pace changed"), tip: tr('페이스가 바뀐 직후에 헤맸어요.', "You got lost right after pace changes.") },
+  { key: 'worst', name: tr('고비', "Worst bit"), about: tr('제일 많이 벗어난 10%를 버텼는지', "How you held up in your worst 10%"), tip: tr('크게 무너진 순간이 있었어요. 그 몇 분이 제일 아까워요.', "You fell apart at one point. Those few minutes hurt the most.") },
+  { key: 'drift', name: tr('쏠림', "Balance"), about: tr('초반·후반 한쪽으로 치우치지 않았는지', "Whether you leaned one way early or late"), tip: tr('초반이나 후반 한쪽이 계속 빠르거나 느렸어요.', "Your first or second half kept running fast or slow.") },
 ];
 
 /** 제일 많이 깎인 항목. 다 거의 만점이면 null */
