@@ -74,6 +74,8 @@ const PRESS_GAP_MS = 2000;
 const HARD = { pace: 300, holdS: 30 };
 /** '끝내기' 없이 사라진 러닝(앱 꺼짐)은 이만큼 뒤에 끝난 걸로 본다 */
 const STALE_MS = 10 * 60_000;
+/** 뛰는 동안 앱은 늦어도 5초마다 상태를 보낸다. 이만큼 소식이 없으면 연결이 열려 있어 보여도 끊긴 걸로 본다 (앱이 뒤로 가서 멈춤, 와이파이에서 벗어남) */
+const QUIET_MS = 15_000;
 /** 신고를 모아 두는 방. 사람 코드는 8글자라 겹치지 않는다 */
 const REPORTS = 'reports';
 const MOVES: FriendMove[] = PACES.map((p) => p.move);
@@ -556,6 +558,9 @@ export class Room extends DurableObject<Env> {
   private async fromRunner(msg: RunnerMsg) {
     if (msg.t === 'state' && msg.state && typeof msg.state === 'object') {
       await this.kv.put({ state: sanitizeState(msg.state), stateAt: Date.now() });
+      // 앱은 이 답이 안 오면 연결이 죽은 걸 알고 새로 붙는다
+      const runner = this.runner();
+      if (runner) this.send(runner, { t: 'ack' });
       await this.sendLive();
     } else if (msg.t === 'result' && typeof msg.reqId === 'string') {
       const [id, move] = msg.reqId.split(':') as [string, FriendMove];
@@ -626,7 +631,7 @@ export class Room extends DurableObject<Env> {
     const now = Date.now();
     if (now - me.lastPress < PRESS_GAP_MS) return;
     const [runner, state] = [this.runner(), await this.liveState()];
-    if (!runner || !state) return say('러너 폰이 잠깐 연결이 끊겼어요. 조금 뒤에 다시 눌러요.');
+    if (!runner || !state || await this.quiet()) return say('러너 폰이 잠깐 연결이 끊겼어요. 조금 뒤에 다시 눌러요.');
     if (((await this.kv.get<string[]>('blocked')) ?? []).includes(me.id)) return say('러너가 막았어요. 이번 러닝은 구경만 해요.');
     // 여기서 통과해도 동시에 누른 사람 중 먼저 온 하나만 러너 앱이 받아 준다
     const no = state.no[msg.move];
@@ -660,7 +665,7 @@ export class Room extends DurableObject<Env> {
     const sees = await this.gate();
     const to = every.filter(sees);
     const [state, last, blocked, name] = [await this.liveState(), await this.kv.get<Last>('last'), (await this.kv.get<string[]>('blocked')) ?? [], (await this.card()) ?? ''];
-    const online = this.runner(gone) !== null, tally = await this.tally();
+    const online = this.runner(gone) !== null && !(await this.quiet()), tally = await this.tally();
     // 끊긴 사람에게는 끊겼다고 알리지 않고 안 뛰는 중으로 보인다
     for (const w of every) if (!to.includes(w)) this.send(w, { t: 'live', name, state: null, online: false, watching: 0, last: null, blocked: false });
     for (const w of to) {
@@ -708,6 +713,11 @@ export class Room extends DurableObject<Env> {
     if (!state) return null;
     const at = (await this.kv.get<number>('stateAt')) ?? 0;
     return this.runner() || Date.now() - at < STALE_MS ? state : null;
+  }
+
+  /** 러너 앱에서 한동안 소식이 없는지. 이때 남아 있는 상태는 옛날 것이라 '워밍업 중' 같은 말을 믿으면 안 된다 */
+  private async quiet(): Promise<boolean> {
+    return Date.now() - ((await this.kv.get<number>('stateAt')) ?? 0) > QUIET_MS;
   }
 
   private async friends(): Promise<Record<string, Friend>> {
