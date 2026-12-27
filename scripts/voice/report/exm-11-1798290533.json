@@ -1,0 +1,35 @@
+[
+ {
+  "file": "ex_exm_hill_down_01",
+  "text": "내리막이야. 네가 제일 잘하는 거.",
+  "score": 1.04,
+  "sec": 2.32,
+  "match": 1.0,
+  "heard": "내리막이야. 네가 제일 잘하는 거.",
+  "rate": 6.9,
+  "tail": 0.05,
+  "pitch": 114,
+  "move": 7.8,
+  "end": -5.6,
+  "same": 0.989,
+  "seed": 102
+ },
+ {
+  "file": "num_sec_15",
+  "text": "15초",
+  "score": 1.0,
+  "sec": 0.66,
+  "match": 1.0,
+  "heard": "15초",
+  "seed": 101
+ },
+ {
+  "file": "num_km_15",
+  "text": "15킬로",
+  "score": 1.0,
+  "sec": 0.82,
+  "match": 1.0,
+  "heard": "15kg",
+  "seed": 101
+ }
+]

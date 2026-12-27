@@ -1,0 +1,130 @@
+[
+ {
+  "file": "ex_exm_slow_closing_03",
+  "text": "어쭈.",
+  "score": 0.99,
+  "sec": 0.56,
+  "match": 1.0,
+  "heard": "어쭈",
+  "rate": 4.5,
+  "tail": 0.06,
+  "pitch": 107,
+  "move": 4.1,
+  "end": -2.6,
+  "seed": 10
+ },
+ {
+  "file": "ex_exm_back_1_02",
+  "text": "한 번 맞춘 거 가지고 뿌듯해하지 마. 다 보여.",
+  "score": 1.04,
+  "sec": 3.28,
+  "match": 1.0,
+  "heard": "한 번 맞춘 거 가지고 뿌듯해하지 마. 다 보여.",
+  "rate": 6.3,
+  "tail": 0.13,
+  "pitch": 117,
+  "move": 12.2,
+  "end": -6.3,
+  "same": 0.987,
+  "seed": 12
+ },
+ {
+  "file": "ex_exm_gear_tempo_04",
+  "text": "너 그 표정 오랜만이다. 더 올려.",
+  "score": 1.04,
+  "sec": 2.67,
+  "match": 1.0,
+  "heard": "너 그 표정 오랜만이다. 더 올려.",
+  "rate": 5.8,
+  "tail": 0.27,
+  "pitch": 115,
+  "move": 10.6,
+  "end": -7.2,
+  "same": 0.989,
+  "seed": 3
+ },
+ {
+  "file": "ex_exm_split_2_02",
+  "text": "그렇게 뛴다고 나 안 돌아와. 알지?",
+  "score": 1.04,
+  "sec": 2.96,
+  "match": 1.0,
+  "heard": "그렇게 뛴다고 나 안 돌아와 알지?",
+  "rate": 6.0,
+  "tail": 0.09,
+  "pitch": 108,
+  "move": 10.8,
+  "end": 10.1,
+  "same": 0.989,
+  "seed": 10
+ },
+ {
+  "file": "ex_exm_friend_p7_01",
+  "text": "7분. 봐주는 사람이 다 있네.",
+  "score": 1.04,
+  "sec": 2.23,
+  "match": 1.0,
+  "heard": "7분. 봐주는 사람이 다 있네.",
+  "rate": 6.1,
+  "tail": 0.23,
+  "pitch": 122,
+  "move": 8.4,
+  "end": -4.5,
+  "same": 0.988,
+  "seed": 7
+ },
+ {
+  "file": "name_gear_easy",
+  "text": "아직 멀쩡",
+  "score": 1.0,
+  "sec": 0.82,
+  "match": 1.0,
+  "heard": "아직 멀쩡",
+  "seed": 1
+ },
+ {
+  "file": "num_sec_2",
+  "text": "2초",
+  "score": 1.0,
+  "sec": 0.5,
+  "match": 1.0,
+  "heard": "2초",
+  "seed": 1
+ },
+ {
+  "file": "num_sec_22",
+  "text": "22초",
+  "score": 1.0,
+  "sec": 0.74,
+  "match": 1.0,
+  "heard": "22초",
+  "seed": 1
+ },
+ {
+  "file": "num_sec_42",
+  "text": "42초",
+  "score": 1.0,
+  "sec": 0.9,
+  "match": 1.0,
+  "heard": "42초",
+  "seed": 1
+ },
+ {
+  "file": "num_km_3",
+  "text": "3킬로",
+  "score": 1.0,
+  "sec": 0.82,
+  "match": 1.0,
+  "heard": "3kg",
+  "seed": 1
+ },
+ {
+  "file": "num_km_23",
+  "text": "23킬로",
+  "score": 1.0,
+  "sec": 0.82,
+  "match": 1.0,
+  "heard": "23kg",
+  "seed": 1
+ }
+]

@@ -5,7 +5,7 @@ import { Alert } from 'react-native';
 
 import { friendEnabled } from './friend';
 import { readyToOpen } from './open-run';
-import { beginSession } from './session';
+import { beginSession, getSession } from './session';
 import { getApp, useApp } from './store';
 
 /**
@@ -21,7 +21,7 @@ export function useStart() {
     if (busy) return;
     setBusy(true);
     try { await readyToOpen(); then(); } catch (e) {
-      Alert.alert('링크를 못 만들었어요', `${e instanceof Error ? e.message : String(e)} 급하면 혼자 뛰기로 시작해요.`);
+      Alert.alert('링크를 못 만들었어요', `${e instanceof Error ? e.message : String(e)} 급하면 ‘페이스 방해받기’를 끄고 시작해요.`);
     } finally { setBusy(false); }
   };
 
@@ -32,6 +32,10 @@ export function useStart() {
       return;
     }
     const go = () => {
+      const now = getSession();
+      // 뛰는 중인데 다른 화면에 와 있었으면, 새로 시작해서 지우지 않고 뛰던 화면으로 돌아간다
+      if (now?.active) { router.push('/run'); return; }
+      if (now && Date.now() - now.madeAt < 1500) return; // 시작을 두 번 눌렀다
       const { settings, records } = getApp(); // 방금 만든 링크까지 들어간 설정
       beginSession(plan, { ...settings, friendLive: open }, records);
       router.push('/run');

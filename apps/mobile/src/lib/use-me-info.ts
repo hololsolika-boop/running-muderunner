@@ -2,7 +2,7 @@ import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 
 import { loadMe, type FriendId, type MeInfo } from './friend';
-import { publishProfile } from './store';
+import { getApp, publishProfile, updateSettings } from './store';
 
 const REFRESH_MS = 30_000;
 interface Loaded { code: string; me: MeInfo; /** 받은 때 */ at: number }
@@ -12,7 +12,12 @@ let last: Loaded | null = null;
 
 async function fetchMe(id: FriendId): Promise<Loaded> {
   void publishProfile(); // 못 보낸 게 있으면 이때 다시
+  const before = getApp().settings.liveLink;
   last = { code: id.code, me: await loadMe(id), at: Date.now() };
+  const { settings } = getApp();
+  const { live } = last.me;
+  // 새로 만들었는데 답을 못 받은 적이 있으면 여기서 맞춰진다. 받는 사이에 새로 만들었으면 그대로 둔다. 예전 서버는 이 값을 안 보낸다
+  if (live !== undefined && settings.friendId?.code === id.code && settings.liveLink === before && (before ?? '') !== live) void updateSettings({ liveLink: live });
   return last;
 }
 

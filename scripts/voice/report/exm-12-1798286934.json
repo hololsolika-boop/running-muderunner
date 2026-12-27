@@ -1,0 +1,137 @@
+[
+ {
+  "file": "ex_exm_slow_mild_03",
+  "text": "거봐.",
+  "score": 1.0,
+  "sec": 0.65,
+  "match": 1.0,
+  "heard": "거봐.",
+  "rate": 4.1,
+  "tail": 0.21,
+  "same": 0.945,
+  "seed": 1
+ },
+ {
+  "file": "ex_exm_fast_closing_02",
+  "text": "조금 더 줄여.",
+  "score": 1.04,
+  "sec": 0.95,
+  "match": 1.0,
+  "heard": "조금 더 줄여",
+  "rate": 6.2,
+  "tail": 0.15,
+  "pitch": 123,
+  "move": 9.6,
+  "end": -6.6,
+  "same": 0.982,
+  "seed": 13
+ },
+ {
+  "file": "ex_exm_gear_cruise_02",
+  "text": "발소리 들리지? 긴장 좀 해.",
+  "score": 1.04,
+  "sec": 2.4,
+  "match": 1.0,
+  "heard": "발소리 들리지? 긴장 좀 해.",
+  "rate": 5.2,
+  "tail": 0.09,
+  "pitch": 116,
+  "move": 8.8,
+  "end": -5.7,
+  "same": 0.988,
+  "seed": 5
+ },
+ {
+  "file": "ex_exm_chaos_warmup_04",
+  "text": "너 나한테도 그랬잖아. 이번엔 진짜 다르다고.",
+  "score": 1.04,
+  "sec": 3.68,
+  "match": 1.0,
+  "heard": "너 나한테도 그랬잖아. 이번엔 진짜 다르다고.",
+  "rate": 6.4,
+  "tail": 0.22,
+  "pitch": 119,
+  "move": 7.9,
+  "end": -7.7,
+  "same": 0.988,
+  "seed": 12
+ },
+ {
+  "file": "ex_exm_finish_mid_01",
+  "text": "반은 지켰네. 넌 참 뭐든 반이다.",
+  "score": 1.04,
+  "sec": 3.57,
+  "match": 1.0,
+  "heard": "반은 지켰네. 넌 참. 뭐든 반이다.",
+  "rate": 4.9,
+  "tail": 0.47,
+  "pitch": 108,
+  "move": 9.2,
+  "end": -6.0,
+  "same": 0.983,
+  "seed": 3
+ },
+ {
+  "file": "info_target",
+  "text": "목표",
+  "score": 1.0,
+  "sec": 0.5,
+  "match": 1.0,
+  "heard": "목표",
+  "seed": 1
+ },
+ {
+  "file": "num_min_11",
+  "text": "11분",
+  "score": 1.0,
+  "sec": 0.58,
+  "match": 1.0,
+  "heard": "11분",
+  "seed": 1
+ },
+ {
+  "file": "num_sec_16",
+  "text": "16초",
+  "score": 1.0,
+  "sec": 0.66,
+  "match": 1.0,
+  "heard": "16초",
+  "seed": 1
+ },
+ {
+  "file": "num_sec_36",
+  "text": "36초",
+  "score": 1.0,
+  "sec": 0.98,
+  "match": 1.0,
+  "heard": "36초",
+  "seed": 1
+ },
+ {
+  "file": "num_sec_56",
+  "text": "56초",
+  "score": 1.0,
+  "sec": 0.82,
+  "match": 1.0,
+  "heard": "56초",
+  "seed": 1
+ },
+ {
+  "file": "num_km_17",
+  "text": "17킬로",
+  "score": 1.0,
+  "sec": 0.82,
+  "match": 1.0,
+  "heard": "17kg",
+  "seed": 1
+ },
+ {
+  "file": "num_km_37",
+  "text": "37킬로",
+  "score": 1.0,
+  "sec": 1.14,
+  "match": 1.0,
+  "heard": "37kg",
+  "seed": 1
+ }
+]

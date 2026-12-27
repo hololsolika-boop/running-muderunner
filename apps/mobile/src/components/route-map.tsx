@@ -1,7 +1,7 @@
 import { routeArt } from '@mirun/track-art';
 import Constants from 'expo-constants';
 import { useEffect, useRef, useState } from 'react';
-import { Platform, useColorScheme, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Platform, View, type StyleProp, type ViewStyle } from 'react-native';
 import MapView, { Circle as MapCircle, Marker, Polyline, type LatLng } from 'react-native-maps';
 import Svg, { Circle, Path } from 'react-native-svg';
 
@@ -55,7 +55,6 @@ function RouteSketch({ track, live, style, here }: Props) {
 
 function RealMap({ track, live, style, center, here }: Props) {
   const c = usePalette();
-  const scheme = useColorScheme();
   const ref = useRef<MapView>(null);
   const lines: LatLng[][] = track.filter((s) => s.length > 1).map((s) => s.map((p) => ({ latitude: p.lat, longitude: p.lng })));
   const all = track.flat();
@@ -80,9 +79,11 @@ function RealMap({ track, live, style, center, here }: Props) {
   const start = first ?? center ?? (here ? { lat: here.lat, lng: here.lng } : null);
   return (
     <MapView
+      // 위치를 모른 채 열리면 세계 지도가 나온다. 첫 위치가 잡히면 그 동네로 다시 연다
+      key={start ? 'here' : 'nowhere'}
       ref={ref}
       style={style}
-      userInterfaceStyle={scheme === 'dark' ? 'dark' : 'light'}
+      userInterfaceStyle="dark"
       showsUserLocation={!!live}
       showsCompass={false}
       toolbarEnabled={false}

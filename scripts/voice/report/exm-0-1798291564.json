@@ -1,0 +1,17 @@
+[
+ {
+  "file": "ex_exm_slow_mild_05",
+  "text": "기어가냐?",
+  "score": 1.04,
+  "sec": 1.28,
+  "match": 1.0,
+  "heard": "기어, 가냐?",
+  "rate": 4.7,
+  "tail": 0.13,
+  "pitch": 111,
+  "move": 8.6,
+  "end": 5.2,
+  "same": 0.973,
+  "seed": 202
+ }
+]

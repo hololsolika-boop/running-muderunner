@@ -152,3 +152,33 @@ describe('러닝 후 분석과 학습 루프', () => {
     expect(Math.abs(rec.distanceM - plan.totalDistanceM)).toBeLessThan(10);
   });
 });
+
+describe('플랜이 끝난 뒤', () => {
+  it('더 뛴 거리, 시간, 1km 기록은 말없이 남는다', () => {
+    const plan = easyPlan();
+    const coach = new LiveCoach(plan);
+    coach.start();
+    const v = 1000 / plan.segments[1]!.pace;
+    const goal = plan.totalDistanceM + 2500;
+    const after: Cue[] = [];
+    let t = 0;
+    while (t * v < goal) { const over = coach.state().finished; t++; const cues = coach.push({ t, d: t * v }); if (over) after.push(...cues); }
+    const rec = coach.toRunRecord({ id: 'x', startedAt: NOW });
+    expect(rec.distanceM).toBe(Math.round(t * v));
+    expect(rec.durationS).toBe(t);
+    expect(rec.splits).toHaveLength(Math.floor((t * v) / 1000));
+    expect(after).toHaveLength(0);
+    expect(coach.state().currentPace).not.toBeNull();
+  });
+
+  it('GPS 거리가 없으면 완주 멘트에서 평균 페이스를 뺀다', () => {
+    const engine = createPaceEngine(mid);
+    for (const d of [0, 80]) {
+      const coach = engine.coach(engine.chase('exf', { now: NOW, seed: 5 }));
+      const cues = coach.start();
+      for (let t = 1; t <= 2000; t++) cues.push(...coach.push({ t, d: (d * t) / 2000 }));
+      const end = cues.find((c) => c.type === 'finish')!;
+      expect(end.text).not.toMatch(/평균|Infinity|NaN/);
+    }
+  });
+});

@@ -1,0 +1,35 @@
+[
+ {
+  "file": "ex_exm_gear_easy_03",
+  "text": "네가 만들어 준 플레이리스트, 새 여자 친구가 좋아하더라.",
+  "score": 1.05,
+  "sec": 4.24,
+  "match": 1.0,
+  "heard": "니가 만들어준 플레이리스트 새 여자친구가 좋아하더라",
+  "rate": 6.9,
+  "tail": 0.11,
+  "pitch": 120,
+  "move": 10.8,
+  "end": -6.2,
+  "same": 0.991,
+  "seed": 105
+ },
+ {
+  "file": "num_min_10",
+  "text": "10분",
+  "score": 1.0,
+  "sec": 0.66,
+  "match": 1.0,
+  "heard": "10분",
+  "seed": 101
+ },
+ {
+  "file": "num_sec_54",
+  "text": "54초",
+  "score": 1.0,
+  "sec": 0.9,
+  "match": 1.0,
+  "heard": "54초",
+  "seed": 101
+ }
+]

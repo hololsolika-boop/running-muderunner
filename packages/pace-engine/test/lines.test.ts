@@ -4,7 +4,10 @@ import { describe, expect, it } from 'vitest';
 import { planChaos } from '../src/chaos';
 import { LiveCoach } from '../src/coach';
 import { activePacks, ALL_PACKS, BASE_PACK, CORE_PACKS, LinePicker, linesFor, MOMENTS, type LinePack, type Moment } from '../src/lines';
-import { INFO } from '../src/lines/info';
+import { estimateFitness } from '../src/fitness';
+import { INFO, labelId } from '../src/lines/info';
+import { buildSegments } from '../src/planner';
+import { planFree, planInterval, planTheme, RUN_THEMES } from '../src/themes';
 import type { Voice } from '../src/types';
 import { buildSheets } from '../src/voice-script';
 import { NOW, rng, run, simulate } from './helpers';
@@ -116,8 +119,35 @@ describe('녹음', () => {
   });
 });
 
+describe('코치 음성', () => {
+  const read = (f: string) => JSON.parse(readFileSync(new URL(`../../../scripts/voice/${f}.json`, import.meta.url), 'utf8')) as Array<{ text: string; ids: string[] }>;
+  const voiced = new Map([...read('ex-voice'), ...read('coach-voice')].flatMap((x) => x.ids.map((id): [string, string] => [id, x.text])));
+
+  it('뽑을 목록이 지금 대사와 같다 (다르면 tsx packages/pace-engine/scripts/export-ex-voice.ts 후 음성도 다시)', () => {
+    for (const l of buildSheets().flatMap((s) => s.lines)) if (!l.id.includes('.hr_high.')) expect(voiced.get(l.id), l.id).toBe(l.text);
+  });
+
+  it('플랜마다 나오는 구간 이름도 다 들어 있다', () => {
+    const runs = [2, 4, 6, 9].map((d) => run(d, 'easy', 8, 330, 3));
+    const profile = { goal: '10k', daysPerWeek: 5 } as const;
+    const ctx = { now: NOW, weekday: 3 };
+    const segments = [
+      ...RUN_THEMES.map((t) => planTheme(runs, profile, ctx, t.id)!),
+      planInterval(runs, profile, ctx, { distM: 200, restS: 90, reps: 20, warm: true }),
+      planFree(runs, profile, ctx, 360),
+    ].flatMap((p) => p.segments).concat(
+      ...(['easy', 'recovery', 'long', 'progression', 'tempo', 'interval'] as const).flatMap((type) => buildSegments(type, 10000, estimateFitness(runs, profile, { now: NOW }), profile, ctx)),
+    );
+    for (const s of segments) expect(voiced.has(labelId(s.label)), s.label).toBe(true);
+    expect(INFO.rest(90).clips).toEqual([{ id: 'num.min.1' }, { id: 'num.sec.30' }, { id: 'info.rest' }]);
+  });
+});
+
 describe('전 애인 모드', () => {
-  const EX: Voice[] = ['exm', 'exf'];
+  const read = (f: string) => new Map((JSON.parse(readFileSync(new URL(`../../../scripts/voice/${f}.json`, import.meta.url), 'utf8')) as Array<{ text: string; ids: string[] }>)
+    .flatMap((x) => x.ids.map((id): [string, string] => [id, x.text])));
+  const voiced = { exf: read('ex-voice'), exm: read('exm-voice') };
+  const EX = ['exm', 'exf'] as const;
 
   it('모든 순간에 자기 대사가 있고, 친절한 기본 대사가 섞이지 않는다', () => {
     for (const v of EX) for (const m of moments) {
@@ -136,18 +166,26 @@ describe('전 애인 모드', () => {
     }
   });
 
+  it('음성 목록이 지금 대사와 같다 (다르면 tsx packages/pace-engine/scripts/export-ex-voice.ts, 전남친은 export-exm-voice.ts 후 음성도 다시)', () => {
+    for (const v of EX) for (const m of moments) if (m !== 'hr_high') for (const l of linesFor(CORE_PACKS, v, m)) expect(voiced[v].get(l.id), l.id).toBe(l.text);
+  });
+
   it('뛴 만큼 단계가 올라간다', () => {
     const picker = new LinePicker(CORE_PACKS, 'exm', rng(3));
     expect([0, 1, 2].map((stage) => picker.pick('slow_warn', { stage }).id.split('.')[3])).toEqual(['1', '2', '3']);
   });
 
-  it('룰렛을 끝까지 돌려도 대사가 비지 않고, 녹음 조각 없이 기기 음성으로 말한다', () => {
+  it('룰렛을 끝까지 돌려도 대사가 비지 않고, 뽑아 둔 음성으로 말한다', () => {
     for (const voice of EX) {
       const plan = planChaos([2, 4, 6].map((d) => run(d, 'easy', 5, 380, 3)), { goal: '10k', daysPerWeek: 4 }, { now: NOW, seed: 42 });
       const coach = new LiveCoach(plan, { voice, startHour: 8 });
       const cues = [...coach.start(), ...simulate(plan, (i, _t, target) => target + [0, 40, -40][i % 3]!).flatMap((s) => coach.push(s))];
       expect(cues.length).toBeGreaterThan(30);
-      for (const c of cues) { expect(c.text.length).toBeGreaterThan(0); expect(c.clips).toBeUndefined(); }
+      for (const c of cues) {
+        expect(c.text.length).toBeGreaterThan(0);
+        expect(c.clips!.length, c.text).toBeGreaterThan(0);
+        if (c.type !== 'hr_high') for (const clip of c.clips!) if ('id' in clip) expect(voiced[voice].has(clip.id), clip.id).toBe(true);
+      }
     }
   });
 });

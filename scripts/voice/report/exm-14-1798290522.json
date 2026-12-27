@@ -1,0 +1,35 @@
+[
+ {
+  "file": "ex_exm_gear_slow_easy",
+  "text": "숨차면 내 얘기 못 하잖아.",
+  "score": 1.04,
+  "sec": 1.76,
+  "match": 1.0,
+  "heard": "숨 차면 내 얘기 못하잖아.",
+  "rate": 6.2,
+  "tail": 0.11,
+  "pitch": 122,
+  "move": 10.1,
+  "end": -6.1,
+  "same": 0.986,
+  "seed": 110
+ },
+ {
+  "file": "num_sec_25",
+  "text": "25초",
+  "score": 1.0,
+  "sec": 0.82,
+  "match": 1.0,
+  "heard": "25초",
+  "seed": 101
+ },
+ {
+  "file": "num_km_25",
+  "text": "25킬로",
+  "score": 1.0,
+  "sec": 0.95,
+  "match": 1.0,
+  "heard": "25kg",
+  "seed": 101
+ }
+]

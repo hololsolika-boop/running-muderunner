@@ -1,12 +1,17 @@
 import { formatDistance, formatPace, formatScore, friendStats, lastRunText, monthMeters, versusText, weekMeters, type FriendStats, type Unit } from '@mirun/pace-engine';
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
-import { Alert, Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import { useState, type ReactNode } from 'react';
+import { Alert, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { ask } from '@/components/ask';
 import { Avatar } from '@/components/avatar';
-import { Button, Card, Muted, Num, T } from '@/components/ui';
+import { Hero, Lane } from '@/components/night';
+import { Big, Stat, TextLink } from '@/components/parts';
+import { reportQuestion } from '@/components/report';
+import { Button, Muted, Num, T } from '@/components/ui';
 import { removeFriend } from '@/lib/friend';
+import { iconFor } from '@/lib/icons';
 import { useApp } from '@/lib/store';
 import { usePalette } from '@/lib/theme';
 import { useMeInfo } from '@/lib/use-me-info';
@@ -32,43 +37,39 @@ export default function FriendScreen() {
 
   const unit = settings.profile.unit ?? 'km';
   const days = f.since ? Math.floor((at - f.since) / 86_400_000) : null;
-  const unfriend = () => Alert.alert(`${f.name} · 친구를 끊을까요?`, '서로 목록에서 사라져요. 링크를 아는 사람은 계속 들어올 수 있어요.', [
-    { text: '취소', style: 'cancel' },
-    {
-      text: '끊기', style: 'destructive', onPress: () => void (async () => {
-        setBusy(true);
-        try { await removeFriend(id, f.code); router.back(); } catch (e) { Alert.alert('잠깐 문제가 생겼어요', e instanceof Error ? e.message : String(e)); setBusy(false); }
-      })(),
-    },
-  ]);
+  const leave = async () => {
+    setBusy(true);
+    try { await removeFriend(id, f.code); router.back(); } catch (e) { Alert.alert('잠깐 문제가 생겼어요', e instanceof Error ? e.message : String(e)); setBusy(false); }
+  };
+  const unfriend = () => ask({
+    title: `${f.name}님과 친구를 끊을까요?`, body: '서로 목록에서 사라지고, 앱에서는 내가 안 뛰는 것처럼 보여요. 내 친구 링크와 QR도 새것으로 바뀌어요. 방해 링크 주소를 아는 사람이면 ‘페이스 바꾸기 링크’에서 그것도 새로 만들어 주세요.', art: { icon: iconFor(f.icon, f.code).id },
+    acts: [{ title: '안 끊을래', kind: 'white' }, { title: '끊기', onPress: () => void leave() }],
+  });
 
   return (
     <SafeAreaView edges={['bottom']} style={{ flex: 1, backgroundColor: c.bg }}>
-      <ScrollView contentContainerStyle={styles.wrap} refreshControl={<RefreshControl refreshing={false} onRefresh={() => void load()} />}>
-        <View style={styles.top}>
-          <Avatar icon={f.icon} code={f.code} size={96} live={f.running} />
-          <T w="heavy" size={26} style={{ marginTop: 6 }}>{f.name}</T>
-          {f.running ? <T w="bold" color={c.live}>지금 뛰는 중</T> : f.stats && <Muted>{lastRunText(f.stats, at)}</Muted>}
-          {days !== null && <Muted size={13}>{days < 1 ? '오늘 친구가 됐어요' : `친구 된 지 ${days}일`}</Muted>}
+      <ScrollView contentContainerStyle={{ paddingBottom: 40 }} refreshControl={<RefreshControl refreshing={false} onRefresh={() => void load()} tintColor={c.ink} />}>
+        <Hero style={styles.top}>
+          <Avatar icon={f.icon} code={f.code} size={120} live={f.running} />
+          <T w="heavy" size={30} style={{ marginTop: 10, letterSpacing: -1 }}>{f.name}</T>
+          {f.running ? <T w="heavy" size={17} color={c.live}>지금 뛰는 중</T> : f.stats && <T w="semibold">{lastRunText(f.stats, at)}</T>}
+          {days !== null && <T size={14}>{days < 1 ? '오늘 친구가 됐어요' : `친구 된 지 ${days}일`}</T>}
+        </Hero>
+        <View style={styles.wrap}>
+          {f.running && !f.open && <Muted style={{ textAlign: 'center' }}>혼자 뛰는 중이라 페이스는 못 바꿔요.</Muted>}
+          {f.open && <Button kind="go" title="페이스 바꾸기" onPress={() => router.push({ pathname: '/control/[code]', params: { code: f.code } })} />}
+          {f.stats ? <Stats f={f} s={f.stats} mine={friendStats(records, at)} me={<Avatar icon={settings.icon} code={id.code} size={52} />} at={at} unit={unit} /> : <Muted style={{ textAlign: 'center' }}>{f.name}님은 기록을 안 보여 주고 있어요.</Muted>}
+          <View style={styles.links}>
+            <TextLink title="친구 끊기" disabled={busy} onPress={unfriend} />
+            <TextLink title="신고하기" disabled={busy} onPress={() => ask(reportQuestion(id, { id: `app-${f.code}`, name: f.name }, '신고하면 친구도 바로 끊겨요.', () => void leave()))} />
+          </View>
         </View>
-
-        {f.running && !f.open && <Muted style={{ textAlign: 'center' }}>혼자 뛰는 중이라 페이스는 못 바꿔요.</Muted>}
-        {f.open && <Button kind="go" title="페이스 바꾸기" onPress={() => router.push({ pathname: '/control/[code]', params: { code: f.code } })} />}
-
-        {f.stats ? <Stats name={f.name} s={f.stats} mine={friendStats(records, at)} at={at} unit={unit} /> : (
-          <Card><Muted>{f.name}님은 기록을 안 보여 주고 있어요.</Muted></Card>
-        )}
-
-        <Pressable accessibilityRole="button" disabled={busy} hitSlop={8} onPress={unfriend} style={{ alignSelf: 'center', marginTop: 6 }}>
-          <Muted size={13} style={{ textDecorationLine: 'underline' }}>친구 끊기</Muted>
-        </Pressable>
       </ScrollView>
     </SafeAreaView>
   );
 }
 
-function Stats({ name, s, mine, at, unit }: { name: string; s: FriendStats; mine: FriendStats; at: number; unit: Unit }) {
-  const c = usePalette();
+function Stats({ f, s, mine, me, at, unit }: { f: { name: string; icon?: string; code: string }; s: FriendStats; mine: FriendStats; me: ReactNode; at: number; unit: Unit }) {
   const far = (m: number) => formatDistance(m, unit, 1);
   const [theirs, my] = [weekMeters(s, at), weekMeters(mine, at)];
   const most = Math.max(theirs, my, 1);
@@ -80,31 +81,30 @@ function Stats({ name, s, mine, at, unit }: { name: string; s: FriendStats; mine
     ['제일 빠른 평균 페이스', s.bestPace ? formatPace(s.bestPace, unit) : '-', s.bestPace ? `/${unit}` : ''],
     ['평균 페이스 점수', s.score === null ? '-' : formatScore(s.score), s.score === null ? '' : '점'],
   ];
+  /** 앞선 사람이 오른쪽 끝에 선다 */
+  const racer = (who: string, m: number, face: ReactNode, top: number) => (
+    <View accessible accessibilityLabel={`${who} ${far(m)}${unit}`} style={[styles.racer, { top, left: `${3 + (m / most) * 47}%` }]}>
+      {face}
+      <Num size={26}>{far(m)}{unit}</Num>
+    </View>
+  );
+
   return (
     <>
-      <View style={{ alignItems: 'center' }}>
-        <Muted>지금까지 뛴 거리</Muted>
-        <View style={styles.big}><Num size={64}>{far(s.totalM)}</Num><Muted size={18}>{unit}</Muted></View>
+      <View>
+        <Muted size={16}>지금까지 뛴 거리</Muted>
+        <Big value={far(s.totalM)} unit={unit} size={108} />
       </View>
-
-      <Card style={{ gap: 10 }}>
-        <T w="bold" size={17}>이번 주 대결</T>
-        {([[name, theirs, c.acc], ['나', my, c.sup]] as const).map(([who, m, color]) => (
-          <View key={who} style={{ gap: 4 }}>
-            <View style={styles.row}><T w="bold" size={14} style={{ flex: 1 }}>{who}</T><Num size={20}>{far(m)}{unit}</Num></View>
-            <View style={[styles.track, { backgroundColor: c.line }]}><View style={[styles.track, { width: `${(m / most) * 100}%`, backgroundColor: color }]} /></View>
-          </View>
-        ))}
-        <Muted>{versusText(name, theirs, my, unit)}</Muted>
-      </Card>
-
+      <View style={{ gap: 10 }}>
+        <T w="heavy" size={22}>이번 주 대결</T>
+        <Lane height={150}>
+          {racer(f.name, theirs, <Avatar icon={f.icon} code={f.code} size={52} />, 10)}
+          {racer('나', my, me, 86)}
+        </Lane>
+        <T w="semibold">{versusText(f.name, theirs, my, unit)}</T>
+      </View>
       <View style={styles.grid}>
-        {cells.map(([label, value, tail]) => (
-          <Card key={label} style={styles.cell}>
-            <Muted size={13}>{label}</Muted>
-            <View style={styles.value}><Num size={30}>{value}</Num><Muted size={13}>{tail}</Muted></View>
-          </Card>
-        ))}
+        {cells.map(([label, value, tail]) => <Stat key={label} label={label} value={value} unit={tail} size={42} style={styles.cell} />)}
       </View>
     </>
   );
@@ -112,12 +112,10 @@ function Stats({ name, s, mine, at, unit }: { name: string; s: FriendStats; mine
 
 const styles = StyleSheet.create({
   empty: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
-  wrap: { padding: 18, gap: 14, paddingBottom: 40 },
-  top: { alignItems: 'center', gap: 2 },
-  big: { flexDirection: 'row', alignItems: 'baseline', gap: 4 },
-  row: { flexDirection: 'row', alignItems: 'baseline' },
-  track: { height: 10, borderRadius: 5, overflow: 'hidden' },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
-  cell: { flexGrow: 1, flexBasis: '45%', gap: 4 },
-  value: { flexDirection: 'row', alignItems: 'baseline', gap: 3 },
+  top: { alignItems: 'center', paddingTop: 16, paddingBottom: 12 },
+  wrap: { paddingHorizontal: 20, paddingTop: 8, gap: 26 },
+  links: { flexDirection: 'row', justifyContent: 'center', gap: 28 },
+  racer: { position: 'absolute', flexDirection: 'row', alignItems: 'center', gap: 8 },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 20 },
+  cell: { flexGrow: 1, flexBasis: '44%' },
 });

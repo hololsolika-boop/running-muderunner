@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import { ActivityIndicator, Alert, Image, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { Scene } from '@/components/night';
 import { STICKER_WIDTH, TrackSticker, type StickerLayout, type StickerTheme } from '@/components/track-sticker';
 import { Button, Muted, Segmented, T } from '@/components/ui';
 import { captureSticker, captureStory, copySticker, saveStickerToPhotos, shareStickerSheet, shareToInstagramStory } from '@/lib/share-sticker';
@@ -111,7 +112,7 @@ export default function StickerScreen() {
               onError={() => { setBg(null); Alert.alert('사진을 불러오지 못했어요', '다른 사진을 골라 주세요.'); }}
             />
           ) : (
-            <View style={[StyleSheet.absoluteFill, { backgroundColor: theme === 'ink' ? '#e9e7e2' : '#2a2b31' }]} />
+            theme === 'ink' ? <View style={[StyleSheet.absoluteFill, { backgroundColor: '#e9e7e2' }]} /> : <Scene name="floor" />
           )}
           <View onLayout={(e) => { size.current = e.nativeEvent.layout; }}>
             <TrackSticker ref={ref} run={run} theme={theme} layout={layout} quote={quote} />
@@ -128,11 +129,11 @@ export default function StickerScreen() {
           ]} />
           {quotes.length > 0 ? (
             <View style={styles.row}>
-              <Button style={{ flex: 1 }} title={showQuote ? '멘트 빼기' : '멘트 넣기'} onPress={() => setShowQuote((v) => !v)} />
-              <Button style={{ flex: 1 }} title={`다른 멘트 (${(quoteIdx % quotes.length) + 1}/${quotes.length})`} disabled={!showQuote || quotes.length < 2} onPress={() => setQuoteIdx((i) => i + 1)} />
+              <Button style={{ flex: 1 }} title={showQuote ? '대사 빼기' : '대사 넣기'} onPress={() => setShowQuote((v) => !v)} />
+              <Button style={{ flex: 1 }} title={`다른 대사 ${(quoteIdx % quotes.length) + 1}/${quotes.length}`} disabled={!showQuote || quotes.length < 2} onPress={() => setQuoteIdx((i) => i + 1)} />
             </View>
           ) : (
-            <Muted size={13}>이번 러닝엔 스티커에 넣을 코치 멘트가 없어요.</Muted>
+            <Muted size={13}>이번 러닝엔 스티커에 넣을 대사가 없어요.</Muted>
           )}
           <View style={styles.row}>
             <Button style={{ flex: 1 }} title={bg ? '배경 사진 바꾸기' : '배경 사진 고르기'} onPress={() => void pickBg()} />
@@ -155,7 +156,7 @@ export default function StickerScreen() {
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  pad: { padding: 18, gap: 12 },
+  pad: { padding: 20, gap: 12 },
   row: { flexDirection: 'row', gap: 10 },
   stage: { alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   plain: { minHeight: 460, paddingVertical: 28 },

@@ -5,6 +5,8 @@
   "name": "mirun-friend",
   "main": "src/index.ts",
   "compatibility_date": "2026-12-01",
+  // 링크 화면의 그림과 글꼴. 여기 없는 주소는 모두 src/index.ts로 간다
+  "assets": { "directory": "./public" },
   "durable_objects": {
     "bindings": [{ "name": "ROOMS", "class_name": "Room" }]
   },

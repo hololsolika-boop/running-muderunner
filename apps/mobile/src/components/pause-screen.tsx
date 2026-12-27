@@ -1,17 +1,18 @@
-import { formatDistance, formatDuration, formatPace, type Voice } from '@mirun/pace-engine';
+import { formatDistance, formatDuration, formatPace, isExVoice, type Voice } from '@mirun/pace-engine';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { SlideInDown, SlideOutDown } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { RouteMap } from '@/components/route-map';
-import { Num, T } from '@/components/ui';
+import { Icon } from '@/components/icon';
+import { Bubble, Pose, Scene } from '@/components/night';
+import { Button, Num, T } from '@/components/ui';
 import type { RunSnapshot } from '@/lib/session';
 
 /** 밝은 화면이든 어두운 화면이든 멈춤은 언제나 주황이다. 달리는 화면과 한눈에 구별되게 */
 const BG = '#ff5a1f';
-const INK = '#121212';
+const INK = '#000000';
 
 /** 쉰 시간(초)이 넘어갈수록 바뀌는 말. 소리는 안 낸다 */
 const LINES: Record<Voice, [from: number, text: string][]> = {
@@ -33,23 +34,24 @@ export function PauseScreen({ s, unit, voice, onResume, onEnd }: {
     return () => clearInterval(id);
   }, [since]);
   const line = LINES[voice].filter(([from]) => rest >= from).at(-1)![1];
-  const hasRoute = s.track.some((p) => p.length > 1);
+  const { height } = useWindowDimensions();
+  const figure = Math.round(Math.min(290, Math.max(120, height - 560)));
+  const ex = isExVoice(voice);
 
   return (
     <Animated.View entering={SlideInDown.duration(260)} exiting={SlideOutDown.duration(220)} accessibilityViewIsModal style={[StyleSheet.absoluteFill, { backgroundColor: BG }]}>
       <StatusBar style="dark" />
+      <Scene name="day" />
       <SafeAreaView style={styles.wrap}>
         <View style={styles.head}>
           <T w="bold" color={INK}>{s.autoPaused ? '저절로 멈춤' : '멈춤'}</T>
           <T w="bold" color={INK}>쉰 지 {formatDuration(rest)}</T>
         </View>
-        <T w="heavy" size={32} color={INK} style={{ letterSpacing: -0.8 }}>{line}</T>
-
-        {hasRoute ? <RouteMap track={s.track} style={styles.map} /> : <View style={styles.map} />}
-
+        <Bubble face={ex ? voice : 'coach'} name={ex ? (voice === 'exf' ? '전여친' : '전남친') : '코치'} text={line} tone={ex ? 'ex' : 'plain'} nameColor={INK} />
+        <View style={styles.figure}><Pose name="pant" size={figure} /></View>
         <View style={styles.hero}>
-          <Num size={120} color={INK}>{formatDistance(s.distanceM, unit)}</Num>
-          <T w="bold" size={22} color={INK}>{unit}</T>
+          <Num size={132} color={INK}>{formatDistance(s.distanceM, unit)}</Num>
+          <Num size={48} color={INK}>{unit}</Num>
         </View>
         <View style={styles.stats}>
           <Fact label="시간" value={formatDuration(s.elapsedS)} />
@@ -58,13 +60,8 @@ export function PauseScreen({ s, unit, voice, onResume, onEnd }: {
         </View>
 
         <View style={styles.actions}>
-          <Pressable accessibilityRole="button" accessibilityLabel="러닝 끝내기" onPress={onEnd} style={({ pressed }) => [styles.end, pressed && styles.pressed]}>
-            <T w="bold" size={17} color={INK}>끝내기</T>
-          </Pressable>
-          <Pressable accessibilityRole="button" accessibilityLabel="계속 달리기" onPress={onResume} style={({ pressed }) => [styles.go, pressed && styles.pressed]}>
-            <View style={styles.play} />
-            <T w="heavy" size={22} color="#ffffff">계속</T>
-          </Pressable>
+          <Button kind="white" title="끝내기" label="러닝 끝내기" onPress={onEnd} style={{ flex: 1, minHeight: 72 }} />
+          <Button kind="dark" title="계속" label="계속 달리기" onPress={onResume} icon={<Icon name="play" size={24} />} style={{ flex: 1.7, minHeight: 72, backgroundColor: INK }} />
         </View>
         <T size={14} color={INK} style={{ textAlign: 'center' }}>{s.autoPaused ? '움직이면 저절로 다시 가요.' : '계속을 눌러야 다시 가요.'}</T>
       </SafeAreaView>
@@ -87,12 +84,8 @@ function Fact({ label, value, unit }: { label: string; value: string; unit?: str
 const styles = StyleSheet.create({
   wrap: { flex: 1, paddingHorizontal: 20, paddingTop: 8, paddingBottom: 8, gap: 12 },
   head: { flexDirection: 'row', justifyContent: 'space-between' },
-  map: { flex: 1, minHeight: 80, borderRadius: 22, overflow: 'hidden' },
+  figure: { flex: 1, minHeight: 100, alignItems: 'flex-end', justifyContent: 'center', overflow: 'hidden' },
   hero: { flexDirection: 'row', alignItems: 'baseline', gap: 8 },
   stats: { flexDirection: 'row', gap: 10 },
   actions: { flexDirection: 'row', gap: 12, marginTop: 6 },
-  end: { flex: 1, minHeight: 88, borderRadius: 26, borderWidth: 2.5, borderColor: INK, alignItems: 'center', justifyContent: 'center' },
-  go: { flex: 2, minHeight: 88, borderRadius: 26, backgroundColor: INK, flexDirection: 'row', gap: 14, alignItems: 'center', justifyContent: 'center' },
-  play: { width: 0, height: 0, borderTopWidth: 13, borderBottomWidth: 13, borderLeftWidth: 21, borderTopColor: 'transparent', borderBottomColor: 'transparent', borderLeftColor: BG },
-  pressed: { opacity: 0.75 },
 });
