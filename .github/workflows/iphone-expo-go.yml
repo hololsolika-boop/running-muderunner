@@ -5,6 +5,12 @@ name: 아이폰 Expo Go로 올리기
 
 on:
   workflow_dispatch:
+    inputs:
+      voice:
+        description: '넣을 음성 (시험용은 한 언어만 들어간다)'
+        type: choice
+        options: [ko, en]
+        default: ko
   push:
     branches: [main]   # main에 머지될 때마다 자동으로 올림
 
@@ -46,7 +52,7 @@ jobs:
 
       # EAS Update는 한 번에 파일 1000개까지라, 시험용에서만 덜 중요한 음성을 뺀다. 스토어용 빌드에는 다 들어간다
       - name: 시험용 음성 줄이기
-        run: python3 scripts/voice/trim_for_expo_go.py
+        run: python3 scripts/voice/trim_for_expo_go.py ${{ inputs.voice || 'ko' }}
 
       - name: EAS Update에 올리기 (아이폰 Expo Go + 설치한 안드로이드 앱)
         working-directory: apps/mobile

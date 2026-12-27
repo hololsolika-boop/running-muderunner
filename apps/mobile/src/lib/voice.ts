@@ -1,3 +1,4 @@
+import { DATE_LOCALE, tr } from './lang';
 import { createAudioPlayer, setAudioModeAsync, setIsAudioActiveAsync, type AudioPlayer } from 'expo-audio';
 import * as Speech from 'expo-speech';
 import { Platform } from 'react-native';
@@ -6,9 +7,14 @@ import type { Cue, CueMood, CueTone, Voice } from '@mirun/pace-engine';
 import { COACH_CLIPS } from './coach-clips';
 import { COACH_CLIPS_MORE } from './coach-clips-more';
 import { EX_CLIPS } from './ex-clips';
+import { EN_COACH_CLIPS, EN_COACH_CLIPS_MORE, EN_EX_CLIPS, EN_EXM_CLIPS } from './en-clips';
 import { EXM_CLIPS } from './exm-clips';
 
-const CLIPS: Record<string, readonly [src: number, ms: number]> = { ...EX_CLIPS, ...COACH_CLIPS, ...COACH_CLIPS_MORE };
+type Clips = Record<string, readonly [src: number, ms: number]>;
+/** 전여친과 코치 (같은 목소리) */
+const CLIPS = tr<Clips>({ ...EX_CLIPS, ...COACH_CLIPS, ...COACH_CLIPS_MORE }, { ...EN_EX_CLIPS, ...EN_COACH_CLIPS, ...EN_COACH_CLIPS_MORE });
+/** 전남친 */
+const HIS_CLIPS = tr<Clips>(EXM_CLIPS, EN_EXM_CLIPS);
 
 /**
  * 코치 목소리.
@@ -17,10 +23,10 @@ const CLIPS: Record<string, readonly [src: number, ms: number]> = { ...EX_CLIPS,
  * 1) 말보다 먼저 짧은 효과음(earcon)으로 방향을 알려준다. 사람 코치가 손짓부터 하는 것처럼,
  *    "올라가는 두 음 = 더 빨리", "내려가는 두 음 = 천천히"만 들어도 알아듣게.
  * 2) 엔진이 붙여 준 감정(mood)에 따라 말 빠르기·높낮이를 바꾼다.
- * 3) 기기에 있는 한국어 음성 중 고품질(Enhanced/Premium)을 자동으로 고른다.
+ * 3) 기기에 있는 음성(앱 언어) 중 고품질(Enhanced/Premium)을 자동으로 고른다.
  * 4) 교정 말(interrupt)은 하던 말을 끊고 바로, 나머지는 차례로. 밀린 말은 오래되면 버린다.
  *
- * 5) 미리 뽑아 둔 음성을 이어서 재생한다. 코치와 전여친은 같은 목소리(ex-clips.ts, coach-clips.ts), 전남친은 exm-clips.ts. 파일이 없거나 못 틀면 기기 음성으로 읽는다.
+ * 5) 미리 뽑아 둔 음성을 이어서 재생한다. 코치와 전여친은 같은 목소리(ex-clips.ts, coach-clips.ts), 전남친은 exm-clips.ts, 영어는 en-clips.ts. 파일이 없거나 못 틀면 기기 음성으로 읽는다.
  */
 export interface Speaker {
   say(cue: Cue): void;
@@ -56,7 +62,7 @@ const EX_PROSODY: Partial<Record<Voice, { rate: number; pitch: number }>> = {
 export function toSpeech(text: string): string {
   return text
     .replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu, '')
-    .replace(/(\d+)'(\d{2})"/g, (_, m: string, s: string) => (Number(s) ? `${Number(m)}분 ${Number(s)}초` : `${Number(m)}분`))
+    .replace(/(\d+)'(\d{2})"/g, (_, m: string, s: string) => (Number(s) ? tr(`${Number(m)}분 ${Number(s)}초`, `${Number(m)} ${Number(m) === 1 ? 'minute' : 'minutes'} ${Number(s)} ${Number(s) === 1 ? 'second' : 'seconds'}`) : tr(`${Number(m)}분`, `${Number(m)} ${Number(m) === 1 ? 'minute' : 'minutes'}`)))
     .replace(/\/(km|mi)\b/g, '')
     .replace(/~+/g, '')
     .replace(/\s+/g, ' ')
@@ -83,10 +89,10 @@ export async function configureAudio(): Promise<void> {
   await setIsAudioActiveAsync(true).catch(() => undefined);
 }
 
-/** 한국어 음성 중 제일 자연스러운 것 (고품질 > 기본) */
-async function pickKoreanVoice(): Promise<Speech.Voice | undefined> {
+/** 앱 언어로 된 음성 중 제일 자연스러운 것 (고품질 > 기본) */
+async function pickVoice(): Promise<Speech.Voice | undefined> {
   try {
-    const voices = (await Speech.getAvailableVoicesAsync()).filter((v) => v.language?.toLowerCase().startsWith('ko'));
+    const voices = (await Speech.getAvailableVoicesAsync()).filter((v) => v.language?.toLowerCase().replace('_', '-').startsWith(tr('ko', 'en-us')));
     const score = (v: Speech.Voice) =>
       (v.quality === Speech.VoiceQuality.Enhanced ? 10 : 0) + (/premium/i.test(v.identifier) ? 5 : 0) + (/enhanced/i.test(v.identifier) ? 3 : 0) + (/compact/i.test(v.identifier) ? -3 : 0);
     return voices.sort((a, b) => score(b) - score(a))[0];
@@ -107,7 +113,7 @@ function clipParts(cue: Cue, voice?: Voice): Part[] | null {
   const parts: Part[] = [];
   for (const c of cue.clips) {
     if ('tts' in c) { parts.push(c); continue; }
-    const clip = (voice === 'exm' ? EXM_CLIPS : CLIPS)[c.id];
+    const clip = (voice === 'exm' ? HIS_CLIPS : CLIPS)[c.id];
     if (!clip) return null;
     parts.push({ src: clip[0], ms: clip[1] });
   }
@@ -148,7 +154,7 @@ export class TtsSpeaker implements Speaker {
         try { this.players.set(tone, createAudioPlayer(src, { keepAudioSessionActive: true })); } catch { /* 효과음 없이 */ }
       }
     }
-    this.voiceId = (await pickKoreanVoice())?.identifier;
+    this.voiceId = (await pickVoice())?.identifier;
   }
 
   say(cue: Cue): void {
@@ -277,7 +283,7 @@ export class TtsSpeaker implements Speaker {
       after();
     };
     Speech.speak(text, {
-      language: 'ko-KR',
+      language: DATE_LOCALE,
       voice: this.voiceId,
       // iOS: 앱 오디오 세션(mixWithOthers)을 그대로 써서 음악을 끊지 않는다
       useApplicationAudioSession: appSession,

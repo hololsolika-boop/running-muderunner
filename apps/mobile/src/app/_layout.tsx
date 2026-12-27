@@ -1,3 +1,4 @@
+import { tr } from '@/lib/lang';
 import { stopStaleTracking } from '@/lib/location'; // 백그라운드 위치 작업을 앱 시작 때 등록
 
 import { useFonts } from 'expo-font';
@@ -52,15 +53,15 @@ function Screens() {
       <Stack screenOptions={{ headerShown: false, headerTintColor: '#ffffff', headerTitleStyle: { fontFamily: font.heavy, fontSize: 18 }, headerShadowVisible: false }}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="run" options={{ presentation: 'fullScreenModal', gestureEnabled: false }} />
-        <Stack.Screen name="history/[id]" options={{ headerShown: true, title: '기록', headerBackTitle: '뒤로' }} />
-        <Stack.Screen name="invite" options={{ headerShown: true, title: '페이스 바꾸기 링크', headerBackTitle: '뒤로' }} />
-        <Stack.Screen name="qr" options={{ headerShown: true, title: 'QR로 친구 추가', headerBackTitle: '뒤로' }} />
-        <Stack.Screen name="theme/[id]" options={{ headerShown: true, title: 'AI 추천', headerBackTitle: '뒤로' }} />
-        <Stack.Screen name="friend/index" options={{ headerShown: true, title: '친구 목록', headerBackTitle: '뒤로' }} />
-        <Stack.Screen name="friend/[code]" options={{ headerShown: true, title: '친구', headerBackTitle: '뒤로' }} />
-        <Stack.Screen name="profile" options={{ headerShown: true, title: '내 프로필', headerBackTitle: '뒤로' }} />
-        <Stack.Screen name="control/[code]" options={{ headerShown: true, title: '페이스 바꾸기', headerBackTitle: '뒤로' }} />
-        <Stack.Screen name="sticker/[id]" options={{ headerShown: true, title: '인스타 스티커', headerBackTitle: '뒤로' }} />
+        <Stack.Screen name="history/[id]" options={{ headerShown: true, title: tr('기록', "History"), headerBackTitle: tr('뒤로', "Back") }} />
+        <Stack.Screen name="invite" options={{ headerShown: true, title: tr('페이스 바꾸기 링크', "Pace link"), headerBackTitle: tr('뒤로', "Back") }} />
+        <Stack.Screen name="qr" options={{ headerShown: true, title: tr('QR로 친구 추가', "Add by QR"), headerBackTitle: tr('뒤로', "Back") }} />
+        <Stack.Screen name="theme/[id]" options={{ headerShown: true, title: tr('AI 추천', "AI Pick"), headerBackTitle: tr('뒤로', "Back") }} />
+        <Stack.Screen name="friend/index" options={{ headerShown: true, title: tr('친구 목록', "Friends"), headerBackTitle: tr('뒤로', "Back") }} />
+        <Stack.Screen name="friend/[code]" options={{ headerShown: true, title: tr('친구', "Friend"), headerBackTitle: tr('뒤로', "Back") }} />
+        <Stack.Screen name="profile" options={{ headerShown: true, title: tr('내 프로필', "My profile"), headerBackTitle: tr('뒤로', "Back") }} />
+        <Stack.Screen name="control/[code]" options={{ headerShown: true, title: tr('페이스 바꾸기', "Change the pace"), headerBackTitle: tr('뒤로', "Back") }} />
+        <Stack.Screen name="sticker/[id]" options={{ headerShown: true, title: tr('인스타 스티커', "Instagram sticker"), headerBackTitle: tr('뒤로', "Back") }} />
       </Stack>
     </ThemeProvider>
   );
@@ -71,10 +72,10 @@ export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
   return (
     <ScrollView style={{ backgroundColor: '#000000' }} contentContainerStyle={{ padding: 24, paddingTop: 90, gap: 14 }}>
       <Pose name="lie" size={220} style={{ alignSelf: 'center' }} />
-      <Text style={{ fontSize: 34, fontWeight: '800', color: '#ffffff' }}>앱이 넘어졌어요</Text>
-      <Text style={{ fontSize: 17, lineHeight: 25, color: '#ffffff' }}>이 화면을 캡처해서 보내 주세요. 저장된 기록은 폰에 그대로 있어요.</Text>
+      <Text style={{ fontSize: 34, fontWeight: '800', color: '#ffffff' }}>{tr('앱이 넘어졌어요', "The app tripped")}</Text>
+      <Text style={{ fontSize: 17, lineHeight: 25, color: '#ffffff' }}>{tr('이 화면을 캡처해서 보내 주세요. 저장된 기록은 폰에 그대로 있어요.', "Please screenshot this and send it to us. Your saved runs are safe on your phone.")}</Text>
       <Text selectable style={{ fontFamily: 'monospace', fontSize: 12, color: '#ffffff', backgroundColor: '#1f1f1f', borderRadius: 14, padding: 14 }}>{`${error.name}: ${error.message}\n\n${(error.stack ?? '').split('\n').slice(0, 8).join('\n')}`}</Text>
-      <Text accessibilityRole="button" onPress={() => void retry()} style={{ fontSize: 20, fontWeight: '800', color: '#000000', backgroundColor: '#ff5a1f', borderRadius: 18, overflow: 'hidden', textAlign: 'center', paddingVertical: 17 }}>다시 시도</Text>
+      <Text accessibilityRole="button" onPress={() => void retry()} style={{ fontSize: 20, fontWeight: '800', color: '#000000', backgroundColor: '#ff5a1f', borderRadius: 18, overflow: 'hidden', textAlign: 'center', paddingVertical: 17 }}>{tr('다시 시도', "Try again")}</Text>
     </ScrollView>
   );
 }

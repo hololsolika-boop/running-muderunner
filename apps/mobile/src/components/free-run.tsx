@@ -1,3 +1,4 @@
+import { tr } from '@/lib/lang';
 import { FREE_PACE, unitM } from '@mirun/pace-engine';
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
@@ -58,27 +59,27 @@ export function FreeRun({ onValid }: { onValid: (ok: boolean) => void }) {
   if (any) {
     return (
       <>
-        <T w="heavy" size={54} style={{ letterSpacing: -2.5 }}>그냥 뛰어요</T>
-        <T w="semibold">잔소리 없이 1{unit}마다 기록만 알려 줘요</T>
-        {swap(false, '페이스 정하고 뛰기')}
+        <T w="heavy" size={54} style={{ letterSpacing: -2.5 }}>{tr('그냥 뛰어요', "Just run")}</T>
+        <T w="semibold">{tr(`잔소리 없이 1${unit}마다 기록만 알려 줘요`, `No nagging, just your split every ${unit}`)}</T>
+        {swap(false, tr('페이스 정하고 뛰기', "Set a pace instead"))}
       </>
     );
   }
   return (
     <>
       <View style={styles.pace}>
-        {round('minus', '5초 빠르게', -1)}
+        {round('minus', tr('5초 빠르게', "5 seconds faster"), -1)}
         <View style={styles.time}>
-          <TextInput accessibilityLabel="분" maxFontSizeMultiplier={1} value={min} onChangeText={(t) => change(digits(t), sec)} keyboardType="number-pad" maxLength={2} selectTextOnFocus style={[box, { width: min.length > 1 ? 100 : 60, textAlign: 'right' }]} />
+          <TextInput accessibilityLabel={tr('분', "Minutes")} maxFontSizeMultiplier={1} value={min} onChangeText={(t) => change(digits(t), sec)} keyboardType="number-pad" maxLength={2} selectTextOnFocus style={[box, { width: min.length > 1 ? 100 : 60, textAlign: 'right' }]} />
           <Num size={104} color={bad ? c.acc : c.ink}>{"'"}</Num>
-          <TextInput accessibilityLabel="초" maxFontSizeMultiplier={1} value={sec} onChangeText={(t) => change(min, digits(t))} onEndEditing={() => { if (/^\d?$/.test(sec)) setSec(two(Number(sec))); }} keyboardType="number-pad" maxLength={2} selectTextOnFocus style={[box, { width: 104 }]} />
+          <TextInput accessibilityLabel={tr('초', "Seconds")} maxFontSizeMultiplier={1} value={sec} onChangeText={(t) => change(min, digits(t))} onEndEditing={() => { if (/^\d?$/.test(sec)) setSec(two(Number(sec))); }} keyboardType="number-pad" maxLength={2} selectTextOnFocus style={[box, { width: 104 }]} />
           <Num size={104} color={bad ? c.acc : c.ink}>{'"'}</Num>
         </View>
-        {round('plus', '5초 느리게', 1)}
+        {round('plus', tr('5초 느리게', "5 seconds slower"), 1)}
       </View>
-      {bad && <T w="bold" color={c.accText}>{`${Math.ceil((FREE_PACE.min * per) / 60)}분에서 ${Math.floor((FREE_PACE.max * per) / 60)}분 사이로 적어 주세요`}</T>}
-      {!bad && unit === 'mi' && <T w="semibold">1마일을 뛰는 시간이에요</T>}
-      {swap(true, '페이스 안 정하고 뛰기')}
+      {bad && <T w="bold" color={c.accText}>{tr(`${Math.ceil((FREE_PACE.min * per) / 60)}분에서 ${Math.floor((FREE_PACE.max * per) / 60)}분 사이로 적어 주세요`, `Enter something between ${Math.ceil((FREE_PACE.min * per) / 60)} and ${Math.floor((FREE_PACE.max * per) / 60)} minutes`)}</T>}
+      {!bad && unit === 'mi' && <T w="semibold">{tr('1마일을 뛰는 시간이에요', "Time per mile")}</T>}
+      {swap(true, tr('페이스 안 정하고 뛰기', "Run without a pace"))}
     </>
   );
 }

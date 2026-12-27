@@ -1,3 +1,4 @@
+import { tr } from '@/lib/lang';
 import { useEffect } from 'react';
 import { StyleSheet, useWindowDimensions } from 'react-native';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
@@ -23,7 +24,7 @@ export function Intro({ onShown, onDone }: { onShown: () => void; onDone: () => 
   }, [onShown, onDone]);
 
   return (
-    <Animated.View exiting={FadeOut.duration(220)} accessible accessibilityLabel="미친런닝 여는 중" style={[StyleSheet.absoluteFill, styles.wrap]}>
+    <Animated.View exiting={FadeOut.duration(220)} accessible accessibilityLabel={tr('미친런닝 여는 중', "Opening MIRUN")} style={[StyleSheet.absoluteFill, styles.wrap]}>
       <Animated.View entering={FadeIn.duration(260)} style={StyleSheet.absoluteFill}><Scene name="curve" /></Animated.View>
       <Logo width={Math.min(312, Math.round(width * 0.8))} style={{ position: 'absolute', bottom: Math.round(height / 2 + size * 0.5) }} />
       <Runner size={size} pace={255} />

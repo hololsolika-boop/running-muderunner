@@ -1,0 +1,15 @@
+{
+  "ios": {
+    "CFBundleDisplayName": "MIRUN",
+    "NSLocationWhenInUseUsageDescription": "MIRUN uses your location to record your route, distance and pace while you run.",
+    "NSLocationAlwaysAndWhenInUseUsageDescription": "MIRUN uses your location so your run and voice coaching keep going with the screen off.",
+    "NSLocationAlwaysUsageDescription": "MIRUN uses your location so your run and voice coaching keep going with the screen off.",
+    "NSMotionUsageDescription": "MIRUN uses the barometer to measure hills and adjust your target pace.",
+    "NSPhotoLibraryAddUsageDescription": "MIRUN saves your running stickers to Photos.",
+    "NSPhotoLibraryUsageDescription": "MIRUN lets you pick a background photo for your sticker.",
+    "NSCameraUsageDescription": "MIRUN uses the camera to scan a friend's QR code and add them right away."
+  },
+  "android": {
+    "app_name": "MIRUN"
+  }
+}

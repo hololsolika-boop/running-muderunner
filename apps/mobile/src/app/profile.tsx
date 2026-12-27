@@ -1,3 +1,4 @@
+import { tr } from '@/lib/lang';
 import { useState } from 'react';
 import { Alert, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -22,7 +23,7 @@ export default function Profile() {
 
   const change = async (patch: { icon?: string; shareStats?: boolean }) => {
     await updateSettings(patch);
-    if (!(await publishProfile())) Alert.alert('친구에게는 아직 안 바뀌었어요', '인터넷이 연결되면 친구 탭을 열 때 다시 보내요.');
+    if (!(await publishProfile())) Alert.alert(tr('친구에게는 아직 안 바뀌었어요', "Your friends can't see the change yet"), tr('인터넷이 연결되면 친구 탭을 열 때 다시 보내요.', "We'll send it again when you're online and open the Friends tab."));
   };
   const showRunning = async (on: boolean) => {
     await updateSettings({ showRunning: on });
@@ -37,7 +38,7 @@ export default function Profile() {
       await updateSettings({ nickname });
     } catch (e) {
       setName(settings.nickname);
-      Alert.alert('이름을 못 바꿨어요', e instanceof Error ? e.message : String(e));
+      Alert.alert(tr('이름을 못 바꿨어요', "Couldn't change your name"), e instanceof Error ? e.message : String(e));
     }
   };
 
@@ -45,16 +46,16 @@ export default function Profile() {
     <SafeAreaView edges={['bottom']} style={{ flex: 1, backgroundColor: c.bg }}>
       <ScrollView contentContainerStyle={styles.wrap} keyboardShouldPersistTaps="handled">
         <View style={{ alignItems: 'center', marginBottom: 16 }}><Avatar icon={mine} code="" size={140} /></View>
-        <Field accessibilityLabel="내 이름" value={name} onChangeText={setName} onEndEditing={() => void saveName()} maxLength={8} returnKeyType="done" placeholder="이름 (8글자까지)" style={{ textAlign: 'center' }} />
-        <Section title="아이콘" first><IconPicker value={mine} onChange={(icon) => void change({ icon })} /></Section>
-        <Section title="성별">
+        <Field accessibilityLabel={tr('내 이름', "My name")} value={name} onChangeText={setName} onEndEditing={() => void saveName()} maxLength={8} returnKeyType="done" placeholder={tr('이름 (8글자까지)', "Name (up to 8 letters)")} style={{ textAlign: 'center' }} />
+        <Section title={tr('아이콘', "Icon")} first><IconPicker value={mine} onChange={(icon) => void change({ icon })} /></Section>
+        <Section title={tr('성별', "Gender")}>
           <GenderPicker value={settings.gender} onChange={(gender) => void updateSettings({ gender })} />
-          <Muted>이 폰에만 저장되고 아무에게도 안 보여요.</Muted>
+          <Muted>{tr('이 폰에만 저장되고 아무에게도 안 보여요.', "Stays on this phone. Nobody else can see it.")}</Muted>
         </Section>
         {id && (
-          <Section title="친구에게 보이는 것">
-            <SwitchRow title="내 기록 보여 주기" about="총 거리, 이번 주·이번 달 거리, 횟수, 제일 긴 거리, 평균 페이스와 점수, 마지막으로 뛴 날짜가 친구에게만 보여요. 경로와 위치는 안 보내요. 끄면 서버에서도 지워요." value={!!settings.shareStats} onChange={(shareStats) => void change({ shareStats })} />
-            <SwitchRow title="뛰는 중일 때 알리기" about="혼자 뛰어도 친구 목록에 초록색 ‘지금 뛰는 중’이 떠요. 어디서 뛰는지는 안 보이지만, 지금 밖에 있다는 건 친구 모두가 알 수 있어요. 끄면 페이스 방해받기를 켜고 뛸 때만 보여요." value={!!settings.showRunning} onChange={(on) => void showRunning(on)} />
+          <Section title={tr('친구에게 보이는 것', "What friends can see")}>
+            <SwitchRow title={tr('내 기록 보여 주기', "Show my stats")} about={tr('총 거리, 이번 주·이번 달 거리, 횟수, 제일 긴 거리, 평균 페이스와 점수, 마지막으로 뛴 날짜가 친구에게만 보여요. 경로와 위치는 안 보내요. 끄면 서버에서도 지워요.', "Only friends see your total, weekly and monthly distance, number of runs, longest run, average pace and score, and the date of your last run. Never your route or location. Turn it off and it's deleted from the server too.")} value={!!settings.shareStats} onChange={(shareStats) => void change({ shareStats })} />
+            <SwitchRow title={tr('뛰는 중일 때 알리기', "Show when I'm running")} about={tr('혼자 뛰어도 친구 목록에 초록색 ‘지금 뛰는 중’이 떠요. 어디서 뛰는지는 안 보이지만, 지금 밖에 있다는 건 친구 모두가 알 수 있어요. 끄면 페이스 방해받기를 켜고 뛸 때만 보여요.', "Friends see a green Running now on their list even when you run solo. They can't see where you are, but they'll all know you're out. Turn it off and you only show up when Pace Sabotage is on.")} value={!!settings.showRunning} onChange={(on) => void showRunning(on)} />
           </Section>
         )}
       </ScrollView>

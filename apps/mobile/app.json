@@ -7,6 +7,10 @@
     "icon": "./assets/images/icon.png",
     "scheme": "mirun",
     "userInterfaceStyle": "dark",
+    "locales": {
+      "ko": "./languages/ko.json",
+      "en": "./languages/en.json"
+    },
     "ios": {
       "bundleIdentifier": "com.mirun.app",
       "supportsTablet": false,
@@ -14,7 +18,8 @@
         "UIBackgroundModes": [
           "location",
           "audio"
-        ]
+        ],
+        "CFBundleAllowMixedLocalizations": true
       },
       "config": {
         "usesNonExemptEncryption": false

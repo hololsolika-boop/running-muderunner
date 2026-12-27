@@ -1,3 +1,4 @@
+import { tr } from '@/lib/lang';
 import { formatDistance, formatHeight } from '@mirun/pace-engine';
 import { elevationProfile } from '@mirun/track-art';
 import { useMemo, useState } from 'react';
@@ -34,12 +35,12 @@ export function ElevationChart({ track }: { track: TrackPoint[][] }) {
   return (
     <View style={{ gap: 6 }}>
       <View style={styles.row}>
-        <T w="heavy" size={19}>고도</T>
-        <Muted size={13}>{at ? `${formatDistance(at.d, unit)}${unit} 지점 ${formatHeight(at.alt, unit)}` : `최저 ${formatHeight(lo, unit)}, 최고 ${formatHeight(hi, unit)}`}</Muted>
+        <T w="heavy" size={19}>{tr('고도', "Elevation")}</T>
+        <Muted size={13}>{at ? tr(`${formatDistance(at.d, unit)}${unit} 지점 ${formatHeight(at.alt, unit)}`, `${formatHeight(at.alt, unit)} at ${formatDistance(at.d, unit)}${unit}`) : tr(`최저 ${formatHeight(lo, unit)}, 최고 ${formatHeight(hi, unit)}`, `Low ${formatHeight(lo, unit)}, high ${formatHeight(hi, unit)}`)}</Muted>
       </View>
       <View
         accessible
-        accessibilityLabel={`고도 그래프. 최저 ${formatHeight(lo, unit)}, 최고 ${formatHeight(hi, unit)}`}
+        accessibilityLabel={tr(`고도 그래프. 최저 ${formatHeight(lo, unit)}, 최고 ${formatHeight(hi, unit)}`, `Elevation chart. Low ${formatHeight(lo, unit)}, high ${formatHeight(hi, unit)}`)}
         style={{ height: H }}
         onLayout={(e) => setW(e.nativeEvent.layout.width)}
         onStartShouldSetResponder={() => true}
@@ -63,7 +64,7 @@ export function ElevationChart({ track }: { track: TrackPoint[][] }) {
         )}
       </View>
       <View style={styles.row}>
-        <Muted size={12}>출발</Muted>
+        <Muted size={12}>{tr('출발', "Start")}</Muted>
         <Muted size={12}>{formatDistance(total, unit, 1)}{unit}</Muted>
       </View>
     </View>

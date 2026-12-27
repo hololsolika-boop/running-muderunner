@@ -1,0 +1,98 @@
+# 영어 음성 뽑기: 전여친, 전남친, 코치 (무료 Qwen3-TTS). 없는 파일만 만들어 같은 브랜치에 올린다. 비밀 키는 안 쓴다.
+# 영어 대사를 고쳤으면 export-en-voice.ts를 돌려 en-voice.json을 새로 만들고 claude/english 브랜치에 올리면, 바뀐 것만 다시 뽑는다.
+# 다른 브랜치에서는 Actions 탭에서 손으로 실행한다. 시간이 다 돼서 남은 것이 있으면 한 번 더 실행하면 된다.
+name: 영어 음성 뽑기
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/english]
+    paths: ['scripts/voice/make_en.py', 'scripts/voice/en-voice.json', 'scripts/voice/h4-en.mp3', '.github/workflows/en-voice.yml']
+
+permissions:
+  contents: write
+
+env:
+  BRANCH: ${{ github.ref_name }}
+
+jobs:
+  ref:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      # SHA-256 형식 저장소라 actions/checkout 대신 git clone (check.yml 참고)
+      - run: git clone --depth 1 --branch "$BRANCH" "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" .
+      - id: have
+        run: test -f scripts/voice/m1-en.mp3 && echo "yes=1" >> "$GITHUB_OUTPUT" || true
+      - if: steps.have.outputs.yes != '1'
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - if: steps.have.outputs.yes != '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sudo apt-get install -y -q ffmpeg sox
+          pip install -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu
+          pip install -q qwen-tts faster-whisper librosa soundfile
+          python scripts/voice/make_en.py ref
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add scripts/voice/m1-en.mp3
+          git commit -q -m "전남친 영어 기준 음성"
+          git pull -q --rebase origin "$BRANCH"
+          git push -q "https://x-access-token:${GH_TOKEN}@github.com/$GITHUB_REPOSITORY" "HEAD:$BRANCH"
+
+  voice:
+    needs: ref
+    runs-on: ubuntu-latest
+    timeout-minutes: 200
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+    steps:
+      - run: git clone --depth 1 --branch "$BRANCH" "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" .
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: sudo apt-get install -y -q ffmpeg sox
+      - run: pip install -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install -q qwen-tts faster-whisper librosa soundfile
+      - run: python scripts/voice/make_en.py ${{ matrix.shard }} 20
+      - name: 음성 올리기
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          mkdir -p apps/mobile/assets/voice/en scripts/voice/report
+          git add apps/mobile/assets/voice/en scripts/voice/report
+          git diff --cached --quiet && exit 0
+          git commit -q -m "영어 음성 ${{ matrix.shard }}"
+          for i in $(seq 1 40); do
+            git pull -q --rebase origin "$BRANCH" && git push -q "https://x-access-token:${GH_TOKEN}@github.com/$GITHUB_REPOSITORY" "HEAD:$BRANCH" && exit 0
+            sleep $((RANDOM % 10 + 2))
+          done
+          exit 1
+
+  map:
+    needs: voice
+    if: ${{ !cancelled() && needs.ref.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - run: git clone --depth 1 --branch "$BRANCH" "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" .
+      - run: sudo apt-get install -y -q ffmpeg
+      - run: python3 scripts/voice/build_map_en.py
+      - name: 앱에 연결해서 올리기
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add apps/mobile
+          git diff --cached --quiet && exit 0
+          git commit -q -m "영어 음성을 앱에 연결"
+          git pull -q --rebase origin "$BRANCH"
+          git push -q "https://x-access-token:${GH_TOKEN}@github.com/$GITHUB_REPOSITORY" "HEAD:$BRANCH"

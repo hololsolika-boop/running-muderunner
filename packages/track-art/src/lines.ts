@@ -39,10 +39,11 @@ const MOOD_SCORE: Record<string, number> = {
 /** 높을수록 웃김. 고르면 안 되는 말은 -Infinity */
 export function funnyScore(line: CoachLine): number {
   const text = line.text.trim();
-  if (!text || NEVER.has(line.type) || /심박/.test(text)) return -Infinity;
+  if (!text || NEVER.has(line.type) || /심박|heart rate/i.test(text)) return -Infinity;
   let s = TYPE_SCORE[line.type] ?? 0;
   s += MOOD_SCORE[line.mood ?? ''] ?? 0;
-  const n = [...text].length;
+  // 영어는 같은 말도 글자 수가 1.6배쯤 길다
+  const n = [...text].length / (/[가-힣]/.test(text) ? 1 : 1.6);
   if (n < 8) s -= 4;
   else if (n <= 48) s += 1.5;
   else if (n > 70) s -= 2;
@@ -50,12 +51,14 @@ export function funnyScore(line: CoachLine): number {
   if (/ㅋ|ㅎㅎ/.test(text)) s += 1;
   // 상황 비유·밈 장치가 들어간 말 (pace-engine lines/의 웃음 장치)
   if (/멧돼지|막차|지하철|지각|엘리베이터|사장님|배달|빨래|경찰|사이렌|전 애인|흑역사|슬리퍼|치킨|아이스크림|치타|로켓|인간|거북이|비둘기|네발|체면|이성은/.test(text)) s += 1.5;
+  if (/turtle|pigeon|rocket|human|all fours|dignity|pajamas|flip-flops|oven|leash|speed camera|ticket|coffee|pizza|screenshot|followers|hoodie|charger|playlist|cloud/i.test(text)) s += 1.5;
   return s;
 }
 
 /** 코치가 말 앞뒤에 붙이는 페이스 안내("목표 5분 30초.", "목표보다 12초 빠름.")는 스티커에선 군더더기라 뺀다 */
 const withoutPace = (text: string): string =>
-  text.trim().replace(/^목표보다 \d+초 빠름\. /, '').replace(/ 목표 \d+분( \d+초)?\.$/, '');
+  text.trim().replace(/^목표보다 \d+초 빠름\. /, '').replace(/ 목표 \d+분( \d+초)?\.$/, '')
+    .replace(/^\d+ seconds? too fast\. /, '').replace(/ Target \d+ minutes?( \d+ seconds?)?\.$/, '');
 
 /** 웃긴 순서로 겹치지 않게. 첫 번째가 기본 멘트, 나머지는 '다른 멘트' 버튼용 */
 export function rankFunnyLines(lines: CoachLine[], limit = 8): string[] {

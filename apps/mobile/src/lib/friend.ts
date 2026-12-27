@@ -1,5 +1,6 @@
+import { getLang, tr } from './lang';
 import { getRandomBytes } from 'expo-crypto';
-import type { FriendMove, FriendStats } from '@mirun/pace-engine';
+import { inLang, type FriendMove, type FriendStats } from '@mirun/pace-engine';
 
 /**
  * 서버(apps/friend-relay)와 이야기하는 곳: 링크로 들어온 사람의 조종, 친구 추가.
@@ -86,10 +87,10 @@ const ALPHABET = 'abcdefghijkmnpqrstuvwxyz23456789';
 const randomId = (len: number) => Array.from(getRandomBytes(len), (b) => ALPHABET[b % ALPHABET.length]).join('');
 
 /** 누구나 들어와서 내 페이스를 바꾸는 링크. link는 새로 만들 때마다 바뀌는 값 (settings.liveLink) */
-export const liveUrl = (code: string, link = '') => `${FRIEND_URL}/live/${code}${link && `/${link}`}`;
+export const liveUrl = (code: string, link = '') => `${FRIEND_URL}/live/${code}${link && `/${link}`}${tr('', '?lang=en')}`;
 
 /** 친구 링크. QR에도 이 주소가 들어간다. 연 사람은 수락 없이 바로 친구가 된다 */
-export const addUrl = (code: string, invite: string) => `${FRIEND_URL}/add/${code}/${invite}`;
+export const addUrl = (code: string, invite: string) => `${FRIEND_URL}/add/${code}/${invite}${tr('', '?lang=en')}`;
 
 /** 친구로 추가할 사람. invite가 있으면 바로 친구, 없으면 신청 */
 export interface FriendLink { code: string; invite?: string }
@@ -114,10 +115,10 @@ async function call<T>(id: FriendId, method: string, path: string, body?: unknow
       method, headers: { authorization: `Bearer ${id.code}.${id.key}` }, body: body === undefined ? undefined : JSON.stringify(body),
     });
   } catch {
-    throw new Error('인터넷 연결을 확인해 주세요.');
+    throw new Error(tr('인터넷 연결을 확인해 주세요.', "Check your internet connection."));
   }
   const out = await res.json().catch(() => ({})) as T & { error?: string };
-  if (!res.ok) throw new ApiError(res.status, out.error ?? `서버 오류 (${res.status})`);
+  if (!res.ok) throw new ApiError(res.status, (out.error && inLang(out.error, getLang())) ?? tr(`서버 오류 (${res.status})`, `Server error (${res.status})`));
   return out;
 }
 
@@ -288,13 +289,21 @@ export class RunRoom {
   }
 }
 
+/** 러너의 폰이 다른 언어로 보낸 기어 이름과 못 누르는 이유를 내 언어로 */
+function mine(l: LiveInfo): LiveInfo {
+  const s = l.state, lang = getLang();
+  if (!s) return l;
+  const no = Object.fromEntries(Object.entries(s.no).map(([k, v]) => [k, v && inLang(v, lang)])) as RunnerState['no'];
+  return { ...l, state: { ...s, gearName: inLang(s.gearName, lang), no } };
+}
+
 /** 친구 쪽. 달리는 친구를 보고 조종한다. via(방해 링크 값)는 친구가 아닌데 방해 링크에서 앱으로 넘어왔을 때만 */
 export function watchFriend(id: FriendId, code: string, via: string, on: {
   live: (l: LiveInfo) => void; event: (e: { name: string; ok: boolean; text: string }) => void; say: (text: string) => void; status: (online: boolean) => void;
 }) {
   const link = new Link<ToGuest>(id, `/watch/${code}?t=${via}`, {
     status: on.status,
-    message: (m) => { if (m.t === 'live') on.live(m); else if (m.t === 'event') on.event(m); else if (m.t === 'say') on.say(m.text); },
+    message: (m) => { if (m.t === 'live') on.live(mine(m)); else if (m.t === 'event') on.event({ ...m, text: inLang(m.text, getLang()) }); else if (m.t === 'say') on.say(inLang(m.text, getLang())); },
   });
   link.open();
   return {

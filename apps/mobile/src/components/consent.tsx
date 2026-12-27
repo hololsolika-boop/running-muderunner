@@ -1,3 +1,4 @@
+import { tr } from '@/lib/lang';
 import * as WebBrowser from 'expo-web-browser';
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
@@ -12,10 +13,10 @@ import { updateSettings, useApp } from '@/lib/store';
 import { usePalette } from '@/lib/theme';
 
 const ITEMS = [
-  { id: 'age', title: '만 14세 이상이에요', about: '만 14세 미만은 아직 쓸 수 없어요.' },
-  { id: 'location', title: '위치를 이렇게 쓰는 데 동의해요', about: '달리는 동안 GPS로 거리와 경로를 재요. 위치와 경로는 이 폰에만 저장하고 서버로 안 보내요.', url: LINKS.location },
-  { id: 'terms', title: '이용약관에 동의해요', url: LINKS.terms },
-  { id: 'privacy', title: '개인정보 처리방침을 확인했어요', url: LINKS.privacy },
+  { id: 'age', title: tr('만 14세 이상이에요', "I'm 14 or older"), about: tr('만 14세 미만은 아직 쓸 수 없어요.', "MIRUN isn't available to anyone under 14 yet.") },
+  { id: 'location', title: tr('위치를 이렇게 쓰는 데 동의해요', "I agree to this use of my location"), about: tr('달리는 동안 GPS로 거리와 경로를 재요. 위치와 경로는 이 폰에만 저장하고 서버로 안 보내요.', "We use GPS to measure your distance and route while you run. Your location and route stay on this phone and are never sent to a server."), url: LINKS.location },
+  { id: 'terms', title: tr('이용약관에 동의해요', "I agree to the Terms of Use"), url: LINKS.terms },
+  { id: 'privacy', title: tr('개인정보 처리방침을 확인했어요', "I've read the Privacy Policy"), url: LINKS.privacy },
 ] as const;
 type Id = (typeof ITEMS)[number]['id'];
 
@@ -35,19 +36,19 @@ function Form() {
   return (
     <View accessibilityViewIsModal style={[StyleSheet.absoluteFill, { backgroundColor: c.bg }]}>
       <ScrollView contentContainerStyle={[styles.wrap, { paddingTop: insets.top + 36 }]}>
-        <T w="heavy" size={34} style={{ letterSpacing: -1 }}>{'뛰기 전에\n확인할 게 있어요'}</T>
-        <Check big title="모두 확인하고 동의해요" on={all} onPress={() => setOn(all ? [] : ITEMS.map((i) => i.id))} />
+        <T w="heavy" size={34} style={{ letterSpacing: -1 }}>{tr('뛰기 전에\n확인할 게 있어요', "A few things\nbefore you run")}</T>
+        <Check big title={tr('모두 확인하고 동의해요', "I've checked everything and agree")} on={all} onPress={() => setOn(all ? [] : ITEMS.map((i) => i.id))} />
         <View>
           {ITEMS.map((i) => (
             <View key={i.id} style={[styles.item, { borderTopColor: c.line }]}>
               <Check title={i.title} about={'about' in i ? i.about : undefined} on={on.includes(i.id)} onPress={() => setOn(on.includes(i.id) ? on.filter((x) => x !== i.id) : [...on, i.id])} />
-              {'url' in i && <TextLink title="보기" onPress={() => void WebBrowser.openBrowserAsync(i.url)} />}
+              {'url' in i && <TextLink title={tr('보기', "View")} onPress={() => void WebBrowser.openBrowserAsync(i.url)} />}
             </View>
           ))}
         </View>
       </ScrollView>
       <View style={[styles.foot, { paddingBottom: insets.bottom + 12 }]}>
-        <Button kind="go" title="시작하기" onPress={start} disabled={!all} />
+        <Button kind="go" title={tr('시작하기', "Get started")} onPress={start} disabled={!all} />
       </View>
     </View>
   );

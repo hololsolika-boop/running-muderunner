@@ -1,3 +1,4 @@
+import { tr } from './lang';
 import * as Location from 'expo-location';
 import * as TaskManager from 'expo-task-manager';
 
@@ -89,8 +90,8 @@ export async function startTracking(background: boolean): Promise<TrackingMode> 
         pausesUpdatesAutomatically: false,
         showsBackgroundLocationIndicator: true,
         foregroundService: {
-          notificationTitle: '미친런닝 기록 중',
-          notificationBody: '경로와 페이스를 기록하고 있어요',
+          notificationTitle: tr('미친런닝 기록 중', "MIRUN is recording"),
+          notificationBody: tr('경로와 페이스를 기록하고 있어요', "Recording your route and pace"),
           notificationColor: '#FF5A1F',
           killServiceOnDestroy: true,
         },

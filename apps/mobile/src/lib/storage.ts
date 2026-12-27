@@ -1,3 +1,4 @@
+import { FIRST_UNIT } from './lang';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { FriendId } from './friend';
 import { clearLive } from './run-log';
@@ -104,7 +105,7 @@ export interface Settings {
 export const AGREEMENT = 2;
 
 export const DEFAULT_SETTINGS: Settings = {
-  profile: { goal: 'health', daysPerWeek: 3 },
+  profile: { goal: 'health', daysPerWeek: 3, ...(FIRST_UNIT === 'mi' ? { unit: FIRST_UNIT } : {}) },
   voice: 'roast',
   adultConfirmed: false,
   earcons: true,

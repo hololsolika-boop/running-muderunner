@@ -1,6 +1,7 @@
 import { DurableObject } from 'cloudflare:workers';
 
 import { addPage, getPage, livePage, type Who } from './page';
+import { langOf } from './lang';
 import { PACES } from './paces';
 import type { FriendInfo, FriendMove, FriendProfile, FriendStats, FriendStatus, GuestMsg, MeInfo, Rank, RunnerMsg, RunnerState, Suggestion, ToGuest, ToRunner, Watcher } from './protocol';
 import { REASONS, REPORT_RULES, reportsPage, type Reason, type Report } from './reports';
@@ -99,17 +100,17 @@ export default {
     if (path === '/') return new Response('미친런닝 친구 서버', { headers: { 'content-type': 'text/plain; charset=utf-8' } });
     if (path === '/get') {
       const store = storeFor(req.headers.get('user-agent') ?? '');
-      return store ? new Response(null, { status: 302, headers: { location: store, 'cache-control': 'no-store' } }) : html(getPage(), 200);
+      return store ? new Response(null, { status: 302, headers: { location: store, 'cache-control': 'no-store' } }) : html(getPage(langOf(req)), 200);
     }
     const live = path.match(new RegExp(`^/live/(${CODE})(?:/(${INVITE}))?$`));
     if (live) {
       const who = await room(live[1]!).liveCard(live[2] ?? '');
-      return html(livePage(live[1]!, live[2] ?? '', who, url.origin), who === null ? 404 : 200);
+      return html(livePage(live[1]!, live[2] ?? '', who, url.origin, langOf(req)), who === null ? 404 : 200);
     }
     const add = path.match(new RegExp(`^/add/(${CODE})/(${INVITE})$`));
     if (add) {
       const who = await room(add[1]!).addCard(add[2]!);
-      return html(addPage(add[1]!, add[2]!, who, url.origin), who === null ? 404 : 200);
+      return html(addPage(add[1]!, add[2]!, who, url.origin, langOf(req)), who === null ? 404 : 200);
     }
     if (path === '/reports') return html(reportsPage(), 200);
     if (path === '/api/reports' || path.startsWith('/api/reports/')) return reports(req, env, path);

@@ -1,3 +1,4 @@
+import { tr } from './lang';
 import * as Clipboard from 'expo-clipboard';
 import Constants, { ExecutionEnvironment } from 'expo-constants';
 import { Asset, requestPermissionsAsync } from 'expo-media-library';
@@ -90,7 +91,7 @@ export async function saveStickerToPhotos(uri: string): Promise<boolean> {
 }
 
 export async function shareStickerSheet(uri: string, photo = false): Promise<void> {
-  await Sharing.shareAsync(uri, { ...(photo ? { mimeType: 'image/jpeg', UTI: 'public.jpeg' } : { mimeType: 'image/png', UTI: 'public.png' }), dialogTitle: '러닝 스티커 공유' });
+  await Sharing.shareAsync(uri, { ...(photo ? { mimeType: 'image/jpeg', UTI: 'public.jpeg' } : { mimeType: 'image/png', UTI: 'public.png' }), dialogTitle: tr('러닝 스티커 공유', "Share running sticker") });
 }
 
 /** 이미지를 클립보드에. 투명 PNG면 인스타 스토리 편집 화면에서 붙여넣을 때 스티커로 들어간다 */

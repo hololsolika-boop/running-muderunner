@@ -1,3 +1,4 @@
+import { tr } from '@/lib/lang';
 import { Redirect, router } from 'expo-router';
 import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import { Alert, ScrollView, Share, StyleSheet, View } from 'react-native';
@@ -29,7 +30,7 @@ export default function QrScreen() {
     <SafeAreaView edges={['bottom']} style={{ flex: 1, backgroundColor: c.bg }}>
       {tab === 'mine' && <Scene name="floor" />}
       <ScrollView contentContainerStyle={styles.wrap}>
-        <Segmented value={tab} onChange={setTab} options={[{ value: 'mine', label: '내 QR' }, { value: 'scan', label: '친구 QR 찍기' }]} />
+        <Segmented value={tab} onChange={setTab} options={[{ value: 'mine', label: tr('내 QR', "My QR") }, { value: 'scan', label: tr('친구 QR 찍기', "Scan a QR") }]} />
         {tab === 'mine' ? <Mine id={id} name={settings.nickname} icon={settings.icon} /> : <Scan id={id} />}
       </ScrollView>
     </SafeAreaView>
@@ -46,22 +47,22 @@ function Mine({ id, name, icon }: { id: FriendId; name: string; icon?: string })
     loadMe(id).then((m) => { if (on) setInvite(m.invite); }, (e: unknown) => { if (on) setError(message(e)); });
     return () => { on = false; };
   }, [id]);
-  if (!invite) return <Muted>{error || 'QR 만드는 중…'}</Muted>;
+  if (!invite) return <Muted>{error || tr('QR 만드는 중…', "Making your QR…")}</Muted>;
   const url = addUrl(id.code, invite);
 
   const run = async (fn: () => Promise<unknown>) => {
     if (busy) return;
     setBusy(true);
-    try { await fn(); } catch (e) { Alert.alert('잠깐 문제가 생겼어요', message(e)); } finally { setBusy(false); }
+    try { await fn(); } catch (e) { Alert.alert(tr('잠깐 문제가 생겼어요', "Something went wrong"), message(e)); } finally { setBusy(false); }
   };
   const save = () => run(async () => {
     if (!card.current) return;
     const ok = await saveStickerToPhotos(await captureSticker(card.current, CARD));
-    Alert.alert(ok ? '사진에 저장했어요' : '사진 저장 권한이 필요해요', ok ? '인스타나 카톡에 올리면 찍은 사람이 바로 친구가 돼요.' : '설정에서 사진 추가를 허용해 주세요.');
+    Alert.alert(ok ? tr('사진에 저장했어요', "Saved to Photos") : tr('사진 저장 권한이 필요해요', "Photo access needed"), ok ? tr('인스타나 카톡에 올리면 찍은 사람이 바로 친구가 돼요.', "Post it anywhere. Whoever scans it becomes your friend right away.") : tr('설정에서 사진 추가를 허용해 주세요.', "Allow adding photos in Settings."));
   });
-  const reset = () => Alert.alert('QR과 링크를 새로 만들까요?', '예전 QR과 링크로는 바로 친구가 될 수 없어요. 지금 친구들은 그대로예요.', [
-    { text: '취소', style: 'cancel' },
-    { text: '새로 만들기', onPress: () => void run(async () => setInvite((await newInvite(id)).invite)) },
+  const reset = () => Alert.alert(tr('QR과 링크를 새로 만들까요?', "Make a new QR and link?"), tr('예전 QR과 링크로는 바로 친구가 될 수 없어요. 지금 친구들은 그대로예요.', "The old QR and link won't add friends anymore. Your current friends stay."), [
+    { text: tr('취소', "Cancel"), style: 'cancel' },
+    { text: tr('새로 만들기', "Make a new one"), onPress: () => void run(async () => setInvite((await newInvite(id)).invite)) },
   ]);
 
   return (
@@ -69,12 +70,12 @@ function Mine({ id, name, icon }: { id: FriendId; name: string; icon?: string })
       <View ref={card} collapsable={false} style={styles.card}>
         <View style={styles.who}><Avatar icon={icon} code={id.code} size={40} /><T maxFontSizeMultiplier={1} w="heavy" size={22} color="#000000" numberOfLines={1}>{name}</T></View>
         <QrCode value={url} size={232} />
-        <T maxFontSizeMultiplier={1} w="bold" size={14} color="#000000">찍으면 바로 친구, 미친런닝</T>
+        <T maxFontSizeMultiplier={1} w="bold" size={14} color="#000000">{tr('찍으면 바로 친구, 미친런닝', "Scan to be friends on MIRUN")}</T>
       </View>
-      <T w="semibold" style={{ textAlign: 'center' }}>폰 기본 카메라로 찍어도 돼요. 찍은 사람은 수락 없이 바로 친구가 돼요.</T>
-      <Button kind="go" title="친구 링크 보내기" disabled={busy} onPress={() => void run(() => Share.share({ message: `미친런닝에서 친구 하자. 링크만 열면 바로 친구야\n${url}` }))} />
-      <Button kind="white" title="QR 그림 저장" disabled={busy} onPress={() => void save()} />
-      <TextLink title="QR과 링크 새로 만들기" color="#ffffff" onPress={reset} style={{ alignSelf: 'center' }} />
+      <T w="semibold" style={{ textAlign: 'center' }}>{tr('폰 기본 카메라로 찍어도 돼요. 찍은 사람은 수락 없이 바로 친구가 돼요.', "A regular phone camera works too. Whoever scans it is your friend right away, no approval needed.")}</T>
+      <Button kind="go" title={tr('친구 링크 보내기', "Send my link")} disabled={busy} onPress={() => void run(() => Share.share({ message: tr(`미친런닝에서 친구 하자. 링크만 열면 바로 친구야\n${url}`, `Be my friend on MIRUN. Just open the link and we're in\n${url}`) }))} />
+      <Button kind="white" title={tr('QR 그림 저장', "Save QR image")} disabled={busy} onPress={() => void save()} />
+      <TextLink title={tr('QR과 링크 새로 만들기', "Make a new QR and link")} color="#ffffff" onPress={reset} style={{ alignSelf: 'center' }} />
     </>
   );
 }
@@ -89,9 +90,9 @@ function Scan({ id }: { id: FriendId }) {
     busy.current = true;
     seen.current = text;
     const link = parseFriendLink(text);
-    if (!link) setNote('친구 QR이 아니에요.');
+    if (!link) setNote(tr('친구 QR이 아니에요.', "That's not a friend QR."));
     else {
-      setNote('친구 추가하는 중…');
+      setNote(tr('친구 추가하는 중…', "Adding your friend…"));
       try {
         tellAdded(await addFriend(id, link), () => router.back());
       } catch (e) {

@@ -1,3 +1,4 @@
+import { tr } from './lang';
 import * as Haptics from 'expo-haptics';
 import { AppState } from 'react-native';
 import {
@@ -188,7 +189,7 @@ export class RunSession {
       const perm = await requestPermissions();
       if (this.is('finished')) return;
       if (!perm.ok) {
-        this.error = '위치 권한이 있어야 기록할 수 있어요. 설정에서 위치를 허용해 주세요.';
+        this.error = tr('위치 권한이 있어야 기록할 수 있어요. 설정에서 위치를 허용해 주세요.', "MIRUN needs location access to record your run. Allow it in Settings.");
         return;
       }
       // 비트·효과음이 하나라도 울리기 전에 '다른 앱 음악과 섞기' 모드를 먼저 건다 (안 그러면 음악이 멈춤)
@@ -215,7 +216,7 @@ export class RunSession {
       if (this.is('finished')) return;
       this.teardown();
       this.status = 'ready';
-      this.error = `시작하지 못했어요. 다시 눌러 주세요. (${e instanceof Error ? e.message : String(e)})`;
+      this.error = tr(`시작하지 못했어요. 다시 눌러 주세요. (${e instanceof Error ? e.message : String(e)})`, `Couldn't start. Try again. (${e instanceof Error ? e.message : String(e)})`);
     } finally {
       this.starting = false;
       this.changed();
@@ -251,7 +252,7 @@ export class RunSession {
     if (left <= 0) { this.go(); return; }
     if (left === this.countdown) return;
     this.countdown = left;
-    this.announce(['', '하나', '둘', '셋'][left] ?? '');
+    this.announce(['', tr('하나', "One"), tr('둘', "Two"), tr('셋', "Three")][left] ?? '');
     void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy).catch(() => undefined);
     this.changed();
   }
@@ -270,7 +271,7 @@ export class RunSession {
     }, this.logNext);
     if (this.restored) {
       this.breakTrack();
-      this.announce(this.say3('이어서 달릴게요.', '어디까지 했더라. 아, 여기. 다시 간다!', '중간에 껐네. 너답다.'));
+      this.announce(this.say3(tr('이어서 달릴게요.', "Picking up where you left off."), tr('어디까지 했더라. 아, 여기. 다시 간다!', "Where were we? Oh, right here. Let's go!"), tr('중간에 껐네. 너답다.', "Quit halfway. So you.")));
     } else this.handle(this.coach.start());
     // 앱이 뒤로 가면 언제 꺼질지 모르니 바로 저장
     this.appState = AppState.addEventListener('change', (s) => { if (s !== 'active') this.log?.flush(); });
@@ -498,11 +499,11 @@ export class RunSession {
       if (this.is('paused')) {
         if (!this.autoPaused || this.stopper.push(f) !== 'go') continue;
         this.unhalt(f.ts);
-        this.announce(this.say3('다시 출발할게요.', '다시 간다!', '이제 가?'));
+        this.announce(this.say3(tr('다시 출발할게요.', "Off we go again."), tr('다시 간다!', "Moving again!"), tr('이제 가?', "Oh, now you move?")));
       } else if (this.settings.autoPause && !this.resting() && this.stopper.push(f) === 'stop') {
         this.halt(f.ts);
         this.autoPaused = true;
-        this.announce(this.say3('멈췄네요. 시간도 멈춰 둘게요.', '멈췄네? 시계도 세워 둘게.', '벌써 멈췄어?'));
+        this.announce(this.say3(tr('멈췄네요. 시간도 멈춰 둘게요.', "You've stopped. I'll pause the clock."), tr('멈췄네? 시계도 세워 둘게.', "You stopped? Fine, clock's stopped too."), tr('벌써 멈췄어?', "Stopping already?")));
         continue;
       }
       const t = this.elapsedAt(f.ts);

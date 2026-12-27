@@ -1,3 +1,4 @@
+import { tr } from './lang';
 import type { RunRecord } from './types';
 import { DAY, formatDistance, type Unit } from './util';
 
@@ -58,19 +59,19 @@ export const monthMeters = (s: FriendStats, now: number): number => (s.month ===
 
 /** "오늘 뛰었어요", "3일 전에 뛰었어요" */
 export function lastRunText(s: FriendStats, now: number): string {
-  if (!s.lastRun) return '아직 안 뛰었어요';
+  if (!s.lastRun) return tr('아직 안 뛰었어요', "Hasn't run yet");
   // 날짜끼리만 비교한다. 시간대가 다른 친구는 하루 앞설 수 있어서 0보다 작으면 오늘로 본다
   const days = Math.max(0, Math.round((Date.parse(dayKey(now)) - Date.parse(s.lastRun)) / DAY));
-  return days === 0 ? '오늘 뛰었어요' : days === 1 ? '어제 뛰었어요' : days < 60 ? `${days}일 전에 뛰었어요` : `${Math.floor(days / 30)}달 전에 뛰었어요`;
+  return days === 0 ? tr('오늘 뛰었어요', "Ran today") : days === 1 ? tr('어제 뛰었어요', "Ran yesterday") : days < 60 ? tr(`${days}일 전에 뛰었어요`, `Ran ${days} days ago`) : tr(`${Math.floor(days / 30)}달 전에 뛰었어요`, `Ran ${Math.floor(days / 30)} ${Math.floor(days / 30) === 1 ? 'month' : 'months'} ago`);
 }
 
 /** 이번 주 거리로 한 줄 */
 export function versusText(name: string, theirsM: number, mineM: number, unit: Unit = 'km'): string {
-  if (theirsM < 10 && mineM < 10) return '이번 주는 둘 다 안 뛰었어요. 사이좋게 누워 있네요.';
+  if (theirsM < 10 && mineM < 10) return tr('이번 주는 둘 다 안 뛰었어요. 사이좋게 누워 있네요.', "Neither of you ran this week. Lying around together, how sweet.");
   const gap = Math.abs(theirsM - mineM);
   const far = `${formatDistance(gap, unit, 1)}${unit}`;
-  if (gap < 100) return '이번 주는 거의 동점이에요. 한 바퀴만 더 뛰면 이겨요.';
-  return theirsM > mineM ? `이번 주는 ${name}님이 ${far} 더 뛰었어요. 지금 누워 있을 때예요?` : `이번 주는 내가 ${far} 더 뛰었어요. 놀려도 돼요.`;
+  if (gap < 100) return tr('이번 주는 거의 동점이에요. 한 바퀴만 더 뛰면 이겨요.', "Almost tied this week. One more lap and you win.");
+  return theirsM > mineM ? tr(`이번 주는 ${name}님이 ${far} 더 뛰었어요. 지금 누워 있을 때예요?`, `${name} ran ${far} more than you this week. And you're lying down?`) : tr(`이번 주는 내가 ${far} 더 뛰었어요. 놀려도 돼요.`, `You ran ${far} more this week. Go ahead, gloat.`);
 }
 
 export type FriendSort = 'name' | 'distance';

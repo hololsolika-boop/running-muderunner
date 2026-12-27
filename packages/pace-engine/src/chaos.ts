@@ -1,3 +1,4 @@
+import { tr } from './lang';
 import { estimateFitness } from './fitness';
 import { computeLoad } from './load';
 import { reason } from './planner';
@@ -28,12 +29,12 @@ export interface GearInfo {
 
 /** 페이스 여섯 개. 룰렛과 링크 버튼(friend-pace.ts)이 같이 쓴다 */
 export const GEAR_INFO: Record<Gear, GearInfo> = {
-  crawl: { name: '거북이 새끼', emoji: '🐢', pace: 720, tolerance: 90, hard: false, allOut: false },
-  easy: { name: '아직 멀쩡', emoji: '😌', pace: 420, tolerance: 20, hard: false, allOut: false },
-  cruise: { name: '정신 차림', emoji: '😳', pace: 360, tolerance: 15, hard: false, allOut: false },
-  tempo: { name: '진심 모드', emoji: '🔥', pace: 300, tolerance: 10, hard: true, allOut: false },
-  fast: { name: '눈 돌아감', emoji: '🤪', pace: 240, tolerance: 8, hard: true, allOut: true },
-  sprint: { name: '인간 포기', emoji: '💀', pace: 180, tolerance: 12, hard: true, allOut: true },
+  crawl: { name: tr('거북이 새끼', "Damn Turtle"), emoji: '🐢', pace: 720, tolerance: 90, hard: false, allOut: false },
+  easy: { name: tr('아직 멀쩡', "Still Fine"), emoji: '😌', pace: 420, tolerance: 20, hard: false, allOut: false },
+  cruise: { name: tr('정신 차림', "Locked In"), emoji: '😳', pace: 360, tolerance: 15, hard: false, allOut: false },
+  tempo: { name: tr('진심 모드', "Dead Serious"), emoji: '🔥', pace: 300, tolerance: 10, hard: true, allOut: false },
+  fast: { name: tr('눈 돌아감', "Gone Feral"), emoji: '🤪', pace: 240, tolerance: 8, hard: true, allOut: true },
+  sprint: { name: tr('인간 포기', "Not Human"), emoji: '💀', pace: 180, tolerance: 12, hard: true, allOut: true },
 };
 
 /** 기어별 구간 길이 범위(초) */
@@ -87,7 +88,7 @@ export function planChaos(runs: RunRecord[], profile: Profile, ctx: ChaosContext
 
   const warmS = 300 + (ctx.temperatureC !== undefined && ctx.temperatureC < 5 ? 120 : 0);
   const coolS = 180;
-  add('warmup', 'easy', '워밍업', warmS);
+  add('warmup', 'easy', tr('워밍업', "Warm-up"), warmS);
 
   const mainS = minutes * 60 - warmS - coolS;
   const hardBudget = mainS * ratio;
@@ -126,7 +127,7 @@ export function planChaos(runs: RunRecord[], profile: Profile, ctx: ChaosContext
   }
   // 빠른 기어로 끝나면 쿨다운 전에 회복 한 번
   if (GEAR_INFO[prev].hard) add('steady', 'easy', `${GEAR_INFO.easy.emoji} ${GEAR_INFO.easy.name}`, 60);
-  add('cooldown', 'easy', '쿨다운', coolS);
+  add('cooldown', 'easy', tr('쿨다운', "Cool-down"), coolS);
 
   const changes = segs.length - 1;
   reasons.unshift(reason('chaos_intro', {

@@ -1,3 +1,4 @@
+import { tr } from './lang';
 import { GEAR_INFO, makeRng } from './chaos';
 import { estimateFitness } from './fitness';
 import type { ExVoice } from './lines';
@@ -16,7 +17,7 @@ import type { Gear, Plan, PlanContext, PlanSegment, Profile, Reason, RunRecord, 
  */
 export const CHASE_RULES = { minutes: 30, warmS: 240, coolS: 180, jump: 120, hardShare: 0.45, sprints: 3, whim: 0.18 } as const;
 
-export const CHASE_TITLE: Record<ExVoice, string> = { exf: '전여친 뛰어옴', exm: '전남친 뛰어옴' };
+export const CHASE_TITLE: Record<ExVoice, string> = { exf: tr('전여친 뛰어옴', "Ex-Girlfriend Chase"), exm: tr('전남친 뛰어옴', "Ex-Boyfriend Chase") };
 
 /** 구간 길이(초). 평균 2분쯤, 빠를수록 짧게 */
 const DURATION: Record<Gear, [number, number]> = {
@@ -39,7 +40,7 @@ export function planChase(runs: RunRecord[], profile: Profile, ctx: PlanContext 
     const { pace, tolerance } = GEAR_INFO[gear];
     segments.push({ kind, gear, label, pace, tolerance, durationS, distanceM: Math.round((durationS / pace) * 1000) });
   };
-  add('warmup', 'easy', '워밍업', CHASE_RULES.warmS);
+  add('warmup', 'easy', tr('워밍업', "Warm-up"), CHASE_RULES.warmS);
 
   const mainS = CHASE_RULES.minutes * 60 - CHASE_RULES.warmS - CHASE_RULES.coolS;
   let used = 0, hardUsed = 0, sprints = 0, lastS = 0;
@@ -71,7 +72,7 @@ export function planChase(runs: RunRecord[], profile: Profile, ctx: PlanContext 
     prev = g;
   }
   // 바꾸기엔 애매하게 남은 몇 초는 쿨다운에
-  add('cooldown', 'easy', '쿨다운', CHASE_RULES.coolS + mainS - used);
+  add('cooldown', 'easy', tr('쿨다운', "Cool-down"), CHASE_RULES.coolS + mainS - used);
 
   return {
     type: 'chaos', mode: 'chaos', theme: who, voice: who, surprise: true, seed: ctx.seed, segments, reasons, load,

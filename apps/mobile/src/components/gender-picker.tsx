@@ -1,3 +1,4 @@
+import { tr } from '@/lib/lang';
 import { Segmented } from '@/components/ui';
 import type { Gender } from '@/lib/storage';
 
@@ -7,7 +8,7 @@ export function GenderPicker({ value, onChange }: { value: Gender | undefined; o
     <Segmented<Gender | 'none'>
       value={value ?? 'none'}
       onChange={(g) => onChange(g === 'none' ? undefined : g)}
-      options={[{ value: 'm', label: '남자' }, { value: 'f', label: '여자' }, { value: 'none', label: '안 밝힘' }]}
+      options={[{ value: 'm', label: tr('남자', "Male") }, { value: 'f', label: tr('여자', "Female") }, { value: 'none', label: tr('안 밝힘', "Rather not say") }]}
     />
   );
 }
